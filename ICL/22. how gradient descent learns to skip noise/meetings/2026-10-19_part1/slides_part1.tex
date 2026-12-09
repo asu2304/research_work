@@ -637,7 +637,7 @@ Designed $b$: holds for every $\alpha$. Flat $b=0.01$: holds iff $\alpha>0.5$ --
 \small
 For $\kappa=b_2$ the feature is $\phi_{ij}=\sigma_i\,r_j[x_i]$. At $\theta=0$, $r_j$ is the histogram of the tokens before $j$, so
 \[
-\phi_{ij}=\sigma_i\,r_j[x_i],\qquad r_j[v]=\frac1j\sum_{k<j}\1[x_k=v]=\text{fraction of tokens before key $j$ equal to $v$.}
+\phi_{ij}=\sigma_i\,r_j[x_i],\qquad r_j[x_i]=\frac1j\sum_{k<j}\1[x_k=x_i]\quad(\text{fraction of tokens before $j$ equal to $x_i$}).
 \]
 \begin{columns}[T]
 \begin{column}{0.44\textwidth}
@@ -649,23 +649,23 @@ $\phi_{ij}=0$ for every key $j$: a constant feature has zero covariance.
 \end{block}
 \end{column}
 \begin{column}{0.54\textwidth}
-\begin{block}{Signal query ($x_i=v\in S$)}
+\begin{block}{Signal query ($x_i\in S$)}
 \[
--\frac{\partial\ell_i}{\partial b_2}=w_i\,\mathrm{Cov}_j\big(\1[x_j=y],\ r_j[v]\big)
+-\frac{\partial\ell_i}{\partial b_2}=w_i\,\mathrm{Cov}_j\big(\1[x_j=y],\ r_j[x_i]\big)
 \]
-Do keys that hold the answer $y$ have \emph{more} $v$'s before them than average?
+Do keys that hold the answer $y$ have \emph{more} copies of $x_i$ before them than average?
 \end{block}
 \end{column}
 \end{columns}
 \vspace{0.4em}
-\textbf{Why this can be positive.} The answer $y$ is a successor of the state $v$. In the context, every occurrence of $v$ is
-followed (after a run of noise) by a successor of $v$, and from that occurrence on $r_j[v]$ is larger. So keys holding $y$ tend to sit
-just after a jump of $r_j[v]$: $b_2$ is a blurry ``key $j$ came after my token'' detector, i.e.\ an \textbf{induction} feature.
+\textbf{Why this can be positive.} The answer $y$ is a successor of the state $x_i$. In the context, every occurrence of $x_i$ is
+followed (after a run of noise) by a successor of $x_i$, and from that occurrence on $r_j[x_i]$ is larger. So keys holding $y$ tend to sit
+just after a jump of $r_j[x_i]$: $b_2$ is a blurry ``key $j$ came after my token'' detector, i.e.\ an \textbf{induction} feature.
 \end{frame}
 
 \begin{frame}{$b_2$ at $t=0$ (2/4): a worked example}
 \small
-Keys $j=0,\dots,6$ hold $\ 1\ \ 2\ \ 3\ \ 0\ \ 2\ \ \underline{5}\ \ 3$; the query holds $v=2$, the target is $y=3$ (a successor of $2$);
+Keys $j=0,\dots,6$ hold $\ 1\ \ 2\ \ 3\ \ 0\ \ 2\ \ \underline{5}\ \ 3$; the query holds $x_i=2$, the target is $y=3$ (a successor of $2$);
 uniform attention $A_j=\tfrac17$.
 \begin{center}
 \begin{tabular}{c|ccccccc}\toprule
@@ -687,7 +687,7 @@ queries can vote either way; the sign comes from the average (next slide).
 
 \begin{frame}{$b_2$ at $t=0$ (3/4): averaging over all queries}
 \footnotesize\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
-\textbf{Rewrite the feature as a sum over earlier positions.} Since $r_j[v]=\frac1j\sum_{k<j}\1[x_k=v]$, the covariance
+\textbf{Rewrite the feature as a sum over earlier positions.} Write $v:=x_i$ (the query's token value). Since $r_j[v]=\frac1j\sum_{k<j}\1[x_k=v]$, the covariance
 becomes a sum of \emph{lagged} covariances $\ \mathrm{Cov}\big(\1[x_t=y],\,\1[x_{t-\ell}=v]\big)$, $\ell\ge1$: ``does a $v$ at lag $\ell$
 make $y$ now more likely?''
 \begin{itemize}
@@ -730,6 +730,100 @@ the query's token (induction). Under Adam the first step is $b_2=+0.096$.
 \item \textbf{Bias-independent:} only $b_{\rm sig}$ enters (through $w$); with a flat bias the numbers barely change.
 \item About $6$--$600\times$ smaller than the $a_2$ gradient. Adam still moves $b_2$ as far as $a_2$ on step 1
 (it uses only the sign); plain GD would move $b_2$ much more slowly.
+\end{itemize}
+\end{frame}
+
+% ================================================================= c2 AT t = 0
+\begin{frame}{$c_2$ at $t=0$ (1/4): the covariance for one query}
+\small
+For $\kappa=c_2$ the feature is $\phi_{ij}=\langle r_i,r_j\rangle_S=\sum_{s\in S}r_i[s]\,r_j[s]$. There is \textbf{no} $\sigma_i$:
+noise queries vote too. Since $r_i[s]$ does not depend on the key $j$, the covariance splits over signal tokens $s$:
+\[
+-\frac{\partial\ell_i}{\partial c_2}=w_i\,\mathrm{Cov}_j\Big(\1[x_j=y],\ \sum_{s\in S}r_i[s]\,r_j[s]\Big)
+=w_i\sum_{s\in S}\underbrace{r_i[s]}_{\substack{\text{fraction of $s$}\\\text{before the query}}}\,
+\underbrace{\mathrm{Cov}_j\big(\1[x_j=y],\ r_j[s]\big)}_{\text{a $b_2$-type covariance for token $s$}} .
+\]
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Term $s=\st(i)$ (the current state)}
+The answer $y$ is a successor of $\st(i)$: this is the $b_2$ induction pull, now also available at noise queries.
+Positive on average.
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{Terms $s\neq\st(i)$}
+They favour keys that came after \emph{other} signal tokens, which mostly hold successors of those tokens, not $y$.
+Negative on average.
+\end{block}
+\end{column}
+\end{columns}
+\vspace{0.3em}
+So $c_2$ is a mixture of induction pulls, one per signal token, weighted by how often each token occurred before the query.
+Only one of them points at the right answer.
+\end{frame}
+
+\begin{frame}{$c_2$ at $t=0$ (2/4): a worked example}
+\footnotesize
+Keys $j=0,\dots,6$ hold $\ 1\ \ 2\ \ 3\ \ 0\ \ 2\ \ \underline{5}\ \ 3$; the query $i=7$ holds noise ($x_7=6$), so $\st(7)=3$; the target is
+$y=0$ (a successor of $3$); uniform attention $A_j=\tfrac17$. The query's histogram is $r_7=(\tfrac17,\tfrac17,\tfrac27,\tfrac27)$ on $s=0,1,2,3$.
+\begin{center}\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{c|ccccccc}\toprule
+key $j$ & 0&1&2&3&4&5&6\\
+$x_j$ & 1&2&3&\textbf0&2&\underline5&3\\\midrule
+$\phi_j=\langle r_7,r_j\rangle_S$ & $\tfrac17$&$\tfrac17$&$\tfrac3{14}$&$\tfrac5{21}$&$\tfrac3{14}$&$\tfrac8{35}$&$\tfrac4{21}$\\
+$\1[x_j=0]$ & 0&0&0&\textbf1&0&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item $\bar\phi_{\rm correct}=\tfrac5{21}\approx0.238$, $\ \bar\phi_{\rm all}=\tfrac{288}{1470}\approx0.196$, so
+$\mathrm{Cov}=f[0]\,(\bar\phi_{\rm correct}-\bar\phi_{\rm all})=\tfrac17(0.238-0.196)=+\tfrac{31}{5145}\approx+0.006$: \textbf{vote $c_2\uparrow$}.
+\item Split over $s$ (in units of $\tfrac1{20580}$): $\ s=3$ (state) $+166$; $\ s=2$: $+62$; $\ s=1$: $-67$; $\ s=0$: $-37$; total $+124$.
+\item $b_2$ gives exactly $0$ at this query (noise query). $c_2$ still votes, through the state term.
+\item The values of $\phi_j$ are all close ($0.14$--$0.24$): the feature is even blurrier than $b_2$'s, so the vote is small.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{$c_2$ at $t=0$ (3/4): averaging over all queries (measured)}
+\small
+The same split, averaged over all scored queries ($3{,}000$ training sequences, designed bias):
+\begin{center}\footnotesize
+\begin{tabular}{ccccc}\toprule
+$\alpha$ & term $s=\st(i)$ & terms $s\neq\st(i)$ & total $-\partial L/\partial c_2|_0$ & (noise q.\ / signal q.)\\\midrule
+0.4 & $+0.00038$ & $-0.00029$ & $+0.00009$ & $+0.00006$ / $+0.00003$\\
+0.6 & $+0.00106$ & $-0.00076$ & $+0.00030$ & $+0.00014$ / $+0.00016$\\
+0.8 & $+0.00213$ & $-0.00140$ & $+0.00073$ & $+0.00017$ / $+0.00056$\\
+0.9 & $+0.00276$ & $-0.00181$ & $+0.00095$ & $+0.00011$ / $+0.00085$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item The state term wins, but the wrong-token terms cancel about \textbf{two thirds to three quarters} of it.
+\item This is why there is \textbf{no proof} for $c_2$: the sign is the difference of two terms of similar size, and we have no
+argument that bounds one by the other.
+\item \textbf{Order effect:} shuffling the tokens within each sequence removes the push (E3). The histograms keep the same counts
+but lose the ``$y$ comes right after its state'' structure.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{$c_2$ at $t=0$ (4/4): numbers, and the readout bias}
+\footnotesize
+\begin{center}\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{ccccccc}\toprule
+$\alpha$ & noise q., sig.\ tgt & noise q., noise tgt & sig.\ q., sig.\ tgt & sig.\ q., noise tgt & total & flat $b=0.01$\\\midrule
+0.2 & $+0.00001$ & $0$ & $0$ & $0$ & $+0.00001$ & $+0.00003$\\
+0.4 & $+0.00005$ & $+0.00002$ & $+0.00001$ & $+0.00001$ & $+0.00009$ & $+0.00017$\\
+0.6 & $+0.00010$ & $+0.00004$ & $+0.00012$ & $+0.00004$ & $+0.00030$ & $+0.00041$\\
+0.8 & $+0.00015$ & $+0.00002$ & $+0.00049$ & $+0.00007$ & $+0.00073$ & $+0.00081$\\
+0.9 & $+0.00010$ & $0$ & $+0.00083$ & $+0.00002$ & $+0.00095$ & $+0.00096$\\
+1.0 & $0$ & $0$ & $+0.00126$ & $0$ & $+0.00126$ & ---\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Result:} $c_2$ moves \textbf{up} at $t=0$ at every $\alpha$ tested: layer 2 starts to attend to keys whose recovered
+context matches the query's. Under Adam the first step is $c_2=+0.096$.
+\item Every entry is $\ge0$. Unlike $b_2$, noise queries contribute: $c_2$ is the only layer-2 scalar that can do induction
+\emph{after a noise token}.
+\item About $10\times$ smaller than the push on $b_2$; bias-independent in sign (flat column).
+\item \textbf{Status:} measured, not proved.
 \end{itemize}
 \end{frame}
 

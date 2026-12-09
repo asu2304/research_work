@@ -42,7 +42,7 @@ ideal-α  ≤  context-Bayes  ≤  ctx-count  ≤  no-FFN W*(softmax)
 - **The induction attention already computes ctx-count** (averaging successor one-hots = empirical
   freq). A plain softmax readout distorts it; the FFN's job is to undo that (log → recover counts)
   and optionally equalize toward context-Bayes.
-
+  
 **Key theory results we established:**
 - The α=0.8 softmax non-convergence is a **noise-density phase transition** (the hard sub-task is
   predicting AFTER a noise token — recover state from the last signal). Post-noise wrong-successor rate

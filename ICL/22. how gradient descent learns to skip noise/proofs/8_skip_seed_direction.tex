@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,xcolor}
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}{Proposition}\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rec}{\mathrm{rec}}
+\title{The first move of layer 1 (the skip seed):\\ what is exact, what is proved, what is still open}
+\author{Folder 22 --- written 2026-12-08; checks: \texttt{e16}, \texttt{e25}, \texttt{e25b}}
+\date{}
+\begin{document}\maketitle
+
+\paragraph{In one sentence.} At training step 2, layer 1 moves for the first time, and it moves
+towards skipping the noise: recency $p$ goes up and the noise veto $a_1$ goes down. The size of the
+step is predicted to 4--5 digits, the direction of $p$ is proved at leading order in the context length,
+and the direction of $a_1$ is reduced to one inequality about the initial $c_2$ pull that holds in
+every measurement but is not yet proved.
+
+\begin{center}\renewcommand{\arraystretch}{1.15}
+\small\begin{tabular}{@{}p{0.52\linewidth}p{0.3\linewidth}l@{}}\toprule
+claim & status & where\\\midrule
+layer 1's step-2 size is a fixed Adam amount; only its sign is a question & \textbf{exact} & Prop.~\ref{prop:adam}\\
+layer 1's gradient at $\theta_1$ is $\eta_b U+\eta_c W$ & \textbf{exact} & Prop.~\ref{prop:gate}\\
+the four channel formulas & \textbf{exact} (= autograd to all digits) & Thm.~\ref{thm:channels}\\
+$p\uparrow$ at step 2 & \textbf{proved}, leading order in $T$, every $\alpha\in(0,1]$ & Thm.~\ref{thm:p}\\
+$a_1\downarrow$ at step 2 & \textbf{reduced} to $(\ast)$; $(\ast)$ measured, not proved & Thm.~\ref{thm:a1}\\
+$a_1$ does not move at $\alpha=1$ & \textbf{exact} & Thm.~\ref{thm:a1}\\\bottomrule
+\end{tabular}\end{center}
+
+\section{Setting and notation}
+Same as the slides. The five numbers $\theta=(p,a_1,a_2,b_2,c_2)$ start at $\theta_0=0$. Query $i$ in the
+scored window $W=[T/2,T)$, keys $j<i$. $\sigma_i=\1[x_i\in S]$; $\bar\nu_j$ = noise fraction of $x_{<j}$;
+$w_i=1/(f_i[y_i]+b[y_i])$. As long as $p=a_1=0$, layer 1 attends uniformly, so its output is the prefix
+histogram,
+\[
+r_j[s]=\tfrac1j\textstyle\sum_{k<j}\1[x_k=s]\qquad(r_0=e_{x_0}),
+\]
+and we write $\rec_j(s)=\frac1j\sum_{k<j}\big(\frac{j+1}2-(j-k)\big)\1[x_k=s]$: positive when token $s$
+sits \emph{recently} in $x_{<j}$, negative when it sits far back. Signal tokens are written $s,s',y$.
+For a table, $P$ is its signal chain, $\pi$ its stationary law on the recurrent class, and
+$D=Z-I=\sum_{m\ge1}(P^m-\1\pi^\top)$ (Ces\`aro for periodic classes), as in \texttt{4\_pull\_sign.pdf}.
+
+\section{Step 1, exactly}
+Adam's first update is $-\mathrm{lr}\,g/(|g|+\epsilon)$ per coordinate. At $\theta_0$ the layer-1
+gradient is exactly $0$ (gating), so after step 1
+\[
+\theta_1=(0,\,0,\,-\eta_a,\,+\eta_b,\,+\eta_c),\qquad \eta_a,\eta_b,\eta_c\approx\eta=\mathrm{lr}=0.0962\text{ logits}.
+\]
+(Measured: $\eta_b=0.0962$ at every $\alpha$; $\eta_c=0.0954$ at $\alpha=0.2$ and $0.0962$ otherwise, the
+difference being Adam's $\epsilon$; $\eta_a=0$ at $\alpha=1$.) The signs are those of Part~1:
+$b_2\uparrow$ is proved at leading order; $c_2\uparrow$ is measured; $a_2$ does not enter below.
+
+\section{Step 2: two exact reductions}
+\begin{proposition}[Adam's step 2 for a coordinate first touched at step 2]\label{prop:adam}
+If a coordinate had gradient $0$ at step 1 and $g$ at step 2, Adam moves it by
+\[
+\Delta=-\mathrm{lr}\,\frac{g}{(1+\beta_1)\big(|g|/\sqrt{1+\beta_2}+\epsilon\big)} .
+\]
+In particular $\mathrm{sign}(\Delta)=-\mathrm{sign}(g)$, and $|\Delta|\to\mathrm{lr}\sqrt{1+\beta_2}/(1+\beta_1)=0.744\,\mathrm{lr}$ when $|g|\gg\epsilon$.
+\end{proposition}
+\begin{proof}
+$m_2=(1-\beta_1)g$, $v_2=(1-\beta_2)g^2$; bias correction at $t=2$ divides by $1-\beta_1^2$ and
+$1-\beta_2^2$, giving $\hat m=g/(1+\beta_1)$, $\hat v=g^2/(1+\beta_2)$; the update is $-\mathrm{lr}\,\hat m/(\sqrt{\hat v}+\epsilon)$.
+\end{proof}
+
+\begin{proposition}[gating at $\theta_1$]\label{prop:gate}
+Layer 1 enters layer 2's score only through $b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$. Hence, exactly,
+\[
+g:=\nabla_{(p,a_1)}L(\theta_1)=\eta_b\,U(\theta_1)+\eta_c\,W(\theta_1),
+\]
+where $U$, $W$ use the layer-1 derivatives at $p=a_1=0$ (layer 1 is still uniform at $\theta_1$) and the
+layer-2 weights $\partial\ell_i/\partial s^{(2)}_{ij}$ at $\theta_1$. Replacing those by their values at
+$\theta_0$ gives $g=\eta_bU_0+\eta_cW_0+O(\eta^2)$.
+\end{proposition}
+
+\paragraph{Check.} Propositions~\ref{prop:adam}--\ref{prop:gate} with the first-order $g$ (computed on
+8000 training sequences) predict step 2 of the actual training runs (25{,}000 sequences):
+\begin{center}\small\begin{tabular}{lccccccc}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.8 & 0.9 & 0.99 & 1.0\\\midrule
+$\Delta p$ predicted / actual & \multicolumn{7}{c}{$+0.0716$ / $+0.0716$ at every $\alpha$}\\
+$\Delta a_1$ predicted & $-0.07022$ & $-0.07145$ & $-0.07153$ & $-0.07154$ & $-0.07152$ & $-0.07101$ & $0$\\
+$\Delta a_1$ actual    & $-0.07034$ & $-0.07145$ & $-0.07153$ & $-0.07154$ & $-0.07151$ & $-0.07097$ & $0$\\\bottomrule
+\end{tabular}\end{center}
+The magnitude is the Adam constant $0.744\,\mathrm{lr}$, shrunk slightly by $\epsilon$ where $|g_{a_1}|$ is tiny
+($\alpha=0.2$, $0.99$). So \emph{the whole question is the sign of $g$}, i.e.\ of $\eta_bU_0+\eta_cW_0$.
+
+\section{The four channels, exactly}
+\begin{theorem}[channel formulas]\label{thm:channels}
+With $\Cov_j$ the uniform covariance over keys $j<i$ and $N=|W|$,
+\begin{align*}
+-U_0^{(p)}&=\tfrac1N\textstyle\sum_iw_i\sigma_i\,\Cov_j\big(\1[x_j=y_i],\ \rec_j(x_i)\big),\\
+-U_0^{(a_1)}&=\tfrac1N\textstyle\sum_iw_i\sigma_i\,\Cov_j\big(\1[x_j=y_i],\ -\bar\nu_j\,r_j[x_i]\big),\\
+-W_0^{(p)}&=\tfrac1N\textstyle\sum_iw_i\,\Cov_j\big(\1[x_j=y_i],\ \langle \rec_i,r_j\rangle_S+\langle r_i,\rec_j\rangle_S\big),\\
+-W_0^{(a_1)}&=\tfrac1N\textstyle\sum_iw_i\,\Cov_j\big(\1[x_j=y_i],\ -(\bar\nu_i+\bar\nu_j)\langle r_i,r_j\rangle_S\big).
+\end{align*}
+\end{theorem}
+\begin{proof}
+At $\theta_0$, $\partial\ell_i/\partial s^{(2)}_{ij}=-\frac{w_i}{i}\big(\1[x_j=y_i]-f_i[y_i]\big)$ (covariance law). The layer-1
+softmax at $p=a_1=0$ has $\partial_{a_1}r_j[s]=\frac1j\sum_{k<j}(\nu_k-\bar\nu_j)\1[x_k=s]=-\bar\nu_jr_j[s]$ for signal $s$, and
+$\partial_pr_j[s]=\rec_j(s)$. The $b_2$ feature is $\sigma_ir_j[x_i]$; the $c_2$ feature is $\langle r_i,r_j\rangle_S$,
+whose derivative has one term from the query and one from the key. Substitute.
+\end{proof}
+\noindent\textbf{Check} (\texttt{e25} part A, $T=100$): all four formulas agree with autograd's mixed second
+derivatives (\texttt{e16}) to every printed digit (5 significant figures) at $\alpha\in\{0.2,0.4,0.6,0.8,0.99\}$.
+
+\section{Long context: the recency direction is proved}
+\begin{lemma}[noise cancels from the lag sum; \texttt{4\_pull\_sign.pdf}]\label{lem:lag}
+For signal $s,y$ in the recurrent class,
+$\sum_{\ell\ge1}\Cov\big(\1[x_j=y],\1[x_{j-\ell}=s]\big)=\alpha\pi_s\,D(s,y)$.
+\end{lemma}
+
+\begin{proposition}[recency, both routes]\label{prop:rec}
+Per table, as $T\to\infty$,
+\[
+-U_0^{(p)}\to\frac{\alpha^3}2\,S(\alpha),\qquad -W_0^{(p)}\to\frac{\alpha^3}2\,R(\alpha),
+\]
+\[
+S(\alpha)=\sum_{y}\frac{\sum_{s}\pi_s^2P(s,y)D(s,y)}{\alpha\pi_y+b_{\rm sig}},\qquad
+R(\alpha)=\sum_{y}\frac{\pi_y\sum_{s}\pi_s^2D(s,y)}{\alpha\pi_y+b_{\rm sig}} .
+\]
+\end{proposition}
+\begin{proof}
+\emph{The feature has no $1/j$ dilution.} With $c_\ell=\Cov(\1[x_j=y],\1[x_{j-\ell}=s])$,
+$\Cov(\1[x_j=y],\rec_j(s))=\frac{j+1}{2j}\sum_\ell c_\ell-\frac1j\sum_\ell\ell c_\ell\to\frac12\alpha\pi_sD(s,y)$ by
+Lemma~\ref{lem:lag} ($\sum\ell|c_\ell|<\infty$, geometric mixing).
+
+\emph{$b_2$ route.} A query has $x_i=s$ (prob.\ $\alpha\pi_s$) and a signal target $y$ (prob.\ $\alpha P(s,y)$);
+$w_i\to1/(\alpha\pi_y+b_{\rm sig})$; noise targets contribute $0$ (a noise token is independent of the past).
+Summing: $\frac{\alpha^3}2S$. This is \texttt{7\_complete\_theorem.pdf}, part (iii).
+
+\emph{$c_2$ route, key term.} $\Cov_j(\cdot,\langle r_i,\rec_j\rangle_S)=\sum_sr_i[s]\Cov_j(\cdot,\rec_j(s))$ exactly, because
+$r_i$ does not depend on $j$. Now $r_i[s]\to\alpha\pi_s$, and \emph{every} query counts (no $\sigma_i$),
+with signal target $y$ w.p.\ $\alpha\pi_y$. Summing: $\frac{\alpha^3}2R$.
+
+\emph{$c_2$ route, query term.} $\sum_s\rec_i(s)\Cov_j(\1[x_j=y],r_j[s])$. Here $\rec_i(s)$ has mean $0$; its correlation
+with the key covariance only arises through joint cumulants of three positions that are all close,
+which are summable; the term is $O(\log T/T)$.
+The fluctuations of $w_i$ and $r_i$ around their limits, and the initial transient, contribute
+$O(\log T/T)$ by the same bounds as \texttt{7\_complete\_theorem.pdf}, part (ii).
+\end{proof}
+
+\begin{remark}[why the $c_2$ route is almost silent]
+Each row of $D$ sums to zero ($Z\1=\1$). If the weight $\pi_y/(\alpha\pi_y+b_{\rm sig})$ did not depend on $y$ it
+would factor out and $R$ would be exactly $0$; it equals $\frac1\alpha\big(1-\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}\big)$, so $R$ is
+of order $b_{\rm sig}$. Table average: $\E R/\E S=0.6\%$ at $\alpha=0.2$, $0.24\%$ at $0.6$, $0.15\%$ at $0.99$ (\texttt{e25} part C).
+\end{remark}
+
+\begin{theorem}[$p$ goes up at step 2]\label{thm:p}
+For every $\alpha\in(0,1]$, at leading order in the context length,
+\[
+-g_p=\eta\,\frac{\alpha^3}2\Big(\E[S(\alpha)]+\tfrac{\eta_c}{\eta_b}\E[R(\alpha)]\Big)(1+o(1))>0 ,
+\]
+so Adam's step 2 raises $p$ by $0.744\,\mathrm{lr}$.
+\end{theorem}
+\begin{proof}
+Propositions~\ref{prop:adam}--\ref{prop:rec}. Positivity: by \texttt{4\_pull\_sign.pdf}, $\sum_s\pi_s^2P(s,y)D(s,y)\ge0$
+for every $y$ and every table (exact enumeration), so $S(\alpha)\ge0$ for every $\alpha$, with $\E S>0$ because
+informative tables have positive weight. For $\E R$: \texttt{e25b} builds $\E[S]+\E[R]$ as one rational
+function of $\alpha$ in exact rational arithmetic (all $1299$ table--class pairs, exact absorption
+probabilities from a uniform first state; the stationary laws take $26$ distinct values $\pi_y$).
+Its numerator and its denominator have \emph{no} real root in $(0,1]$ (Sturm sequences), and its values at
+$\alpha=\tfrac15,\tfrac35,1$ are $0.753$, $0.285$, $0.176$; being continuous and nonvanishing, it is positive on all of
+$(0,1]$. The same check shows $\E[R]>0$ on $(0,1]$ by itself ($0.0044$, $0.00068$, $0.00026$ at those $\alpha$),
+so both routes push $p$ up, and the conclusion holds for any $\eta_c\ge0$.
+\end{proof}
+
+\noindent\textbf{How good is the limit at finite $T$?} (\texttt{e25} part B, fresh samples; standard errors $\le1.5\%$ of $U_0^{(p)}$.)
+\begin{center}\small\begin{tabular}{lcccc|cccc}\toprule
+& \multicolumn{4}{c|}{$-U_0^{(p)}$ as \% of the limit $\frac{\alpha^3}2\E S$} & \multicolumn{4}{c}{$W_0^{(p)}/U_0^{(p)}$}\\
+$\alpha$ & $T{=}100$ & 200 & 400 & 800 & 100 & 200 & 400 & 800\\\midrule
+0.2 & 63\% & 81\% & 89\% & 95\% & 25\% & 24\% & 17\% & 11\%\\
+0.4 & 82\% & 91\% & 95\% & 97\% & 23\% & 16\% & 10\% & 6\%\\
+0.6 & 90\% & 93\% & 96\% & 98\% & 17\% & 10\% & 6\% & 3\%\\
+0.8 & 92\% & 97\% & 98\% & 98\% & 12\% & 9\% & 5\% & 3\%\\\bottomrule
+\end{tabular}\end{center}
+The $b_2$ route converges to its limit; the $c_2$ route decays towards its (tiny) limit, as predicted.
+At $T=100$ the $c_2$ route still adds 12--25\%, with the \emph{same} sign, so it only helps.
+
+\section{The veto direction: reduced to one inequality}
+\begin{proposition}[the $b_2$ route of the veto]\label{prop:veto-b}
+$-U_0^{(a_1)}=-(1-\alpha)\,P_b\,(1+o(1))$, where $P_b=-\partial L/\partial b_2|_{\theta_0}$ is the initial induction
+pull, $P_b=2\ln2\,\alpha^3\,\E[S(\alpha)]\,\frac{\log T}T(1+o(1))>0$.
+\end{proposition}
+\begin{proof}
+\texttt{7\_complete\_theorem.pdf}, part (iii): split $\bar\nu_jr_j[s]=(1-\alpha)r_j[s]+(\bar\nu_j-(1-\alpha))r_j[s]$; the second part
+is $O(1/T)$; the first is $(1-\alpha)$ times the integrand of $P_b$.
+Measured ratio $-U_0^{(a_1)}/\big(-(1-\alpha)P_b\big)$ at $T=800$: $0.85,\ 0.95,\ 0.97,\ 1.03$ at $\alpha=0.2,0.4,0.6,0.8$.
+\end{proof}
+
+\paragraph{The $c_2$ route does \emph{not} drop out.} Unlike recency, the veto's $c_2$ route is of the same
+order as its $b_2$ route. Its feature is $-(\bar\nu_i+\bar\nu_j)\langle r_i,r_j\rangle_S\approx-2(1-\alpha)\langle r_i,r_j\rangle_S$, so it is
+roughly $-2(1-\alpha)$ times the initial $c_2$ pull $P_c=-\partial L/\partial c_2|_{\theta_0}$ --- the quantity
+the Part~1 slides list as \emph{measured, not proved}. Its leading $\log T/T$ term predicted by
+Lemma~\ref{lem:lag} is tiny (it carries the same factor $R$), yet the measured $P_c$ is about
+$0.1\,P_b$ at every $T\le800$; so $P_c$ is governed by terms this note does not control.
+
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+$W_0^{(a_1)}/U_0^{(a_1)}$ & $T{=}100$ & 200 & 400 & 800\\\midrule
+$\alpha=0.2$ & $-0.11$ & $-0.04$ & $-0.04$ & $+0.04$\\
+$\alpha=0.4$ & $+0.22$ & $+0.21$ & $+0.19$ & $+0.19$\\
+$\alpha=0.6$ & $+0.33$ & $+0.31$ & $+0.30$ & $+0.27$\\
+$\alpha=0.8$ & $+0.40$ & $+0.39$ & $+0.36$ & $+0.35$\\\bottomrule
+\end{tabular}\end{center}
+(positive = the $c_2$ route also pushes towards vetoing; $\alpha=0.2$ entries at $T\le400$ are within 2--3
+standard errors of $0$ except $T=100$.)
+
+\begin{theorem}[the veto at step 2]\label{thm:a1}
+(i) At $\alpha=1$ there are no noise tokens, $\bar\nu\equiv0$, both channels vanish identically, and $a_1$
+does not move at step 2 (exact).\\
+(ii) For $\alpha<1$, Adam's step 2 lowers $a_1$ by $\approx0.744\,\mathrm{lr}$ if and only if
+\[
+(\ast)\qquad \eta_b\big(-U_0^{(a_1)}\big)+\eta_c\big(-W_0^{(a_1)}\big)<0 \quad(\text{up to }O(\eta^2)).
+\]
+The first term is negative and of exact order $(1-\alpha)\log T/T$ (Prop.~\ref{prop:veto-b}). So $(\ast)$ holds
+whenever the $c_2$ route does not push the other way by more than the $b_2$ route, i.e.\
+$W_0^{(a_1)}/U_0^{(a_1)}>-1$.
+\end{theorem}
+\noindent\textbf{Status of $(\ast)$.} Measured at all 11 $\alpha\in[0.2,0.99]$ at $T=100$ (\texttt{e16}) and
+at $\alpha\in\{0.2,0.4,0.6,0.8\}$ up to $T=800$: the ratio is never below $-0.13$, and for $\alpha\ge0.3$ the
+$c_2$ route pushes the \emph{same} way. A proof would follow from $P_c\ge0$ (the open Part~1 item
+``$c_2\uparrow$ at $t=0$'') together with control of the $(\bar\nu_j-(1-\alpha))$ fluctuation term.
+
+\section{What this says in words}
+\begin{enumerate}
+\item Layer 1 cannot move at step 1 (gating). At step 2 it moves by a fixed Adam amount, $0.0716$
+logits; only the \emph{direction} is a question.
+\item \textbf{Recency} is decided by the induction head: a correct key is preceded, recently, by the
+query's token more often than a wrong key (Lemma~\ref{lem:lag}, with noise cancelling from the lag
+sum). This survives at every noise level and every context length, and the $c_2$ route is negligible
+for it because the rows of $D$ sum to zero. \emph{Proved} at leading order.
+\item \textbf{The veto} is the same induction signal, scaled by the noise fraction $(1-\alpha)$: noise
+dilutes the evidence ``this key follows the query's token'', so turning noise down sharpens it.
+The $c_2$ route adds a comparable push which is measured to help (except a small opposite push at
+$\alpha=0.2$, $T\le100$), but whose sign is not yet proved.
+\end{enumerate}
+
+\section{Reproduce}
+\begin{itemize}
+\item \texttt{experiments/e16\_first\_layer1\_direction.py}: autograd channels;
+\item \texttt{experiments/e25\_skip\_seed\_channels.py}: formulas, scaling with $T$, per-table constants;
+\item \texttt{experiments/e25b\_recency\_constant\_exact.py}: exact positivity of $\E S+\E R$.
+\end{itemize}
+Outputs in \texttt{runs/}.
+\end{document}

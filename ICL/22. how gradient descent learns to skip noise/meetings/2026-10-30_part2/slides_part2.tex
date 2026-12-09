@@ -109,5 +109,209 @@ $\langle u,v\rangle_S$ & $\sum_{s\in S}u[s]\,v[s]$\\\bottomrule
 \end{columns}
 \end{frame}
 
+% ---------------------------------------------------------------- slide 4: the five numbers over training
+\begin{frame}{The five numbers during training, starting from $\theta_0=0$}
+\centering
+\includegraphics[width=0.97\textwidth]{../../figures/f9_five_numbers_from_zero.png}
+
+\vspace{-0.3em}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Adam, lr $=0.096$ logits per step, full batch, fixed readout bias $b$, 1000 steps (\texttt{runs/main}).
+\item Step 1: only layer 2 moves ($a_2\downarrow$, $b_2\uparrow$, $c_2\uparrow$); $p=a_1=0$ exactly (gating). Layer 1 starts at step 2.
+\item The skip ($p\uparrow$, $a_1\downarrow$) forms at every $\alpha$; $a_1$ becomes the largest number.
+\item $b_2$ settles under dense noise ($\alpha=0.4$) and keeps growing slowly otherwise; $c_2$ dips near step 30 at $\alpha=0.8$ (tug-of-war).
+\end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- slides 5-6: the remaining thresholds
+\begin{frame}{The five numbers from $\theta_0=0$: the other thresholds, $\alpha=0.2$--$0.65$}
+\centering
+\includegraphics[width=0.93\textwidth]{../../figures/f10a_five_numbers_from_zero_more_alpha.png}
+
+\vspace{-0.4em}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Same run settings as the previous slide; all panels share one $y$-axis.
+\item Dense noise ($\alpha\le0.45$): $b_2$ and $c_2$ level off by step $\sim$100; $p$ dips briefly near step 30--40; $a_1$ keeps falling (to $-30$ at $\alpha=0.2$).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The five numbers from $\theta_0=0$: the other thresholds, $\alpha=0.7$--$1$}
+\centering
+\includegraphics[width=0.93\textwidth]{../../figures/f10b_five_numbers_from_zero_more_alpha.png}
+
+\vspace{-0.4em}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Sparser noise: $c_2$ dips near step 30 (to about $0$ for $\alpha\ge0.85$), then rises again; $b_2$ keeps growing; $|a_1|$ ends smaller as $\alpha\to1$.
+\item $\alpha=1$ (no noise): $a_1=a_2=0$ exactly (no noise keys, so no gradient), $c_2\approx0$; only $p$ and $b_2$ move.
+\end{itemize}
+\end{frame}
+
+
+% ================================================================= AGENDA: b2 PROOF + SKIP SEED
+\begin{frame}{Agenda: from the induction push to the skip seed}
+\footnotesize
+\vspace{-0.6em}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\begin{block}{Where Part 1 left us}
+After step 1 (gating): $a_2\downarrow$, $b_2\uparrow$, $c_2\uparrow$ by $\eta=0.096$; $p=a_1=0$.
+$b_2\uparrow$ was \emph{stated}, not proved.
+\end{block}
+\begin{block}{Two questions}
+\textbf{A.} Why does $b_2$ go up at $t=0$?\\
+\textbf{B.} Now $b_2,c_2\neq0$ unlock layer 1: which way do $p$, $a_1$ move at step 2?
+\end{block}
+\begin{block}{Answers (preview)}
+\textbf{A.} Correct keys follow the query's token more often, with or without noise. Push $\ge0$ for every table.\\
+\textbf{B.} $p\uparrow$, $a_1\downarrow$; veto push $\approx(1-\alpha)\times$ A's push:
+\textbf{noise creates the push to skip it.}
+\end{block}
+\end{column}
+\begin{column}{0.58\textwidth}
+\begin{block}{Roadmap}
+\scriptsize\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.72\linewidth}l@{}}
+\multicolumn{3}{@{}l}{\textbf{A. $b_2$ at $t=0$: the proof}}\\
+A1 & The $b_2$ gradient as a sum of lagged covariances & exact\\
+A2 & Noise targets contribute nothing & exact\\
+A3 & Lag lemma: noise cancels from the lag sum & exact\\
+A4 & Assemble: push $\propto\alpha^3\,\mathbb E[S(\alpha)]\,\log T/T$ & leading\\
+A5 & Sign: $C_y\ge0$ for all $1296$ tables & enum.\\[0.15em]
+\multicolumn{3}{@{}l}{\textbf{B. The skip seed: layer 1's first move}}\\
+B1 & Adam's step 2: fixed size, only the \emph{sign} matters & exact\\
+B2 & Gating at $\theta_1$: gradient $=\eta\,U+\eta\,W$ & exact\\
+B3 & What $p$ and $a_1$ do to layer 1's output $r_j$ & exact\\
+B4 & Chain rule: the covariance law again & exact\\
+B5 & Recency: $p\uparrow$ for every table (reuses A3, A5) & proved\\
+B6 & Veto: $a_1\downarrow$, push $\approx-(1-\alpha)\times$ A's push & partly$^\ast$\\
+B7 & Check: predicted vs.\ actual step 2 of training & 5 digits\\
+\end{tabular}
+\end{block}
+{\scriptsize $^\ast$ $b_2$ route proved; $c_2$ route measured to help, not proved.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= A1: b2 GRADIENT AS LAGGED COVARIANCES
+\begin{frame}{$b_2$ proof, A1 (1/2): what exactly we must compute}
+\small\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item \textbf{At $\theta=0$ all attention is uniform} (Part 1): $A^{(2)}_{ij}=\tfrac1i$, layer 1 outputs the prefix histogram
+\[
+h_j[v]=\tfrac1j\,\#\{k<j:\ x_k=v\}\quad(=r_j[v]),\qquad f_i[y]=h_i[y].
+\]
+\item \textbf{Covariance law} (Lemma 2) with $b_2$'s feature $\phi_{ij}=\sigma_i\,h_j[x_i]$. Write $v=x_i$ (query token), $y=y_i$ (target):
+\[
+-\frac{\partial\ell_i}{\partial b_2}\Big|_0=w_i\,\sigma_i\,X_i,\qquad
+X_i=\frac1i\sum_{j<i}\big(\1[x_j=y]-f_i[y]\big)\,h_j[v].
+\]
+\item \textbf{Noise query} ($\sigma_i=0$): contributes $0$ exactly. Only signal queries, $v\in S$, remain.
+\item \textbf{The weight $w_i=1/(f_i[y]+b[y])$ is almost a constant}: in a long context $f_i[y]\to\alpha\pi_y$
+(frequency of $y$), so $w_i\to1/(\alpha\pi_y+b_{\rm sig})$; it sets the size, never the sign.
+\end{enumerate}
+\begin{alertblock}{Goal of A1--A4}
+For a signal query with token $v$ and target $y$, compute $\ \mathbb E[X_i]$:
+``do keys holding $y$ have more $v$'s before them than an average key?''
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{$b_2$ proof, A1 (2/2): from keys to lags}
+\footnotesize\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{3pt}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Expand.} With $\bar h_i=\frac1i\sum_{j<i}h_j[v]$ (average feature over keys):
+$\ X_i=\frac1i\sum_j\1[x_j=y]\,h_j[v]\;-\;f_i[y]\,\bar h_i .$
+\item \textbf{Take expectations}, using $\mathbb E[ab]=\mathrm{Cov}(a,b)+\mathbb E a\,\mathbb E b$ on both products
+(the $\mathbb E a\,\mathbb E b$ parts cancel once the chain is stationary):
+\[
+\mathbb E X_i=\frac1i\sum_{j<i}\mathrm{Cov}\big(\1[x_j=y],\,h_j[v]\big)\;-\;\underbrace{\mathrm{Cov}\big(f_i[y],\,\bar h_i\big)}_{O(1/i)}.
+\]
+Second term: covariance of two averages over $\sim i$ positions, $O(1/i)$; the main term is $\log i/i$ (A4).
+\item \textbf{The feature is a sum of indicators}, $h_j[v]=\frac1j\sum_{k<j}\1[x_k=v]$, and Cov is linear. With lag $\ell=j-k$:
+\[
+\mathrm{Cov}\big(\1[x_j=y],\,h_j[v]\big)=\frac1j\sum_{\ell=1}^{j}c_\ell(v,y),\qquad
+c_\ell(v,y)=\mathrm{Cov}\big(\1[x_t=y],\ \1[x_{t-\ell}=v]\big).
+\]
+\end{enumerate}
+\vspace{-0.2em}
+\begin{alertblock}{Result of A1}
+\vspace{-0.6em}
+\[
+\mathbb E X_i\;\approx\;\frac1i\sum_{j<i}\frac1j\sum_{\ell=1}^{j}c_\ell(v,y),\qquad
+c_\ell:\ \text{``does a $v$, $\ell$ steps back, make $y$ now more likely?''}
+\]
+\end{alertblock}
+{\footnotesize Next: A2 ($y$ noise $\Rightarrow c_\ell=0$), A3 ($\sum_\ell c_\ell$ in closed form, noise cancels).}
+\end{frame}
+
+% ================================================================= SKIP SEED STEP 1: ADAM'S STEP 2
+\begin{frame}{Skip seed, B1 (1/2): Adam's step 2 for a coordinate that was frozen}
+\footnotesize\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Adam, one coordinate, gradient $g_t$ at step $t$}
+\vspace{-0.3em}
+\[
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2
+\]
+\[
+\hat m_t=\frac{m_t}{1-\beta_1^t},\quad \hat v_t=\frac{v_t}{1-\beta_2^t},\quad
+\Delta_t=-\mathrm{lr}\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}
+\]
+$m_0=v_0=0$;\ $\beta_1=0.9$, $\beta_2=0.999$;\ lr $=0.096$ logits.
+\end{block}
+\begin{block}{Recall step 1: a coordinate with $g_1\neq0$}
+$\hat m_1=g_1$, $\hat v_1=g_1^2\ \Rightarrow\ \Delta_1=-\mathrm{lr}\,\dfrac{g_1}{|g_1|+\epsilon}\approx-\mathrm{lr}\cdot\mathrm{sign}(g_1)$.\\[0.2em]
+This is why layer 2 moved by exactly $\pm0.096$ at step 1.
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{Step 2 for $p,a_1$: $g_1=0$ (gating), $g_2=g$}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item After step 1 nothing is stored: $m_1=v_1=0$.
+\item Step 2 stores only $g$: $\ m_2=(1-\beta_1)g$, $\ v_2=(1-\beta_2)g^2$.
+\item Bias correction, using $1-\beta^2=(1-\beta)(1+\beta)$:
+\[
+\hat m_2=\frac{g}{1+\beta_1},\qquad \hat v_2=\frac{g^2}{1+\beta_2}.
+\]
+\item Update:
+\[
+\Delta_2=-\mathrm{lr}\,\frac{g}{(1+\beta_1)\big(|g|/\sqrt{1+\beta_2}+\epsilon\big)}.
+\]
+\item If $|g|\gg\epsilon$:\ $\Delta_2\approx-\mathrm{sign}(g)\,\mathrm{lr}\,\dfrac{\sqrt{1+\beta_2}}{1+\beta_1}
+=-\mathrm{sign}(g)\,\underbrace{0.744\,\mathrm{lr}}_{0.0716}$.
+\end{enumerate}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Skip seed, B1 (2/2): only the sign of the gradient is a question}
+\small
+\begin{alertblock}{Consequence}
+Layer 1's first move has a \textbf{fixed size}, $0.744\,\mathrm{lr}=0.0716$ logits, whatever the size of the gradient.
+The only open question is its \textbf{direction}: the sign of each entry of
+\[
+g=\nabla_{(p,a_1)}L(\theta_1),\qquad \theta_1=(0,0,-\eta,+\eta,+\eta).
+\]
+\end{alertblock}
+\vspace{0.3em}
+\textbf{Check against training} (prediction: the formula of the previous slide with $g$ computed at $\theta_1$):
+\begin{center}\footnotesize
+\begin{tabular}{lccccccc}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.8 & 0.9 & 0.99 & 1.0\\\midrule
+$\Delta p$ predicted / actual & \multicolumn{7}{c}{$+0.0716$ / $+0.0716$ at every $\alpha$}\\
+$\Delta a_1$ predicted & $-0.07022$ & $-0.07145$ & $-0.07153$ & $-0.07154$ & $-0.07152$ & $-0.07101$ & $0$\\
+$\Delta a_1$ actual    & $-0.07034$ & $-0.07145$ & $-0.07153$ & $-0.07154$ & $-0.07151$ & $-0.07097$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item $|\Delta a_1|$ is slightly below $0.0716$ at $\alpha=0.2$ and $0.99$: there $|g_{a_1}|$ is tiny, so $\epsilon$ is not negligible.
+\item $\alpha=1$: no noise tokens, so $g_{a_1}=0$ exactly and $a_1$ does not move.
+\item Observed: $p\uparrow$ and $a_1\downarrow$ at every $\alpha<1$. The next steps explain \textbf{why} these signs.
+\end{itemize}
+\end{frame}
 
 \end{document}
