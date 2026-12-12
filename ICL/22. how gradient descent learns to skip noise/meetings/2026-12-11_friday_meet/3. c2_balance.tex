@@ -1,0 +1,51 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{amsmath,amssymb,booktabs,array,tikz}
+\usetikzlibrary{positioning}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% ---------------------------------------------------------------- theme: standard blue-white (Madrid)
+\usetheme{Madrid}
+\usecolortheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{theorems}[numbered]
+\newtheorem{proposition}[theorem]{Proposition}
+% footline: short title on the left, slide number on the right (no author/date boxes)
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.85\paperwidth,ht=2.4ex,dp=1ex,left]{title in head/foot}%
+    \hspace*{1em}\usebeamerfont{title in head/foot}\insertshorttitle
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.15\paperwidth,ht=2.4ex,dp=1ex,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{1em}
+  \end{beamercolorbox}}%
+  \vskip0pt}
+
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\succc}{\mathrm{succ}}
+\title[How Gradient Descent Learns to Skip the Noise in ICL --- $c_2$ Balance]{How Gradient Descent Learns to Skip the Noise\\ Injected While Performing ICL}
+\subtitle{Where the State Weight $c_2$ Settles}
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \vfill
+  \begin{beamercolorbox}[sep=12pt,center,rounded=true]{title}
+    \usebeamerfont{title}\inserttitle
+  \end{beamercolorbox}
+  \vspace{0.7cm}
+  \begin{center}
+    {\usebeamercolor[fg]{structure}\large\insertsubtitle}
+  \end{center}
+  \vfill
+\end{frame}
+
+% ---------------------------------------------------------------- content to be added
+
+\end{document}

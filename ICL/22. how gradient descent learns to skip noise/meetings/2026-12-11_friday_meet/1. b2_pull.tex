@@ -1,0 +1,909 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{amsmath,amssymb,booktabs,array,tikz}
+\usetikzlibrary{positioning}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% ---------------------------------------------------------------- theme: standard blue-white (Madrid)
+\usetheme{Madrid}
+\usecolortheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{theorems}[numbered]
+\newtheorem{proposition}[theorem]{Proposition}
+% footline: short title on the left, slide number on the right (no author/date boxes)
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.85\paperwidth,ht=2.4ex,dp=1ex,left]{title in head/foot}%
+    \hspace*{1em}\usebeamerfont{title in head/foot}\insertshorttitle
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.15\paperwidth,ht=2.4ex,dp=1ex,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace*{1em}
+  \end{beamercolorbox}}%
+  \vskip0pt}
+
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\succc}{\mathrm{succ}}
+\title[How Gradient Descent Learns to Skip the Noise in ICL --- $b_2$ Pull]{How Gradient Descent Learns to Skip the Noise\\ Injected While Performing ICL}
+\subtitle{Why the Induction Weight $b_2$ Rises at Initialization}
+\author{}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \vfill
+  \begin{beamercolorbox}[sep=12pt,center,rounded=true]{title}
+    \usebeamerfont{title}\inserttitle
+  \end{beamercolorbox}
+  \vspace{0.7cm}
+  \begin{center}
+    {\usebeamercolor[fg]{structure}\large\insertsubtitle}
+  \end{center}
+  \vfill
+\end{frame}
+
+% ================================================================= SLIDE 2: WHERE WE ARE GOING
+\begin{frame}{Where we are going}
+\footnotesize
+\vspace{-0.4em}
+\begin{alertblock}{The result this deck builds up to}
+\vspace{-0.5em}
+\[
+-\frac{\partial L}{\partial b_2}\Big|_{\theta=0}\;\approx\;2\ln2\cdot\frac{\log T}{T}\cdot\alpha^3\cdot
+\mathbb E\Big[\sum_{y}\frac{C_y}{\alpha\pi_y+b_{\rm sig}}\Big],
+\qquad\text{with } C_y\ge0\ \text{for every table.}
+\]
+\end{alertblock}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\begin{block}{The question}
+All five numbers start at $0$. The layer-2 weight $b_2$ means
+``attend to keys that came right after my token'' (induction).
+\textbf{At the first step, does gradient descent raise $b_2$?}
+\end{block}
+\begin{block}{Measured (Part 1)}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}\begin{tabular}{lccccc}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.8 & 1.0\\\midrule
+pull ($10^{-3}$) & 0.18 & 1.09 & 3.01 & 6.20 & 10.28\\\bottomrule
+\end{tabular}\\[0.2em]
+pull $=-\partial L/\partial b_2$ at $\theta=0$: always positive, small, growing with $\alpha$.
+\end{block}
+\end{column}
+\begin{column}{0.57\textwidth}
+\begin{block}{How to read it (each piece gets its own slides)}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item $\alpha^3$: three things must be signal --- the query, the target, and the token before the key.
+\item $\tfrac{\log T}{T}$: weak, because at $\theta=0$ layer 1 only reports a blurry histogram.
+\item $C_y$: how much more often the answer $y$ follows its state than at random.
+Depends only on the table, \emph{not} on the noise.
+\item $C_y\ge0$ for all $1296$ tables $\Rightarrow$ $b_2$ always goes \textbf{up}.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ================================================================= SLIDE 3: THE DATA (1): ONE SEQUENCE
+\begin{frame}{Basics (1): how one sequence is made}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\begin{block}{Tokens}
+\textbf{Signal} $S=\{0,1,2,3\}$,\ \ \textbf{noise} $N=\{4,5,6,7\}$.
+\end{block}
+\begin{block}{Step 1: draw a random table}
+Each signal token $s$ gets \textbf{two successors} $\succc(s)$, at random. Example:
+\begin{center}\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{cc}\toprule
+$s$ & $\succc(s)$\\\midrule
+0 & $\{1,2\}$\\
+1 & $\{0,3\}$\\
+2 & $\{2,3\}$\\
+3 & $\{0,1\}$\\\bottomrule
+\end{tabular}
+\end{center}
+Each with probability $\tfrac12$: $\ P(s,v)=\tfrac12\1[v\in\succc(s)]$.
+\end{block}
+\end{column}
+\begin{column}{0.57\textwidth}
+\begin{block}{Step 2: emit tokens one by one}
+Keep a \textbf{state} = the last signal token. Each step:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item w.p.\ $\alpha$: emit a successor of the state (new state);
+\item w.p.\ $1-\alpha$: emit a random noise token; the state does \textbf{not} change.
+\end{itemize}
+\end{block}
+\begin{block}{Example ($\alpha\approx0.7$), starting from state $0$}
+\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|cccccccccc}
+position $t$ & 0&1&2&3&4&5&6&7&8&9\\\hline
+token $x_t$ & 1&\textcolor{gray}{5}&3&0&\textcolor{gray}{6}&\textcolor{gray}{4}&2&2&\textcolor{gray}{7}&3\\
+state after $t$ & 1&1&3&0&0&0&2&2&2&3\\
+\end{tabular}
+\end{block}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $t=6$: two noise tokens in between, yet $2$ still follows the state $0$.
+\item \textbf{Each sequence has its own table}: it must be read from the context.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 4: THE TASK
+\begin{frame}{Basics (2): the prediction task}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{block}{What the model must do}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Read $x_0,\dots,x_t$; output a distribution $q_t$ over 8 tokens.
+\item \textbf{Target} = the next token: $\ y_t=x_{t+1}$.
+\item \textbf{Loss} at $t$: $\ \ell_t=-\log q_t[y_t]$.
+\item $T=100$; $L$ = average of $\ell_t$ over the \textbf{scored window} $W=\{50,\dots,99\}$ (long context) and over sequences.
+\end{itemize}
+\end{block}
+\begin{block}{The best possible prediction}
+Knowing the table and the state:
+$\ q^\ast[v]=\alpha/2$ on each $v\in\succc(\text{state})$, $\ (1-\alpha)/4$ on each noise token, $0$ elsewhere.
+\end{block}
+\end{column}
+\begin{column}{0.53\textwidth}
+\begin{block}{On the example of the previous slide ($\alpha\approx0.7$)}
+\centering\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{ccccl}\toprule
+$t$ & $x_t$ & state & $y_t$ & best guess for $y_t$\\\midrule
+2 & 3 & 3 & 0 & $\succc(3)=\{0,1\}$: $0.35$ each\\
+3 & 0 & 0 & \textcolor{gray}{6} & noise: $0.075$ each, \emph{unpredictable}\\
+5 & \textcolor{gray}{4} & 0 & 2 & $\succc(0)=\{1,2\}$: $0.35$ each\\
+8 & \textcolor{gray}{7} & 2 & 3 & $\succc(2)=\{2,3\}$: $0.35$ each\\\bottomrule
+\end{tabular}
+\end{block}
+\textbf{Three things to notice}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item A \textbf{noise target} is unpredictable: spread $1-\alpha$ over the 4 noise tokens.
+\item A \textbf{signal target} depends on the \textbf{state}, not the current token: at $t=5$ the state $0$ is two steps back.
+\item The successors are not given: \textbf{read them from the context} (``what came after a $0$ before?'').
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 5: ATTENTION
+\begin{frame}{Basics (3): one attention layer = a weighted average of earlier tokens}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{The recipe, for a query at position $i$}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item It looks at every earlier \textbf{key} $j<i$.
+\item Each key gets a \textbf{score} $s_{ij}$ (a number; how much to look at it).
+\item Scores become \textbf{weights} by softmax:
+\[
+A_{ij}=\frac{e^{s_{ij}}}{\sum_{k<i}e^{s_{ik}}},\qquad A_{ij}\ge0,\quad\textstyle\sum_jA_{ij}=1 .
+\]
+\item Output = weighted average of the keys' tokens, as one-hot vectors $e_v$:
+\[
+\text{out}_i=\sum_{j<i}A_{ij}\,e_{x_j}
+\quad\Rightarrow\quad\text{out}_i[v]=\!\!\sum_{j:\,x_j=v}\!\!A_{ij}.
+\]
+\end{enumerate}
+So the output is itself a \textbf{distribution over tokens}: the share of attention on each token value.
+\end{block}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{block}{Example: three keys holding $2,\ \textcolor{gray}{5},\ 3$}
+\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc|l}\toprule
+key token & 2 & \textcolor{gray}{5} & 3 & output\\\midrule
+scores $(0,0,0)$ & $\tfrac13$ & $\tfrac13$ & $\tfrac13$ & uniform\\[0.2em]
+scores $(2,0,0)$ & $0.79$ & $0.11$ & $0.11$ & mostly $2$\\[0.2em]
+scores $(0,-3,0)$ & $0.49$ & $0.02$ & $0.49$ & $5$ almost gone\\\bottomrule
+\end{tabular}
+\end{block}
+\textbf{Two facts we will use all the time}
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \textbf{All scores $0$ $\Rightarrow$ uniform weights $A_{ij}=1/i$}, and the output is the
+\textbf{histogram} of the earlier tokens: $\ \text{out}_i[v]=\tfrac1i\,\#\{j<i:\ x_j=v\}$.
+This is the model at initialization.
+\item \textbf{Only score differences matter}: adding the same number to every score of a query changes nothing.
+Raising one key's score takes weight \emph{from all the others}.
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 6: THE TWO-LAYER MODEL
+\begin{frame}{Basics (4): the model --- two attention layers, stacked}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{block}{Layer 1: ``what came before me?''}
+Query $j$ averages the keys $k<j$: $\ r_j=\sum_{k<j}A^{(1)}_{jk}\,e_{x_k}$.\\[0.2em]
+\textbf{Ideal:} $r_j=e_v$, $v$ = last signal token before $j$: key $j$ gets the \textbf{label} ``I came after $v$''.
+\end{block}
+\begin{block}{Layer 2: ``who came after my state?''}
+Query $i$ averages the keys $j<i$, scored using the labels: $\ f_i=\sum_{j<i}A^{(2)}_{ij}\,e_{x_j}$.\\[0.2em]
+\textbf{Ideal:} attend to keys labelled with the query's state. They hold its successors,
+so $f_i\approx\tfrac12$ on each.
+\end{block}
+\begin{block}{Readout}
+$q_i=(f_i+b)/(1+\1^\top b)$; a small fixed bias $b$ gives noise tokens their probability.
+\end{block}
+\end{column}
+\begin{column}{0.51\textwidth}
+\begin{block}{Example: query $i=8$ (token \textcolor{gray}{7}, state $2$, target $3$)}
+\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|cccccccc}
+key $j$ & 0&1&2&3&4&5&6&7\\\hline
+token $x_j$ & 1&\textcolor{gray}{5}&3&0&\textcolor{gray}{6}&\textcolor{gray}{4}&2&2\\
+ideal label & -- & 1&1&3&0&0&0&\textbf{2}\\
+\end{tabular}
+\end{block}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \textbf{Layer 1 must skip noise}: key 5's label is $0$, two steps back past the noise $6$.
+\item \textbf{Layer 2} wants keys labelled $2$: key 7, holding $2\in\succc(2)$, a correct successor.
+\item Keys labelled $0$ hold $6,4,2$: two are noise. Layer 2 must also \textbf{ignore noise keys}.
+\end{enumerate}
+\vspace{0.3em}
+At initialization neither layer does any of this: all scores are $0$, every output is a uniform average.
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 7: THE FIVE NUMBERS
+\begin{frame}{Basics (5): the five numbers that set the scores}
+\footnotesize
+\vspace{-0.8em}
+Notation: $\nu_j=\1[x_j\text{ is noise}]$, $\ \sigma_i=1-\nu_i$ (signal), $\ \langle r_i,r_j\rangle_S=\sum_{s\in S}r_i[s]\,r_j[s]$.
+\vspace{0.3em}
+\begin{block}{The scores}
+\vspace{-0.6em}
+\[
+\text{layer 1:}\ \ s^{(1)}_{jk}=-p\,(j-k)+a_1\,\nu_k
+\qquad\qquad
+\text{layer 2:}\ \ s^{(2)}_{ij}=a_2\,\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\,\langle r_i,r_j\rangle_S
+\]
+\end{block}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}c@{}}\toprule
+number & what it boosts & on the example (sequence $1\,\textcolor{gray}{5}\,3\,0\,\textcolor{gray}{6}\,\textcolor{gray}{4}\,2\,2\,\textcolor{gray}{7}\,3$) & ideal\\\midrule
+$p$ & layer 1: \textbf{recent} keys (recency) & label of key 6: nearest keys first $\to$ $\textcolor{gray}{4}$, $\textcolor{gray}{6}$, $0$, \dots & $>0$\\
+$a_1$ & layer 1: \textbf{noise} keys ($<0$: veto) & with the veto, skip $\textcolor{gray}{4},\textcolor{gray}{6}$ $\to$ label $0$ \checkmark & $\ll0$\\
+$a_2$ & layer 2: \textbf{noise} keys ($<0$: veto) & drop the noise keys 1, 4, 5, 8 from the average & $\ll0$\\
+$b_2$ & layer 2: keys whose label = \textbf{my token} (only if my token is signal) &
+query 9 (token 3): boost key 3 (label 3), which holds $0\in\succc(3)$ \checkmark & $>0$\\
+$c_2$ & layer 2: keys whose label = \textbf{my label} (works at noise queries too) &
+query 8 (token \textcolor{gray}{7}, label 2): boost key 7 (label 2), holds $2\in\succc(2)$ \checkmark & $>0$\\\bottomrule
+\end{tabular}
+\vspace{0.4em}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item At \textbf{initialization} all five are $0$: every score is $0$, every attention uniform.
+\item $b_2$ is \textbf{induction}: ``attend to whatever came after my token last time''. This deck: \textbf{does $b_2$ start growing?}
+\end{itemize}
+\end{frame}
+
+% ================================================================= SLIDE 8: THE FIRST STEP
+\begin{frame}{Basics (6): the first step of training --- only a sign}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Gradient descent}
+Each number $\theta_k$ moves \emph{against} its gradient:
+$\ \theta_k\leftarrow\theta_k-\mathrm{lr}\cdot\dfrac{\partial L}{\partial\theta_k}.$\\[0.3em]
+So $b_2$ goes \textbf{up} exactly when
+\[
+P_b\;:=\;-\frac{\partial L}{\partial b_2}\Big|_{\theta=0}\;>\;0 .
+\]
+We call $P_b$ the \textbf{pull} on $b_2$.
+\end{block}
+\begin{block}{Adam's first step: only the sign}
+At step 1 Adam moves each number by
+$\ -\mathrm{lr}\cdot\dfrac{g}{|g|+\epsilon}\approx-\mathrm{lr}\cdot\mathrm{sign}(g)$,
+\ $\mathrm{lr}=0.096$.\\[0.2em]
+The size of $g$ does not matter, only its sign.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{What happens at step 1 (measured, every $\alpha<1$)}
+\centering
+\begin{tabular}{ccccc}\toprule
+$p$ & $a_1$ & $a_2$ & $b_2$ & $c_2$\\\midrule
+$0$ & $0$ & $-0.096$ & $\mathbf{+0.096}$ & $+0.096$\\\bottomrule
+\end{tabular}
+\end{block}
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item $p,a_1$ stay at $0$: layer 1's labels enter layer 2 only through $b_2$ and $c_2$, both $0$
+$\Rightarrow$ no gradient (Part 1, Lemma 1).
+\item $b_2$ moves up by the full step, \textbf{however small} $P_b$ is ($\sim10^{-3}$).
+\item So the whole question of this deck is:
+\end{itemize}
+\begin{alertblock}{}
+\centering \textbf{Why is $P_b>0$, for every $\alpha$ and every table?}
+\end{alertblock}
+\end{column}
+\end{columns}
+\vspace{0.3em}
+\textbf{Next:} a formula for $P_b$ that we can read --- the \emph{covariance law}.
+\end{frame}
+
+% ================================================================= SLIDE 9: COVARIANCE LAW (1): INTUITION
+\begin{frame}{The covariance law (1): the idea, on three keys}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Setup}
+Keys hold $2,\ \textcolor{gray}{5},\ 3$; the right answer is $y=3$. All scores $0$, so $A=(\tfrac13,\tfrac13,\tfrac13)$ and
+$f[3]=\tfrac13$, loss $-\log\tfrac13=1.10$.\\[0.3em]
+$\kappa$ is \textbf{one number}; it adds $\kappa\,\phi_j$ to key $j$'s score. The \textbf{feature} $\phi_j\in\{0,1\}$
+is fixed by the \emph{data}, not by GD (for $b_2$: $\phi_j=1$ iff key $j$ came after my token).
+GD only chooses $\kappa$'s value.
+\end{block}
+\begin{block}{Raise $\kappa$ to $0.3$: two data situations}
+\centering\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}\toprule
+situation & weights $A$ & $f[3]$ & loss\\\midrule
+start, $\kappa=0$ & $(.33,.33,.33)$ & $0.33$ & $1.10$\\
+A: $\phi=(0,0,1)$ & $(.30,.30,.40)$ & $\mathbf{0.40}$ & $\mathbf{0.91}$\\
+B: $\phi=(1,0,0)$ & $(.40,.30,.30)$ & $0.30$ & $1.21$\\\bottomrule
+\end{tabular}
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{What we see}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item A: the $\phi=1$ key holds $3$ (right): raising $\kappa$ helps.
+\item B: the $\phi=1$ key holds $2$ (wrong): raising $\kappa$ hurts.
+\item Real data mixes A- and B-type queries: the \textbf{average} decides.
+\end{itemize}
+\end{block}
+\begin{alertblock}{The rule, in words}
+GD raises $\kappa$ $\iff$ the $\phi=1$ keys hold the right answer more often than the average key.
+\end{alertblock}
+\vspace{0.2em}
+``More often than average'' is a \textbf{covariance} $\mathbb E[\1\phi]-\mathbb E[\1]\,\mathbb E[\phi]$:\\[0.2em]
+\quad A: $\ \tfrac13-\tfrac13\cdot\tfrac13=+\tfrac29>0$ (raise $\kappa$)\\
+\quad B: $\ 0-\tfrac13\cdot\tfrac13=-\tfrac19<0$ (lower $\kappa$)
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 10: COVARIANCE LAW (2): EXACT FORMULA
+\begin{frame}{The covariance law (2): the exact formula, step by step}
+\footnotesize
+\vspace{-0.4em}
+One query, keys $j$, weights $A_j$, target $y$. A number $\kappa$ adds $\kappa\phi_j$ to each score: $\ \partial s_j/\partial\kappa=\phi_j$.
+Write $\bar\phi=\sum_jA_j\phi_j$ (average feature under the current weights).
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\begin{enumerate}\setlength{\itemsep}{5pt}
+\item \textbf{Weights.} Softmax gives $\dfrac{\partial A_k}{\partial\kappa}=A_k\big(\phi_k-\bar\phi\big)$:\\
+keys above the average feature gain weight, keys below lose it.
+\item \textbf{Prediction.} $f[y]=\sum_kA_k\,\1[x_k=y]$, so
+\[
+\frac{\partial f[y]}{\partial\kappa}=\sum_kA_k\,\1[x_k=y]\,(\phi_k-\bar\phi)
+\]
+$=\mathbb E[\1\cdot\phi]-\mathbb E[\1]\,\mathbb E[\phi]=\mathrm{Cov}_A\big(\1[x_j=y],\ \phi_j\big)$\\
+(expectations over $j$ with weights $A$; $\1=\1[x_j=y]$).
+\item \textbf{Loss.} $\ell=-\log\frac{f[y]+b[y]}{1+\1^\top b}$, denominator constant ($f$ sums to $1$):
+$\ \dfrac{\partial\ell}{\partial\kappa}=-\,w\,\dfrac{\partial f[y]}{\partial\kappa}$, $\ w=\dfrac1{f[y]+b[y]}>0$.
+\end{enumerate}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{alertblock}{The covariance law (exact, any $\theta$)}
+\vspace{-0.4em}
+\[
+-\frac{\partial\ell}{\partial\kappa}=w\cdot\mathrm{Cov}_{j\sim A}\big(\1[x_j=y],\ \phi_j\big)
+\]
+\end{alertblock}
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item $w>0$: it sets the \textbf{size}, never the \textbf{sign}.
+\item The sign = ``do the $\phi=1$ keys hold $y$ more often than average?''
+\end{itemize}
+\begin{block}{Check on slide 9 (uniform $A$)}
+A: $\ \mathrm{Cov}=+\tfrac29=0.222$. Measured slope of $f[3]$: $(0.40-0.33)/0.3=0.23$ \checkmark\\
+B: $\ \mathrm{Cov}=-\tfrac19$: $f[3]$ falls \checkmark
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 11: COVARIANCE LAW APPLIED TO b2 AT theta=0
+\begin{frame}{Applying the law to $b_2$ at $\theta=0$: one query's vote}
+\scriptsize
+\vspace{-0.6em}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{At $\theta=0$ every attention is uniform}
+Layer 1: $r_j=h_j$ := histogram of $x_0,\dots,x_{j-1}$.\\
+Layer 2: $A^{(2)}_{ij}=\tfrac1i$ for every key $j<i$.
+\end{block}
+So $b_2$'s feature is a \textbf{fraction}, not $0/1$:\ \ $\phi_{ij}=\sigma_i\,h_j[x_i]$\\
+= share of key $j$'s past that is \textbf{my token} ($0$ if my token is noise).
+\vspace{0.2em}
+\begin{alertblock}{Query $i$'s vote on $b_2$ (target $y=x_{i+1}$)}
+\vspace{-0.4em}
+\[
+-\frac{\partial\ell_i}{\partial b_2}=w_i\,\sigma_i\,\mathrm{Cov}_{j\sim\mathrm{Unif}\{0..i-1\}}\big(\1[x_j=y],\ h_j[x_i]\big)
+\]
+\vspace{-0.9em}
+
+with $w_i=1/(h_i[y]+b[y])>0$.
+\end{alertblock}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Noise query} ($\sigma_i=0$): vote $=0$ exactly.
+\item Pull $P_b$ = average vote over $i\in W$ and sequences.
+\end{itemize}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{block}{Example: query $9$ (token $3$), next $x_{10}=0\in\succc(3)$}
+\centering\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l|ccccccccc}
+key $j$ & 0&1&2&3&4&5&6&7&8\\\hline
+$x_j$ & 1&\textcolor{gray}{5}&3&0&\textcolor{gray}{6}&\textcolor{gray}{4}&2&2&\textcolor{gray}{7}\\
+$\phi_j=h_j[3]$ & 0&0&0&$\tfrac13$&$\tfrac14$&$\tfrac15$&$\tfrac16$&$\tfrac17$&$\tfrac18$\\
+$\1[x_j=0]$ & 0&0&0&\textbf{1}&0&0&0&0&0\\
+\end{tabular}
+\end{block}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item $\mathbb E[\1\phi]=\tfrac19\cdot\tfrac13=0.0370$,\ \ $\mathbb E[\1]\,\mathbb E[\phi]=\tfrac19\cdot0.135=0.0150$
+\item $\mathrm{Cov}=+0.0220$,\ \ $w=1/(\tfrac19+0.01)=8.26$
+\item vote $=8.26\times0.0220=\mathbf{+0.182}$ (finite diff.\ $0.182$ \checkmark)
+\end{itemize}
+\begin{block}{Why positive}
+Key $3$ (right after the earlier $3$) has the \textbf{most} $3$ in its past \emph{and} holds the answer $0$.
+Later keys carry $3$ diluted as $\tfrac1j$ (matters later).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 12: RECAP, EVERY SYMBOL WRITTEN OUT
+\begin{frame}{Recap: one query's vote, with every symbol written out}
+\footnotesize
+\vspace{-0.9em}
+\begin{alertblock}{The vote of query $i$ (slide 11, with the covariance written out as sums)}
+\vspace{-0.6em}
+\[
+\text{vote}_i=w_i\,\sigma_i\,X_i,\qquad
+X_i=\underbrace{\tfrac1i\textstyle\sum_{j<i}\1[x_j=y]\,h_j[v]}_{\text{average of (hit}\times h)}
+\;-\;\underbrace{f_i[y]}_{\text{average hit}}\cdot\underbrace{\tfrac1i\textstyle\sum_{j<i}h_j[v]}_{\text{average }h}
+\]
+\vspace{-0.9em}
+\end{alertblock}
+\vspace{-0.5em}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{The ingredients (all at $\theta=0$)}
+Query $i$, its token $v=x_i$, its target $y=x_{i+1}$.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item $\1[x_j=y]$ (``hit''): does key $j$ hold $y$?
+\item $h_j[v]=\frac1j\sum_{k<j}\1[x_k=v]$:\\ share of $v$ before key $j$.
+\item $f_i[y]=\frac1i\sum_{j<i}\1[x_j=y]$: share of $y$ among the keys = the model's prediction, \textbf{because} at $\theta=0$ layer 2 is uniform, $A_{ij}=\frac1i$ (slide 16).
+\item $w_i=1/(f_i[y]+b[y])$.
+\item $\sigma_i=1$ if $x_i$ is signal, else $0$.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{block}{Plug in query $9$ ($v=3$, $y=0$)}
+\centering\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|ccccccccc}
+key $j$ & 0&1&2&3&4&5&6&7&8\\\hline
+$x_j$ & 1&\textcolor{gray}{5}&3&0&\textcolor{gray}{6}&\textcolor{gray}{4}&2&2&\textcolor{gray}{7}\\
+$\1[x_j=0]$ & 0&0&0&\textbf{1}&0&0&0&0&0\\
+$h_j[3]$ & 0&0&0&$\tfrac13$&$\tfrac14$&$\tfrac15$&$\tfrac16$&$\tfrac17$&$\tfrac18$\\
+\end{tabular}\\[0.3em]
+\raggedright
+average of (hit$\times h$) $=\tfrac19\cdot\tfrac13=0.0370$\\
+average hit $=f_9[0]=\tfrac19=0.111$\\
+average $h$ $=\tfrac19\big(\tfrac13+\dots+\tfrac18\big)=0.1353$\\
+$X_9=0.0370-0.111\times0.1353=+0.0220$\\
+$w_9=1/(0.111+0.01)=8.26$,\ \ $\sigma_9=1$\\
+$\text{vote}_9=8.26\times0.0220=\mathbf{+0.182}$
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 13: P_b IN FULL
+\begin{frame}{The pull $P_b$, written out in full}
+\footnotesize
+\vspace{-0.9em}
+\begin{block}{From the loss to the pull}
+Loss (slide 4): $\ L=\mathbb E_{\text{seq}}\Big[\frac1{50}\sum_{i=50}^{99}\ell_i\Big]$.
+\ The derivative of an average is the average of the derivatives, so\\[0.2em]
+\centerline{$P_b=-\dfrac{\partial L}{\partial b_2}\Big|_{\theta=0}=\mathbb E_{\text{seq}}\Big[\dfrac1{50}\displaystyle\sum_{i=50}^{99}\text{vote}_i\Big].$}
+\end{block}
+\vspace{-0.5em}
+\begin{alertblock}{$P_b$ with nothing hidden (put slide 12's vote inside)}
+\vspace{-0.6em}
+\[
+P_b=\mathbb E_{\text{seq}}\Bigg[\frac1{50}\sum_{i=50}^{99}\ \frac{\sigma_i}{f_i[x_{i+1}]+b[x_{i+1}]}
+\Big(\frac1i\sum_{j<i}\1[x_j=x_{i+1}]\,h_j[x_i]\;-\;f_i[x_{i+1}]\cdot\frac1i\sum_{j<i}h_j[x_i]\Big)\Bigg]
+\]
+\vspace{-0.7em}
+
+Only tokens appear: no parameters, no softmax.
+\end{alertblock}
+\vspace{-0.5em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Three averages, from inside out}
+\scriptsize
+1.\ over the \textbf{keys} $j<i$ (inside the bracket);\\
+2.\ over the \textbf{50 queries} $i=50,\dots,99$;\\
+3.\ over \textbf{sequences}: draw a table (one of 1296), then 100 tokens.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{What each query contributes}
+\scriptsize
+Noise query ($\sigma_i=0$): exactly $0$.\\
+Signal query: a number like query 9's $+0.182$ ($+$ or $-$).\\
+$P_b$ = their average: measured $0.18$--$10.28\times10^{-3}$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 14: WHY WE MUST REWRITE
+\begin{frame}{Why we must rewrite $P_b$ before we can say it is $>0$}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{What we can do now: simulate}
+Draw a million sequences, compute the formula of the last slide, average.
+That gives the measured numbers ($10^{-3}$), but \textbf{no reason} why they are positive for every table and every $\alpha$.
+\end{block}
+\begin{alertblock}{What blocks a direct calculation}
+Inside the bracket the tokens are \textbf{multiplied}: $\1[x_j=y]$ times $h_j[v]$, and $f_i[y]$ times $h_j[v]$.
+These are dependent: e.g.\ a $0$ is \textbf{more likely right after a $3$}. So
+\[
+\mathbb E\big[\1[x_j=y]\,h_j[v]\big]\neq\mathbb E\big[\1[x_j=y]\big]\cdot\mathbb E\big[h_j[v]\big].
+\]
+\vspace{-1.0em}
+
+And that gap is \textbf{exactly} the effect we want to measure.
+\end{alertblock}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{The strategy}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Fix \textbf{one} query $i$ and \textbf{one} pair (token $v$, target $y$).
+\item Compute the average of its bracket, $\mathbb E X_i$, using only the table (how the chain moves).
+\item At the end, add back all queries and all pairs, each with its probability.
+\end{enumerate}
+\end{block}
+\begin{block}{The goal for $\mathbb E X_i$: three small rewrites}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Write the bracket as \textbf{one} sum over keys.
+\item Replace the random $f_i[y]$ by its \textbf{long-run value}.
+\item Split $h_j[v]$ into single \textbf{earlier positions}.
+\end{enumerate}
+Then everything is built from one simple question:\\
+\textbf{``is there a $v$ at one place and a $y$ exactly $\ell$ steps later?''}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 15a: COVARIANCE AS A SUM, LINE BY LINE
+\begin{frame}{From keys to lags (1a): the covariance as one sum, line by line}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Where the covariance came from (slide 10)}
+Layer 2 gives key $j$ the weight $A_{ij}$. ``Average over keys'' means: weight key $j$ by $A_{ij}$.
+For two lists $a_j,b_j$ over the keys:
+\[
+\mathrm{Cov}_j(a,b)=\underbrace{\textstyle\sum_jA_{ij}\,a_jb_j}_{\text{avg of }a\times b}
+-\underbrace{\Big(\textstyle\sum_jA_{ij}\,a_j\Big)}_{\text{avg of }a}\underbrace{\Big(\textstyle\sum_jA_{ij}\,b_j\Big)}_{\text{avg of }b}
+\]
+\end{block}
+\begin{block}{At $\theta=0$ the weights are uniform: why}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item At $\theta=0$ all five numbers are $0$, so every layer-2 score is $s_{ij}=0$.
+\item Softmax of equal scores = equal weights (slide 5).
+\item Query $i$ sees the keys $j=0,\dots,i-1$: that is $i$ keys. So $A_{ij}=\tfrac1i$.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Now the algebra, one line at a time ($A_{ij}=\tfrac1i$)}
+Write $\bar a=\tfrac1i\sum_ja_j$ and $\bar b=\tfrac1i\sum_jb_j$.\\[0.4em]
+\textbf{Line 1} (put $A_{ij}=\tfrac1i$ in):
+\[
+\mathrm{Cov}_j(a,b)=\tfrac1i\textstyle\sum_ja_jb_j\;-\;\bar a\,\bar b
+\]
+\textbf{Line 2} (write out $\bar b$):
+\[
+\bar a\,\bar b=\bar a\cdot\tfrac1i\textstyle\sum_jb_j=\tfrac1i\textstyle\sum_j\bar a\,b_j
+\]
+($\bar a$ is one number, so it can go inside the sum.)\\[0.4em]
+\textbf{Line 3} (subtract the two sums key by key):
+\vspace{-0.5em}
+\begin{align*}
+\mathrm{Cov}_j(a,b)&=\tfrac1i\textstyle\sum_ja_jb_j-\tfrac1i\textstyle\sum_j\bar a\,b_j\\
+&=\tfrac1i\textstyle\sum_j\big(a_j-\bar a\big)\,b_j
+\end{align*}
+\vspace{-1.2em}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 15b: WHY a-bar = f_i[y]
+\begin{frame}{From keys to lags (1b): why the average hit equals the prediction $f_i[y]$}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Our two lists: $a_j=\1[x_j=y]$ (hit), $b_j=h_j[v]$}
+So $\bar a=\tfrac1i\sum_j\1[x_j=y]$ = fraction of the $i$ keys that hold $y$.
+\end{block}
+\begin{block}{What layer 2 outputs (slide 6)}
+$f_i=\sum_jA_{ij}\,e_{x_j}$\quad ($e_{x_j}$ = one-hot of token $x_j$).\\[0.2em]
+Read off coordinate $y$: $\ e_{x_j}[y]=\1[x_j=y]$, so\\[0.2em]
+\centerline{$f_i[y]=\sum_jA_{ij}\,\1[x_j=y]$.}
+\end{block}
+\begin{alertblock}{Put in the uniform weights $A_{ij}=\tfrac1i$ ($\theta=0$)}
+\vspace{-0.4em}
+\[
+f_i[y]=\tfrac1i\textstyle\sum_j\1[x_j=y]=\bar a
+\]
+\vspace{-1.1em}
+\end{alertblock}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Example: query $9$, keys $0,\dots,8$}
+\centering\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|ccccccccc}
+key $j$ & 0&1&2&3&4&5&6&7&8\\\hline
+$x_j$ & 1&\textcolor{gray}{5}&3&0&\textcolor{gray}{6}&\textcolor{gray}{4}&2&2&\textcolor{gray}{7}\\
+$A_{9j}$ & $\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$\\
+\end{tabular}\\[0.4em]
+\raggedright
+$f_9=\tfrac19\big(e_1+e_5+e_3+e_0+e_6+e_4+e_2+e_2+e_7\big)$, i.e.
+\begin{center}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|cccccccc}
+token & 0&1&2&3&4&5&6&7\\\hline
+$f_9[\cdot]$ & $\tfrac19$&$\tfrac19$&$\tfrac29$&$\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$&$\tfrac19$\\
+\end{tabular}
+\end{center}
+Target $y=0$: $\ f_9[0]=\tfrac19$ = one key ($j=3$) out of $9$ holds a $0$ $=\bar a$ \checkmark
+\end{block}
+\begin{block}{Put $a_j,b_j,\bar a$ into line 3:}
+\vspace{-0.5em}
+\[
+X_i=\tfrac1i\textstyle\sum_{j<i}\big(\1[x_j=y]-f_i[y]\big)\,h_j[v]
+\]
+\vspace{-1.1em}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 15c: STEP 1 ON THE EXAMPLE
+\begin{frame}{From keys to lags (1c): step 1 on the example}
+\footnotesize
+\vspace{-0.8em}
+\begin{alertblock}{Step 1 (from the last two slides)}
+\vspace{-0.4em}
+\[
+X_i=\frac1i\sum_{j<i}\big(\1[x_j=y]-f_i[y]\big)\,h_j[v]
+\]
+\vspace{-0.9em}
+\end{alertblock}
+\vspace{-0.4em}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{block}{Query $9$: $v=3$, $y=0$, $f_9[0]=\tfrac19$}
+\centering\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{l|ccccccccc}
+key $j$ & 0&1&2&3&4&5&6&7&8\\\hline
+$\1[x_j=0]$ & 0&0&0&1&0&0&0&0&0\\
+$\1[x_j=0]-\tfrac19$ & $-\tfrac19$&$-\tfrac19$&$-\tfrac19$&$\mathbf{+\tfrac89}$&$-\tfrac19$&$-\tfrac19$&$-\tfrac19$&$-\tfrac19$&$-\tfrac19$\\[2pt]
+$h_j[3]$ & 0&0&0&$\tfrac13$&$\tfrac14$&$\tfrac15$&$\tfrac16$&$\tfrac17$&$\tfrac18$\\
+\end{tabular}\\[0.5em]
+\raggedright
+Multiply row 2 by row 3, key by key, then add:\\[0.2em]
+\quad key 3: $\ \tfrac89\cdot\tfrac13=0.2963$\\
+\quad keys 4--8: $\ -\tfrac19\big(\tfrac14+\tfrac15+\tfrac16+\tfrac17+\tfrac18\big)=-\tfrac19\cdot0.8845=-0.0983$\\
+\quad keys 0--2: $\ h_j[3]=0$, nothing.\\[0.2em]
+$X_9=\tfrac19\big(0.2963-0.0983\big)=\tfrac19\cdot0.1980=+0.0220$\\[0.2em]
+Same as slide 12 ($0.0370-0.0150$) \checkmark
+\end{block}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{How to read step 1}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item A key holding $y$ gets $1-f_i[y]>0$: it pushes \textbf{up}, by its $h_j[v]$.
+\item Every other key gets $-f_i[y]<0$: it pushes \textbf{down} a little, by $f_i[y]\,h_j[v]$.
+\item $X_i>0$ when the keys holding $y$ have \textbf{more} $v$ behind them than the others.
+\end{itemize}
+\end{block}
+\begin{block}{Why we did this}
+Now $X_i$ is \textbf{one} sum over keys. Next slide: average it over sequences.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 14: KEYS TO LAGS (2): THE WOBBLE
+\begin{frame}{From keys to lags (2): average over sequences --- the ``wobble''}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Two different averages}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Over keys} (inside one sequence): what $\mathrm{Cov}_j$ did so far.
+\item \textbf{Over sequences} ($\mathbb E$): what $P_b$ needs. From now on, $\mathbb E$ and $\mathrm{Cov}$ mean this.
+\end{itemize}
+\end{block}
+\begin{block}{The one awkward piece: $f_i[y]$}
+It is random: it depends on this sequence. Split it:
+\[
+f_i[y]=\underbrace{\mu_y}_{\text{long-run frequency of }y}+\underbrace{\delta_i}_{\text{this sequence's wobble}}
+\]
+\vspace{-1.0em}
+
+Example: $f_9[0]=0.111$, but in the long run token $0$ has frequency $\mu_0=\alpha\pi_0=0.7\cdot\tfrac14=0.175$.
+So here $\delta_9=-0.064$.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Plug in and average: two pieces per key}
+\vspace{-0.4em}
+\[
+\underbrace{\mathbb E\big[(\1[x_j=y]-\mu_y)\,h_j[v]\big]}_{=\ \mathrm{Cov}(\1[x_j=y],\,h_j[v])}
+\;-\;\underbrace{\mathbb E\big[\delta_i\,h_j[v]\big]}_{\text{wobble term}}
+\]
+\vspace{-0.8em}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{First}: subtract the mean, multiply, average $=$ the definition of a covariance.
+\item \textbf{Second}: $\delta_i$ is an average over $i$ tokens, so it is small, and only weakly tied to $h_j$: size $\sim1/i$.
+\end{itemize}
+\end{block}
+\begin{alertblock}{Step 2 (leading order)}
+\vspace{-0.4em}
+\[
+\mathbb E X_i\approx\frac1i\sum_{j<i}\mathrm{Cov}\big(\1[x_j=y],\,h_j[v]\big)
+\]
+\vspace{-1.0em}
+
+Main term $\sim\frac{\log i}i$, dropped term $\sim\frac1i$: smaller by a factor $\log i$ ($\approx4$ at $T=100$).
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 15: KEYS TO LAGS (3): OPEN THE LABEL
+\begin{frame}{From keys to lags (3): open the label into single positions}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{The label is a count}
+$h_j[v]$ = share of $v$ among $x_0,\dots,x_{j-1}$:
+\[
+h_j[v]=\frac1j\sum_{k<j}\1[x_k=v]
+\]
+\vspace{-0.9em}
+
+Example: $h_5[3]=\tfrac15(\,\underbrace{0}_{x_0=1}+\underbrace{0}_{x_1=5}+\underbrace{1}_{x_2=3}+\underbrace{0}_{x_3=0}+\underbrace{0}_{x_4=6}\,)=\tfrac15$.
+\end{block}
+\begin{block}{Covariance splits over a sum}
+$\mathrm{Cov}(a,\ \tfrac1j\sum_kb_k)=\tfrac1j\sum_k\mathrm{Cov}(a,b_k)$. So
+\vspace{-0.6em}
+\begin{align*}
+&\mathrm{Cov}\big(\1[x_j=y],\,h_j[v]\big)\\[-0.2em]
+&\quad=\frac1j\sum_{k<j}\mathrm{Cov}\big(\1[x_j=y],\,\1[x_k=v]\big)
+\end{align*}
+\vspace{-0.5em}
+
+\vspace{-0.9em}
+
+Each term: \textbf{two single positions}, $v$ at $k$ and $y$ at $j$.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Only the distance matters}
+The chain has run long: statistics are the same everywhere, so the term depends only on the gap $\ell=j-k$:
+\[
+c_\ell:=\mathrm{Cov}\big(\1[x_t=y],\ \1[x_{t-\ell}=v]\big)
+\]
+\vspace{-0.9em}
+\begin{center}
+\vspace{-0.3em}
+\begin{tikzpicture}[x=0.5cm,y=0.45cm]
+\foreach \t in {0,...,6} \draw (\t,0) rectangle (\t+0.9,0.9);
+\node at (0.45,0.45) {$v$}; \node at (6.45,0.45) {$y$};
+\node[below] at (0.45,0) {\tiny $k$}; \node[below] at (6.45,0) {\tiny $j$};
+\draw[<->] (0.45,1.2) -- node[above] {\tiny gap $\ell=j-k$} (6.45,1.2);
+\end{tikzpicture}
+\end{center}
+\end{block}
+\vspace{-0.4em}
+\begin{alertblock}{Step 3 (re-index $k=j-\ell$, $\ \ell=1,\dots,j$)}
+\vspace{-0.5em}
+\[
+\mathrm{Cov}\big(\1[x_j=y],h_j[v]\big)=\frac1j\sum_{\ell=1}^{j}c_\ell
+\]
+\vspace{-1.1em}
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 16: KEYS TO LAGS (4): PUT TOGETHER
+\begin{frame}{From keys to lags (4): the vote, in lags}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{alertblock}{Steps 1 + 2 + 3 together}
+\vspace{-0.4em}
+\[
+\mathbb E X_i\approx\frac1i\sum_{j<i}\ \frac1j\sum_{\ell=1}^{j}c_\ell(v,y)
+\]
+\vspace{-0.8em}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $\tfrac1i$: layer 2 averages over the $i$ keys.
+\item $\tfrac1j$: key $j$'s label averages over its $j$ past tokens.
+\item $c_\ell$: does a $y$ follow a $v$ at gap $\ell$?
+\end{itemize}
+\end{alertblock}
+\begin{block}{What $c_\ell$ asks}
+``Is there a $y$ $\ell$ steps after a $v$ \textbf{more often than chance}?''\\[0.2em]
+$c_1(3,0)$ in our table ($\alpha=0.7$):
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $\Pr(x_{t-1}=3)=\alpha\pi_3=0.175$.
+\item Then $x_t=0$ w.p.\ $\alpha\cdot\tfrac12=0.35$ ($0\in\succc(3)$).
+\item $c_1=0.175\cdot0.35-0.175\cdot0.175=\mathbf{0.031}$.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{$c_\ell(3,0)$ dies out fast (simulated, $\alpha=0.7$)}
+\centering
+\begin{tabular}{l|ccccc}
+$\ell$ & 1 & 2 & 3 & 5 & 10\\\hline
+$c_\ell$ & .031 & .009 & .003 & .0003 & $\approx0$\\
+\end{tabular}\\[0.3em]
+\raggedright
+Far back, the chain has forgotten the $v$.
+\end{block}
+\begin{block}{Back to query 9}
+The only ($3$ then $0$) pair before it: $x_2=3$, $x_3=0$, gap $\ell=1$, at key $j=3$.
+It is exactly the $\tfrac1i\cdot\tfrac1j=\tfrac19\cdot\tfrac13$ term of slide 13.
+\end{block}
+\begin{exampleblock}{What comes next}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Noise targets $y$: every $c_\ell=0$.
+\item Lag lemma: $\sum_\ell c_\ell$ is a constant.
+\item Then each key gives $\tfrac{\text{const}}j$, and the $\tfrac1j$'s add up to a $\log$.
+\end{enumerate}
+\end{exampleblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- content to be added
+
+\end{document}
