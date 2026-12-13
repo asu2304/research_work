@@ -743,51 +743,305 @@ Now $X_i$ is \textbf{one} sum over keys. Next slide: average it over sequences.
 \end{columns}
 \end{frame}
 
-% ================================================================= SLIDE 14: KEYS TO LAGS (2): THE WOBBLE
-\begin{frame}{From keys to lags (2): average over sequences --- the ``wobble''}
+% ================================================================= SLIDE 16a: TWO KINDS OF AVERAGE
+\begin{frame}{From keys to lags (2a): a second kind of average --- over sequences}
 \footnotesize
 \vspace{-0.8em}
 \begin{columns}[T]
-\begin{column}{0.49\textwidth}
-\begin{block}{Two different averages}
-\begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Over keys} (inside one sequence): what $\mathrm{Cov}_j$ did so far.
-\item \textbf{Over sequences} ($\mathbb E$): what $P_b$ needs. From now on, $\mathbb E$ and $\mathrm{Cov}$ mean this.
-\end{itemize}
+\begin{column}{0.50\textwidth}
+\begin{block}{So far: average over the keys of ONE sequence}
+$X_i=\tfrac1i\sum_{j<i}(\dots)$ adds up the keys of the sequence in front of us.
+For our toy sequence, query 9 gave $X_9=+0.0220$.
 \end{block}
-\begin{block}{The one awkward piece: $f_i[y]$}
-It is random: it depends on this sequence. Split it:
+\begin{block}{Now: average over MANY sequences}
+$P_b$ needs the average of $X_i$ over \textbf{all} sequences the data can produce.
+Concretely:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item generate a sequence of 100 tokens (same table);
+\item compute $X_i$ for it;
+\item repeat many times, and average the results.
+\end{enumerate}
+We write this average as $\mathbb E[X_i]$.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Example: our table, $\alpha=0.7$, query $i=75$, $v=3$, $y=0$}
+$X_{75}$ in five generated sequences:
+\begin{center}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|ccccc}
+sequence & 1&2&3&4&5\\\hline
+$X_{75}$ & .0017&.0021&$-$.0009&.0026&.0060\\
+\end{tabular}
+\end{center}
+Different every time, sometimes negative.\\
+Average over $200{,}000$ sequences: $\ \mathbb E[X_{75}]=+0.00267$.
+\end{block}
+\begin{alertblock}{Notation from here on}
+$\mathbb E[\cdot]$ and $\mathrm{Cov}(\cdot,\cdot)$ without a subscript = average / covariance \textbf{over sequences}.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 16a2: COVARIANCE OVER SEQUENCES
+\begin{frame}{From keys to lags (2a'): covariance over sequences, line by line}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Definition (same as slide 15a, with $\mathbb E$ in place of $\tfrac1i\sum_j$)}
+For two random numbers $a,b$ (each one changes from sequence to sequence):
 \[
-f_i[y]=\underbrace{\mu_y}_{\text{long-run frequency of }y}+\underbrace{\delta_i}_{\text{this sequence's wobble}}
+\mathrm{Cov}(a,b)=\mathbb E[a\,b]-\mathbb E[a]\,\mathbb E[b]
+\]
+\vspace{-1.1em}
+\end{block}
+\begin{block}{The same three lines as slide 15a}
+\textbf{Line 1:} $\ \mathrm{Cov}(a,b)=\mathbb E[a\,b]-\mathbb E[a]\,\mathbb E[b]$.\\[0.3em]
+\textbf{Line 2:} $\mathbb E[a]$ is \textbf{one number} (not random), so it can go inside the average:
+$\ \mathbb E[a]\,\mathbb E[b]=\mathbb E\big[\,\mathbb E[a]\cdot b\,\big]$.\\[0.3em]
+\textbf{Line 3:} subtract inside one average:
+\[
+\mathrm{Cov}(a,b)=\mathbb E\big[(a-\mathbb E[a])\cdot b\big]
+\]
+\vspace{-1.1em}
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{alertblock}{Remember this form}
+\vspace{-0.4em}
+\[
+\mathbb E\big[(a-\textbf{its own average})\cdot b\big]=\mathrm{Cov}(a,b)
+\]
+\vspace{-1.1em}
+
+It is used on the next three slides.
+\end{alertblock}
+\begin{block}{Tiny example}
+A fair coin: $a=1$ (heads) or $0$; let $b=a$.\\
+$\mathbb E[a]=\tfrac12$.\\
+$\mathbb E[(a-\tfrac12)\,a]=\tfrac12\cdot(1-\tfrac12)\cdot1+\tfrac12\cdot(0-\tfrac12)\cdot0=\tfrac14$.\\
+Check: $\mathbb E[a^2]-\mathbb E[a]^2=\tfrac12-\tfrac14=\tfrac14$ \checkmark
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 16b: WHY f_i[y] IS THE AWKWARD PIECE
+\begin{frame}{From keys to lags (2b): why $f_i[y]$ is in the way}
+\footnotesize
+\vspace{-0.8em}
+\begin{block}{Average step 1 over sequences}
+\vspace{-0.4em}
+\[
+\mathbb E[X_i]=\frac1i\sum_{j<i}\mathbb E\Big[\big(\1[x_j=y]-f_i[y]\big)\,h_j[v]\Big]
 \]
 \vspace{-1.0em}
 
-Example: $f_9[0]=0.111$, but in the long run token $0$ has frequency $\mu_0=\alpha\pi_0=0.7\cdot\tfrac14=0.175$.
-So here $\delta_9=-0.064$.
+(average of a sum = sum of the averages, so $\mathbb E$ goes inside, key by key)
+\end{block}
+\vspace{-0.4em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Wish: if $f_i[y]$ were a fixed number $c$}
+Then each term would be $\ \mathbb E\big[(\1[x_j=y]-c)\,h_j[v]\big]$.\\[0.2em]
+And if $c=\mathbb E\big[\1[x_j=y]\big]$ (its own average), slide 2a' says it is exactly
+\[
+\mathrm{Cov}\big(\1[x_j=y],\ h_j[v]\big),
+\]
+\vspace{-1.1em}
+
+a quantity about \textbf{two} things only: the token at $j$, and the tokens before $j$. That we can compute from the table.
 \end{block}
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{block}{Plug in and average: two pieces per key}
-\vspace{-0.4em}
+\begin{alertblock}{Reality: $f_i[y]$ is NOT fixed}
+$f_i[y]$ = fraction of the $i$ keys holding $y$: it changes from sequence to sequence.\\[0.3em]
+$f_{75}[0]$ in the same five sequences:
+\begin{center}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|ccccc}
+sequence & 1&2&3&4&5\\\hline
+$f_{75}[0]$ & .133&.160&.173&.187&.160\\
+\end{tabular}
+\end{center}
+\vspace{-0.3em}
+But they all stay \textbf{close to one number}, $\approx0.175$.\\[0.3em]
+\textbf{Idea:} $f_i[y]$ = (that fixed number) + (a leftover).
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 16c: THE SPLIT
+\begin{frame}{From keys to lags (2c): splitting $f_i[y]$ into a fixed part and a leftover}
+\footnotesize
+\vspace{-0.8em}
+\begin{alertblock}{The split (a definition, nothing is approximated)}
+\vspace{-0.5em}
 \[
-\underbrace{\mathbb E\big[(\1[x_j=y]-\mu_y)\,h_j[v]\big]}_{=\ \mathrm{Cov}(\1[x_j=y],\,h_j[v])}
-\;-\;\underbrace{\mathbb E\big[\delta_i\,h_j[v]\big]}_{\text{wobble term}}
+f_i[y]=\mu_y+\delta_i,\qquad\text{i.e.}\qquad \delta_i:=f_i[y]-\mu_y
+\]
+\vspace{-1.1em}
+\end{alertblock}
+\vspace{-0.4em}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{$\mu_y$: the fixed part}
+$\mu_y$ = how often token $y$ appears in a very long sequence.
+For $y=0$ in our table:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item a token is signal with probability $\alpha=0.7$;
+\item a signal token = the new state; this chain spends $\tfrac14$ of its time in each state ($\pi_0=\tfrac14$);
+\item so $\mu_0=\alpha\,\pi_0=0.7\times\tfrac14=0.175$. (Simulated: $0.1749$ \checkmark)
+\end{itemize}
+So $\mu_y=\mathbb E\big[\1[x_j=y]\big]$, at \textbf{every} position $j$.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{$\delta_i$: the leftover}
+How far \textbf{this} sequence is from typical.
+\begin{center}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|ccccc}
+sequence & 1&2&3&4&5\\\hline
+$f_{75}[0]$ & .133&.160&.173&.187&.160\\
+$\delta_{75}$ & $-$.042&$-$.015&$-$.002&$+$.012&$-$.015\\
+\end{tabular}
+\end{center}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $+$ in some sequences, $-$ in others: $\mathbb E[\delta_i]=0$.
+\item Shrinks as $i$ grows (more keys, less luck):
+\end{itemize}
+\begin{center}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|ccccc}
+$i$ & 10&25&50&75&99\\\hline
+typical size of $\delta_i$ & .083&.050&.035&.028&.024\\
+\end{tabular}
+\end{center}
+(like an average of $i$ coin flips: $\approx0.26/\sqrt i$)
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 16d: PLUG IN, LINE BY LINE
+\begin{frame}{From keys to lags (2d): put the split into step 1, line by line}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{block}{The algebra (still exact)}
+\textbf{Line 1} (replace $f_i[y]$ by $\mu_y+\delta_i$):\\[0.2em]
+\centerline{$\1[x_j=y]-f_i[y]=\big(\1[x_j=y]-\mu_y\big)-\delta_i$}\par\vspace{0.2em}
+
+\textbf{Line 2} (put it into step 1, two sums):
+\[
+X_i=\tfrac1i\textstyle\sum_j\big(\1[x_j=y]-\mu_y\big)h_j[v]\;-\;\delta_i\cdot\underbrace{\tfrac1i\textstyle\sum_jh_j[v]}_{=:\ \bar h_i}
 \]
 \vspace{-0.8em}
-\begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{First}: subtract the mean, multiply, average $=$ the definition of a covariance.
-\item \textbf{Second}: $\delta_i$ is an average over $i$ tokens, so it is small, and only weakly tied to $h_j$: size $\sim1/i$.
-\end{itemize}
-\end{block}
-\begin{alertblock}{Step 2 (leading order)}
-\vspace{-0.4em}
+
+($\delta_i$ is the same for every key, so it comes out of the sum.)\\[0.3em]
+\textbf{Line 3} (average over sequences):
 \[
-\mathbb E X_i\approx\frac1i\sum_{j<i}\mathrm{Cov}\big(\1[x_j=y],\,h_j[v]\big)
+\mathbb E[X_i]=\tfrac1i\textstyle\sum_j\mathbb E\big[(\1[x_j=y]-\mu_y)\,h_j[v]\big]\;-\;\mathbb E\big[\delta_i\,\bar h_i\big]
 \]
 \vspace{-1.0em}
 
-Main term $\sim\frac{\log i}i$, dropped term $\sim\frac1i$: smaller by a factor $\log i$ ($\approx4$ at $T=100$).
+\textbf{Line 4} ($\mu_y$ is the own average of $\1[x_j=y]$; slide 2a'):\\[0.2em]
+\centerline{$\mathbb E\big[(\1[x_j=y]-\mu_y)\,h_j[v]\big]=\mathrm{Cov}\big(\1[x_j=y],\,h_j[v]\big)$}
+\end{block}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{alertblock}{Result: two pieces}
+\vspace{-0.5em}
+\[
+\mathbb E[X_i]=\text{Piece A}-\text{Piece B}
+\]
+\vspace{-1.2em}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Piece A} $=\tfrac1i\sum_{j<i}\mathrm{Cov}\big(\1[x_j=y],h_j[v]\big)$\\
+the part we can compute from the table.
+\item \textbf{Piece B} $=\mathbb E\big[\delta_i\,\bar h_i\big]$\\
+the leftover of $f_i[y]$, times the average share of $v$.
+\end{itemize}
 \end{alertblock}
+\begin{block}{Nothing dropped yet}
+Lines 1--4 are exact. The next slide asks: \textbf{how big is Piece B?}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 16e: HOW BIG IS PIECE B
+\begin{frame}{From keys to lags (2e): Piece B is tiny, so we drop it}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Measured (our table, $\alpha=0.7$, $v=3$, $y=0$, 200k sequences)}
+\centering\setlength{\tabcolsep}{5pt}
+\begin{tabular}{c|ccc}
+$i$ & Piece A & Piece B & $\mathbb E[X_i]=$A$-$B\\\hline
+10 & .01095 & $-$.00006 & .01101\\
+25 & .00603 & $-$.00005 & .00608\\
+50 & .00361 & $-$.00004 & .00366\\
+75 & .00264 & $-$.00004 & .00267\\
+99 & .00212 & $-$.00002 & .00215\\
+\end{tabular}\\[0.3em]
+\raggedright
+Piece B is about \textbf{1\%} of Piece A.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Why Piece B is so small, in words}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $\delta_i$ is $+$ in some sequences and $-$ in others, averaging to $0$.
+\item $\mathbb E[\delta_i\bar h_i]$ can only be big if \textbf{$\bar h_i$ is large exactly when $\delta_i$ is positive}.
+\item It is not: ``a few more $0$s by luck'' says almost nothing about ``how many $3$s''. Measured correlation: $-0.02$.
+\item So the $+$ and $-$ cases cancel.
+\end{itemize}
+\end{block}
+\begin{block}{What we do with it}
+Piece B is about $1\%$ of Piece A at every $i$, and it shrinks faster (next slide).
+So we \textbf{drop it}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SLIDE 16f: STEP 2 RESULT + "LEADING ORDER"
+\begin{frame}{From keys to lags (2f): step 2, and what ``leading order'' means}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{alertblock}{Step 2: keep Piece A, drop Piece B}
+\vspace{-0.4em}
+\[
+\mathbb E[X_i]\approx\frac1i\sum_{j<i}\mathrm{Cov}\big(\1[x_j=y],\,h_j[v]\big)
+\]
+\vspace{-1.0em}
+
+The ``$\approx$'' means exactly this: Piece B was dropped.
+\end{alertblock}
+\begin{block}{The word ``leading order''}
+Our formula on slide 2 is called ``leading order''. It just means:
+\textbf{keep the biggest piece, drop the much smaller ones}.\\[0.2em]
+The proof shows Piece B shrinks like $\tfrac1i$ while Piece A shrinks more slowly, like $\tfrac{\log i}i$.
+So the longer the sequence, the less Piece B matters.
+\end{block}
+\begin{block}{Small print}
+Here $v=3,y=0$ are fixed for every sequence; that query $i$ itself holds $3$ then $0$ is put back later.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Step 1 vs Step 2, side by side}
+\textbf{Step 1} (exact, one sequence):\\
+\centerline{$X_i=\tfrac1i\sum_j\big(\1[x_j=y]-f_i[y]\big)\,h_j[v]$}\par\vspace{0.3em}
+\textbf{Step 2} (averaged over sequences):\\
+\centerline{$\mathbb E[X_i]\approx\tfrac1i\sum_j\mathrm{Cov}\big(\1[x_j=y],h_j[v]\big)$}\par\vspace{0.3em}
+What changed: the random $f_i[y]$ became its fixed average $\mu_y$, and that turned each key's term into a covariance.
+\end{block}
 \end{column}
 \end{columns}
 \end{frame}
