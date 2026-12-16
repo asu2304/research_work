@@ -1,0 +1,13 @@
+  return U.to_sparse_csr()
+alpha 0.6 p 0.0 table 0: mass 1.000000000000  max|dG| 6.94e-18 (|G| 4.94e-02)  max|dH| 1.39e-17 (|H| 4.95e-02)  |dL| 4.4e-16
+alpha 0.6 p 0.0 table 17: mass 1.000000000000  max|dG| 2.08e-17 (|G| 5.15e-02)  max|dH| 6.94e-18 (|H| 4.88e-02)  |dL| 0.0e+00
+alpha 0.6 p 0.0 table 40: mass 1.000000000000  max|dG| 4.23e-18 (|G| 6.36e-02)  max|dH| 6.94e-18 (|H| 5.41e-02)  |dL| 0.0e+00
+alpha 0.6 p 0.4 table 0: mass 1.000000000000  max|dG| 6.94e-18 (|G| 4.94e-02)  max|dH| 1.93e-17 (|H| 4.95e-02)  |dL| 4.4e-16
+alpha 0.6 p 0.4 table 17: mass 1.000000000000  max|dG| 2.08e-17 (|G| 5.15e-02)  max|dH| 6.94e-18 (|H| 4.88e-02)  |dL| 0.0e+00
+alpha 0.6 p 0.4 table 40: mass 1.000000000000  max|dG| 3.20e-18 (|G| 6.36e-02)  max|dH| 6.94e-18 (|H| 5.41e-02)  |dL| 0.0e+00
+alpha 0.85 p 0.0 table 0: mass 1.000000000000  max|dG| 1.39e-17 (|G| 5.16e-02)  max|dH| 2.08e-17 (|H| 3.92e-02)  |dL| 8.9e-16
+alpha 0.85 p 0.0 table 17: mass 1.000000000000  max|dG| 2.08e-17 (|G| 5.25e-02)  max|dH| 1.39e-17 (|H| 3.86e-02)  |dL| 8.9e-16
+alpha 0.85 p 0.0 table 40: mass 1.000000000000  max|dG| 2.08e-17 (|G| 5.93e-02)  max|dH| 2.04e-17 (|H| 4.19e-02)  |dL| 4.4e-16
+alpha 0.85 p 0.4 table 0: mass 1.000000000000  max|dG| 1.39e-17 (|G| 5.16e-02)  max|dH| 2.08e-17 (|H| 3.92e-02)  |dL| 8.9e-16
+alpha 0.85 p 0.4 table 17: mass 1.000000000000  max|dG| 2.08e-17 (|G| 5.25e-02)  max|dH| 1.39e-17 (|H| 3.86e-02)  |dL| 8.9e-16
+alpha 0.85 p 0.4 table 40: mass 1.000000000000  max|dG| 2.08e-17 (|G| 5.93e-02)  max|dH| 1.21e-17 (|H| 4.19e-02)  |dL| 4.4e-16

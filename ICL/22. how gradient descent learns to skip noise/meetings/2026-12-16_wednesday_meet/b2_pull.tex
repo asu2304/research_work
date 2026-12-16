@@ -255,18 +255,27 @@ Seeing a predecessor of $y$ never makes $y$ less likely. $S>0$ exactly for the 1
 ($=0$ only when every state has the same successors).
 \end{tcolorbox}
 
-\newpage
+\newgeometry{top=1.2cm,bottom=1.2cm,left=1.8cm,right=1.8cm}
+
 %================================================================ PAGE 3
 {\Large\bfseries CHECK: FORMULA VS.\ SIMULATED GRADIENT}
 \vspace{4pt}
 
-{\small For each $\alpha$ and $T$: $10^4$ random sequences, exact gradient of each (matches PyTorch autograd: $4.396958\times10^{-3}$ vs.\ $4.396958\times10^{-3}$).
-\emph{Simple} = boxed formula; \emph{sharp} = same before $\sum_i H_{i-1}/i\approx$ integral.
-Truth $-$ formula $=O(1/T)$, so $T\times$(sim$-$sharp) must stay bounded.}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHAT IS COMPARED}]
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{$\displaystyle}l<{$}@{\hspace{12pt}}>{\small\itshape}l@{}}
+simulated & P_b^{\rm sim}=\underset{10^4\text{ sequences}}{\mathrm{mean}}\Big(-\frac{\partial L}{\partial b_2}\Big|_{\theta=0}\Big) & exact gradient of each sequence$^{*}$\\
+simple & 2\ln2\cdot\frac{\ln T}{T}\cdot\alpha^3\,\mathbb E[S] & the boxed formula (page 3)\\
+sharp & \alpha^3\,\mathbb E[S]\cdot\frac{2}{T}\sum_{i=T/2}^{T-1}\frac{H_{i-1}}{i} & same, before $\sum\to\int$\\
+test & T\cdot\big(P_b^{\rm sim}-\text{sharp}\big)\ \text{flat in }T & $\iff$ error $=O(1/T)$, as proved\\
+\end{tabular}
 
-\begin{center}\includegraphics[width=\linewidth]{b2_formula_vs_simulation.png}\end{center}
+\vspace{2pt}{\footnotesize $^{*}$checked against PyTorch autograd: $4.396958\times10^{-3}$ vs.\ $4.396958\times10^{-3}$.}
+\end{tcolorbox}
 
-\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\vspace{2pt}\noindent\makebox[\linewidth][c]{\includegraphics[width=1.1\linewidth]{b2_formula_vs_simulation.png}}\vspace{2pt}
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.9}
 \begin{tabular}{ccrcccccccc}\toprule
 $\alpha$ & $T$ & $N$ & simulated $P_b$ & s.e. & formula (simple) & sim/simple & formula (sharp) & sim/sharp & $T\,$(sim$-$sharp) \\ \midrule
 0.2 & 100 & 10000 & $1.660\times10^{-4}$ & $8.240\times10^{-6}$ & $3.823\times10^{-4}$ & 0.434 & $4.031\times10^{-4}$ & 0.412 & -0.024 \\
@@ -320,7 +329,7 @@ $\alpha$ & exact $P_b$ ($T=100$) & simulated & s.e. & (sim$-$exact)/s.e. \\ \mid
 
 \vspace{6pt}
 \begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
-\checkmark\ $P_b>0$ at every $\alpha,T$ \qquad \checkmark\ sim/formula $\to1$ (slowly, $\sim1/\ln T$) \qquad
-\checkmark\ $T\times$(sim$-$sharp) flat $\Rightarrow$ error $\sim c/T$
+\checkmark\ $P_b^{\rm sim}>0$ at every $\alpha,T$ \hfill \checkmark\ sim/formula $\to1$ (slowly, $\sim1/\ln T$)\\
+\checkmark\ $T\times$(sim$-$sharp) flat in $T$ $\Rightarrow$ error $\sim c/T$, the proved rate
 \end{tcolorbox}
 \end{document}

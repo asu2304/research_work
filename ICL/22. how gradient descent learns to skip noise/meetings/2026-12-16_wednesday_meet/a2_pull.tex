@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\definecolor{colA2}{HTML}{d62728}\definecolor{colB}{HTML}{2ca02c}\definecolor{colC}{HTML}{9467bd}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\begin{document}
+
+%================================================================ PAGE 1: SETUP
+\begin{center}
+{\LARGE\bfseries THE $a_2$ PULL: WHY THE VETO STARTS AT STEP 1}\\[3pt]
+{\small 2026-12-16 \;$\cdot$\; experiment \texttt{e35} \;$\cdot$\; companion of \texttt{b2\_pull.pdf}}
+\end{center}
+\vspace{-6pt}
+{\large\bfseries SETUP (SAME AS \texttt{b2\_pull.pdf}, PAGES 1--2)}
+
+\vspace{-4pt}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={A. THE TASK: A MARKOV CHAIN INTERRUPTED BY NOISE}]
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{$\displaystyle}l<{$}@{\hspace{12pt}}>{\small\itshape}l@{}}
+1. tokens & \underbrace{\{0,1,2,3\}}_{\text{signal}}\ \cup\ \underbrace{\{4,5,6,7\}}_{\text{noise}} & 8 tokens\\
+2. table & P(s,u)=\tfrac12\ \text{for 2 successors }u\text{ of each state }s & a new $P$ for every sequence\\
+3. next token & x_{t+1}=\begin{cases}\text{successor of }s_t & \text{w.p. }\alpha\\ \text{uniform noise} & \text{w.p. }1-\alpha\end{cases} & $s_t$ = last signal token (state)\\
+4. loss & L=\frac{2}{T}\sum_{i=T/2}^{T-1}-\log q_i[y_i],\quad y_i=x_{i+1} & second half, $T=100$\\
+\end{tabular}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={B. THE MODEL IN FIVE NUMBERS --- $a_2$ IS THE LAYER-2 NOISE VETO}]
+\large
+\begin{align*}
+\text{layer 1:}\quad r_j&=\sum_{k<j}\mathrm{softmax}_k\big(-p\,(j-k)+a_1\nu_k\big)\,e_{x_k}\\[4pt]
+\text{layer 2:}\quad f_i&=\sum_{j<i}\mathrm{softmax}_j\big(\textcolor{colA2!85!black}{\boldsymbol{a_2\,\nu_j}}+\textcolor{colB!70!black}{b_2\,\sigma_i\,r_j[x_i]}+\textcolor{colC!80!black}{c_2\,\langle r_i,r_j\rangle_S}\big)\,e_{x_j}\\[4pt]
+\text{readout:}\quad q_i&=\frac{f_i+b}{1+\one^\top b},\qquad b[y]=\begin{cases}b_{\rm sig}=0.01 & y\ \text{signal}\\[2pt] b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha} & y\ \text{noise}\end{cases}
+\end{align*}
+\normalsize
+$\nu_j=\one[x_j\text{ is noise}]$. \ \textbf{Ideal:} $a_2\ll0$ --- layer 2 should never copy a noise token; noise is predicted by the bias $b_{\rm noise}$ alone.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={C. AT THE START $\theta=0$ $\Rightarrow$ THE QUESTION}]
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{$\displaystyle}l<{$}@{\hspace{12pt}}>{\small\itshape}l@{}}
+1. uniform attention & A^{(2)}_{ij}=\frac1i\quad(j<i) & all five numbers $=0$\\
+2. output = counts & f_i[y]=\frac1i\sum_{j<i}\one[x_j=y] & share of $y$ among the keys\\
+3. noise share & n_i=\frac1i\sum_{j<i}\nu_j & share of noise among the keys\\
+4. Adam, step 1 & \Delta a_2=-\,\mathrm{lr}\cdot\mathrm{sign}\Big(\frac{\partial L}{\partial a_2}\Big) & only the sign matters\\
+\end{tabular}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=white,colframe=green!40!black,boxrule=0.6pt,top=1pt,bottom=1pt]
+\large\vspace{-4pt}\[a_2\ \text{falls at step 1}\quad\iff\quad P_a:=-\frac{\partial L}{\partial a_2}\Big|_{\theta=0}<0\]\vspace{-9pt}
+\end{tcolorbox}
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 2: GRADIENT + RESULT
+{\Large\bfseries DOES $a_2$ FALL AT STEP 1? GRADIENT AND FORMULA}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={1. THE GRADIENT (EXACT)}]
+\large
+\begin{align*}
+P_a \;&=\; \mathbb E\left[\,\frac{2}{T}\sum_{i=T/2}^{T-1}\ \underbrace{\frac{f_i[y]}{f_i[y]+b[y]}}_{g_y(f_i[y])}\cdot\Big(\underbrace{\nu(y)}_{\text{target is noise?}}-\underbrace{n_i}_{\text{noise share of keys}}\Big)\right],\qquad y=x_{i+1}
+\end{align*}
+\end{tcolorbox}
+\vspace{-4pt}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\term{g_y(f)=\frac{f}{f+b[y]}}{attention's share of the predicted probability of $y$ (the rest comes from the bias)}
+\term{\nu(y)=1}{noise target: lowering $a_2$ hurts it, in proportion to the signal share $1-n_i$}
+\term{\nu(y)=0}{signal target: lowering $a_2$ helps it, in proportion to the noise share $n_i$}\end{tabularx}}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={2. WHAT WE PROVED: CLOSED FORM FROM $(P,\alpha)$ ALONE}]
+\large
+\begin{align*}
+P_a(\infty)\;&=\;\alpha(1-\alpha)\,\big[\,G_n-G_s\,\big]\\[4pt]
+G_n\;&=\;\frac{\alpha}{\alpha+1+4b_{\rm sig}}\qquad\qquad\ \ \text{(noise target: share covered by attention)}\\[2pt]
+G_s\;&=\;\sum_{y\in S}\pi_y\,\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}\qquad\text{(signal target: share covered by attention)}\\[6pt]
+P_a(\infty)\;&\le\;-\,\frac{\alpha^2(1-\alpha)}{(\alpha+1+4b_{\rm sig})(\alpha+4b_{\rm sig})}\;<\;0\qquad\text{every table}\\[6pt]
+P_a(T)\;&=\;P_a(\infty)\;+\;\frac{2\ln 2}{T}\,\kappa(P,\alpha)\;+\;O\!\Big(\frac1{T^2}\Big)
+\end{align*}
+\end{tcolorbox}
+\vspace{-4pt}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\term{\alpha(1-\alpha)}{exchange rate: (signal targets $\alpha$) $\times$ (noise share $1-\alpha$) $=$ (noise targets $1-\alpha$) $\times$ (signal share $\alpha$)}
+\term{\pi_y}{long-run share of state $y$ (for a table with transient states: of the class it ends in)}
+\term{\kappa(P,\alpha)}{$1/T$ correction, closed form in $\pi$, $Z=(I-P+\Pi)^{-1}$ (Lemma 5)}\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IN ONE LINE ($\alpha=0.6$, average over tables)}]
+\large
+$$P_a=\underbrace{0.24}_{\alpha(1-\alpha)}\times\big(\underbrace{0.366}_{G_n}-\underbrace{0.948}_{G_s}\big)=-0.140$$
+\normalsize
+A noise target is rare and already \textbf{63\% served by the bias} $b_{\rm noise}$; a signal target is common and
+\textbf{95\% served by attention}. Moving attention from noise keys to signal keys helps more than it hurts.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ $P_a(\infty)<0$ for all 1296 tables (by hand) \hfill \checkmark\ exact $P_a(T)$ from $(P,\alpha)$, no sampling\\
+\checkmark\ $T=100$: $P_a<0$ for every table, $\alpha\ge0.0025$ \hfill \checkmark\ simulation agrees (page 4)
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 3: LEMMAS
+{\Large\bfseries THE FIVE LEMMAS}
+\vspace{4pt}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- THE VOTE (EXACT)}]
+\large
+$$-\frac{\partial\ell_i}{\partial a_2}=w_i\,\mathrm{Cov}_{j<i}\big(\one[x_j=y],\nu_j\big)=g_y(f_i[y])\,\big(\nu(y)-n_i\big)$$
+\normalsize
+Covariance law with feature $\phi_j=\nu_j$, $w_i=1/(f_i[y]+b[y])$: the covariance is $f_i[y]\,\nu(y)-f_i[y]\,n_i$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- THREE INDEPENDENCES $\Rightarrow$ EXACT FORMULA AT EVERY $T$}]
+\large
+$$P_a(T)=\operatorname*{mean}_{i}\Big[\underbrace{(1-\alpha)\,\mathbb E\big[g_n(\tfrac Ci)\tfrac Mi\big]}_{\text{noise targets}}-\underbrace{\alpha\sum_m\mathrm{Bin}(m;i,\alpha)\big(1-\tfrac mi\big)\mathbb E\Big[\sum_{y}g_s\big(\tfrac{N_y(m)}{i}\big)Q(Y_m,y)\Big]}_{\text{signal targets}}\Big]$$
+\normalsize
+(i) the signal/noise coin is i.i.d.\ $\Rightarrow$ $M$ = number of signal keys $\sim\mathrm{Bin}(i,\alpha)$;
+(ii) noise identities are uniform $\Rightarrow$ $C$ = keys equal to one noise token, multinomial;
+(iii) signal tokens alone form the chain $Y_1,Y_2,\dots$ of $P$; $N_y(m)$ = count of $y$ in $Y_1..Y_m$; $Q=(1-\alpha)P+\alpha P^2$.
+An $O(T^2)$ recursion over (state, count) --- matches brute-force enumeration to $10^{-17}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- THE LIMIT AND ITS SIGN (BY HAND)}]
+\large
+$$G_s=\sum_y\frac{\alpha\pi_y^2}{\alpha\pi_y+b}\ \ge\ \frac{\alpha\,(\sum_y\pi_y)^2}{\sum_y(\alpha\pi_y+b)}=\frac{\alpha}{\alpha+kb}\ \ge\ \frac{\alpha}{\alpha+4b}\ >\ \frac{\alpha}{\alpha+1+4b}=G_n$$
+\normalsize
+Cauchy--Schwarz (Engel form) on the class of size $k\le4$. Equality iff $\pi$ uniform on all 4 states (87 tables): the bound is sharp.
+$g_n\big(\tfrac{1-\alpha}{4}\big)=G_n$ exactly because of the choice of $b_{\rm noise}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- EVERY FINITE $T$, EXPLICIT (BY HAND)}]
+\large
+$$P_a(T)\le\alpha(1-\alpha)\big[G_n-\Gamma_T\big],\qquad \Gamma_T\ \xrightarrow{T\to\infty}\ 1-\tfrac{8b}{\alpha}\ln\!\big(1+\tfrac{\alpha}{8b}\big)\ >\ G_n$$
+\normalsize
+Jensen + association (noise ceiling), a pathwise counting lemma (a token can be ``still rare'' at most $4k$ times),
+$\sum_i\mathrm{Bin}(m;i,\alpha)(1-\tfrac mi)=\tfrac{1-\alpha}{\alpha}$. Gives $P_a(T)<0$ for all tables once
+$T\ge T_0(\alpha)\le 41+9/\alpha$; at $T=100$: all $\alpha>0.11$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 5 --- THE $1/T$ CORRECTION (DELTA METHOD)}]
+\large
+\begin{align*}
+\kappa=\ &\underbrace{\alpha(1-\alpha)\,p\,\big[\tfrac12(1-p)\,g_n''(p)-g_n'(p)\big]}_{\text{noise curvature + displacement}}\\
+&-\sum_y\alpha\pi_y(1-\alpha)\Big[g_s'(a_y)\big(\underbrace{B_y}_{\text{start-up}}+\underbrace{D_{yy}+\alpha(\pi_y-P_{yy})}_{\text{memory}}-\underbrace{a_y}_{\text{displ.}}\big)+\underbrace{\tfrac12g_s''(a_y)\,\sigma_y^2}_{\text{signal curvature}}\Big]
+\end{align*}
+\normalsize
+$p=\tfrac{1-\alpha}4$, $a_y=\alpha\pi_y$, $D=Z-I$, $B_y=(uZ)_y-\pi_y$ (start-up, $u$ uniform), $\sigma_y^2=a_y(1-a_y)+2a_yD_{yy}$.
+Two Jensen (curvature) terms dominate; start-up, memory and displacement are each $\le0.02$.
+\end{tcolorbox}
+
+{\small\textbf{Caveat.} With $\alpha T\lesssim0.2$ (less than one signal token per context) the 81 tables without self-loops
+have $P_a>0$; at $T=100$ this needs $\alpha<0.0023$. Irrelevant for training, but ``every $\alpha$ at every $T$'' is false.}
+
+\newpage
+%================================================================ PAGE 4: NUMERICS
+\newgeometry{top=1.2cm,bottom=1.2cm,left=1.8cm,right=1.8cm}
+{\Large\bfseries NUMERICAL CHECK: THEORY vs.\ SIMULATED GRADIENTS}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHAT IS COMPARED}]
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{\raggedright\arraybackslash}p{0.78\linewidth}@{}}
+simulated & $10^4$ sequences per $(\alpha,T)$, each with a random table; exact gradient of each sequence (Lemma 1, $=$ autograd to all digits) \\
+theory & from $(P,\alpha)$ only: exact recursion (Lemma 2) for $T\le3162$; $P_a(\infty)+\kappa\cdot\mathrm{mean}_i\tfrac1i$ beyond (error $\sim10^{-8}$) \\
+fair test & theory averaged over the \emph{same} tables the simulation drew $\Rightarrow$ no table-sampling luck \\
+\end{tabular}
+\end{tcolorbox}
+
+\vspace{2pt}\noindent\makebox[\linewidth][c]{\includegraphics[width=1.1\linewidth]{a2_theory_vs_simulation.png}}\vspace{2pt}
+
+{\small left: dots = simulation, lines = theory, dotted = $T\to\infty$. \ middle: (simulated $-$ theory)/s.e.\ on the drawn tables.
+\ right: exact $P_a$ at $T=100$ for \emph{every} table, divided by $\alpha^2(1-\alpha)$; always below 0.}
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{cccccccccc}\toprule
+$\alpha$ & $T$ & simulated $P_a$ & s.e. & theory (all tables) & kind & theory (drawn tables) & $z$ & $P_a(\infty)$ \\ \midrule
+0.2 & 100 & $-0.106132$ & $3.8e-04$ & $-0.105833$ & DP & $-0.105931$ & $-0.52$ & $-0.111859$ \\
+0.2 & 562 & $-0.111018$ & $1.7e-04$ & $-0.111150$ & DP & $-0.111155$ & $+0.82$ & $-0.111859$ \\
+0.2 & 3162 & $-0.111904$ & $8.2e-05$ & $-0.111741$ & DP & $-0.111855$ & $-0.59$ & $-0.111859$ \\
+0.2 & 17783 & $-0.111873$ & $5.2e-05$ & $-0.111839$ & asym & $-0.111903$ & $+0.58$ & $-0.111859$ \\
+0.2 & 100000 & $-0.111927$ & $4.5e-05$ & $-0.111856$ & asym & $-0.111924$ & $-0.05$ & $-0.111859$ \\ \hline
+0.4 & 100 & $-0.154488$ & $4.3e-04$ & $-0.154018$ & DP & $-0.154089$ & $-0.92$ & $-0.155119$ \\
+0.4 & 562 & $-0.155086$ & $1.8e-04$ & $-0.155048$ & DP & $-0.155054$ & $-0.18$ & $-0.155119$ \\
+0.4 & 3162 & $-0.155216$ & $8.5e-05$ & $-0.155109$ & DP & $-0.155207$ & $-0.11$ & $-0.155119$ \\
+0.4 & 17783 & $-0.155139$ & $4.9e-05$ & $-0.155117$ & asym & $-0.155173$ & $+0.70$ & $-0.155119$ \\
+0.4 & 100000 & $-0.155191$ & $4.0e-05$ & $-0.155119$ & asym & $-0.155179$ & $-0.31$ & $-0.155119$ \\ \hline
+0.6 & 100 & $-0.141674$ & $4.1e-04$ & $-0.141775$ & DP & $-0.141820$ & $+0.35$ & $-0.139680$ \\
+0.6 & 562 & $-0.139968$ & $1.7e-04$ & $-0.140090$ & DP & $-0.140095$ & $+0.73$ & $-0.139680$ \\
+0.6 & 3162 & $-0.139777$ & $7.6e-05$ & $-0.139753$ & DP & $-0.139822$ & $+0.59$ & $-0.139680$ \\
+0.6 & 17783 & $-0.139723$ & $4.0e-05$ & $-0.139693$ & asym & $-0.139732$ & $+0.24$ & $-0.139680$ \\
+0.6 & 100000 & $-0.139748$ & $3.0e-05$ & $-0.139682$ & asym & $-0.139725$ & $-0.78$ & $-0.139680$ \\ \hline
+0.8 & 100 & $-0.089107$ & $3.3e-04$ & $-0.088859$ & DP & $-0.088882$ & $-0.68$ & $-0.084079$ \\
+0.8 & 562 & $-0.085070$ & $1.4e-04$ & $-0.084915$ & DP & $-0.084917$ & $-1.11$ & $-0.084079$ \\
+0.8 & 3162 & $-0.084203$ & $5.9e-05$ & $-0.084226$ & DP & $-0.084262$ & $+0.99$ & $-0.084079$ \\
+0.8 & 17783 & $-0.084119$ & $2.8e-05$ & $-0.084105$ & asym & $-0.084125$ & $+0.24$ & $-0.084079$ \\
+0.8 & 100000 & $-0.084112$ & $1.7e-05$ & $-0.084083$ & asym & $-0.084105$ & $-0.41$ & $-0.084079$ \\ \hline
+\bottomrule\end{tabular}
+\end{center}
+{\scriptsize $\alpha=1$: no noise, $P_a=0$ exactly (simulation: $0$). DP = exact recursion; asym = $P_a(\infty)+\kappa\,\mathrm{mean}_i(1/i)$.
+$z$ = (simulated $-$ theory on drawn tables)/s.e.}
+
+\vspace{2pt}
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ $P_a^{\rm sim}<0$ in all 20 cells \hfill \checkmark\ all $|z|<1.2$, \ $\sum z^2=7.7$ over 20 cells\\
+\checkmark\ theory needs only $(P,\alpha)$ --- no fitted constant \hfill \checkmark\ finite-$T$ curve captured, not just the limit
+\end{tcolorbox}
+\end{document}

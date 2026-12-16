@@ -1,0 +1,9 @@
+/home/hariguru/ashutosh/ICL/22. how gradient descent learns to skip noise/experiments/e36_small_engine.py:496: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at ../aten/src/ATen/SparseCsrTensorImpl.cpp:54.)
+  return U.to_sparse_csr()
+   base alpha=0.8 p=0.0000: 420s
+traj_a0.8_s0 [ 0.       0.       0.08886 -0.00611 -0.00072]
+traj_a0.8_s1 [-0.00558  0.00017  0.07885 -0.0061  -0.00068]
+   base alpha=0.8 p=0.0716: 384s
+traj_a0.8_s2 [-0.01598  0.00055  0.06891 -0.01101 -0.0011 ]
+   base alpha=0.8 p=0.3145: 448s
+traj_a0.8_s5 [-0.03516  0.00311  0.03975 -0.03024 -0.00318]

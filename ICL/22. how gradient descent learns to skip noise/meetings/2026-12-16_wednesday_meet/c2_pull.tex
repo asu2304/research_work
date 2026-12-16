@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\definecolor{colA2}{HTML}{d62728}\definecolor{colB}{HTML}{2ca02c}\definecolor{colC}{HTML}{9467bd}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\begin{document}
+
+%================================================================ PAGE 1: SETUP
+\begin{center}
+{\LARGE\bfseries THE $c_2$ PULL: WHY THE STATE WEIGHT RISES AT STEP 1}\\[3pt]
+{\small 2026-12-16 \;$\cdot$\; experiment \texttt{e35} \;$\cdot$\; companion of \texttt{b2\_pull.pdf}, \texttt{a2\_pull.pdf}}
+\end{center}
+\vspace{-6pt}
+{\large\bfseries SETUP (SAME AS \texttt{b2\_pull.pdf}, PAGES 1--2)}
+
+\vspace{-4pt}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={A. THE TASK: A MARKOV CHAIN INTERRUPTED BY NOISE}]
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{$\displaystyle}l<{$}@{\hspace{12pt}}>{\small\itshape}l@{}}
+1. tokens & \underbrace{\{0,1,2,3\}}_{\text{signal}}\ \cup\ \underbrace{\{4,5,6,7\}}_{\text{noise}} & 8 tokens\\
+2. table & P(s,u)=\tfrac12\ \text{for 2 successors }u\text{ of each state }s & a new $P$ for every sequence\\
+3. next token & x_{t+1}=\begin{cases}\text{successor of }s_t & \text{w.p. }\alpha\\ \text{uniform noise} & \text{w.p. }1-\alpha\end{cases} & $s_t$ = last signal token (state)\\
+4. loss & L=\frac{2}{T}\sum_{i=T/2}^{T-1}-\log q_i[y_i],\quad y_i=x_{i+1} & second half, $T=100$\\
+\end{tabular}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={B. THE MODEL IN FIVE NUMBERS --- $c_2$ MATCHES MY STATE WITH THE KEY'S STATE}]
+\large
+\begin{align*}
+\text{layer 1:}\quad r_j&=\sum_{k<j}\mathrm{softmax}_k\big(-p\,(j-k)+a_1\nu_k\big)\,e_{x_k}\\[4pt]
+\text{layer 2:}\quad f_i&=\sum_{j<i}\mathrm{softmax}_j\big(\textcolor{colA2!85!black}{a_2\,\nu_j}+\textcolor{colB!70!black}{b_2\,\sigma_i\,r_j[x_i]}+\textcolor{colC!80!black}{\boldsymbol{c_2\,\langle r_i,r_j\rangle_S}}\big)\,e_{x_j}\\[4pt]
+\text{readout:}\quad q_i&=\frac{f_i+b}{1+\one^\top b},\qquad b[y]=\begin{cases}b_{\rm sig}=0.01 & y\ \text{signal}\\[2pt] b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha} & y\ \text{noise}\end{cases}
+\end{align*}
+\normalsize
+$\langle r_i,r_j\rangle_S=\sum_{s\in S}r_i[s]\,r_j[s]$ = overlap of the two layer-1 outputs on signal tokens.
+\textbf{Ideal:} $c_2>0$ --- once layer 1 recovers the state, attend to keys whose state equals mine (works after noise too).
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={C. AT THE START $\theta=0$ $\Rightarrow$ THE QUESTION}]
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{$\displaystyle}l<{$}@{\hspace{12pt}}>{\small\itshape}l@{}}
+1. uniform attention & A^{(1)}_{jk}=\frac1j,\qquad A^{(2)}_{ij}=\frac1i & all five numbers $=0$\\
+2. outputs = counts & r_j=h_j,\qquad f_i=h_i & $h_j$ = histogram of $x_0..x_{j-1}$ ($h_0=e_{x_0}$)\\
+3. Adam, step 1 & \Delta c_2=-\,\mathrm{lr}\cdot\mathrm{sign}\Big(\frac{\partial L}{\partial c_2}\Big) & only the sign matters\\
+\end{tabular}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=white,colframe=green!40!black,boxrule=0.6pt,top=1pt,bottom=1pt]
+\large\vspace{-4pt}\[c_2\ \text{rises at step 1}\quad\iff\quad P_c:=-\frac{\partial L}{\partial c_2}\Big|_{\theta=0}>0\]\vspace{-9pt}
+\end{tcolorbox}
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 2: GRADIENT + RESULT
+{\Large\bfseries DOES $c_2$ RISE AT STEP 1? GRADIENT AND FORMULA}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={1. THE GRADIENT (EXACT)}]
+\large
+\begin{align*}
+P_c \;&=\; \mathbb E\left[\,\frac{2}{T}\sum_{i=T/2}^{T-1}\ w_i\sum_{s\in S}\underbrace{h_i[s]}_{\text{my past}}\;X_i(s,y)\right],\qquad w_i=\frac1{f_i[y]+b[y]},\quad y=x_{i+1}\\[4pt]
+X_i(s,y)\;&=\;\underbrace{\frac1i\sum_{j<i}\one[x_j=y]\,h_j[s]}_{\text{avg of (hit}\,\times\,\text{key's past)}}\;-\;\underbrace{f_i[y]}_{\text{avg hit}}\cdot\underbrace{\frac1i\sum_{j<i}h_j[s]}_{\text{avg key's past}}
+\end{align*}
+\end{tcolorbox}
+\vspace{-4pt}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\term{X_i(s,y)}{the same covariance as for $b_2$, with $v=x_i$ replaced by every signal $s$}
+\term{h_i[s]}{weight of $s$ in the \emph{query's} past: $c_2$ is $b_2$ with ``my token'' replaced by ``my whole past''}
+\term{\text{every }i}{signal and noise queries both vote (for $b_2$ only signal queries do)}\end{tabularx}}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={2. WHAT WE PROVED: CLOSED FORM FROM $(P,\alpha)$ ALONE}]
+\large
+\begin{align*}
+T\cdot P_c\;&=\;2\ln2\;\beta(P,\alpha)\;+\;\Gamma(P,\alpha)\,\big[2\ln2\,(\ln T+\gamma_E)-\ln^22\big]\;+\;o(1)\\[6pt]
+\beta\;&=\;\underbrace{\alpha^2\|\pi\|^2\,N_{\rm tr}}_{\text{M1: forgotten tokens }\ge0}\;\underbrace{-\;(1-G_n)(1-\alpha)\,\alpha^2\big(\|\pi\|^2-\tfrac14\big)}_{\text{M2: noise / key-0 brake }\le0}\;+\;\underbrace{\beta_3}_{\text{M3: }O(b_{\rm sig})}\\[4pt]
+N_{\rm tr}\;&=\;\tfrac14\,\one^\top(I-P_{\tau\tau})^{-1}\one,\qquad \Gamma=\alpha^2\sum_y\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}\sum_s\pi_s^2D(s,y)
+\end{align*}
+\end{tcolorbox}
+\vspace{-4pt}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\term{N_{\rm tr}}{expected number of \emph{transient} signal tokens (emitted before the chain enters its closed class; $P_{\tau\tau}$ = table on transient states)}
+\term{\|\pi\|^2}{$=\sum_s\pi_s^2$; \ $G_n=\alpha/(\alpha+1+4b_{\rm sig})$ = attention's share of a noise target (as in $a_2$)}
+\term{\Gamma}{the $b_2$-type $\ln T$ term: cancels exactly ($D\one=0$) except a $b_{\rm sig}$ remainder; $\le0.3\%$ of $T P_c$}\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IN ONE LINE}]
+At $\theta=0$, $c_2$ is \textbf{not yet a state detector}. Tokens emitted before the chain settles are \emph{never seen again},
+and their keys have pasts unlike the query's past; raising $c_2$ moves attention off them. Averaged over tables:
+\large
+$$\mathbb E\,\beta\ \ge\ \alpha^2\Big(\tfrac{239}{1728}-\tfrac{8403761}{85377600}\Big)=0.0399\,\alpha^2>0\qquad(b_{\rm sig}\to0,\ \text{exact rationals})$$
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ table average $>0$, every $\alpha$ \hfill \checkmark\ $T=100$: exact $\mathbb E P_c>0$ for $\alpha\in[0.05,1]$\\
+\textbf{!}\ \emph{not} every table ($591/1296$ negative at $\alpha=0.6$, $T=100$) \hfill \checkmark\ exact formula at any $T$: page 3; \ simulation agrees: page 5
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 3: EXACT FORMULA AT ANY T
+{\Large\bfseries THE EXACT GRADIENT AT ANY $T$, FROM $(P,\alpha)$ ONLY}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={THEOREM (EXACT, EVERY $T$, EVERY TABLE, NO SAMPLING)}]
+\large
+\[
+P_c(T)\;=\;\frac{2}{T}\sum_{i=T/2}^{T-1}\ \sum_{y=0}^{7}\ \sum_{z,\,k}\ \underbrace{P_2(z,y)}_{\text{label law}}\;\underbrace{\frac{1}{k/i+b_y}}_{w}\;\frac{m_i^{A_1}(z,k)-\frac{k}{i}\,m_i^{A_2}(z,k)}{i^2}
+\]
+\[
+P_2(z,y)=\begin{cases}\alpha(1-\alpha)\,P(z,y)+\alpha^2P^2(z,y) & y\ \text{signal}\\[2pt] (1-\alpha)/4 & y\ \text{noise}\end{cases}
+\qquad m_{t+1}=\mathcal L_t\,m_t
+\]
+\end{tcolorbox}
+\vspace{-4pt}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\term{z}{current Markov state after $x_{<i}$ ($z=\varnothing$ before the first signal token; then row $P(\varnothing,\cdot)=\tfrac14$)}
+\term{k}{count of the target $y$ among the keys $x_0,\dots,x_{i-1}$, \ so $k/i=f_i[y]$}
+\term{P_2(z,y)}{probability that $x_{i+1}=y$ given state $z$ (the query token $x_i$ is summed out: it is not a key)}
+\term{m_t(z,k)}{$=\mathbb E\big[\,u_t\;\one[\text{state}=z,\ \text{count}_y=k]\,\big]\in\mathbb R^{16}$, \ the expected statistics below}\end{tabularx}}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={THE 16 STATISTICS $u_t$ (KEYS $x_0,\dots,x_{t-1}$; $h_j=c_j/j$, $h_0=e_{x_0}$)}]
+\large
+\[
+u=\big(1,\ c[s],\ B[s],\ M[s],\ Q_2,\ A_1,\ A_2\big)
+\]
+\[\begin{array}{lll}
+c[s]=\#s, & B[s]=\sum_j h_j[s], & M[s]=\sum_j\one[x_j{=}y]\,h_j[s],\\[2pt]
+Q_2=\sum_s c[s]^2, & A_1=\sum_s c[s]\,M[s], & A_2=\sum_s c[s]\,B[s]
+\end{array}
+\]
+\[
+\text{vote}_i \;=\; w_i\sum_s h_i[s]X_i(s,y)\;=\;\frac{w_i}{i^2}\Big(A_1-\tfrac{k}{i}A_2\Big)\qquad(\text{Lemma 1, rewritten})
+\]
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={THE UPDATE $\mathcal L_t$: EMIT TOKEN $a$ AT TIME $t$ (OLD VALUES ON THE RIGHT)}]
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}l@{\hspace{10pt}}>{$}l<{$}@{}}
+\textbf{signal} $a$, \ prob.\ $\alpha P(z,a)$ & A_1\mathrel{+}=\one[a{=}y]\,\tfrac{Q_2+c[a]}{t}+M[a],\qquad A_2\mathrel{+}=\tfrac{Q_2+c[a]}{t}+B[a]\\
+\quad state $\to a$, \ $k\mathrel{+}=\one[a{=}y]$ & Q_2\mathrel{+}=2c[a]+1,\quad M\mathrel{+}=\one[a{=}y]\,\tfrac{c}{t},\quad B\mathrel{+}=\tfrac{c}{t},\quad c[a]\mathrel{+}=1\\
+\textbf{noise} $a$, \ prob.\ $\tfrac{1-\alpha}{4}$ & A_1\mathrel{+}=\one[a{=}y]\,\tfrac{Q_2}{t},\qquad A_2\mathrel{+}=\tfrac{Q_2}{t}\\
+\quad state kept, \ $k\mathrel{+}=\one[a{=}y]$ & M\mathrel{+}=\one[a{=}y]\,\tfrac{c}{t},\quad B\mathrel{+}=\tfrac{c}{t}
+\end{tabular}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={WHY THIS IS EXACT (THREE FACTS)}]
+\begin{enumerate}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item The only non-polynomial piece, $w=1/(f+b)$, depends on the past only through $k$ \;$\Rightarrow$\; carry $k$ explicitly.
+\item Everything else is a polynomial in the counts (degree $\le3$) whose update is \emph{affine} in $u$ \;$\Rightarrow$\; expectations propagate linearly.
+\item Given the state $z$, the law of the next token is known (Markov) \;$\Rightarrow$\; $m_{t+1}=\mathcal L_t m_t$ needs no sampling.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ code \texttt{e35\_c2\_formula.py}: input $P$, $\alpha$, $T$ only; cost $16\cdot5\cdot T^2$ per table and target\\
+\checkmark\ $=$ independent recursion (\texttt{e35\_c2\_exact\_dp.py}) to $10^{-17}$ on all 66 table shapes, $\alpha=0.2,0.6,1$\\
+\checkmark\ $=$ simulation: 13 single-table checks $z\in[-0.96,+1.58]$; table averages $|z|\le0.84$; page 5 grid\\
+\checkmark\ $T=100$, all 1296 tables: $\mathbb EP_c=1.186\!\times\!10^{-5},\ 3.181\!\times\!10^{-4},\ 1.321\!\times\!10^{-3}$ at $\alpha=0.2,0.6,1$
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 4: LEMMAS
+{\Large\bfseries THE FIVE LEMMAS}
+\vspace{4pt}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- THE VOTE (EXACT)}]
+\large
+$$-\frac{\partial\ell_i}{\partial c_2}=w_i\,\mathrm{Cov}_{j<i}\big(\one[x_j=y],\ \langle h_i,h_j\rangle_S\big)=w_i\sum_{s\in S}h_i[s]\,X_i(s,y)$$
+\normalsize
+Covariance law with feature $\phi_j=\langle h_i,h_j\rangle_S$; $h_i$ is fixed for the query, so it comes out of the covariance.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- EXCHANGEABILITY: $c_2$ ONLY SEES ORDER (EXACT)}]
+\large
+$$\text{keys exchangeable given their counts}\ \Rightarrow\  \mathbb E\big[X_i(s,y)\,\big|\,\text{counts},y\big]=0\quad\Longrightarrow\quad\mathbb E[\text{vote}_i]=0$$
+\normalsize
+(Needs $h_0=e_{x_0}$: key 0's self-term cancels the ``$f\times$ avg past'' term exactly.) So i.i.d.\ tokens give $P_c=0$;
+the 3 tables with two closed classes give $P_c=0$ exactly. $c_2$ responds only to the \emph{start} of the chain and to Markov memory.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- THE $b_2$ TERM CANCELS (EXACT IDENTITY)}]
+\large
+$$\sum_{y}\mathrm{Cov}_{j}\big(\one[x_j=y],\langle h_i,h_j\rangle_S\big)=0\quad\Longrightarrow\quad\Gamma=-\alpha^2\sum_y\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}\sum_s\pi_s^2D(s,y)$$
+\normalsize
+The hits of all targets sum to 1 (and $D\one=0$), so the $\ln T/T$ engine of $b_2$ survives only through the bias $b_{\rm sig}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- THE TWO MECHANISMS (PROVED)}]
+\large
+$$\text{M1}=\alpha^2\|\pi\|^2N_{\rm tr}\ \ge0,\qquad \text{M2}=-(1-G_n)(1-\alpha)\,\alpha^2\big(\|\pi\|^2-\tfrac14\big)\ \le0$$
+\normalsize
+\textbf{M1:} a transient token at key $j$ means \emph{every} earlier signal token was transient (the closed class is absorbing),
+so its past has zero overlap with the query's past, and that token never returns as a target.
+\textbf{M2:} a key never sees its own token but later keys do, so noise keys have slightly ``more signal'' pasts ($+\|\pi\|^2$); key 0
+sees itself ($-\tfrac14$). $\|\pi\|^2\ge\tfrac14$ by Cauchy--Schwarz; weight $1-G_n$ because $b_{\rm noise}$ covers the rest.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 5 --- THE SIGN (TABLE AVERAGE)}]
+\large
+$$\mathbb E[\text{M1}+\text{M2}]\ \ge\ \alpha^2\big(\mathbb E[\|\pi\|^2N_{\rm tr}]-\mathbb E[\|\pi\|^2-\tfrac14]\big)=\alpha^2\cdot\tfrac{2553623}{64033200}>0$$
+\normalsize
+Exact rationals over the 1296 tables, using $(1-G_n)(1-\alpha)\le1$. M3 $=O(b_{\rm sig})$: $|\mathbb E\,\text{M3}|\le0.09\,\mathbb E[\text{M1}+\text{M2}]$ for $\alpha\ge0.2$ (numerical).
+$T=100$: exact recursion (no sampling) gives $\mathbb E P_c>0$ at all 20 grid values $\alpha\in[0.05,1]$.
+\end{tcolorbox}
+
+{\small\textbf{Status.} Exact: Lemmas 1--3 and the page-3 formula at every $T$. Proved: Lemma 4, Lemma 5 for $b_{\rm sig}\to0$. Asymptotic step (query side frozen,
+error $O(\ln^2T/T^2)$): sketched, checked numerically. \textbf{Per table the sign is not fixed}: tables without transient states are a near
+cancellation and can be negative; the positive average is carried by the 642 tables with transient states.}
+
+\newpage
+%================================================================ PAGE 5: NUMERICS
+\newgeometry{top=1.2cm,bottom=1.2cm,left=1.8cm,right=1.8cm}
+{\Large\bfseries NUMERICAL CHECK: THEORY vs.\ SIMULATED GRADIENTS}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHAT IS COMPARED}]
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{\raggedright\arraybackslash}p{0.78\linewidth}@{}}
+simulated & $10^4$ sequences per $(\alpha,T)$, random table each; exact gradient of each sequence (Lemma 1, $=$ autograd to all digits) \\
+exact theory & from $(P,\alpha)$ only: exact recursion ($T=100$); moment recursion ($T\le17783$, $=$ exact to $5\times10^{-4}$); its fit ($T=10^5$) \\
+closed form & $2\ln2\,\beta+\Gamma[\dots]$ of page 2 ($T\to\infty$) \\
+fair test & theory averaged over the \emph{same} tables the simulation drew \\
+\end{tabular}
+\end{tcolorbox}
+
+\vspace{2pt}\noindent\makebox[\linewidth][c]{\includegraphics[width=1.1\linewidth]{c2_theory_vs_simulation.png}}\vspace{2pt}
+
+{\small left: $T\cdot P_c$; o = simulation, x = exact theory, solid = closed form. \ middle: (simulated $-$ theory)/s.e.\ on the drawn tables.
+\ right: the three parts of $\beta$ (table average) vs.\ $\alpha$.}
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{cccccccccc}\toprule
+$\alpha$ & $T$ & simulated $P_c$ & s.e. & exact theory & kind & theory (drawn) & $z$ & closed form & $T\cdot P_c^{\rm sim}$ \\ \midrule
+0.2 & 100 & $9.871\times10^{-6}$ & $2.976\times10^{-6}$ & $1.186\times10^{-5}$ & exact & $1.205\times10^{-5}$ & $-0.73$ & $3.917\times10^{-5}$ & 0.0010 \\
+0.2 & 562 & $4.657\times10^{-6}$ & $5.275\times10^{-7}$ & $4.773\times10^{-6}$ & moment & $4.740\times10^{-6}$ & $-0.16$ & $7.081\times10^{-6}$ & 0.0026 \\
+0.2 & 3162 & $1.209\times10^{-6}$ & $1.133\times10^{-7}$ & $1.171\times10^{-6}$ & moment & $1.218\times10^{-6}$ & $-0.08$ & $1.284\times10^{-6}$ & 0.0038 \\
+0.2 & 17783 & $2.243\times10^{-7}$ & $2.251\times10^{-8}$ & $2.284\times10^{-7}$ & moment & $2.314\times10^{-7}$ & $-0.31$ & $2.331\times10^{-7}$ & 0.0040 \\
+0.2 & 100000 & $3.653\times10^{-8}$ & $4.259\times10^{-9}$ & $4.210\times10^{-8}$ & fit & $4.331\times10^{-8}$ & $-1.59$ & $4.229\times10^{-8}$ & 0.0037 \\ \hline
+0.4 & 100 & $1.009\times10^{-4}$ & $8.230\times10^{-6}$ & $9.593\times10^{-5}$ & exact & $9.909\times10^{-5}$ & $+0.22$ & $2.101\times10^{-4}$ & 0.0101 \\
+0.4 & 562 & $2.850\times10^{-5}$ & $1.761\times10^{-6}$ & $3.077\times10^{-5}$ & moment & $3.055\times10^{-5}$ & $-1.16$ & $3.755\times10^{-5}$ & 0.0160 \\
+0.4 & 3162 & $6.443\times10^{-6}$ & $3.732\times10^{-7}$ & $6.433\times10^{-6}$ & moment & $6.670\times10^{-6}$ & $-0.61$ & $6.735\times10^{-6}$ & 0.0204 \\
+0.4 & 17783 & $1.239\times10^{-6}$ & $7.140\times10^{-8}$ & $1.197\times10^{-6}$ & moment & $1.214\times10^{-6}$ & $+0.36$ & $1.209\times10^{-6}$ & 0.0220 \\
+0.4 & 100000 & $2.207\times10^{-7}$ & $1.395\times10^{-8}$ & $2.167\times10^{-7}$ & fit & $2.226\times10^{-7}$ & $-0.13$ & $2.172\times10^{-7}$ & 0.0221 \\ \hline
+0.6 & 100 & $3.546\times10^{-4}$ & $1.620\times10^{-5}$ & $3.181\times10^{-4}$ & exact & $3.291\times10^{-4}$ & $+1.57$ & $5.614\times10^{-4}$ & 0.0355 \\
+0.6 & 562 & $8.387\times10^{-5}$ & $3.655\times10^{-6}$ & $8.736\times10^{-5}$ & moment & $8.679\times10^{-5}$ & $-0.80$ & $9.993\times10^{-5}$ & 0.0471 \\
+0.6 & 3162 & $1.769\times10^{-5}$ & $7.295\times10^{-7}$ & $1.732\times10^{-5}$ & moment & $1.792\times10^{-5}$ & $-0.32$ & $1.785\times10^{-5}$ & 0.0559 \\
+0.6 & 17783 & $3.419\times10^{-6}$ & $1.507\times10^{-7}$ & $3.173\times10^{-6}$ & moment & $3.216\times10^{-6}$ & $+1.35$ & $3.194\times10^{-6}$ & 0.0608 \\
+0.6 & 100000 & $6.065\times10^{-7}$ & $2.860\times10^{-8}$ & $5.706\times10^{-7}$ & fit & $5.852\times10^{-7}$ & $+0.74$ & $5.715\times10^{-7}$ & 0.0606 \\ \hline
+0.8 & 100 & $7.809\times10^{-4}$ & $2.762\times10^{-5}$ & $7.162\times10^{-4}$ & exact & $7.409\times10^{-4}$ & $+1.45$ & $1.121\times10^{-3}$ & 0.0781 \\
+0.8 & 562 & $1.807\times10^{-4}$ & $6.557\times10^{-6}$ & $1.797\times10^{-4}$ & moment & $1.786\times10^{-4}$ & $+0.33$ & $1.991\times10^{-4}$ & 0.1016 \\
+0.8 & 3162 & $3.643\times10^{-5}$ & $1.321\times10^{-6}$ & $3.470\times10^{-5}$ & moment & $3.587\times10^{-5}$ & $+0.42$ & $3.551\times10^{-5}$ & 0.1152 \\
+0.8 & 17783 & $6.647\times10^{-6}$ & $2.414\times10^{-7}$ & $6.309\times10^{-6}$ & moment & $6.395\times10^{-6}$ & $+1.04$ & $6.341\times10^{-6}$ & 0.1182 \\
+0.8 & 100000 & $1.143\times10^{-6}$ & $4.145\times10^{-8}$ & $1.131\times10^{-6}$ & fit & $1.159\times10^{-6}$ & $-0.37$ & $1.132\times10^{-6}$ & 0.1143 \\ \hline
+1.0 & 100 & $1.364\times10^{-3}$ & $4.203\times10^{-5}$ & $1.321\times10^{-3}$ & exact & $1.366\times10^{-3}$ & $-0.04$ & $1.905\times10^{-3}$ & 0.1364 \\
+1.0 & 562 & $3.101\times10^{-4}$ & $9.681\times10^{-6}$ & $3.111\times10^{-4}$ & moment & $3.093\times10^{-4}$ & $+0.09$ & $3.381\times10^{-4}$ & 0.1743 \\
+1.0 & 3162 & $5.996\times10^{-5}$ & $1.946\times10^{-6}$ & $5.912\times10^{-5}$ & moment & $6.107\times10^{-5}$ & $-0.57$ & $6.024\times10^{-5}$ & 0.1896 \\
+1.0 & 17783 & $1.079\times10^{-5}$ & $3.496\times10^{-7}$ & $1.070\times10^{-5}$ & moment & $1.085\times10^{-5}$ & $-0.15$ & $1.074\times10^{-5}$ & 0.1919 \\
+1.0 & 100000 & $2.032\times10^{-6}$ & $7.174\times10^{-8}$ & $1.915\times10^{-6}$ & fit & $1.961\times10^{-6}$ & $+1.00$ & $1.917\times10^{-6}$ & 0.2032 \\ \hline
+\bottomrule\end{tabular}
+\end{center}
+
+\vspace{2pt}
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ $P_c^{\rm sim}>0$ in all 25 cells \hfill \checkmark\ all $|z|<1.6$, \ $\sum z^2=15.7$ over 25 cells\\
+\checkmark\ $T P_c\to$ constant $2\ln2\,\beta$: a $1/T$ effect \hfill \textbf{!}\ closed form is asymptotic: $T=100$ reaches 30--70\% of it
+\end{tcolorbox}
+\end{document}

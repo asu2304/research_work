@@ -1,0 +1,31 @@
+alpha 0.2: T=20: +3.1249e-05 neg 15/1296  T=50: +2.0232e-05 neg 48/1296  T=100: +1.1862e-05 (sim z=-1.44) neg 228/1296  T=200: +8.3386e-06 neg 456/1296  T=400: +5.9003e-06 neg 555/1296
+   T=20 groups: irreducible: +1.690e-05 (neg 0/651)  two_classes: -2.186e-21 (neg 3/3)  one_transient: +9.664e-06 (neg 12/432)  two_transient: +4.688e-06 (neg 0/210)
+   T=50 groups: irreducible: +8.292e-06 (neg 36/651)  two_classes: +2.012e-21 (neg 0/3)  one_transient: +5.460e-06 (neg 12/432)  two_transient: +6.480e-06 (neg 0/210)
+   T=100 groups: irreducible: +1.547e-06 (neg 228/651)  two_classes: +2.969e-21 (neg 0/3)  one_transient: +2.991e-06 (neg 0/432)  two_transient: +7.324e-06 (neg 0/210)
+   T=200 groups: irreducible: -5.936e-07 (neg 456/651)  two_classes: +2.434e-21 (neg 0/3)  one_transient: +2.195e-06 (neg 0/432)  two_transient: +6.737e-06 (neg 0/210)
+   T=400 groups: irreducible: -6.352e-07 (neg 552/651)  two_classes: -7.619e-22 (neg 3/3)  one_transient: +1.571e-06 (neg 0/432)  two_transient: +4.965e-06 (neg 0/210)
+alpha 0.4: T=20: +2.3643e-04 neg 48/1296  T=50: +1.3801e-04 neg 252/1296  T=100: +9.5930e-05 neg 480/1296  T=200: +6.5657e-05 neg 564/1296  T=400: +4.0320e-05 neg 612/1296
+   T=20 groups: irreducible: +8.221e-05 (neg 36/651)  two_classes: +5.364e-21 (neg 0/3)  one_transient: +7.526e-05 (neg 12/432)  two_transient: +7.897e-05 (neg 0/210)
+   T=50 groups: irreducible: +9.222e-06 (neg 252/651)  two_classes: +6.472e-21 (neg 0/3)  one_transient: +4.301e-05 (neg 0/432)  two_transient: +8.578e-05 (neg 0/210)
+   T=100 groups: irreducible: -7.046e-06 (neg 480/651)  two_classes: +1.088e-21 (neg 0/3)  one_transient: +3.073e-05 (neg 0/432)  two_transient: +7.224e-05 (neg 0/210)
+   T=200 groups: irreducible: -5.602e-06 (neg 564/651)  two_classes: +5.061e-21 (neg 0/3)  one_transient: +2.068e-05 (neg 0/432)  two_transient: +5.058e-05 (neg 0/210)
+   T=400 groups: irreducible: -2.863e-06 (neg 612/651)  two_classes: +6.296e-21 (neg 0/3)  one_transient: +1.234e-05 (neg 0/432)  two_transient: +3.084e-05 (neg 0/210)
+alpha 0.6: T=20: +7.0342e-04 neg 147/1296  T=50: +4.4813e-04 neg 471/1296  T=100: +3.1813e-04 (sim z=+0.38) neg 591/1296  T=200: +2.0280e-04 neg 642/1296  T=400: +1.1707e-04 neg 642/1296  T=1000: +5.1771e-05 (sim z=-0.49) neg 642/1296
+   T=20 groups: irreducible: +1.140e-04 (neg 144/651)  two_classes: -1.083e-21 (neg 3/3)  one_transient: +2.348e-04 (neg 0/432)  two_transient: +3.546e-04 (neg 0/210)
+   T=50 groups: irreducible: -2.616e-05 (neg 471/651)  two_classes: +2.722e-20 (neg 0/3)  one_transient: +1.547e-04 (neg 0/432)  two_transient: +3.196e-04 (neg 0/210)
+   T=100 groups: irreducible: -2.473e-05 (neg 591/651)  two_classes: +4.180e-20 (neg 0/3)  one_transient: +1.087e-04 (neg 0/432)  two_transient: +2.342e-04 (neg 0/210)
+   T=200 groups: irreducible: -1.163e-05 (neg 639/651)  two_classes: -1.796e-22 (neg 3/3)  one_transient: +6.693e-05 (neg 0/432)  two_transient: +1.475e-04 (neg 0/210)
+   T=400 groups: irreducible: -4.717e-06 (neg 639/651)  two_classes: -2.714e-20 (neg 3/3)  one_transient: +3.759e-05 (neg 0/432)  two_transient: +8.419e-05 (neg 0/210)
+   T=1000 groups: irreducible: -1.380e-06 (neg 639/651)  two_classes: -2.310e-20 (neg 3/3)  one_transient: +1.627e-05 (neg 0/432)  two_transient: +3.688e-05 (neg 0/210)
+alpha 0.8: T=20: +1.5019e-03 neg 360/1296  T=50: +1.0390e-03 neg 543/1296  T=100: +7.1624e-04 neg 618/1296  T=200: +4.3561e-04 neg 642/1296  T=400: +2.4348e-04 neg 570/1296
+   T=20 groups: irreducible: +1.488e-05 (neg 357/651)  two_classes: -1.004e-20 (neg 3/3)  one_transient: +5.302e-04 (neg 0/432)  two_transient: +9.568e-04 (neg 0/210)
+   T=50 groups: irreducible: -9.323e-05 (neg 543/651)  two_classes: +1.020e-20 (neg 0/3)  one_transient: +3.756e-04 (neg 0/432)  two_transient: +7.567e-04 (neg 0/210)
+   T=100 groups: irreducible: -4.514e-05 (neg 615/651)  two_classes: -4.375e-20 (neg 3/3)  one_transient: +2.503e-04 (neg 0/432)  two_transient: +5.110e-04 (neg 0/210)
+   T=200 groups: irreducible: -1.579e-05 (neg 639/651)  two_classes: -5.130e-20 (neg 3/3)  one_transient: +1.468e-04 (neg 0/432)  two_transient: +3.046e-04 (neg 0/210)
+   T=400 groups: irreducible: -4.862e-06 (neg 567/651)  two_classes: -5.197e-20 (neg 3/3)  one_transient: +8.015e-05 (neg 0/432)  two_transient: +1.682e-04 (neg 0/210)
+alpha 1.0: T=20: +2.8643e-03 neg 408/1296  T=50: +2.0038e-03 neg 597/1296  T=100: +1.3212e-03 (sim z=-0.43) neg 573/1296  T=200: +7.7579e-04 neg 480/1296  T=400: +4.2457e-04 neg 432/1296
+   T=20 groups: irreducible: -2.402e-04 (neg 405/651)  two_classes: -1.880e-21 (neg 3/3)  one_transient: +1.068e-03 (neg 0/432)  two_transient: +2.036e-03 (neg 0/210)
+   T=50 groups: irreducible: -1.756e-04 (neg 597/651)  two_classes: +2.138e-21 (neg 0/3)  one_transient: +7.401e-04 (neg 0/432)  two_transient: +1.439e-03 (neg 0/210)
+   T=100 groups: irreducible: -6.234e-05 (neg 573/651)  two_classes: +1.871e-20 (neg 0/3)  one_transient: +4.669e-04 (neg 0/432)  two_transient: +9.166e-04 (neg 0/210)
+   T=200 groups: irreducible: -1.594e-05 (neg 477/651)  two_classes: -6.007e-20 (neg 3/3)  one_transient: +2.649e-04 (neg 0/432)  two_transient: +5.268e-04 (neg 0/210)
+   T=400 groups: irreducible: -2.381e-06 (neg 429/651)  two_classes: -6.930e-21 (neg 3/3)  one_transient: +1.420e-04 (neg 0/432)  two_transient: +2.850e-04 (neg 0/210)
