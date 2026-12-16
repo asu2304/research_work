@@ -1,0 +1,75 @@
+% ================================================================= COMPLETE (10a): EXACT RESULTS
+\begin{frame}{Completing the proof (17): $T=100$, exact results for all $1296$ tables}
+\label{c:res}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\begin{block}{Exact pull $P_b$ at $T=100$ ($\times10^{-3}$), no sampling}
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{c|cc|cc}\toprule
+& \multicolumn{2}{c|}{average over tables} & \multicolumn{2}{c}{informative tables}\\
+$\alpha$ & exact & measured & smallest & largest\\\midrule
+0.05 & 0.0015 & -- & 0.0002 & 0.0036\\
+0.1 & 0.0196 & -- & 0.0090 & 0.052\\
+0.2 & 0.170 & 0.18 & 0.108 & 0.41\\
+0.4 & 1.105 & 1.09 & 0.671 & 2.24\\
+0.6 & 3.047 & 3.01 & 1.79 & 5.69\\
+0.8 & 6.111 & 6.20 & 3.53 & 11.4\\
+0.99 & 10.14 & -- & 5.80 & 19.1\\
+1.0 & 10.39 & 10.28 & 5.94 & 19.6\\\bottomrule
+\end{tabular}\\[0.3em]
+\raggedright
+``measured'' = slide 2 (training data). Tables are grouped into $66$ shapes (relabelling the 4 signal tokens changes nothing); every shape computed.
+\end{block}
+\end{column}
+\begin{column}{0.39\textwidth}
+\begin{alertblock}{Result at $T=100$}
+For \textbf{every} $\alpha$ on the grid $0.01,0.02,\dots,0.99$ and $\alpha=1$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item every \textbf{informative} table ($1083$ of $1296$) has $P_b>0$;
+\item the training average has $P_b>0$.
+\end{itemize}
+\end{alertblock}
+\begin{block}{So}
+The sign of the first Adam step on $b_2$ is \textbf{computed}, not simulated, at $T=100$ --- no longer ``only measured''.
+\end{block}
+\begin{block}{Honest limit}
+A grid of $\alpha$ values, not every real $\alpha$. Between grid points $P_b$ changes smoothly; the $T\to\infty$ theorem covers all $0<\alpha<1$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (10b): TWO-STATE TABLES
+\begin{frame}{Completing the proof (18): the $213$ two-state tables at $T=100$}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{What the theorem says about them}
+Main term $=0$ ($C\equiv0$, slide 51): the current token tells nothing about the next one. Only the $O(1/T)$ leftovers remain.
+\end{block}
+\begin{block}{Exact values at $T=100$}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $\alpha\ge0.15$: all $\ge0$ (up to $+0.012$ at $\alpha=1$). Source: the \textbf{start} --- the first signal token may be a state outside the final pair.
+\item $\alpha\le0.1$: some slightly negative, smallest $-2.2\times10^{-6}$.
+\item The table $\{0,1\},\{0,1\},\{2,3\},\{2,3\}$: \textbf{exactly $0$} at every $\alpha$ (right).
+\end{itemize}
+They never flip the average: it stays $>0$ (last slide).
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Why exactly $0$ there (proof)}
+Given its pair, every signal token is a fresh fair pick from the pair, and noise is fresh too: the tokens are \textbf{independent and identically distributed}.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Fix the counts $n_v,n_y$ among the $i$ keys. All orders of the keys are then equally likely.
+\item Then $\mathbb E[\tfrac1i\sum_ja_jh_j\mid n]=\tfrac{n_yn_v}{i^2}=\mathbb E[f\bar h\mid n]$\\ ($v\ne y$; same with $n_v^2$ if $v=y$).
+\item So $\mathbb E[X_i\mid n]=0$, and $w_i$ depends only on $n_y$: $\mathbb E[w_iX_i]=0$. \qed
+\end{enumerate}
+The computation gives $|P_b|<10^{-17}$ there (rounding) \checkmark
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+

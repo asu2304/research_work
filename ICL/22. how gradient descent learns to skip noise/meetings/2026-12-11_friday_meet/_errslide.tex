@@ -1,0 +1,36 @@
+% ================================================================= COMPLETE: ERROR LAW CHECK
+\begin{frame}{Completing the proof (18): the proved error law, seen exactly on our table}
+\label{c:err}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{block}{Exact $\mathbb E[\text{vote}_i]$ (recursion, run to $i=400$), $\alpha=0.7$}
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r|ccc}\toprule
+$i$ & exact & main term $\alpha^3S\frac{H_{i-1}}{i}$ & $i\times$(exact$-$main)\\\midrule
+10 & .01442 & .02732 & $-0.129$\\
+25 & .00986 & .01459 & $-0.118$\\
+50 & .00618 & .00865 & $-0.123$\\
+100 & .00372 & .00500 & $-0.128$\\
+200 & .00218 & .00284 & $-0.131$\\
+300 & .00158 & .00202 & $-0.132$\\
+399 & .00126 & .00159 & $-0.133$\\\bottomrule
+\end{tabular}
+\end{block}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{alertblock}{What the theorem predicts}
+error $=O(1/i)$, i.e.\ $i\times$error stays bounded.
+\end{alertblock}
+\begin{block}{What we see}
+$i\times$error settles at about $-0.13$: the error is $\approx-0.13/i$, exactly the predicted shape.
+\end{block}
+\begin{block}{Why the formula still overshoots at $T=100$}
+Main term $\approx0.0965\,\tfrac{\ln i}i$, error $\approx-0.13/i$: their ratio is $1.35/\ln i$, only $\approx0.3$ at $i=75$.
+That is the $20$--$30\%$ gap of slide 49. It shrinks, but slowly (like $1/\ln T$).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+

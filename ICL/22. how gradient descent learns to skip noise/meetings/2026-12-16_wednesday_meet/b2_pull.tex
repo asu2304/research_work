@@ -1,0 +1,326 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,tikz}
+\definecolor{colP}{HTML}{1f77b4}\definecolor{colA1}{HTML}{ff7f0e}\definecolor{colA2}{HTML}{d62728}
+\definecolor{colB}{HTML}{2ca02c}\definecolor{colC}{HTML}{9467bd}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\begin{document}
+
+%================================================================ PAGE 0: SETUP
+\begin{center}
+{\LARGE\bfseries THE $b_2$ PULL: WHY INDUCTION STARTS AT STEP 1}\\[3pt]
+{\small 2026-12-16 \;$\cdot$\; experiment \texttt{e34}}
+\end{center}
+\vspace{-6pt}
+{\large\bfseries SETUP: TASK $\to$ MODEL $\to$ FIVE NUMBERS}
+
+\vspace{-4pt}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={A. THE TASK: A MARKOV CHAIN INTERRUPTED BY NOISE}]
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{$\displaystyle}l<{$}@{\hspace{12pt}}>{\small\itshape}l@{}}
+1. tokens & \underbrace{\{0,1,2,3\}}_{\text{signal}}\ \cup\ \underbrace{\{4,5,6,7\}}_{\text{noise}} & 8 tokens\\
+2. table & P(s,u)=\tfrac12\ \text{for 2 successors }u\text{ of each state }s & a new $P$ for every sequence\\
+3. next token & x_{t+1}=\begin{cases}\text{successor of }s_t & \text{w.p. }\alpha\\ \text{uniform noise} & \text{w.p. }1-\alpha\end{cases} & $s_t$ = last signal token (state)\\
+4. loss & L=\frac{2}{T}\sum_{i=T/2}^{T-1}-\log q_i[y_i],\quad y_i=x_{i+1} & second half, $T=100$\\
+\end{tabular}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=white,colframe=blue!50!black,boxrule=0.6pt,top=2pt,bottom=2pt]
+\centering
+\begin{tabular}{r|cccccccc}
+$t$ & 0&1&2&3&4&5&6&7\\ \hline
+$x_t$ & 1 & \textcolor{gray}{5} & 3 & \textbf{0} & \textcolor{gray}{6} & \textcolor{gray}{4} & \textbf{2} & 2\\
+\end{tabular}
+\\[4pt]{\small example: the table has $0\to\{1,2\}$, so the \textbf{2} at $t=6$ follows the \textbf{0} at $t=3$ across two noise tokens}
+\end{tcolorbox}
+\end{tcolorbox}
+
+\begin{tcolorbox}[fontupper=\large,colback=gray!4,colframe=black!60,title={B. FULL MODEL: 2 ATTENTION LAYERS, COPY READOUT (93{,}312 NUMBERS)}]
+\begin{align*}
+\text{layer 1:}\quad r_j&=\sum_{k<j}A^{(1)}_{jk}\,e_{x_k}, && A^{(1)}_{jk}=\mathrm{softmax}_k\big(s^{(1)}_{jk}\big),\ \ s^{(1)}_{jk}=\begin{bmatrix}e_{x_j}\\ \mathrm{pos}_j\end{bmatrix}^{\!\top}\!W^{(1)}_{qk}\begin{bmatrix}e_{x_k}\\ \mathrm{pos}_k\end{bmatrix}\\[10pt]
+\text{layer 2:}\quad f_i&=\sum_{j<i}A^{(2)}_{ij}\,e_{x_j}, && A^{(2)}_{ij}=\mathrm{softmax}_j\big(s^{(2)}_{ij}\big),\ \ s^{(2)}_{ij}=\begin{bmatrix}e_{x_i}\\ \mathrm{pos}_i\\ r_i\end{bmatrix}^{\!\top}\!W^{(2)}_{qk}\begin{bmatrix}e_{x_j}\\ \mathrm{pos}_j\\ r_j\end{bmatrix}\\[10pt]
+\text{readout:}\quad q_i&=\frac{f_i+b}{1+\one^\top b} && b=\text{fixed bias}
+\end{align*}
+{\normalsize $e_x$ = one-hot of token $x$ (8); \ $\mathrm{pos}_j$ = one-hot of position $j$ (100); \ strictly causal ($k<j$, $j<i$);\\ $W_{ov}=I$, so $f_i$ is already a distribution.\par}
+
+\vspace{4pt}
+\textbf{Ideal circuit:}\\
+\quad layer 1 \textbf{recovers the state} (the last signal token, skipping any noise);\\
+\quad layer 2 \textbf{attends to earlier places with the same state and copies what followed}.
+
+\vspace{4pt}
+Only $W^{(1)}_{qk}$ and $W^{(2)}_{qk}$ are trained $\Rightarrow$ next page: which of their blocks matter.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries SETUP (2): THE FIVE NUMBERS ARE BLOCKS OF THE TWO $W_{qk}$ MATRICES}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=orange!3,colframe=orange!60!black,title={C. REDUCED MODEL: $93{,}312\ \xrightarrow{\ \text{\tiny KEEP USED}\ }\ 10{,}060\ \xrightarrow{\ \text{\tiny TIE BY SYMMETRY}\ }\ 5$ NUMBERS}]
+\centering
+\begin{tikzpicture}[x=0.77cm,y=0.77cm,font=\footnotesize]
+% ================= LAYER 1  (cols/rows: sig .9 | noise .9 | position 2.6), top y = 4.4
+\begin{scope}
+\fill[colA1!70] (0.9,4.4) rectangle (1.8,2.6);
+\fill[colP!55] (1.8,2.6) rectangle (4.4,0);
+\foreach \k in {0.3,0.7,1.1,1.5,1.9,2.3}{\draw[colP!80!black,thin] (1.8+\k,2.6) -- (1.8,2.6-\k);}
+\draw[thick] (0,0) rectangle (4.4,4.4);
+\draw (0.9,0) -- (0.9,4.4); \draw (1.8,0) -- (1.8,4.4);
+\draw (0,3.5) -- (4.4,3.5); \draw (0,2.6) -- (4.4,2.6);
+\node[font=\Large] at (1.35,3.5) {$\boldsymbol{a_1}$};
+\node[font=\large,fill=white,inner sep=1pt,rounded corners=1pt] at (3.1,1.3) {$\boldsymbol{-p\,(j-k)}$};
+% top labels
+\node at (0.45,4.65) {sig}; \node at (1.35,4.65) {noise}; \node at (3.1,4.65) {position};
+\draw[gray] (0.05,4.9) -- (1.75,4.9); \node at (0.9,5.1) {token};
+\node[font=\small\bfseries] at (2.2,5.55) {key $k$: $[e_{x_k};\mathrm{pos}_k]$};
+% left labels
+\node[left] at (0,3.95) {sig}; \node[left] at (0,3.05) {noise}; \node[left] at (0,1.3) {position};
+\node[rotate=90,font=\small\bfseries] at (-2.25,2.2) {query $j$: $[e_{x_j};\mathrm{pos}_j]$};
+\node[font=\normalsize\bfseries] at (2.2,-0.55) {Layer 1: $W^{(1)}_{qk}$ \ ($108\times108$)};
+\end{scope}
+% ================= LAYER 2  (sig .8 | noise .8 | pos 1.4 | sig .8 | noise .8 | pos 1.4), size 6.0
+\begin{scope}[xshift=7.9cm]
+\fill[colA2!70] (0.8,6.0) rectangle (1.6,4.4);
+\fill[colB!60] (3.0,6.0) rectangle (3.8,5.2);
+\draw[colB!40!black,very thick] (3.0,6.0) -- (3.8,5.2);
+\fill[colC!55] (3.0,3.0) rectangle (3.8,2.2);
+\draw[colC!40!black,very thick] (3.0,3.0) -- (3.8,2.2);
+\draw[thick] (0,0) rectangle (6.0,6.0);
+\foreach \xx in {0.8,1.6,3.8,4.6}{\draw (\xx,0) -- (\xx,6.0);}
+\foreach \yy in {5.2,4.4,2.2,1.4}{\draw (0,\yy) -- (6.0,\yy);}
+\draw[very thick] (3.0,0) -- (3.0,6.0); \draw[very thick] (0,3.0) -- (6.0,3.0);
+\node[font=\Large] at (1.2,4.8) {$\boldsymbol{a_2}$};
+\node[font=\Large,right,fill=white,inner sep=1pt] at (3.85,5.6) {$\boldsymbol{b_2\,I}$};
+\node[font=\Large,right,fill=white,inner sep=1pt] at (3.85,2.6) {$\boldsymbol{c_2\,I}$};
+% top labels
+\foreach \xx/\t in {0.4/sig,1.2/noise,2.3/pos,3.4/sig,4.2/noise,5.3/pos}{\node at (\xx,6.25) {\t};}
+\draw[gray] (0.05,6.5) -- (2.95,6.5); \node at (1.5,6.7) {token $x_j$};
+\draw[gray] (3.05,6.5) -- (5.95,6.5); \node at (4.5,6.7) {layer-1 output $r_j$};
+\node[font=\small\bfseries] at (3.0,7.15) {key $j$: $[e_{x_j};\mathrm{pos}_j;r_j]$};
+% left labels
+\foreach \yy/\t in {5.6/sig,4.8/noise,3.7/pos,2.6/sig,1.8/noise,0.7/pos}{\node[left] at (0,\yy) {\t};}
+\draw[gray] (-1.15,5.95) -- (-1.15,3.05); \node[rotate=90] at (-1.4,4.5) {token $x_i$};
+\draw[gray] (-1.15,2.95) -- (-1.15,0.05); \node[rotate=90] at (-1.4,1.5) {layer-1 out $r_i$};
+\node[rotate=90,font=\small\bfseries] at (-2.3,3.0) {query $i$: $[e_{x_i};\mathrm{pos}_i;r_i]$};
+\node[font=\normalsize\bfseries] at (3.0,-0.55) {Layer 2: $W^{(2)}_{qk}$ \ ($216\times216$)};
+\end{scope}
+\end{tikzpicture}
+
+
+\vspace{1pt}
+{\small White = $0$ (frozen). Every coloured block is filled with \textbf{one} shared number; $I$ = identity (diagonal only).}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!3,colframe=black!60,title={EACH COLOUR = ONE TERM OF THE SCORES $s^{(1)}_{jk}$, $s^{(2)}_{ij}$}]
+\large
+\begin{align*}
+s^{(1)}_{jk}&=\textcolor{colP!80!black}{-\,p\,(j-k)}\;+\;\textcolor{colA1!85!black}{a_1\,\nu_k}\\[4pt]
+s^{(2)}_{ij}&=\textcolor{colA2!85!black}{a_2\,\nu_j}\;+\;\textcolor{colB!70!black}{b_2\,\sigma_i\,r_j[x_i]}\;+\;\textcolor{colC!80!black}{c_2\,\langle r_i,r_j\rangle_S}
+\end{align*}
+\normalsize
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & what the block does & ideal value \\ \midrule
+\colorbox{colP!55}{\strut$\ p\ $} & layer 1 prefers recent keys (position ramp) & $>0$ \\
+\colorbox{colA1!70}{\strut$\,a_1\,$} & layer 1 vetoes noise keys & $\ll0$ $\Rightarrow$ $r_t$ = last \emph{signal} token = state \\
+\colorbox{colA2!70}{\strut$\,a_2\,$} & layer 2 vetoes noise keys & $\ll0$ \\
+\colorbox{colB!60}{\strut$\,b_2\,$} & \textbf{induction}: key's state $r_j$ = my token $x_i$ & $>0$ $\Rightarrow$ copy what followed my token \\
+\colorbox{colC!55}{\strut$\,c_2\,$} & key's state = my state (works after noise too) & $>0$ \\
+\bottomrule
+\end{tabularx}
+\vspace{0pt}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{$\displaystyle}l<{$}@{\hspace{30pt}}>{$\displaystyle}l<{$}@{}}
+\nu_k=\one[x_k\text{ is noise}] & \sigma_i=\one[x_i\text{ is signal}]\\
+r_j[x_i]=\text{share of my token }x_i\text{ in key }j\text{'s state} & \langle r_i,r_j\rangle_S=\sum_{s\in S}r_i[s]\,r_j[s]\ \ \text{(state overlap)}\\
+\end{tabular}
+\end{tcolorbox}
+
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={D. AT THE START $\theta=0$ $\Rightarrow$ THE QUESTION OF THE NEXT PAGE}]
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}>{\bfseries}l@{\hspace{10pt}}>{$\displaystyle}l<{$}@{\hspace{12pt}}>{\small\itshape}l@{}}
+1. uniform attention & A^{(1)}_{jk}=\frac1j,\qquad A^{(2)}_{ij}=\frac1i & all blocks $=0$ $\Rightarrow$ all scores $=0$\\
+2. outputs = counts & r_j=h_j,\qquad f_i[y]=\frac1i\sum_{j<i}\one[x_j=y] & share of each token so far\\
+3. layer 1 waits & \frac{\partial L}{\partial p}=\frac{\partial L}{\partial a_1}=0 & layer 1 enters only through $b_2,c_2=0$\\
+4. Adam, step 1 & \Delta\theta=-\,\mathrm{lr}\cdot\mathrm{sign}\Big(\frac{\partial L}{\partial\theta}\Big) & only the sign matters\\
+\end{tabular}
+
+\vspace{4pt}
+\begin{tcolorbox}[colback=white,colframe=green!40!black,boxrule=0.6pt,top=1pt,bottom=1pt]
+\large\vspace{-4pt}\[b_2\ \text{rises at step 1}\quad\iff\quad P_b:=-\frac{\partial L}{\partial b_2}\Big|_{\theta=0}>0\]\vspace{-9pt}
+\end{tcolorbox}
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 1
+{\Large\bfseries DOES $b_2$ RISE AT STEP 1? THE GRADIENT AND THE FORMULA}
+\vspace{2pt}
+
+\textbf{From page 2 (box D):} at $\theta=0$ only the sign of the gradient matters, so
+\begin{center}\large\vspace{-4pt}\[b_2\ \text{rises at step 1}\quad\iff\quad P_b:=-\frac{\partial L}{\partial b_2}\Big|_{\theta=0}>0\]\vspace{-9pt}.\end{center}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={1. THE GRADIENT (EXACT)}]
+\large
+\begin{align*}
+P_b \;&=\; \mathbb E\left[\,\frac{2}{T}\sum_{i=T/2}^{T-1}\ \sigma_i\cdot w_i\cdot X_i\,\right]\\[6pt]
+X_i \;&=\; \underbrace{\frac1i\sum_{j<i}\one[x_j=y]\,h_j[v]}_{\text{avg of (hit}\,\times\,\text{label)}}
+\;-\;\underbrace{\frac1i\sum_{j<i}\one[x_j=y]}_{f_i[y]\;=\;\text{avg hit}}
+\cdot\underbrace{\frac1i\sum_{j<i}h_j[v]}_{\text{avg label}}\\[6pt]
+w_i \;&=\; \frac{1}{f_i[y]+b[y]},\qquad h_j[v]=\frac1j\sum_{k<j}\one[x_k=v],\qquad v=x_i,\ \ y=x_{i+1}
+\end{align*}
+\end{tcolorbox}
+\vspace{-4pt}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\term{i,\ j<i}{query position; earlier keys (each gets attention $1/i$ at $\theta=0$)}
+\term{v=x_i,\ y=x_{i+1}}{the query's token; the correct next token}
+\term{\sigma_i}{$=1$ if $x_i$ is a signal token, else $0$}
+\term{h_j[v]}{share of $v$ among $x_0..x_{j-1}$ (layer 1's output at key $j$)}
+\term{f_i[y]}{share of $y$ among the keys (layer 2's output)}
+\term{w_i}{$=1/(f_i[y]+b[y])>0$: sets the size, never the sign}
+\term{X_i}{covariance over keys of hit $\one[x_j=y]$ and label $h_j[v]$}\end{tabularx}}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={2. WHAT WE PROVED: CLOSED FORM FROM THE TABLES ALONE}]
+\large
+\begin{align*}
+P_b \;&=\; 2\ln2\cdot\frac{\ln T}{T}\cdot\alpha^3\cdot\mathbb E_{\rm table}\big[S\big]\;+\;O\!\left(\frac1T\right)\\[4pt]
+S \;&=\; \sum_{y}\frac{C_y}{\alpha\,\pi_y+b_{\rm sig}}\\[2pt]
+C_y \;&=\; \sum_{v}\pi_v^2\,P(v,y)\,D(v,y)\;\ge\;0\\[6pt]
+D \;&=\; (I-P+\Pi)^{-1}-I
+\end{align*}
+\end{tcolorbox}
+\vspace{-4pt}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\term{P(v,y)}{the table: chance $y$ follows state $v$ ($\tfrac12$ or $0$)}
+\term{\pi_v,\ \Pi}{long-run share of state $v$; $\Pi$ = matrix with every row $\pi$}
+\term{D(v,y)}{total extra chance of $y$ after a $v$, over all later steps}
+\term{\alpha^3}{query is signal $\times$ next step is signal $\times$ how often $v$ appears}
+\term{2\ln2\frac{\ln T}{T}}{key $j$'s signal is diluted by $1/j$; summed and averaged over queries}
+\term{b_{\rm sig}}{$=0.01$, readout bias on signal tokens}\end{tabularx}}
+
+\vspace{2pt}
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ formula proved, error $\le c/T$ \hfill \checkmark\ $C_y\ge0$ for all 1296 tables\\
+\checkmark\ $T=100$: $P_b>0$ for every $\alpha$ \hfill \checkmark\ simulation agrees (page 5)
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 2
+{\Large\bfseries THE FOUR LEMMAS}
+\vspace{6pt}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- COVARIANCE LAW (EXACT)}]
+\large
+$$-\frac{\partial\ell}{\partial\kappa}=w\cdot\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\ \phi_j\big),\qquad w=\frac1{f[y]+b[y]}>0$$
+\normalsize
+A score feature $\phi_j$ is pushed up iff the keys it favours hold the right answer more than average.
+For $b_2$: $\phi_j=\sigma_ih_j[v]$, $A_j=1/i$ $\Rightarrow$ the vote $\sigma_iw_iX_i$. Opening $h_j$:
+\large
+$$\mathrm{Cov}\big(\one[x_j=y],h_j[v]\big)=\frac1j\sum_{\ell=1}^{j}c_\ell(v,y),\qquad c_\ell:=\mathrm{Cov}\big(\one[x_t=y],\one[x_{t-\ell}=v]\big)$$
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- LAG LEMMA (EXACT): THE NOISE CANCELS}]
+\large
+$$\sum_{\ell\ge1}c_\ell(v,y)=\alpha\,\pi_v\,D(v,y)$$
+\normalsize
+Noise only \emph{delays} the next signal token, never changes it. Summed over all gaps the delay drops out;
+$D$ depends on the table only.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- MIXING $\Rightarrow$ ERROR $\le c/T$}]
+\large
+$$\bar d(n)\le C\rho^n\ (\rho<1)\quad\Longrightarrow\quad
+\mathbb E[\mathrm{vote}_i]=\alpha^3S\,\frac{H_{i-1}}{i}+O\Big(\frac1i\Big)$$
+$$\Big|\,P_b-2\ln2\,\frac{\ln T}{T}\,\alpha^3S\,\Big|\le\frac cT$$
+\normalsize
+The chain forgets its start geometrically fast (textbook), so far-apart positions are nearly independent and every leftover is $O(1/i)$.
+$H_n=1+\tfrac12+\dots+\tfrac1n\approx\ln n$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- SIGN}]
+\large
+$$C_y=\sum_v\pi_v^2\,P(v,y)\,D(v,y)\ \ge\ 0\qquad\text{for every table}$$
+\normalsize
+Seeing a predecessor of $y$ never makes $y$ less likely. $S>0$ exactly for the 1083 informative tables
+($=0$ only when every state has the same successors).
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 3
+{\Large\bfseries CHECK: FORMULA VS.\ SIMULATED GRADIENT}
+\vspace{4pt}
+
+{\small For each $\alpha$ and $T$: $10^4$ random sequences, exact gradient of each (matches PyTorch autograd: $4.396958\times10^{-3}$ vs.\ $4.396958\times10^{-3}$).
+\emph{Simple} = boxed formula; \emph{sharp} = same before $\sum_i H_{i-1}/i\approx$ integral.
+Truth $-$ formula $=O(1/T)$, so $T\times$(sim$-$sharp) must stay bounded.}
+
+\begin{center}\includegraphics[width=\linewidth]{b2_formula_vs_simulation.png}\end{center}
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccrcccccccc}\toprule
+$\alpha$ & $T$ & $N$ & simulated $P_b$ & s.e. & formula (simple) & sim/simple & formula (sharp) & sim/sharp & $T\,$(sim$-$sharp) \\ \midrule
+0.2 & 100 & 10000 & $1.660\times10^{-4}$ & $8.240\times10^{-6}$ & $3.823\times10^{-4}$ & 0.434 & $4.031\times10^{-4}$ & 0.412 & -0.024 \\
+0.2 & 562 & 10000 & $5.959\times10^{-5}$ & $1.109\times10^{-6}$ & $9.352\times10^{-5}$ & 0.637 & $9.701\times10^{-5}$ & 0.614 & -0.021 \\
+0.2 & 3162 & 10000 & $1.508\times10^{-5}$ & $1.841\times10^{-7}$ & $2.116\times10^{-5}$ & 0.713 & $2.177\times10^{-5}$ & 0.693 & -0.021 \\
+0.2 & 17783 & 10000 & $3.533\times10^{-6}$ & $3.710\times10^{-8}$ & $4.568\times10^{-6}$ & 0.773 & $4.676\times10^{-6}$ & 0.756 & -0.020 \\
+0.2 & 100000 & 10000 & $7.839\times10^{-7}$ & $7.276\times10^{-9}$ & $9.557\times10^{-7}$ & 0.820 & $9.749\times10^{-7}$ & 0.804 & -0.019 \\ \hline
+0.4 & 100 & 10000 & $1.081\times10^{-3}$ & $1.914\times10^{-5}$ & $1.684\times10^{-3}$ & 0.642 & $1.776\times10^{-3}$ & 0.609 & -0.069 \\
+0.4 & 562 & 10000 & $3.166\times10^{-4}$ & $3.256\times10^{-6}$ & $4.121\times10^{-4}$ & 0.768 & $4.275\times10^{-4}$ & 0.741 & -0.062 \\
+0.4 & 3162 & 10000 & $7.639\times10^{-5}$ & $6.660\times10^{-7}$ & $9.323\times10^{-5}$ & 0.819 & $9.591\times10^{-5}$ & 0.796 & -0.062 \\
+0.4 & 17783 & 10000 & $1.705\times10^{-5}$ & $1.379\times10^{-7}$ & $2.013\times10^{-5}$ & 0.847 & $2.060\times10^{-5}$ & 0.827 & -0.063 \\
+0.4 & 100000 & 10000 & $3.711\times10^{-6}$ & $2.857\times10^{-8}$ & $4.211\times10^{-6}$ & 0.881 & $4.296\times10^{-6}$ & 0.864 & -0.058 \\ \hline
+0.6 & 100 & 10000 & $3.032\times10^{-3}$ & $3.357\times10^{-5}$ & $3.925\times10^{-3}$ & 0.773 & $4.139\times10^{-3}$ & 0.733 & -0.111 \\
+0.6 & 562 & 10000 & $8.151\times10^{-4}$ & $6.827\times10^{-6}$ & $9.602\times10^{-4}$ & 0.849 & $9.960\times10^{-4}$ & 0.818 & -0.102 \\
+0.6 & 3162 & 10000 & $1.903\times10^{-4}$ & $1.463\times10^{-6}$ & $2.172\times10^{-4}$ & 0.876 & $2.235\times10^{-4}$ & 0.851 & -0.105 \\
+0.6 & 17783 & 10000 & $4.256\times10^{-5}$ & $3.129\times10^{-7}$ & $4.690\times10^{-5}$ & 0.907 & $4.801\times10^{-5}$ & 0.886 & -0.097 \\
+0.6 & 100000 & 10000 & $9.041\times10^{-6}$ & $6.434\times10^{-8}$ & $9.812\times10^{-6}$ & 0.921 & $1.001\times10^{-5}$ & 0.903 & -0.097 \\ \hline
+0.8 & 100 & 10000 & $6.042\times10^{-3}$ & $5.235\times10^{-5}$ & $7.105\times10^{-3}$ & 0.850 & $7.492\times10^{-3}$ & 0.807 & -0.145 \\
+0.8 & 562 & 10000 & $1.558\times10^{-3}$ & $1.151\times10^{-5}$ & $1.738\times10^{-3}$ & 0.896 & $1.803\times10^{-3}$ & 0.864 & -0.138 \\
+0.8 & 3162 & 10000 & $3.624\times10^{-4}$ & $2.562\times10^{-6}$ & $3.932\times10^{-4}$ & 0.922 & $4.045\times10^{-4}$ & 0.896 & -0.133 \\
+0.8 & 17783 & 10000 & $7.965\times10^{-5}$ & $5.529\times10^{-7}$ & $8.490\times10^{-5}$ & 0.938 & $8.691\times10^{-5}$ & 0.917 & -0.129 \\
+0.8 & 100000 & 10000 & $1.691\times10^{-5}$ & $1.167\times10^{-7}$ & $1.776\times10^{-5}$ & 0.952 & $1.812\times10^{-5}$ & 0.933 & -0.121 \\ \hline
+1.0 & 100 & 10000 & $1.028\times10^{-2}$ & $7.457\times10^{-5}$ & $1.122\times10^{-2}$ & 0.916 & $1.184\times10^{-2}$ & 0.868 & -0.156 \\
+1.0 & 562 & 10000 & $2.597\times10^{-3}$ & $1.798\times10^{-5}$ & $2.746\times10^{-3}$ & 0.946 & $2.849\times10^{-3}$ & 0.912 & -0.142 \\
+1.0 & 3162 & 10000 & $5.955\times10^{-4}$ & $4.041\times10^{-6}$ & $6.212\times10^{-4}$ & 0.959 & $6.391\times10^{-4}$ & 0.932 & -0.138 \\
+1.0 & 17783 & 10000 & $1.295\times10^{-4}$ & $8.704\times10^{-7}$ & $1.341\times10^{-4}$ & 0.965 & $1.373\times10^{-4}$ & 0.943 & -0.139 \\
+1.0 & 100000 & 10000 & $2.739\times10^{-5}$ & $1.847\times10^{-7}$ & $2.806\times10^{-5}$ & 0.976 & $2.862\times10^{-5}$ & 0.957 & -0.123 \\ \hline
+\bottomrule\end{tabular}
+\end{center}
+
+\begin{minipage}[t]{0.3\linewidth}\vspace{0pt}\small
+\begin{tabular}{cc}\toprule $\alpha$ & $\mathbb E_{\rm table}[S]$ \\ \midrule
+0.2 & 0.74851 \\
+0.4 & 0.41227 \\
+0.6 & 0.28463 \\
+0.8 & 0.21737 \\
+1.0 & 0.17583 \\
+\bottomrule\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.66\linewidth}\vspace{0pt}\small
+$T=100$ vs.\ exact (no sampling):\\[2pt]
+\resizebox{\linewidth}{!}{\begin{tabular}{ccccc}\toprule
+$\alpha$ & exact $P_b$ ($T=100$) & simulated & s.e. & (sim$-$exact)/s.e. \\ \midrule
+0.2 & $1.702\times10^{-4}$ & $1.660\times10^{-4}$ & $8.240\times10^{-6}$ & -0.50 \\
+0.4 & $1.105\times10^{-3}$ & $1.081\times10^{-3}$ & $1.914\times10^{-5}$ & -1.24 \\
+0.6 & $3.047\times10^{-3}$ & $3.032\times10^{-3}$ & $3.357\times10^{-5}$ & -0.43 \\
+0.8 & $6.111\times10^{-3}$ & $6.042\times10^{-3}$ & $5.235\times10^{-5}$ & -1.31 \\
+1.0 & $1.039\times10^{-2}$ & $1.028\times10^{-2}$ & $7.457\times10^{-5}$ & -1.45 \\
+\bottomrule\end{tabular}}
+\end{minipage}
+
+\vspace{6pt}
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ $P_b>0$ at every $\alpha,T$ \qquad \checkmark\ sim/formula $\to1$ (slowly, $\sim1/\ln T$) \qquad
+\checkmark\ $T\times$(sim$-$sharp) flat $\Rightarrow$ error $\sim c/T$
+\end{tcolorbox}
+\end{document}

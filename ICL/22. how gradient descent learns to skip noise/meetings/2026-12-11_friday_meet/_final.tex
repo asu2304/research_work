@@ -1,0 +1,65 @@
+% ================================================================= RESULT (1): THE THEOREM
+\begin{frame}{The result (1): $b_2$ rises at the first step --- the complete theorem}
+\label{c:thm}
+\footnotesize
+\vspace{-0.8em}
+\begin{alertblock}{Theorem (all five numbers start at $0$; data as on slide 3)}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item[(i)] \textbf{Only the sign matters.} Adam's first step moves $b_2$ by $\mathrm{lr}\cdot\frac{P_b}{|P_b|+\epsilon}\approx+\mathrm{lr}\cdot\mathrm{sign}(P_b)$ (slide 8).
+\item[(ii)] \textbf{Size, every table, every $0<\alpha<1$.} \ $\Big|P_b-2\ln2\cdot\frac{\ln T}{T}\cdot\alpha^3S\Big|\le\frac cT$, \ $S=\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}}$ (slides 9--48, \pageref{c:start}--\pageref{c:addT}).
+\item[(iii)] \textbf{Sign of the main term.} $C_y\ge0$ for every table and $y$; $S>0$ exactly for the $1083$ informative tables (slides 50--54).
+\item[(iv)] \textbf{$T=100$, computed exactly.} At every $\alpha\in\{0.01,\dots,0.99,1\}$: $P_b>0$ for every informative table and for the training average (slides \pageref{c:exact}--\pageref{c:res}).
+\end{enumerate}
+\end{alertblock}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Hence}
+From (ii)+(iii): for long enough sequences $b_2$ always goes up. From (iv)+(i): at our $T=100$ it goes up, for every $\alpha$ we use.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Two-state tables ($213$ of $1296$)}
+Main term $0$. At $T=100$: $\ge0$ for $\alpha\ge0.15$, at worst $-2.2\times10^{-6}$ below; never enough to change the average (slide \pageref{c:res}+1).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= RESULT (2): WHAT IS PROVED HOW
+\begin{frame}{The result (2): how each piece is established}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\begin{block}{Status of every ingredient}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{l|l}\toprule
+ingredient & how\\\midrule
+covariance law (slides 9--10) & proof\\
+exact rewrites, grouping, gaps & proof\\
+lag lemma (slides 30--38) & proof\\
+forgetting: $\bar d(n)\le C\rho^n$ & textbook theorem\\
+Tools 2--4, five leftovers $O(1/i)$ & proof\\
+size formula, $O(1/T)$ error & proof\\
+$C_y=0$ case; sign for uniform $\pi$ & proof\\
+sign, other $852$ cases & exact computer check\\
+$T=100$, all tables, $\alpha$ grid & exact computation\\
+recursion $=$ model gradient & checked on all seqs, $T\le5$\\\bottomrule
+\end{tabular}
+\end{block}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{What is \emph{not} claimed}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $T=100$ for $\alpha$ \textbf{between} grid points (smooth in $\alpha$; covered as $T\to\infty$).
+\item Explicit size of $c$ in (ii): exists, but loose.
+\item Training uses $25{,}000$ sampled sequences: its gradient is this average plus sampling noise (measured values agree, slide \pageref{c:res}).
+\end{itemize}
+\end{block}
+\begin{alertblock}{One sentence for the advisor}
+At initialisation the gradient on $b_2$ is a sum of ``a $v$, then a $y$ later'' covariances; noise cancels out of their total, the total is never negative, and the remaining error is provably smaller --- and at $T=100$ we computed it exactly: $b_2$ always starts to rise.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+

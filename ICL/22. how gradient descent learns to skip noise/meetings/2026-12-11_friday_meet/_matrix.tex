@@ -1,0 +1,41 @@
+% ================================================================= LAG LEMMA (9): MATRIX PROOF
+\begin{frame}{The lag lemma (9): an exact proof for every table, including periodic ones}
+\label{l:matrix}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{Why slides 35--38 need a patch}
+3 tables are \textbf{periodic} (even $\leftrightarrow$ odd, slide 41), e.g.\ $\succc=\{1,3\},\{0,2\},\{1,3\},\{0,2\}$.
+There $P^n$ never settles: the partial sums of $\sum_n(P^n(1,0)-\pi_0)$ go $.25,0,.25,0,\dots$ --- the series has no sum, and regrouping by $n$ (slide 35) is not allowed.
+The sum over gaps $\ell$ is still fine: with noise, one position moves the state by $Q=\alpha P+(1-\alpha)I$, which has no rhythm.
+\end{block}
+\begin{block}{Define instead}
+\vspace{-0.4em}
+\[
+Z=(I-P+\Pi)^{-1},\qquad D:=Z-I .
+\]
+\vspace{-1.0em}
+
+When $\sum_n(P^n-\Pi)$ converges, it equals $Z-I$ (so nothing changes for the other tables).
+\end{block}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{block}{Proof, line by line}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item $\Pr(x_t{=}y\mid x_{t-\ell}{=}v)=\alpha(Q^{\ell-1}P)(v,y)$ and $\Pi P=\Pi$, so
+$\sum_\ell c_\ell=\alpha\pi_v\cdot\alpha\big[\sum_{k\ge0}(Q^k-\Pi)P\big](v,y)$ (converges: $Q$ mixes).
+\item Facts on $Z$: $Z\Pi=\Pi Z=\Pi$, $(I-P)Z=I-\Pi$, hence $ZP=Z+\Pi-I$.
+\item $I-Q=\alpha(I-P)$; multiplying out shows $(\alpha(I-P)+\Pi)^{-1}=\tfrac1\alpha Z+(1-\tfrac1\alpha)\Pi$.
+\item For mixing $Q$: $\sum_{k\ge0}(Q^k-\Pi)=(I-Q+\Pi)^{-1}-\Pi=\tfrac1\alpha(Z-\Pi)$.
+\item So $\sum_\ell c_\ell=\alpha\pi_v(Z-\Pi)P(v,y)=\alpha\pi_v(ZP-\Pi)(v,y)=\alpha\pi_v(Z-I)(v,y)$. \qed
+\end{enumerate}
+\end{block}
+\begin{block}{Check on the periodic table ($v=1$, $y=0$, $\alpha=0.7$)}
+$\sum_\ell c_\ell$ added up: $0.021875$; \ $\alpha\pi_vD(1,0)=0.175\times\tfrac18=0.021875$ \checkmark.
+Its $C_y=\tfrac1{128}>0$ for every $y$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+

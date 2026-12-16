@@ -1,0 +1,66 @@
+% ================================================================= RESULT (1): THE THEOREM
+\begin{frame}{The result (1): $b_2$ rises at the first step --- the complete theorem}
+\label{c:thm}
+\footnotesize
+\vspace{-0.9em}
+\begin{alertblock}{Theorem (five numbers start at $0$; data of slide 3; $T=100$ unless said)}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(i)] \textbf{Direction.} Adam's first step changes $b_2$ by $\mathrm{lr}\,\frac{|g|}{|g|+\epsilon}\,\mathrm{sign}(P_b)$: \textbf{$b_2$ rises iff $P_b>0$} (exact); size $\approx\mathrm{lr}$ when $|g|\gg\epsilon$.
+\item[(ii)] \textbf{Size, any $T$.} Every table, $0<\alpha<1$: $\big|P_b-2\ln2\,\frac{\ln T}{T}\alpha^3S\big|\le\frac cT$, $c=c(\text{table},\alpha,b_{\rm sig})$ (slides 9--49, \pageref{c:start}--\pageref{c:addT}).
+\item[(iii)] \textbf{Sign of the main term.} $C_y\ge0$ for every table; $S>0$ exactly for the $1083$ informative tables (slides 51--55, \pageref{s:hand}ff).
+\item[(iv)] \textbf{$T=100$, every $\alpha\in(0,1]$.} The training average has $P_b>0$; every informative table has $P_b>0$ for all $\alpha\in[0.05,1]$ (certified, slides \pageref{a:start}--\pageref{a:end}).
+\item[(v)] \textbf{The actual training sets.} On all $19$ sets used ($\alpha=0.2..1$), the exact gradient gives $P_b>0$ (slide \pageref{a:end}).
+\end{enumerate}
+\end{alertblock}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Hence}
+At $T=100$, for every $\alpha$: on the data distribution and on every training set we use, Adam's first step \textbf{raises $b_2$}. For long sequences the same holds table by table (informative tables).
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{True exceptions (not gaps)}
+Single tables can be slightly negative: two-state tables for $\alpha\le0.13$ ($\ge-2.3\times10^{-6}$), some informative ones as $\alpha\to0$ (their $r_4<0$). Only the average matters for training, and it is positive.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= RESULT (2): HOW EACH PIECE IS ESTABLISHED
+\begin{frame}{The result (2): how each piece is established}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\begin{block}{Status of every ingredient}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{l|l}\toprule
+ingredient & how\\\midrule
+covariance law; rewrites; grouping & proof\\
+lag lemma, all tables incl.\ periodic & proof (slide \pageref{l:matrix})\\
+forgetting $\bar d(n)\le C\rho^n$ (Tool 1) & cited textbook theorem\\
+Tools 2--4; leftovers $O(1/i)$; error $c/T$ & proof\\
+$C_y\ge0$, all tables & proof by cases (finite lists\\
+ & \ \ script-verified, exact fractions)\\
+$\alpha^3,\alpha^4$ coefficients $=0$ & proof ($r_3$), exact fractions ($r_4$)\\
+$P_b>0$ on $(0,1]$, $T=100$ & certificate: exact expansion near $0$\\
+ & \ \ + interval bounds with rounding allowance\\
+recursion $=$ model gradient & all sequences, $T\le5$, vs autograd\\
+19 training sets & exact finite sums (float64)\\\bottomrule
+\end{tabular}
+\end{block}
+\end{column}
+\begin{column}{0.39\textwidth}
+\begin{block}{Not claimed}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Positivity of every single table for tiny $\alpha$: false (previous slide).
+\item An explicit value of $c$ in (ii): it exists; (iv) does not need it.
+\end{itemize}
+\end{block}
+\begin{alertblock}{One sentence for the advisor}
+At initialisation the gradient on $b_2$ is a sum of ``a $v$, then a $y$ later'' covariances; noise cancels out of their total, the total is never negative, the rest is provably smaller --- and at $T=100$ we certified $P_b>0$ for every $\alpha$: $b_2$ always starts to rise.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+

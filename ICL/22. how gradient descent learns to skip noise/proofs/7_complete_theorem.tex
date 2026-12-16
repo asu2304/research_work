@@ -19,6 +19,16 @@ weights). Limits are proved; explicit finite-$T$ error constants are not given. 
 large the finite-$T$ corrections are at $T=100$. One step is \textbf{computer-assisted} (exact
 rational enumeration of all $1296$ transition tables).
 
+\paragraph{Corrections (2026-12-14, after an independent referee pass).}
+(a) Lemma~\ref{lem:lag}: the regrouping over $m$ needs $\sum_n|P^n-\1\pi^\top|<\infty$, false for the 3 periodic
+(bipartite) tables. The statement holds for every table with $D:=Z-I$: $\sum_{k\ge0}(Q^k-\1\pi^\top)=(Z-\1\pi^\top)/\alpha$ and
+$ZP=Z+\1\pi^\top-I$ give $\sum_\ell c_\ell=\alpha\pi_v(Z-I)(v,y)$ (deck, ``lag lemma (9)'').
+(b) Part (ii): use $\|X_i\|_2\le\frac1i\sum_j\|h_j-\mu_v\|_2=O(i^{-1/2})$ (Minkowski) rather than $\E|X_i-\E X_i|^2=O(i^{-2})$,
+which appears to be off by a log factor; the conclusion $O(1/i)$ is unchanged.
+(c) Lemma~\ref{lem:enum} now also has a hand-checkable proof by cases: \texttt{experiments/e27\_sign\_proof/REPORT.md}.
+(d) The finite-$T$ statement at $T=100$ is certified for every $\alpha\in(0,1]$ (average over tables): deck ``Every $\alpha$ (1)--(4)'',
+\texttt{experiments/e28}--\texttt{e32}.
+
 \section{Setting}
 \paragraph{Data (A1).} Signal tokens $S=\{0,1,2,3\}$, noise tokens $N=\{4,\dots,7\}$. Each sequence draws a
 table: every $s\in S$ gets two distinct successors, chosen uniformly, each used w.p.\ $\tfrac12$; $P$ is

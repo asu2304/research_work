@@ -1,0 +1,109 @@
+% ================================================================= COMPLETE (4a): GROUPS, EXACT
+\begin{frame}{Completing the proof (7): one query's vote as a sum over groups --- exact}
+\label{c:book}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Groups}
+Fix a query position $i$. For a signal token $v$ and any token $y$ (signal or noise), the \textbf{group} is the event
+$G=\{x_i=v,\ x_{i+1}=y\}$.
+On $G$ the vote is $w^{(y)}X^{(v,y)}$: the same formula with the labels $v,y$ \textbf{fixed}. A noise query votes $0$.
+\end{block}
+\begin{alertblock}{So, exactly (every sequence is in exactly one group)}
+\vspace{-0.4em}
+\[
+\mathbb E[\text{vote}_i]=\sum_{v\in S}\ \sum_{y}\ \mathbb E\big[\1_G\,w^{(y)}X^{(v,y)}\big]
+\]
+\vspace{-0.9em}
+
+$4$ signal $v$ $\times$ $8$ tokens $y$ $=32$ groups.
+\end{alertblock}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{Example: query $9$ of our sequence}
+$x_9=3$, $x_{10}=0$: this sequence is in the group $(3,0)$; $\1_G=1$ there and $0$ for the other $31$ groups.
+Its vote, $+0.182$, is the $(3,0)$ term (slide 12).
+\end{block}
+\begin{block}{Short names for the next slides}
+$\bar w=\dfrac1{\mu_y+b[y]}$,\quad $a_j=\1[x_j=y]$,\\[0.2em]
+$f=f_i[y]$,\quad $\bar h=\bar h_i=\tfrac1i\sum_{j<i}h_j[v]$,\\[0.2em]
+$m_j=\mathbb E\,a_j=\Pr(x_j=y)$,\quad $\bar m=\mathbb Ef$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (4b): FOUR IDENTITIES
+\begin{frame}{Completing the proof (8): four exact identities --- main term plus five leftovers}
+\footnotesize
+\vspace{-0.8em}
+\begin{alertblock}{For one group $G$ (all four are exact)}
+\vspace{-0.6em}
+\begin{align*}
+\text{(I1)}\quad\mathbb E[\1_G\,wX]&=\bar w\,\mathbb E[\1_GX]+\underbrace{\mathbb E[\1_G(w-\bar w)X]}_{R_w}\\
+\text{(I2)}\quad\mathbb E[\1_GX]&=\Pr(G)\,\mathbb E[X]+\underbrace{\mathrm{Cov}(\1_G,X)}_{R_G}\\
+\text{(I3)}\quad\mathbb E[X]&=\tfrac1i\textstyle\sum_{j<i}\mathrm{Cov}(a_j,h_j[v])\;\underbrace{-\,\mathrm{Cov}(f,\bar h)}_{R_B}\;+\underbrace{\tfrac1i\textstyle\sum_{j<i}(m_j-\bar m)\,\mathbb Eh_j[v]}_{R_M}\\
+\text{(I4)}\quad\tfrac1i\textstyle\sum_{j<i}\mathrm{Cov}(a_j,h_j[v])&=\alpha\pi_vD(v,y)\,\frac{H_{i-1}}{i}+R_K\qquad(\text{noise }y\text{: just }R_K)
+\end{align*}
+\vspace{-1.1em}
+\end{alertblock}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{block}{Reading it}
+Start from the group's vote (I1), peel off the weight, then the grouping (I2), then Piece B and the start (I3), and finally use the lag lemma on the keys (I4).
+What is left over at each step gets a name $R$.
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Main term}
+Put $R=0$ everywhere: $\bar w\Pr(G)\,\alpha\pi_vD\,\tfrac{H_{i-1}}i$ --- exactly slide 47's term.
+The work: show every $R$ is $O(1/i)$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (4c): WHY THE IDENTITIES HOLD
+\begin{frame}{Completing the proof (9): why the four identities hold}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{(I1), (I2): one line each}
+(I1): write $w=\bar w+(w-\bar w)$.\\
+(I2): $\mathbb E[\1_GX]=\mathbb E[\1_G]\,\mathbb E[X]+\mathrm{Cov}(\1_G,X)$ (definition of covariance).
+\end{block}
+\begin{block}{(I3), line by line \ ($X=\tfrac1i\sum_ja_jh_j-f\bar h$, slide 12)}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item $\mathbb E[a_jh_j]=\mathrm{Cov}(a_j,h_j)+m_j\,\mathbb Eh_j$.
+\item $\mathbb E[f\bar h]=\mathrm{Cov}(f,\bar h)+\bar m\,\mathbb E\bar h$, \ and $\mathbb E\bar h=\tfrac1i\sum_j\mathbb Eh_j$.
+\item Subtract (2) from the average of (1):\\
+$\mathbb EX=\tfrac1i\sum_j\mathrm{Cov}(a_j,h_j)-\mathrm{Cov}(f,\bar h)+\tfrac1i\sum_j(m_j-\bar m)\,\mathbb Eh_j$.
+\end{enumerate}
+Slide 22 did the same but assumed $m_j=\bar m$ (``every position looks the same''), which made $R_M=0$.
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{(I4)}
+The \textbf{definition} of $R_K$: whatever is left after the main term.
+\end{block}
+\begin{block}{The five leftovers}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}\toprule
+leftover & what it is & old \#\\\midrule
+$R_w$ & weight wobble & 1\\
+$R_G$ & grouping & 2\\
+$R_B$ & Piece B & 3\\
+$R_M$ & start of sequence & 4\\
+$R_K$ & first keys, key $0$, & 4, 5, 6\\
+& start, noise targets & \\\bottomrule
+\end{tabular}
+\end{block}
+\begin{alertblock}{Next four slides}
+Each leftover is $O(1/i)$; the main term is $\tfrac{\ln i}{i}$, bigger by a factor $\ln i$.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+

@@ -1,0 +1,139 @@
+% ================================================================= ALL ALPHA (1): EXPLICIT FUNCTION
+\begin{frame}{Every $\alpha$ (1): at $T=100$, $P_b$ is an explicit function of $\alpha$}
+\label{a:start}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Why a grid is not enough}
+The exact computation (slides \pageref{c:exact}--\pageref{c:res}) gives $P_b$ at chosen $\alpha$'s. To cover \textbf{every} $\alpha$ we need $P_b$ as a formula in $\alpha$.
+\end{block}
+\begin{block}{The trick: count the signal tokens}
+Every emitted token contributes a factor $\alpha$ (signal) or $1-\alpha$ (noise), times a number that does not involve $\alpha$ ($\tfrac12$ for a successor, $\tfrac14$ for a first token or a noise label).
+So if the recursion also tracks $k$ = number of signal tokens so far, every probability is
+\[
+(\text{number})\times\alpha^k(1-\alpha)^{t-k}.
+\]
+\vspace{-1.0em}
+
+The only other $\alpha$: the noise bias $b_{\rm noise}=0.26\,\tfrac{1-\alpha}{\alpha}$ inside $w$ for noise targets.
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{alertblock}{Result: one formula per table}
+\vspace{-0.5em}
+\[
+P_b(\alpha)=\sum_{\text{terms}}c\cdot\alpha^A(1-\alpha)^B\,\psi(\alpha)
+\]
+\vspace{-1.0em}
+
+$c$: numbers computed once (no $\alpha$ in them). $\psi=1$ (signal target) or $\psi=\dfrac{1-\alpha}{q\alpha+0.26(1-\alpha)}$, $q=n/i$ (noise target, $n$ = count of that noise label).
+\end{alertblock}
+\begin{block}{Check}
+Evaluated at $\alpha=0.05,0.3,0.7,0.95$ it equals the per-$\alpha$ recursion to $15$ digits (e.g.\ $0.0047436514519986$ at $0.7$).
+Code: \texttt{experiments/e28\_bernstein\_dp.py}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= ALL ALPHA (2): NEAR ZERO
+\begin{frame}{Every $\alpha$ (2): very small $\alpha$ --- the first nonzero power is $\alpha^5$}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Expand in powers: $P_b=r_3\alpha^3+r_4\alpha^4+r_5\alpha^5+\dots$}
+$r_m$ collects sequences with few signal tokens. ($\alpha^1,\alpha^2$: the query and target alone give $X=0$.)
+\end{block}
+\begin{block}{$r_3=0$: one signal key, proof by hand}
+One signal key $s$ at position $p$; every other key is noise. Only $s=v$ matters ($h[v]\ne0$). Given the counts, $p$ is uniform on $0..i-1$. Then
+$\mathbb E[X]=\tfrac1{i^2}\big[1-\tfrac1i\sum_p\sum_{j>p}\tfrac1j-\tfrac1i\big]=\tfrac1{i^2}\big[1-\tfrac{i-1}i-\tfrac1i\big]=0$
+(signal target $y=v$; the noise-target case is the same computation with $\tfrac{n}{i-1}$). So $r_3=0$ for \textbf{every} table.
+\end{block}
+\begin{block}{$r_4=0$: two signal keys, exact fractions}
+Computed in \textbf{exact rational arithmetic} (\texttt{e31\_exact\_lowk.py}): $r_4=0$ \textbf{exactly} for the average over tables.
+For single tables $r_4\ne0$ (28 shapes $>0$, 29 $<0$).
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{alertblock}{$r_5=+12.80$: every contribution positive}
+Sum of its contributions $=12.800$, sum of their sizes $=12.800$: no cancellation, so rounding cannot change its sign.
+\end{alertblock}
+\begin{block}{The rest is tiny near $0$}
+$|r_6|,|r_7|,|r_8|$ computed; beyond: each term's power series is majorized and Cauchy's estimate on the circle $|\alpha|=0.3$ bounds all $m\ge9$ together.
+\end{block}
+\begin{alertblock}{Result}
+$P_b(\alpha)\ge\alpha^5\big(12.8-\text{tiny}\big)>0$ for $0<\alpha\le10^{-5}$.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= ALL ALPHA (3): INTERVALS
+\begin{frame}{Every $\alpha$ (3): $10^{-5}\le\alpha\le1$ --- a certificate on intervals}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{On one interval $[a,b]$, midpoint $m$, width $h$}
+\vspace{-0.4em}
+\[
+P_b(\alpha)\ \ge\ P_b(m)-|P_b'(m)|\tfrac h2-M_2\tfrac{h^2}8-E
+\]
+\vspace{-1.0em}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $P_b(m)$, $P_b'(m)$: evaluated from the formula (exactly differentiated).
+\item $M_2$: bound on $|P_b''|$ over $[a,b]$: each term's second derivative bounded factor by factor ($\alpha^A\le b^A$, $(1-\alpha)^B\le(1-a)^B$, $|\psi|,|\psi'|,|\psi''|$ from $q\alpha+0.26(1-\alpha)\ge$ its smaller endpoint).
+\item $E$: rounding allowance, $10^{-9}\times$(sum of $|$terms$|$).
+\end{itemize}
+If the right side is $>0$: $P_b>0$ on all of $[a,b]$. Otherwise split $[a,b]$ in two.
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{alertblock}{Result (training average)}
+$[10^{-5},1]$ cut into $2000$ pieces: \textbf{every piece certified}, none needed splitting.
+With slide 2: $P_b(\alpha)>0$ for \textbf{every} $\alpha\in(0,1]$.
+\end{alertblock}
+\begin{block}{Why $10^{-9}$ is safe}
+The coefficients were recomputed in 80-bit arithmetic: largest difference $\le5\times10^{-16}$ of the sum of $|$terms$|$, far below $10^{-9}$.
+\end{block}
+\begin{block}{Code}
+\texttt{e30\_certify\_all\_alpha.py}, \texttt{e32\_certify\_average.py}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= ALL ALPHA (4): PER TABLE + TRAINING SETS
+\begin{frame}{Every $\alpha$ (4): single tables, and the actual training sets}
+\label{a:end}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Single tables}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Every \textbf{informative} table: certified $P_b>0$ for \textbf{every} $\alpha\in[0.05,1]$ (same certificate, each of the $53$ shapes).
+\item As $\alpha\to0$ a single table behaves like $r_4\alpha^4$, and $r_4<0$ for some tables: their pull \textbf{is} slightly negative for tiny $\alpha$ ($\ge-4\times10^{-8}$). This is a true property, not a gap: only the average over tables is positive there, and training uses the average.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{The 19 actual training sets ($25{,}000$ sequences each)}
+The gradient Adam actually sees is a \textbf{finite sum}; computed exactly (float64, cross-checked with autograd to $10^{-9}$):
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|ccccccc}
+$\alpha$ & .2 & .4 & .6 & .8 & .9 & .99 & 1\\\hline
+pull ($10^{-3}$) & .174 & 1.08 & 3.06 & 6.12 & 8.12 & 10.2 & 10.5\\
+\end{tabular}
+\end{center}
+All $19$ positive (also $\alpha=.25,.3,.35,.45,.5,.55,.65,.7,.75,.85,.95,.975$).
+\end{block}
+\begin{alertblock}{Adam's first step}
+Raw gradient $\ge1675\times$ Adam's $\epsilon=10^{-8}$, so the step is $+\mathrm{lr}\,(1-\le0.06\%)$: $b_2$ goes \textbf{up}.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+

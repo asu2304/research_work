@@ -1,0 +1,617 @@
+% ################################################################# COMPLETING THE PROOF
+% ================================================================= COMPLETE (0): WHAT IS STILL MISSING
+\begin{frame}{Completing the proof (0): what is still missing, and the plan}
+\label{c:start}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\begin{block}{Every ``$\approx$'' so far was \emph{checked}, not \emph{proved}}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{cll}\toprule
+\# & what was dropped & slide\\\midrule
+1 & weight $w_i$ replaced by $1/(\alpha\pi_y+b)$ & 46\\
+2 & inside a group: all-sequence covariances & 42\\
+3 & Piece B (the wobble of $f_i[y]$) & 23\\
+4 & sequence start: ``only the gap matters'' & 25\\
+5 & key $j$: $\tfrac1j(c_1{+}\dots{+}c_j)\to\alpha\pi_vD/j$; key $0$ & 43\\
+6 & noise targets: the leftover & 28\\
+7 & $H_{i-1}$ vs $\ln i$; the query average & 45, 48\\\bottomrule
+\end{tabular}
+\end{block}
+\begin{alertblock}{And one claim was only simulated}
+``$T=100$ is long enough'' for the sign (slides 2, 49).
+\end{alertblock}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{The plan}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Four small \textbf{tools} about the chain forgetting its past, each proved.
+\item Write one query's vote \textbf{exactly} as main term $+$ five leftovers.
+\item Prove each leftover is at most $\dfrac{\text{const}}{i}$.
+\item Add up: $P_b=$ formula $+$ at most $\dfrac{\text{const}}{T}$.
+\item The constants are loose, so for $T=100$ itself: \textbf{compute $P_b$ exactly}, no sampling.
+\end{enumerate}
+\end{block}
+\begin{block}{Notation}
+$O(1/i)$ $=$ a number of size at most $c/i$, where $c$ depends only on the table and $\alpha$ (not on $i$, $T$ or the sequence).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (1a): TOOL 1 DEFINITION
+\begin{frame}{Completing the proof (1): Tool 1 --- how fast the chain forgets, as one number}
+\label{c:tool1}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{The state, exactly as the data is generated}
+$s_t$ = state after position $t$. Before the first signal token there is \textbf{no state}; write $s=\varnothing$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item From $\varnothing$: w.p.\ $\tfrac\alpha4$ each, the first signal token $u$ arrives ($s\to u$); else stay $\varnothing$.
+\item From a real state: one step of $Q=\alpha P+(1-\alpha)I$ (slide 39).
+\end{itemize}
+Together: a $5\times5$ matrix, call it $\tilde Q$.
+\end{block}
+\begin{block}{Distance between two distributions}
+$\mathrm{TV}(p,q)=\tfrac12\sum_s|p_s-q_s|$.\\
+It equals the \textbf{biggest difference} that $p$ and $q$ give to the probability of any event.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{alertblock}{The forgetting number}
+\vspace{-0.4em}
+\[
+\bar d(n)=\max_{s,s'}\ \mathrm{TV}\big(\tilde Q^n(s,\cdot),\ \tilde Q^n(s',\cdot)\big)
+\]
+\vspace{-1.0em}
+
+Start the chain twice, at $s$ and at $s'$, run $n$ positions: how different can the two still be? $1$ = completely, $0$ = not at all.
+\end{alertblock}
+\begin{block}{Our table, $\alpha=0.7$ (all $5$ starts, incl.\ $\varnothing$)}
+\centering\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|ccccccc}
+$n$ & 0&1&2&3&4&6&8\\\hline
+$\bar d(n)$ & 1&.70&.42&.19&.076&.010&.001\\
+\end{tabular}\\[0.2em]
+\raggedright
+Sum of all of them: $c_1:=\sum_n\bar d(n)=2.43$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (1b): TOOL 1 GEOMETRIC
+\begin{frame}{Completing the proof (2): Tool 1 --- the forgetting number shrinks geometrically}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{alertblock}{Tool 1}
+For $0<\alpha<1$: $\ \bar d(n)\le C\rho^n$ for some $C$ and some $\rho<1$.
+\end{alertblock}
+\begin{block}{Why (Doeblin's argument), on our table}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item After $n_0=2$ positions, \textbf{every} start (all $5$) is in state $0$ with probability $\ge\varepsilon=0.21$ (computed from $\tilde Q^2$).
+\item Run two copies; with chance $\ge0.21$ both are in state $0$ at time $2$. Once they agree, let them move together.
+\item So after $2m$ positions they still disagree with chance $\le(1-0.21)^m$, and TV is at most that chance:
+$\ \bar d(2m)\le0.79^m$.
+\end{enumerate}
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Why it works for every table}
+$n_0$ and $\varepsilon>0$ exist because
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item every start reaches the closed group of states;
+\item inside it all states reach each other;
+\item noise lets the state \textbf{wait} (w.p.\ $1-\alpha>0$), so there is no rhythm (slide 41).
+\end{itemize}
+Textbook: Levin--Peres--Wilmer, \emph{Markov Chains and Mixing Times}, Thm.~4.9, Lemma~4.11.
+\end{block}
+\begin{block}{Small print: three special tables}
+3 of the 1296 tables have two closed groups, $\{0,1\}$ and $\{2,3\}$. The first signal token decides which.
+Treat the data as a mixture of two chains, each with one group: everything below applies to each.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (2a): TOOL 2 STATEMENT
+\begin{frame}{Completing the proof (3): Tool 2 --- far-apart things are nearly uncorrelated}
+\label{c:tool2}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{alertblock}{Tool 2}
+$F$: any number computed from $x_0,\dots,x_k$ (the \textbf{past}).\\
+$G$: any number computed from $x_m,x_{m+1},\dots$, with $m>k$ (the \textbf{future}). Then
+\[
+\big|\mathrm{Cov}(F,G)\big|\ \le\ 2\cdot\max|F|\cdot\max|G|\cdot\bar d(m-1-k).
+\]
+\end{alertblock}
+\begin{block}{In words}
+The gap between the last past position $k$ and the first future position $m$ is what matters.
+With Tool 1, the bound shrinks geometrically in the gap.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Example (our table)}
+$F=\1[x_k=3]$, $\ G=\1[x_{k+5}=0]$ (gap: $m-1-k=4$).\\[0.2em]
+True covariance: $c_5=0.0003$ (slide 33).\\
+Bound: $2\cdot1\cdot1\cdot\bar d(4)=0.15$.\\[0.2em]
+Very loose, but it \textbf{shrinks geometrically} with the gap. That is all we will need.
+\end{block}
+\begin{block}{Where it is used}
+Grouping ($R_G$), and inside Tool 3.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (2b): TOOL 2 PROOF
+\begin{frame}{Completing the proof (4): Tool 2 --- the proof, line by line}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Step 1: the future sees the past only through one state}
+Tokens from position $m$ on are made from the state $s_{m-1}$; and $s_{m-1}$ comes from $s_k$ by $m-1-k$ steps of $\tilde Q$.
+So, averaging $G$ over everything after $k$:
+\[
+\mathbb E[G\mid x_0..x_k]=\psi(s_k),\qquad \psi(s)=\textstyle\sum_{s'}\tilde Q^{\,m-1-k}(s,s')\,g(s')
+\]
+with $g(s')=\mathbb E[G\mid s_{m-1}=s']$, a number between $-\max|G|$ and $\max|G|$.
+\end{block}
+\begin{block}{Step 2: $\psi$ hardly depends on its start}
+For two starts $s,s'$: $\ |\psi(s)-\psi(s')|\le2\max|G|\cdot\bar d(m-1-k)$\\
+(two distributions at TV distance $\bar d$ give averages of $g$ that differ by at most $2\max|g|\,\bar d$).
+So every value of $\psi$ is within $\max|G|\,\bar d$ of one middle number $c$.
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{Step 3: the covariance}
+\vspace{-0.6em}
+\begin{align*}
+\mathrm{Cov}(F,G)&=\mathbb E\big[(F-\mathbb EF)\,G\big]\\
+&=\mathbb E\big[(F-\mathbb EF)\,\psi(s_k)\big]\\
+&=\mathbb E\big[(F-\mathbb EF)\,(\psi(s_k)-c)\big]
+\end{align*}
+\vspace{-1.2em}
+
+Line 2: average $G$ first over the future (step 1).
+Line 3: subtracting the constant $c$ changes nothing, as $\mathbb E[F-\mathbb EF]=0$.
+\end{block}
+\begin{block}{Step 4: size}
+$|\mathrm{Cov}(F,G)|\le\mathbb E|F-\mathbb EF|\cdot\max|G|\,\bar d\le2\max|F|\max|G|\,\bar d$. \qed
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (3a): TOOL 3
+\begin{frame}{Completing the proof (5): Tool 3 --- an average wobbles by at most $\sqrt{K/n}$}
+\label{c:tool3}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{alertblock}{Tool 3}
+$Y=\tfrac1n\sum_tg(x_t)$, an average over $n$ positions, with $|g|\le1$. Then its typical wobble is
+\[
+\sqrt{\mathrm{Var}(Y)}\le\sqrt{K/n},\qquad K=1+4\,c_1.
+\]
+Our table: $K=1+4\times2.43=10.7$.
+\end{alertblock}
+\begin{block}{Example}
+$f_{75}[0]$ (slide 21): true wobble $0.028$; bound $\sqrt{10.7/75}=0.38$. Loose, but it shrinks like $1/\sqrt n$.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Proof, line by line}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item $\mathrm{Var}\big(\sum_tg_t\big)=\sum_t\mathrm{Var}(g_t)+2\sum_{t<t'}\mathrm{Cov}(g_t,g_{t'})$.
+\item First sum: $n$ terms, each $\le1$: total $\le n$.
+\item Each covariance: $g_t$ is the past, $g_{t'}$ the future: $\le2\,\bar d(t'-1-t)$ (Tool 2).
+\item For one $t$, adding over all $t'>t$: $\le2\sum_m\bar d(m)=2c_1$.
+\item So $\mathrm{Var}(\sum_tg_t)\le n+2\cdot n\cdot2c_1=nK$.
+\item Divide by $n^2$: $\mathrm{Var}(Y)\le K/n$. \qed
+\end{enumerate}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (3b): TOOL 4 + CONSEQUENCES
+\begin{frame}{Completing the proof (6): Tool 4 --- averages reach their long-run values; what we now know}
+\label{c:tool4}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{alertblock}{Tool 4}
+$\big|\Pr(x_t=u)-\mu_u\big|\le\bar d(t)$,\\ with $\mu_u=\alpha\pi_u$ (signal $u$), $\ \tfrac{1-\alpha}4$ (noise $u$).
+\end{alertblock}
+\begin{block}{Proof}
+$\Pr(x_t=u)=$ average, over the law of $s_{t-1}$, of the chance $e(s,u)\in[0,1]$ to emit $u$ from $s$. That law is $\tilde Q^t(\varnothing,\cdot)$;
+the long-run law gives $\mu_u$ and stays put under $\tilde Q^t$. Two such laws are at TV distance $\le\bar d(t)$, and averages of a $[0,1]$ quantity differ by at most the TV distance. \qed
+\end{block}
+\end{column}
+\begin{column}{0.51\textwidth}
+\begin{block}{Five facts used on every next slide ($i,j\ge1$)}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\ \ }l@{}}
+(F1) & $|\mathbb E\,h_j[v]-\mu_v|\le c_1/j$, \ $|\mathbb Ef_i[y]-\mu_y|\le c_1/i$\\
+& (each is an average of Tool-4 terms)\\
+(F2) & wobble of $h_j[v]$: $\le\sqrt{K/j}$; \ of $f_i[y]$: $\le\sqrt{K/i}$\\
+& (Tool 3)\\
+(F3) & wobble of $\bar h_i=\tfrac1i\sum_{j<i}h_j[v]$: $\le\dfrac{1+2\sqrt K}{\sqrt i}$\\
+& (average the wobbles; $\sum_{j<i}1/\sqrt j\le2\sqrt i$)\\
+(F4) & size of $X_i$: $\sqrt{\mathbb EX_i^2}\le c_4/\sqrt i$\\
+(F5) & $w\le1/b$ always\\
+\end{tabular}
+\end{block}
+\begin{block}{Why (F4)}
+$X_i=\tfrac1i\sum_j(\1[x_j{=}y]-f_i[y])\,(h_j[v]-\bar h_i)$ (slide 17, the $\bar h_i$ may be subtracted because $\sum_j(\1[x_j{=}y]-f_i[y])=0$).
+The first factor is at most $1$; $|h_j-\bar h_i|$ is small by (F1)--(F3). Average over $j$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (4a): EXACT BOOKKEEPING
+\begin{frame}{Completing the proof (7): one query's vote, written exactly (no ``$\approx$'')}
+\label{c:book}
+\footnotesize
+\vspace{-0.8em}
+\begin{block}{Fix a query $i$, a signal token $v$, a target label $y$ (signal or noise). The group is $G=\{x_i=v,\ x_{i+1}=y\}$.}
+On $G$ the vote is $w^{(y)}X^{(v,y)}$, with the labels $v,y$ \textbf{fixed}; a noise query votes $0$. So, exactly,
+\vspace{-0.3em}
+\[
+\mathbb E[\text{vote}_i]=\sum_{v\in S}\ \sum_{y}\ \mathbb E\big[\1_G\,w^{(y)}X^{(v,y)}\big]\qquad(4\times8=32\text{ groups}).
+\]
+\vspace{-1.1em}
+\end{block}
+\vspace{-0.3em}
+\begin{alertblock}{Four exact identities. Short names: $\bar w=\tfrac1{\mu_y+b[y]}$, $a_j=\1[x_j=y]$, $f=f_i[y]$, $\bar h=\bar h_i$, $m_j=\mathbb Ea_j$, $\bar m=\mathbb Ef$}
+\vspace{-0.6em}
+\begin{align*}
+\text{(I1)}\quad\mathbb E[\1_G\,wX]&=\bar w\,\mathbb E[\1_GX]+\underbrace{\mathbb E[\1_G(w-\bar w)X]}_{R_w}\\
+\text{(I2)}\quad\mathbb E[\1_GX]&=\Pr(G)\,\mathbb E[X]+\underbrace{\mathrm{Cov}(\1_G,X)}_{R_G}\\
+\text{(I3)}\quad\mathbb E[X]&=\tfrac1i\textstyle\sum_{j<i}\mathrm{Cov}(a_j,h_j[v])\;\underbrace{-\,\mathrm{Cov}(f,\bar h)}_{R_B}\;+\underbrace{\tfrac1i\textstyle\sum_{j<i}(m_j-\bar m)\,\mathbb Eh_j[v]}_{R_M}\\
+\text{(I4)}\quad\tfrac1i\textstyle\sum_{j<i}\mathrm{Cov}(a_j,h_j[v])&=\alpha\pi_vD(v,y)\,\frac{H_{i-1}}{i}+R_K\qquad(\text{signal }y;\ \ \text{noise }y\text{: just }R_K)
+\end{align*}
+\vspace{-1.1em}
+\end{alertblock}
+\end{frame}
+
+% ================================================================= COMPLETE (4b): WHY THE IDENTITIES HOLD
+\begin{frame}{Completing the proof (8): why the four identities hold, and what each leftover is}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{(I1), (I2): one line each}
+(I1): $w=\bar w+(w-\bar w)$. \ (I2): $\mathbb E[\1_GX]=\mathbb E[\1_G]\,\mathbb E[X]+\mathrm{Cov}(\1_G,X)$.
+\end{block}
+\begin{block}{(I3), line by line ($X=\tfrac1i\sum_ja_jh_j-f\bar h$, slide 12)}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item $\mathbb E[a_jh_j]=\mathrm{Cov}(a_j,h_j)+m_j\,\mathbb Eh_j$.
+\item $\mathbb E[f\bar h]=\mathrm{Cov}(f,\bar h)+\bar m\,\mathbb E\bar h$, and $\mathbb E\bar h=\tfrac1i\sum_j\mathbb Eh_j$.
+\item Subtract: $\mathbb EX=\tfrac1i\sum_j\mathrm{Cov}(a_j,h_j)-\mathrm{Cov}(f,\bar h)+\tfrac1i\sum_j(m_j-\bar m)\mathbb Eh_j$.
+\end{enumerate}
+Slide 22 did the same, assuming $m_j=\bar m$ (every position looks the same): that made $R_M=0$.
+\end{block}
+\begin{block}{(I4)}
+Just the \textbf{definition} of $R_K$: whatever is left after the main term.
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{The five leftovers, and which ``$\approx$'' each was}
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}\toprule
+leftover & is & was \#\\\midrule
+$R_w$ & weight wobble & 1\\
+$R_G$ & grouping & 2\\
+$R_B$ & Piece B & 3\\
+$R_M$ & start of sequence & 4\\
+$R_K$ & keys: first ones, key $0$, & 4, 5, 6\\
+& start, noise targets & \\\bottomrule
+\end{tabular}
+\end{block}
+\begin{alertblock}{Goal of the next four slides}
+Each leftover has size $O(1/i)$.\\
+The main term has size $\tfrac{\ln i}{i}$: bigger by a factor $\ln i$.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (5): R_w AND R_G
+\begin{frame}{Completing the proof (9): the weight ($R_w$) and the grouping ($R_G$) are $O(1/i)$}
+\label{c:rw}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\begin{block}{$R_w=\mathbb E[\1_G(w-\bar w)X]$}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item $w-\bar w=\dfrac1{f+b}-\dfrac1{\mu+b}=\dfrac{\mu-f}{(f+b)(\mu+b)}$,\\ so $|w-\bar w|\le|f-\mu|/b^2$.
+\item $\sqrt{\mathbb E(f-\mu)^2}\le\sqrt{K/i}+c_1/i$ \ (F1, F2).
+\item $\1_G\le1$, then Cauchy--Schwarz\\ ($|\mathbb E[AB]|\le\sqrt{\mathbb EA^2}\sqrt{\mathbb EB^2}$) and (F4):
+\[
+|R_w|\le\tfrac1{b^2}\Big(\sqrt{\tfrac Ki}+\tfrac{c_1}i\Big)\tfrac{c_4}{\sqrt i}=O\big(\tfrac1i\big).
+\]
+\end{enumerate}
+\vspace{-0.6em}
+Slide 46 measured this as $+3\%$.
+\end{block}
+\end{column}
+\begin{column}{0.50\textwidth}
+\begin{block}{$R_G=\mathrm{Cov}(\1_G,X)$, \ $X=\tfrac1i\sum_ja_jh_j-f\bar h$}
+$\1_G$ uses positions $i,i+1$ (future); key $j$'s term uses positions $\le j$ (past).
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Tool 2: $|\mathrm{Cov}(\1_G,a_jh_j)|\le2\bar d(i-1-j)$. Averaging over $j$: $\le2c_1/i$.
+\item Write $f=\bar m+\delta$, $\bar h=\mathbb E\bar h+\varepsilon$:\\
+$\mathrm{Cov}(\1_G,f\bar h)=\bar m\,\mathrm{Cov}(\1_G,\varepsilon)+\mathbb E\bar h\,\mathrm{Cov}(\1_G,\delta)+\mathrm{Cov}(\1_G,\delta\varepsilon)$.
+\item First two: averages of past numbers; Tool 2 term by term: each $\le2c_1/i$.
+\item Last: $\le2\sqrt{\mathbb E\delta^2}\sqrt{\mathbb E\varepsilon^2}\le2\sqrt{\tfrac Ki}\cdot\tfrac{1+2\sqrt K}{\sqrt i}$ (F2, F3).
+\end{enumerate}
+So $|R_G|=O(1/i)$. In words: fixing the query's own two tokens only disturbs keys close to the query (slide 42: key 74).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (6): R_B AND R_M
+\begin{frame}{Completing the proof (10): Piece B ($R_B$) and the sequence start ($R_M$) are $O(1/i)$}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\begin{block}{$R_B=-\mathrm{Cov}(f,\bar h)$ \ (Piece B, slide 23)}
+Cauchy--Schwarz with the two wobbles (F2, F3):
+\[
+|R_B|\le\sqrt{\tfrac Ki}\cdot\tfrac{1+2\sqrt K}{\sqrt i}=O\big(\tfrac1i\big).
+\]
+\vspace{-1.0em}
+
+Slide 23 measured it as about $1\%$ of Piece A. Now it is \textbf{proved} to shrink like $\tfrac1i$, while Piece A shrinks like $\tfrac{\ln i}i$.
+\end{block}
+\end{column}
+\begin{column}{0.51\textwidth}
+\begin{block}{$R_M=\tfrac1i\sum_j(m_j-\bar m)\,\mathbb Eh_j[v]$}
+Zero if every position looked the same ($m_j=\bar m$). Near the start they do not.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item $\bar m$ is the average of the $m_j$, so $\sum_j(m_j-\bar m)=0$: we may replace $\mathbb Eh_j$ by $\mathbb Eh_j-\mu_v$ for free.
+\item Tool 4: $|m_j-\mu_y|\le\bar d(j)$; (F1): $|\bar m-\mu_y|\le c_1/i$.
+\item (F1): $|\mathbb Eh_j-\mu_v|\le c_1/j$ for $j\ge1$; $\le1$ for $j=0$.
+\item Multiply and add:
+$|R_M|\le\tfrac1i\Big[\sum_j\bar d(j)+\tfrac{c_1}i\sum_{j<i}\big(1+\tfrac{c_1}j\big)\Big]\le\tfrac1i\big[2c_1+c_1^2\tfrac{1+\ln i}{i}\big]$.
+\end{enumerate}
+So $|R_M|=O(1/i)$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (7a): R_K, ONE PAIR EXACT
+\begin{frame}{Completing the proof (11): the keys ($R_K$), step 1 --- one pair of positions, exactly}
+\label{c:rk}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{A $v$ at $k$, a $y$ at $j>k$: exact, from any start}
+$\mathrm{Cov}(\1[x_j{=}y],\1[x_k{=}v])=p_k\,(q_{j-k}-m_j)$ (slide 33's rule), with
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $p_k=\Pr(x_k=v)$, $\ m_j=\Pr(x_j=y)$,
+\item $q_\ell=\Pr(x_j=y\mid x_k=v)=\alpha\,(Q^{\ell-1}P)(v,y)$.
+\end{itemize}
+$q_\ell$ is \textbf{exact} however the sequence started: right after a $v$ the state \textbf{is} $v$ (slides 30--32).
+\end{block}
+\begin{alertblock}{Noise target $y$}
+$q_\ell=m_j=\tfrac{1-\alpha}4$ exactly, so every key covariance is \textbf{exactly $0$} (slide 28, now from any start).
+\end{alertblock}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Signal target: compare with $c_\ell=\alpha\pi_v(q_\ell-\alpha\pi_y)$}
+Add and subtract:
+\[
+\text{exact}-c_{j-k}=(p_k-\alpha\pi_v)(q_{j-k}-\alpha\pi_y)+p_k(\alpha\pi_y-m_j)
+\]
+\vspace{-1.0em}
+
+Tool 4: $|p_k-\alpha\pi_v|\le\bar d(k)$, $|m_j-\alpha\pi_y|\le\bar d(j)$; and $|q_\ell-\alpha\pi_y|\le\bar d(\ell-1)$ (same argument).
+\end{block}
+\begin{block}{Size}
+With Tool 1 ($\bar d(n)\le C\rho^n$), for \textbf{every} $k<j$:
+\[
+|\text{exact}-c_{j-k}|\le C^2\rho^{j-1}+C\rho^{j}.
+\]
+\vspace{-1.0em}
+
+Small once $j$ is large, whatever $k$ is.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (7b): R_K, KEYS
+\begin{frame}{Completing the proof (12): the keys ($R_K$), step 2 --- average over keys}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\begin{block}{Key $j\ge1$: its label averages the $j$ pairs $k<j$}
+\vspace{-0.6em}
+\begin{align*}
+\mathrm{Cov}(a_j,h_j[v])&=\tfrac1j\textstyle\sum_{\ell=1}^{j}c_\ell+e_j,\qquad|e_j|\le C^2\rho^{j-1}+C\rho^j\\
+&=\frac{\alpha\pi_vD(v,y)}{j}-\underbrace{\tfrac1j\textstyle\sum_{\ell>j}c_\ell}_{\text{tail}}+e_j
+\end{align*}
+\vspace{-1.0em}
+
+Line 2 is the lag lemma, $\sum_{\ell\ge1}c_\ell=\alpha\pi_vD$.
+The tail is geometric: $|c_\ell|\le\bar d(\ell-1)$.
+\end{block}
+\begin{block}{Key $0$ (attends to itself, $h_0=e_{x_0}$)}
+$|\mathrm{Cov}(a_0,h_0[v])|\le\tfrac14$; it carries weight $\tfrac1i$.
+\end{block}
+\end{column}
+\begin{column}{0.44\textwidth}
+\begin{block}{Average over the $i$ keys}
+\vspace{-0.6em}
+\begin{align*}
+\tfrac1i\textstyle\sum_{j<i}\mathrm{Cov}(a_j,h_j)&=\alpha\pi_vD\,\frac{H_{i-1}}{i}+R_K,\\
+R_K&=\tfrac1i\Big[\text{key }0+\textstyle\sum_{j=1}^{i-1}(e_j-\text{tail}_j)\Big].
+\end{align*}
+\vspace{-1.0em}
+\end{block}
+\begin{alertblock}{So $|R_K|=O(1/i)$}
+The list $e_j-\text{tail}_j$ shrinks geometrically, so its sum stays below a fixed number for every $i$; divide by $i$.
+\end{alertblock}
+\begin{block}{This covers}
+``first keys not yet full'' (\#5), key $0$, the start (\#4) and the noise-target leftover (\#6).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (8a): ADD UP ONE QUERY
+\begin{frame}{Completing the proof (13): add up one query}
+\label{c:addq}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{Group probability}
+$\Pr(G)=\Pr(x_i=v)\cdot\Pr(x_{i+1}=y\mid x_i=v)$.
+The second factor is exact: $\alpha P(v,y)$ (signal $y$) or $\tfrac{1-\alpha}4$ (noise $y$).
+The first is $\alpha\pi_v+O(\bar d(i))$ (Tool 4).
+\end{block}
+\begin{block}{Put (I1)--(I4) together, one group}
+Signal $y$:\ \ $\mathbb E[\1_GwX]=\bar w\,\alpha\pi_v\,\alpha P(v,y)\cdot\alpha\pi_vD(v,y)\,\dfrac{H_{i-1}}{i}+O\big(\tfrac1i\big)$.\\[0.3em]
+Noise $y$:\ \ $\mathbb E[\1_GwX]=O\big(\tfrac1i\big)$.\\[0.3em]
+(Every leftover is $O(1/i)$; $\bar w\le1/b$; $\Pr(G)\le1$.)
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{alertblock}{Add the 32 groups (as on slide 47)}
+\vspace{-0.4em}
+\[
+\mathbb E[\text{vote}_i]=\alpha^3S\,\frac{H_{i-1}}{i}+O\big(\tfrac1i\big),
+\]
+\[
+S=\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}},\quad C_y=\sum_v\pi_v^2P(v,y)D(v,y).
+\]
+\vspace{-1.0em}
+\end{alertblock}
+\begin{block}{Compared with slide 47}
+Same main term. But the ``$\approx$'' is now an equation with a \textbf{proved} error bound, valid for every table and every $0<\alpha<1$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (8b): ADD UP QUERIES
+\begin{frame}{Completing the proof (14): average over the 50 queries --- the size formula is a theorem}
+\label{c:addT}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{The query average, exactly}
+$P_b=\dfrac2T\sum_{i=T/2}^{T-1}\mathbb E[\text{vote}_i]$ (slide 13, $T=100$).
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item $H_{i-1}=\ln i+0.577+O(\tfrac1i)$.
+\item $\sum_{i=T/2}^{T-1}\frac{\ln i}i=\ln2\cdot\ln T-\frac{(\ln2)^2}2+O\big(\tfrac{\ln T}T\big)$ (area under $\tfrac{\ln x}x$, slide 48).
+\item $\sum_{i=T/2}^{T-1}\frac{0.577}{i}=0.577\ln2+O(\tfrac1T)$.
+\item $\tfrac2T\sum_iO(\tfrac1i)=O(\tfrac1T)$.
+\end{enumerate}
+Collect: everything but $2\ln2\,\tfrac{\ln T}{T}$ is $O(\tfrac1T)$.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{alertblock}{Proved (no simulation anywhere)}
+For every table and every $0<\alpha<1$ there is a $c$ with
+\[
+\Big|P_b-2\ln2\,\tfrac{\ln T}{T}\,\alpha^3S\Big|\le\frac{c}{T}\quad\text{for all }T.
+\]
+Averaging over tables keeps this form, with $\mathbb E[S]$.
+\end{alertblock}
+\begin{block}{Consequence}
+$\mathbb E[S]>0$ (slide 54) and $\tfrac{\ln T}{T}$ beats $\tfrac cT$ once $\ln T$ is large. So there is a $T_0$ with $P_b>0$ for every $T\ge T_0$. \textbf{\#1--\#7 are closed.}
+\end{block}
+\begin{block}{What it does not give}
+How big $T_0$ is: $c$ contains $1/b^2=10^4$, far too loose to reach $T=100$. So: compute $T=100$ exactly.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (9a): EXACT, METHOD
+\begin{frame}{Completing the proof (15): $T=100$ --- computing $P_b$ exactly, without sampling}
+\label{c:exact}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Why it is possible}
+$P_b$ is an average over $8^{101}$ sequences: too many to list. But one query's vote (slide 13) needs only
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item the state $s_{i-1}$ (for $\Pr(x_i=v)$);
+\item two counts among the keys, $n_v$ and $n_y$ (for $h_j$, $f_i$, $w_i$);
+\item two running sums $A=\sum_j\1[x_j{=}y]h_j[v]$ and $B=\sum_jh_j[v]$,
+\end{itemize}
+and $X_i=(A-f_iB)/i$ is \textbf{linear} in $A$ and $B$.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{The recursion: one pass over $t=0,\dots,99$}
+Keep a table indexed by (state, $n_v$, $n_y$) holding: the probability, $\mathbb E[A;\cdot]$ and $\mathbb E[B;\cdot]$.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Emit $x_t$: every possible token, with its probability.
+\item Add $h_t[v]$ to $B$, and to $A$ if $x_t=y$.
+\item Update the counts.
+\item At each query $i\ge50$, add\\ $\alpha P(s,v)\cdot\Pr(y\mid v)\cdot w(n_y)\cdot\frac{\mathbb E[A;\cdot]-f\,\mathbb E[B;\cdot]}{i}$.
+\end{enumerate}
+$5\times102\times102$ cells, $100$ steps: seconds per table. Code: \texttt{experiments/e26\_exact\_pull\_dp.py}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= COMPLETE (9b): EXACT, VALIDATION
+\begin{frame}{Completing the proof (16): the exact computation, checked against the real model}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{block}{Check: list \textbf{all} sequences for short $T$}
+For $T=4,5$: enumerate every sequence, run \texttt{src/five.py} with autograd, add $-\partial L/\partial b_2$ weighted by its probability.
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}\toprule
+case ($T=5$) & autograd, all sequences & recursion\\\midrule
+our table, $\alpha=0.7$ & $4.96944552\times10^{-3}$ & $4.96944575\times10^{-3}$\\
+non-uniform, $\alpha=0.4$ & $3.0904106\times10^{-4}$ & $3.0904122\times10^{-4}$\\
+$\alpha=1$ & $1.5203831\times10^{-2}$ & $1.5203833\times10^{-2}$\\\bottomrule
+\end{tabular}
+\end{center}
+They agree to $10^{-7}$ relative: the precision of the model code (float32).
+This checks the covariance law and the recursion in one go.
+\end{block}
+\end{column}
+\begin{column}{0.43\textwidth}
+\begin{alertblock}{Our table, $\alpha=0.7$, $T=100$}
+Exact: $\ P_b=\mathbf{0.0047437}$.\\
+Simulation gave $0.00474$ (slide 49) \checkmark
+\end{alertblock}
+\begin{block}{Rounding}
+Repeated in 64-bit and 80-bit arithmetic: they agree to $10^{-18}$. Every margin below is $\ge10^{-6}$, so rounding cannot change a sign.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}

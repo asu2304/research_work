@@ -1,0 +1,144 @@
+% ================================================================= SIGN (6): HAND PROOF, KEY FORMULA
+\begin{frame}{The sign (6): a hand proof for \emph{every} table --- rewrite $D$ with waiting times}
+\label{s:hand}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{block}{Short names (fix $y$)}
+$A$ = the \textbf{predecessors} of $y$ (states with $y$ as a successor); $u_v=D(v,y)$. Since $P(v,y)=\tfrac12$ on $A$, $0$ elsewhere:
+\[
+C_y=\tfrac12\sum_{v\in A}\pi_v^2\,u_v .
+\]
+\end{block}
+\begin{block}{Waiting times}
+$m_w$ = average number of steps from $w$ until the chain is at $y$ ($m_y=0$).
+$M=\sum_w\pi_wm_w$. \ $T_v$ = average steps from $v$ until the \textbf{next} visit to $y$ (at least one step).
+\end{block}
+\begin{alertblock}{Lemma L3}
+\vspace{-0.4em}
+\[
+u_v=\pi_y\big(1+M-T_v\big),\qquad T_y=1/\pi_y.
+\]
+\vspace{-1.0em}
+
+So $u_v\ge0$ $\iff$ from $v$ you reach $y$ \textbf{no slower} than from a typical place.
+\end{alertblock}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{Proof of L3, line by line}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item One step: $m_w=1+\sum_uP(w,u)m_u$ for $w\ne y$, and $T_v=1+\sum_uP(v,u)m_u$.
+\item So $(I-P)m=\1-T_y\,e_y$; multiply by $\pi^\top$ ($\pi^\top(I-P)=0$): $T_y=1/\pi_y$.
+\item Then $(I-P)(\pi_ym)=\pi_y\1-e_y$, while $(I-P)Z e_y=e_y-\pi_y\1$. Add: $(I-P)(Ze_y+\pi_ym)=0$, so $Ze_y+\pi_ym$ is constant.
+\item Its $\pi$-average fixes the constant: $\pi_y(1+M)$.
+\item $u_v=Z(v,y)-\1[v{=}y]$ $\Rightarrow$ L3. \qed
+\end{enumerate}
+\end{block}
+\begin{block}{Our table, $y=0$}
+$m=(0,2,4,2)$, $M=2$, $T=(4,2,4,2)$: $u=\tfrac14(1+2-T)=(-\tfrac14,\tfrac14,-\tfrac14,\tfrac14)$ \checkmark\ (slide 53).
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SIGN (7): L4, L5
+\begin{frame}{The sign (7): two more tools --- the $\pi$-weighted sum, and Abel summation}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{alertblock}{L4: the $\pi$-weighted version is always $\ge0$}
+\vspace{-0.4em}
+\[
+E:=\sum_{v\in A}\pi_vu_v=\sum_{v,w}\pi_vP(v,w)\,(u_v-u_w)^2\ \ge0,
+\]
+\vspace{-1.0em}
+
+and $E=0$ exactly when $A$ is every state.
+\end{alertblock}
+\begin{block}{Why}
+$E=2\langle u,(I-P)u\rangle_\pi$ (Fact B: $(I-P)u=p-\pi_y\1$ and Fact A), and $\langle u,(I-P)u\rangle_\pi=\tfrac12\sum\pi_vP(v,w)(u_v-u_w)^2$ uses only $\pi^\top P=\pi^\top$.
+$E=0$ forces $u$ constant, then $u=0$, then every state is a predecessor.
+\end{block}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{block}{The difficulty}
+$C_y$ weights by $\pi_v^{\,2}$, $E$ by $\pi_v$. Extra factor $\pi_v$: bigger states count more.
+\end{block}
+\begin{alertblock}{L5: Abel summation}
+Order $A$ by $\pi$, largest first; $S_j$ = running sums of $\pi_vu_v$ (last one $=E$). Then
+\[
+2C_y=\sum_j(\pi_{(j)}-\pi_{(j+1)})\,S_j+\pi_{\min}E.
+\]
+\vspace{-1.0em}
+
+All $S_j\ge0$ (and $A\ne$ all) $\Rightarrow$ $C_y>0$. E.g.\ two predecessors: enough that $u\ge0$ at the bigger one.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SIGN (8): CASE SPLIT
+\begin{frame}{The sign (8): five cases cover everything; three are one-liners}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Cases ($k$ = states in the chain's group)}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llr}\toprule
+case & condition & cases\\\midrule
+F0 & $A$ = every state & 792\\
+F2 & $|A|=1$, or $y\in A$, $|A|=2$ & 1992\\
+F3 & $y\notin A$, $A$ = all but $y$ & 468\\
+R1 & $k=4$, $y\notin A$, $|A|=2$ & 684\\
+R2 & $k=4$, $y\in A$, $|A|=3$ & 396\\\bottomrule
+\end{tabular}\\[0.2em]
+\raggedright
+(counted over all (table, group, $y$)). Every possibility falls in one row.
+\end{block}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{block}{F0: $C_y=0$}
+L4: $E=0$, so $u=0$ (slide 51's case).
+\end{block}
+\begin{block}{F2: $\pi$ is the same on all of $A$}
+Then $C_y=\tfrac c2E>0$ (L4). If $y\in A=\{y,b\}$: L2 ($\pi_y=\tfrac12\sum_A\pi_v$) gives $\pi_b=\pi_y$.
+\end{block}
+\begin{block}{F3: every other state feeds $y$}
+Each step hits $y$ w.p.\ $\tfrac12$: $m_w=2$, $\pi_y=\tfrac13$, $M=\tfrac43$, $T_v=2<1+M$. So $u>0$ on $A$ (L3), $C_y>0$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================= SIGN (9): R1, R2
+\begin{frame}{The sign (9): the two remaining four-state cases --- by hand}
+\footnotesize
+\vspace{-0.8em}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\begin{block}{R1: $A=\{a,b\}$, states $\{y,a,b,d\}$}
+L5: enough that $u\ge0$ at the bigger predecessor. Always $\pi_y\le\tfrac13$ ($1=3\pi_y+\pi_d$).
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $a,b$ feed each other: $m_a=m_b=2$, $m_d\ge3$ $\Rightarrow$ $u_a,u_b>0$.
+\item both feed $d$: $m_d=2(m_a-1)$, $\pi_d\ge\pi_y$; L3 reduces $u_a\ge0$ to $(m_a{-}1)(1{-}2\pi_d)\le2\pi_ym_a$: true.
+\item one feeds $d$: only $6$ possible waiting-time vectors (solve $3\times3$); check two inequalities.
+\end{itemize}
+\end{block}
+\begin{block}{R2: $A=\{y,b,c\}$}
+Only $18$ configurations (up to swapping $b,c$). For each, a row of small fractions: $\pi$, $m$, $M$, $u$, $C_y$ --- all $C_y>0$, each closed by L5 or one inequality. Table: \texttt{experiments/e27\_sign\_proof}.
+\end{block}
+\end{column}
+\begin{column}{0.45\textwidth}
+\begin{block}{Example row (slide 54's table)}
+$\pi=(\tfrac5{11},\tfrac3{11},\tfrac2{11},\tfrac1{11})$, $u=(16,5,-17)/121$: $u_c<0$, but the running sums $\pi_yu_y$, $\pi_yu_y+\pi_bu_b$ are $\ge0$, so L5 gives $C_0=\tfrac{377}{29282}>0$ \checkmark
+\end{block}
+\begin{alertblock}{Status of the sign}
+Now a \textbf{proof by cases}, every case checkable by hand. Exact script re-checks every lemma and that the cases cover all $1299$: \texttt{verify\_all.py}, ``ALL ASSERTIONS PASSED''.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+

@@ -1,0 +1,638 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{newtxtext,newtxmath}      % Times New Roman look
+\usepackage{setspace}\onehalfspacing  % 1.5 line spacing
+\usepackage{array,booktabs,longtable}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=1.6em}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\g}[1]{\cellcolor{gray!45}#1}
+
+\sloppy
+\begin{document}
+
+% ======================================================================
+\begin{center}
+{\large\bfseries Half-Yearly Progress Report for July--Nov 2026}\\[2pt]
+{\bfseries Data sheet for MS scholars}
+\end{center}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \textbf{Name:} Ashutosh Patidar
+\item \textbf{Registration No.:} DA24S006
+\item \textbf{Department:} Data Science and AI
+\item \textbf{Date of Joining:} 1st July 2024
+\item \textbf{Specialization / Stream:} Data Science and AI
+\item \textbf{Area of Research Work:} Interpretability (Transformers)
+\item \textbf{Category of Admission (Regular/Part Time/External/Project\ldots):} Regular
+\item \textbf{Guide:} Prof.\ Harish G.\ Ramaswamy
+\item \textbf{Co-Guide(s) (if any):} ---
+\item \textbf{Dates of GTC Meetings:}
+\end{enumerate}
+
+\begin{center}
+\begin{tabular}{|p{3.4cm}|p{7.6cm}|p{2.4cm}|}
+\hline
+\textbf{Description} & \textbf{Event} & \textbf{Date}\\
+\hline
+1$^{\text{st}}$ GTC Meeting & Progress review / Research proposal meeting (Within 18 months from the date of registration) (Mandatory) & \\
+\hline
+2$^{\text{nd}}$ GTC Meeting & Research seminar (Within 27 months from the date of registration) (Mandatory) & \\
+\hline
+3$^{\text{rd}}$ GTC meeting & Thesis submission meeting (within 30 months from the date of registration) (Mandatory) & \\
+\hline
+Subsequent GTC meetings & Every 6 months till maximum period of the program or thesis submission whichever is earlier (Mandatory) & \\
+\hline
+\end{tabular}
+\end{center}
+
+\bigskip
+\noindent\textbf{11. Details of course work}
+\begin{center}
+\begin{tabular}{|c|c|p{4.6cm}|c|c|c|}
+\hline
+\textbf{S.No} & \textbf{Course No.} & \textbf{Course Title} & \textbf{Sem.\ \& Year} & \textbf{Credit} & \textbf{Grade}\\
+\hline
+1 & DA5000 & Mathematical Foundations of Data Science & July--Nov 2024 & 12 & S\\
+\hline
+2 & DA5400 & Foundations of Machine Learning & July--Nov 2024 & 12 & B\\
+\hline
+3 & DA5401 & DA Lab & July--Nov 2024 & 6 & A\\
+\hline
+4 & DA6401 & Introduction to Deep Learning & Jan--May 2025 & 12 & A\\
+\hline
+5 & EE6180 & Advanced Topics in AI & Jan--May 2025 & 9 & A\\
+\hline
+6 & DA5402 & Machine Learning Operations Lab & Jan--May 2026 & 9 & S\\
+\hline
+\multicolumn{5}{|r|}{\textbf{OVERALL CGPA}} & 9.15\\
+\hline
+\end{tabular}
+\end{center}
+
+\bigskip
+\noindent\textbf{12. Issues affecting research progress, if any:} None.
+
+\vspace{0.4cm}
+\noindent\begin{tabular}{p{5cm}p{5cm}p{5cm}}
+\includegraphics[height=1.5cm]{signature_scholar.png} & & \\[-22pt]
+\hrulefill & \hrulefill & \hrulefill\\
+\textbf{Signature of Scholar} & \textbf{Signature of Co-Guide} & \textbf{Signature of Guide}
+\end{tabular}
+
+\newpage
+% ======================================================================
+\noindent\textit{Report should be in Times New Roman, 12 point, 1.5 spacing}
+
+\section*{A. Short Summary (upto 3 pages only): Mandatory}
+
+\noindent\textbf{Title of research work:} How Gradient Descent Enables In-Context Learning in
+Transformer Models.
+
+\medskip
+\noindent\textbf{Problem Definition / Research Objectives (upto 250 words):}
+In-context learning (ICL) lets a transformer infer a rule from the text it is reading rather than
+from its weights. The standard mechanism, the \emph{induction head}, finds earlier occurrences of the
+current token and copies what followed. Existing analyses assume the token that determines the next
+one sits directly before it. We study the harder and more realistic case where the causal parent is
+separated from its child by an \emph{unbounded, random run of distractor (noise) tokens}: sequences
+come from a Markov chain whose transition table is redrawn for every sequence, interleaved with noise
+tokens at a tunable rate $1-\alpha$. Prediction then needs a new primitive, \emph{state recovery}:
+skip backwards over the noise to the last state-bearing token before the induction match can be made.
+The objectives are: (i) find the smallest model in which this circuit can be built, and an exact
+hand construction of it; (ii) establish, weight by weight and up to the model's exact symmetries
+(``gauge''), whether gradient descent (GD) finds that construction; and (iii) \emph{prove}, from zero
+initialisation, how GD assembles the circuit---which part forms first, why, and how the answer depends
+on the noise density $\alpha$. The overall goal is a rigorous, mechanistic account of how an
+induction circuit that skips noise is learned, as a step towards understanding general-purpose ICL.
+
+\medskip
+\noindent\textbf{Brief review of literature (upto 250 words):}
+Olsson et al.\ and Elhage et al.\ identified induction heads and the QK/OV circuit view of attention.
+Expressivity results (Aky\"urek et al.; von Oswald et al.) show transformers \emph{can} implement
+learning algorithms, but not that GD \emph{finds} them. Closest to us, Edelman et al.\ (2024) train on
+Markov chains whose transition matrix is resampled per sequence and observe staged learning
+(uniform $\to$ in-context unigram $\to$ bigram); Nichani, Damian \& Lee (2024) prove GD learns causal
+structure for a simplified two-layer model; Bietti et al.\ (2023) study the birth of a two-layer
+induction head; ``Unveiling Induction Heads'' (2024) proves a three-stage convergence for $n$-gram
+Markov chains; and ``Selective Induction Heads'' (2025) handles interleaved chains with a lag chosen
+from a small \emph{fixed} set. Gauge symmetries of transformers and gauge-fixed comparison of weights
+have also recently been studied. In all of these, the informative token is either adjacent to the query or at
+one of finitely many enumerable lags. None has a distractor sub-vocabulary whose density is swept, so
+none needs state recovery over an unbounded gap, and none can ask how the learning dynamics depend
+on the noise density. That is the gap this work addresses.
+
+\medskip
+\noindent\textbf{Research topic/gaps/tasks identified (upto 250 words):}
+\emph{Topic:} the learning dynamics, from zero initialisation, of a two-layer attention model that
+learns a noise-skipping induction head in context, and an exact comparison of the learned solution
+with a hand construction. \emph{Gaps:} (1) \textbf{State recovery}---no prior construction or
+dynamics result covers a causal parent at an unbounded random distance; a previous-token head and a
+finite lag-selector both fail. (2) \textbf{Learned vs.\ constructed}---``does GD find the
+construction?'' is usually answered with metrics that change under exact symmetries of the model and
+so measure notation rather than function. (3) \textbf{Order of formation}---which layer forms first
+and what drives the first layer's first move has not been derived for this task. (4)
+\textbf{Parametrisation}---whether the combined $W_{QK}/W_{OV}$ form is worse because it cannot
+express GD's solution or because GD cannot reach it. \emph{Tasks:} (i) reduce the model to the fewest
+numbers that still show the phenomenon, verifying each reduction; (ii) build the exact construction
+and find which parts are load-bearing by ablation; (iii) compare with GD using gauge-fixed metrics;
+(iv) prove the stages of training (gating, induction switch-on, skip seed, balance laws), including
+finite-context statements; (v) write the results up as a paper.
+
+\medskip
+\noindent\textbf{Summary of work done up to previous review (upto 250 words):}
+In the first year I studied tiny attention-only transformers on periodic sequences, showing that
+positional embeddings are necessary and, through phase-wise training, that the value circuit
+($W_{OV}$) forms before the query circuit ($W_{QK}$). In Jan--May 2026 I moved to the in-context
+noisy-Markov task ($20$ tokens: $10$ signal, $10$ noise; length $200$; every sequence draws its own
+table in which each state has two equiprobable successors; noise with probability $1-\alpha$). I
+hand-built an exact two-layer induction circuit ($W^{*}$) together with analytic reference predictors
+(context-count, context-Bayes and the ideal-$\alpha$ floor). The main findings were: GD essentially
+matches the context-count predictor; there is a sharp noise-driven phase transition in learning to
+predict after a noise token ($\alpha\approx0.8$ hardest); the combined $W_{QK}/W_{OV}$
+parametrisation removes the within-head gauge but trains more slowly; and the feed-forward block acts
+as a log-readout plus noise-floor calibrator that lifts the construction onto the context-count
+optimum.
+
+\medskip
+\noindent\textbf{Work done during the current review period (upto 250 words):}
+\emph{Goal.} To \emph{prove} how gradient descent (GD) builds the noise-skipping circuit, the model
+had to become small enough that its gradients can be written in closed form. \emph{Reduction.} Task:
+$8$ tokens (4 signal, 4 noise), length $100$, loss on positions $50$--$99$. Model: two attention
+layers in combined form $s_{ij}=x_i^\top W_{QK}x_j/\sqrt{108}$; $W_{OV}=I$ frozen, so layer~2's output
+$f$ is already a distribution; no unembedding, log or softmax, prediction $q=(f+b)/\sum(f+b)$ with a
+derived bias $b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha}$; strictly causal mask; zero
+initialisation. Keeping only the hand construction's support ($10{,}060$ of $93{,}312$ entries), GD
+matches the construction within $0.003$ nats; tying entries equal under token relabelling gives
+\emph{five numbers}: $p,a_1$ (layer~1: recency, noise veto) and $a_2,b_2,c_2$ (layer~2: noise veto,
+induction, state). \emph{Proved:} (L1) layer~1 cannot move first---$\nabla_{p,a_1}L=b_2U+c_2W$, exactly
+zero at $\theta=0$; (L2) a covariance law giving every layer-2 gradient in closed form.
+\emph{Ongoing:} the proof that the induction weight $b_2$ rises at Adam's first step for every table
+and noise level (lag, mixing and sign lemmas drafted, with an $O(1/T)$ error bound and exact
+computations at the real length $T=100$; being verified and written up); the first-step proofs for $a_2$
+(leading-order formula done, matches measurement) and $c_2$ (measured; two competing terms), then the
+motion of all three layer-2 numbers, then layer~1.
+
+\medskip
+\noindent\textbf{Future workplan (at least for the next 6 months), as Gantt chart or similar
+chart:}
+All remaining work is planned for \textbf{December 2026 and January 2027}, in the order in which GD
+itself builds the circuit. Layer~1 provably cannot move while $b_2=c_2=0$ (already proved), so
+\textbf{Phase~1 is layer~2} and \textbf{Phase~2 is layer~1}.
+\textbf{P1} $b_2$ at step~1: complete and verify the ongoing proof, redoing the computer-assisted
+steps in interval arithmetic.
+\textbf{P1a} $a_2$ at step~1: turn the leading-order formula into a full proof with error bounds.
+\textbf{P1b} $c_2$ at step~1: bound the cancelling wrong-state term against the state term.
+\textbf{P1c} How layer~2 moves: the joint trajectory of $(a_2,b_2,c_2)$ over the first Adam steps
+while layer~1 is still almost uniform.
+\textbf{P2a} Layer~1's first move (the ``skip seed''): sign and size of the first $p$ and $a_1$ steps
+once $b_2,c_2\neq0$, with the veto $\propto(1-\alpha)$.
+\textbf{P2b} Layer~1 afterwards: the veto keeps strengthening, the $c_2$ balance $c_2^{*}$, and the
+settling of $b_2$.
+\textbf{W} Write-up of all proofs (paper draft and thesis chapters), alongside the proofs.
+
+\begin{center}
+\begin{tabular}{|p{6.0cm}|c|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{Task}} & \multicolumn{2}{c|}{\textbf{Dec 2026}} & \multicolumn{4}{c|}{\textbf{Jan 2027}}\\
+\cline{2-7}
+ & Wk 3 & Wk 4 & Wk 1 & Wk 2 & Wk 3 & Wk 4\\
+\hline
+P1 Layer 2: $b_2$ at step 1 (ongoing) & \g{} & \g{} & & & & \\
+\hline
+P1a Layer 2: $a_2$ at step 1 & & \g{} & \g{} & & & \\
+\hline
+P1b Layer 2: $c_2$ at step 1 & & & \g{} & \g{} & & \\
+\hline
+P1c Layer 2: motion of $(a_2,b_2,c_2)$ & & & & \g{} & \g{} & \\
+\hline
+P2a Layer 1: first move of $(p,a_1)$ & & & & & \g{} & \g{} \\
+\hline
+P2b Layer 1: veto, $c_2$ balance & & & & & & \g{} \\
+\hline
+W Write-up of the proofs & \g{} & \g{} & \g{} & \g{} & \g{} & \g{} \\
+\hline
+\end{tabular}
+\end{center}
+
+\medskip
+\noindent\textbf{Visible research output}
+\begin{itemize}
+\item Publications: Manuscript in preparation --- \emph{How Gradient Descent Builds a
+Noise-Skipping Induction Head} (ICLR-format draft).
+\item Conferences:
+\item Workshops:
+\end{itemize}
+
+\newpage
+% ======================================================================
+\section*{B. Detailed Report (no page limit): Mandatory}
+
+\section{The goal of this period}
+At the end of Jan--May 2026 the project had a working benchmark (in-context learning of a Markov chain
+interleaved with noise, $V=20$, length $200$), an exact hand-built induction circuit, and several
+empirical findings: GD tracks the context-count predictor, a noise-driven phase transition, the
+combined $W_{QK}/W_{OV}$ form trains slowly, and the FFN acts as a log-readout. All of these were
+\emph{descriptive}. The models had tens of thousands of free weights, random initialisation, an FFN,
+an unembedding and an output softmax, so nothing could be \emph{proved} about how GD finds the
+circuit.
+
+The goal of this period was therefore:
+\begin{center}
+\fbox{\parbox{0.9\linewidth}{\centering\emph{Reduce the model until GD's learning dynamics can be
+proved, checking at every step that GD still behaves the same, and then prove how GD, starting from
+zero, assembles the noise-skipping induction circuit.}}}
+\end{center}
+The central difficulty is \emph{state recovery}: the token that decides the next token (the Markov
+\emph{state}) can sit behind an unbounded random run of noise tokens. A previous-token head fails, and
+so does a selector over a fixed set of lags. The model must first skip back over the noise to the last
+signal token (layer~1) and only then perform the induction look-up (layer~2). Why this matters: it is
+a primitive that existing analyses of induction heads (Edelman et al.\ 2024, Nichani et al.\ 2024,
+Bietti et al.\ 2023, and the 2024--25 results on $n$-gram and selective induction heads) cannot
+express, and the noise density $\alpha$ gives a knob along which the learning dynamics can be studied.
+
+Sections 2--6 describe the reduced setup (with the reason for every choice), Section~7 what GD does
+in it, Section~8 what is proved and the proof that is furthest along ($b_2$), and Section~9 the remaining proofs in progress. Section~10 summarises the
+earlier experiments of this period (Jun--Aug) that led to the setup.
+
+\section{The updated setup}
+\subsection{Data}
+Vocabulary $\{0,\dots,7\}$: signal tokens $S=\{0,1,2,3\}$, noise tokens $N=\{4,5,6,7\}$. Every sequence
+first draws its own transition table: each signal state $s$ gets two distinct successors
+$\mathrm{succ}(s)\subset S$, chosen uniformly from the $\binom42=6$ pairs, so
+\[
+P(s,v)=\tfrac12\,\mathbb 1[v\in\mathrm{succ}(s)],\qquad 6^4=1296 \text{ possible tables}.
+\]
+With the current state $s_t$ (the last signal token emitted), the next token is
+\[
+x_{t+1}=\begin{cases}
+v\in\mathrm{succ}(s_t)\ \text{(each w.p. } \alpha/2), & \text{then } s_{t+1}=v,\\
+n\in N\ \text{(each w.p. } (1-\alpha)/4), & \text{then } s_{t+1}=s_t .
+\end{cases}
+\]
+Length $T=100$; loss is the cross-entropy on positions $t\in[50,100)$ (target $y_t=x_{t+1}$).
+Train/test: $25{,}000/10{,}000$ sequences; $19$ noise levels $\alpha\in[0.2,1]$ were used.
+
+\emph{Choices and reasons.}
+(i) $4+4$ tokens instead of $10+10$: small enough for exact enumeration (all $1296$ tables), while the
+number of times each state is seen at the start of the scored window ($\approx12.5\alpha$) matches the
+old setting ($\approx10\alpha$), so the finite-sample regime is the same.
+(ii) Exactly two \emph{equiprobable} successors: relabelling tokens is then an exact symmetry of the
+data distribution, which is what later justifies tying weights (Section~5).
+(iii) A new table per sequence: nothing about the table can be stored in the weights, so any
+improvement must be in-context learning.
+(iv) Loss on the second half only: every scored query has at least $50$ tokens of context.
+
+\subsection{Architecture}
+The input at position $j$ is the one-hot token stacked on the one-hot position,
+$x^{(0)}_j=[e_{x_j};\,e_j]\in\mathbb R^{108}$. Both layers are attention in \emph{combined} form:
+\[
+s^{(1)}_{ij}=\frac{x^{(0)\top}_i W^{(1)}_{QK}\,x^{(0)}_j}{\sqrt{108}},\qquad
+A^{(1)}_{ij}=\mathrm{softmax}_{j<i}\big(s^{(1)}_{ij}\big),\qquad
+r_i=\sum_{j<i}A^{(1)}_{ij}\,e_{x_j}\in\mathbb R^{8},
+\]
+\[
+x^{(1)}_i=[x^{(0)}_i;\,r_i;\dots]\in\mathbb R^{216},\qquad
+s^{(2)}_{ij}=\frac{x^{(1)\top}_i W^{(2)}_{QK}\,x^{(1)}_j}{\sqrt{108}},\qquad
+f_i=\sum_{j<i}A^{(2)}_{ij}\,e_{x_j},
+\]
+\[
+q_i=\frac{f_i+b}{\mathbf 1^\top(f_i+b)},\qquad \ell_i=-\log q_i[y_i],\qquad
+L=\mathbb E\Big[\tfrac1{50}\textstyle\sum_{i=50}^{99}\ell_i\Big].
+\]
+Ideally $r_i$ is the one-hot of the \emph{last signal token before} $i$ (the recovered state), and layer~2
+attends to keys whose recovered state equals the query's token, so $f_i$ puts $\approx\frac12$ on each
+successor of the current state.
+
+\emph{Choices and reasons.}
+\begin{itemize}
+\item \textbf{Combined $W_{QK}$, not separate $W_Q,W_K$.} Attention uses $W_Q,W_K$ only through
+$W_Q^\top W_K$, so this is exact. It removes the $\mathrm{GL}(d)$ gauge $W_Q\to W_QM$,
+$W_K\to W_KM^{-\top}$, under which weights are not comparable. With separate factors, zero initialisation is
+a strict saddle (both gradients vanish), so nothing would move (verified experimentally).
+\item \textbf{$W_{OV}=I$ (frozen).} Each attention output is then a convex combination of one-hot
+tokens, so $f_i\ge0$ and $\sum_vf_i[v]=1$ exactly. $f_i$ \emph{is} a probability distribution over the
+next token, and $r_i$ is directly ``which token came before''. Replacing $I$ by invertible convex
+mixings still trains, while rank-deficient ones cannot, so $I$ loses no generality that
+matters.
+\item \textbf{No unembedding, no log, no output softmax.} Since $f$ is already a distribution and
+$\mathrm{softmax}(\log x)=x/\sum x$, the earlier log-then-softmax readout only renormalised (measured
+difference $5.6\times10^{-17}$).
+\item \textbf{A fixed readout bias $b$.} A good induction head drives the noise slots of $f$ to $0$; without a
+bias, a noise target would cost $-\log 0$ (69 nats with the numerical floor). GD is then forced to keep a
+fraction $1-\alpha$ of its attention on noise, and the loss plateaus ($1.847$ instead of $1.698$ at
+$\alpha=0.6$). With $b=b_{\rm sig}$ on signal and $b_{\rm noise}$ on noise, demanding that the predicted
+noise mass be $1-\alpha$ when $f$ is concentrated on signal,
+\[
+\frac{4b_{\rm noise}}{(1+4b_{\rm sig})+4b_{\rm noise}}=1-\alpha
+\quad\Longrightarrow\quad
+b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha},\qquad b_{\rm sig}=0.01 .
+\]
+The $1/\alpha$ appears because the renormalisation shrinks whatever is added. A \emph{learnable}
+bias started flat converges to within $2$--$10\%$ of this formula, so the design is what GD finds anyway.
+Because $\sum_v f_i[v]=1$, the denominator $1+4b_{\rm sig}+4b_{\rm noise}$ is a \emph{constant}, which is what
+makes the gradients tractable.
+\item \textbf{Strictly causal mask} (keys $j<i$; position $0$ attends to itself). A position cannot
+attend to itself, so the construction's $100$-entry ``self-veto'' is unnecessary. Removing the veto
+without the strict mask costs $1.4$--$2.4$ nats; with it, $\sim10^{-4}$.
+\item \textbf{Zero initialisation, full batch, Adam (lr $1$).} At $W_{QK}=0$ every attention is uniform,
+so $r_j$ and $f_i$ are plain histograms of earlier tokens and every gradient has a closed form. Adam's first
+step is $-\mathrm{lr}\cdot g/(|g|+\epsilon)$, i.e.\ exactly $-\mathrm{lr}\cdot\mathrm{sign}(g)$, so
+``which way does each weight move first'' is a question about the \emph{sign} of one expectation. From
+zero, GD reaches the same loss and the same structure as from random initialisation.
+\end{itemize}
+
+\section{The hand construction, and which parts of it matter}
+With logit-level constants $\lambda$ (recency slope), $C$ (cap), $K$ (induction bonus), $B$ (veto
+depth), the construction is
+\[
+s^{(1)}_{ij}=-\lambda\min(i-j,\,C)-B\,\mathbb 1[x_j\in N],\qquad
+s^{(2)}_{ij}=K\,\mathbb 1[x_i\in S]\,r_j[x_i]+\tfrac{K}{20}\langle r_i,r_j\rangle_S-B\,\mathbb 1[x_j\in N].
+\]
+Layer~1 attends to the most recent \emph{signal} token (skipping noise), so $r_j$ is the state before
+$j$; layer~2 attends to keys that came right after the current state and copies them.
+Ablating each part and re-measuring showed that a large part was never load-bearing: an inert
+$+103.9$ column (loss change exactly $0$), the self-veto (made redundant by the strict mask), a noise veto
+applied twice ($400$ entries), and $4{,}950$ positional entries above the causal mask. Magnitudes could
+be reduced from $\sim10^{10}$ to $(\lambda,K,B,C)=(20,100,100,5)$ at a cost of $0.004$ nats. The
+binding constraint is $B\ge K$: a noise key that matches the induction test receives $+K$ and $-B$
+(dropping $B$ to $30$ costs $0.18$ nats; $B=15$ is catastrophic).
+
+\section{Reduction 1: keep only the construction's support}
+Only the entries of $W_{QK}$ that the construction uses stay trainable: \textbf{$10{,}060$ of
+$93{,}312$ ($10.8\%$)}.
+\begin{center}
+\begin{tabular}{llr}
+\toprule
+layer & block & entries\\
+\midrule
+1 & token $\times$ token $[0{:}8,0{:}8]$ (noise veto) & 64\\
+1 & position $\times$ position (recency), minus the diagonal & 9{,}900\\
+2 & token $\times$ token $[0{:}8,0{:}8]$ (noise suppression) & 64\\
+2 & token $\times$ recovered state $[0{:}4,108{:}112]$ (\textbf{induction}) & 16\\
+2 & recovered state $\times$ recovered state $[108{:}112,108{:}112]$ (\textbf{state}) & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+Adam, lr $1.0$, zero init, $500$ full-batch steps:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$\alpha$ & GD (test CE) & construction & ideal (knows the table) & GD $-$ ideal\\
+\midrule
+0.6 & 1.69823 & 1.70100 & 1.64342 & 0.0548\\
+0.8 & 1.38435 & 1.38383 & 1.33218 & 0.0522\\
+1.0 & 0.74498 & 0.74730 & 0.69315 & 0.0518\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{GD matches the construction within $0.003$ nats}. The gap to the ideal predictor is the same
+($\approx0.052$) at every noise level, including $\alpha=1$ (no noise), so it is pure finite-sample
+error in estimating the table from context, which no context-only predictor can remove. GD gets there
+with far smaller weights (about $12$ logits of induction separation versus the construction's $100$).
+At zero initialisation the very first gradient on layer~2 already points at the construction:
+$\cos(-g_0,\text{construction})=0.89$ ($\alpha=0.6$) and $0.77$ ($\alpha=0.8$), against $\approx0.01$ for a
+random direction.
+
+\section{Gauge: how to compare GD with the construction}
+Softmax ignores a constant added to all scores of one query, $\mathrm{softmax}(s+c\mathbf 1)=\mathrm{softmax}(s)$.
+Each key contributes exactly one entry from the token columns and one from the position columns, so
+adding a constant to a query row of $W_{QK}$ across a complete key group changes nothing (verified at
+extreme magnitudes: loss changes of $0$ and $1.5\times10^{-8}$). A raw cosine between GD and the
+construction gave $0.717$, $0.863$, $0.863$ and $0.879$ for \emph{four writings of the same circuit}.
+After gauge-fixing (subtract each query row's mean over its reachable keys, on both sides), it is
+$0.8646$ every time. Global scale is \emph{not} a gauge (it changes the loss). All comparisons since
+then use gauge-fixed cosine. Gauge-fixed agreement on layer~2 is $0.86$ ($\alpha=0.6$) and $0.84$
+($\alpha=0.8$). It peaks early in training and then partly declines while the loss keeps improving,
+which is still an open question.
+
+\section{Reduction 2: five numbers}
+The data distribution is invariant under relabelling the signal tokens among themselves and the
+noise tokens among themselves. Entries of $W_{QK}$ that such relabellings map onto each other were
+\emph{tied}. A gradient hook replaces each group's gradient by its sum, and the group is re-averaged
+after each step, so the stored matrices stay full and every earlier analysis still runs. Replacing
+the position block by a single ramp leaves \textbf{five numbers} $\theta=(p,a_1,a_2,b_2,c_2)$, all starting
+at $0$:
+\[
+\boxed{\;s^{(1)}_{ij}=-p\,(i-j)+a_1\,\nu_j,\qquad
+s^{(2)}_{ij}=a_2\,\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\,\langle r_i,r_j\rangle_S\;}
+\]
+with $\nu_j=\mathbb 1[x_j\in N]$, $\sigma_i=1-\nu_i$, and $\langle u,v\rangle_S=\sum_{s\in S}u_sv_s$.
+\begin{center}\small
+\begin{tabular}{c>{\raggedright}p{4.2cm}>{\raggedright}p{5.4cm}c}
+\toprule
+number & where in $W_{QK}$ & what it does & ideal\\
+\midrule
+$p$ & layer 1, position block ($\times$ ramp) & prefer recent keys & $>0$\\
+$a_1$ & layer 1, token rows $\times$ noise columns & veto noise keys in layer 1 & $\ll0$\\
+$a_2$ & layer 2, token rows $\times$ noise columns & veto noise keys in layer 2 & $\ll0$\\
+$b_2$ & layer 2, token $\times$ recovered state, diagonal & \textbf{induction}: key's state $=$ my token & $>0$\\
+$c_2$ & layer 2, state $\times$ state, diagonal & key's state $=$ my state (works after noise) & $>0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$p$ and $a_1$ together perform \textbf{state recovery} (skip the noise); $b_2$ and $c_2$ \textbf{use} the
+recovered state; $a_2$ stops layer~2 from copying noise. \emph{Verification:} rebuilding the full
+matrices from the five numbers reproduces a trained checkpoint exactly ($\max|\Delta|=0$). A direct
+re-implementation in five scalars reproduces the loss to $10^{-7}$ and the gradients to $10^{-6}$. The
+$c_2$ tug-of-war described below also appears in the $10{,}060$-entry model. One genuine
+simplification: GD's own position profile is a \emph{capped} ramp, but the near-field slope recovers the
+loss within $0.0013$ nats.
+
+\section{What GD does with the five numbers (experiments)}
+A sweep over $19$ noise levels ($\alpha\in[0.2,1]$, $12$ new data sets with disjoint seeds), $1000$ Adam
+steps each, recording all five numbers and their gradients at every step, plus freeze ablations and a
+plain-GD control:
+\begin{itemize}
+\item \textbf{Step 1} (every $\alpha<1$): $a_2=-0.096$, $b_2=+0.096$, $c_2=+0.096$, while $p=a_1=0$
+\emph{exactly} (one sign-step is $0.096$ logits).
+\item Layer~1 then starts moving towards recency ($p\uparrow$) and noise veto ($a_1\downarrow$).
+\item $c_2$ shows a three-phase tug-of-war: queries after noise and after signal both push it up; once
+layer~1 localises, post-signal queries push it down; then the two balance.
+\item Freeze ablations: $p,a_1$ implement the skip, $c_2$ uses it, $b_2$ teaches layer~1 at every $\alpha$,
+and $c_2$ teaches it only under dense noise. GD learns to skip at every $\alpha\in[0.2,0.99]$.
+\item Layer~1 leaks to noise like a cliff at the horizon $H=1+|a_1|/p$, and the veto strengthens at every
+training step ($44{,}946$ of $44{,}946$ checked).
+\item Under plain GD (lr $30$, $3000$ steps) the start, the end point and the balance laws survive. Only
+the middle path is specific to Adam.
+\end{itemize}
+This fixes the \emph{order} the proofs must follow: \textbf{layer~2 moves first, then layer~1}.
+
+\section{What is proved, and the ongoing $b_2$ proof}
+\subsection*{Lemma 1 (layer 1 cannot move first) --- proved, exact}
+Layer~1's output $r$ enters layer~2's scores only through the $b_2$ and $c_2$ terms. By the chain rule,
+for every $\theta$,
+\[
+\nabla_{(p,a_1)}L=b_2\,U(\theta)+c_2\,W(\theta),
+\]
+so at $\theta=0$ the gradient of $p$ and $a_1$ is \emph{exactly} zero, and layer~1 receives no signal
+until layer~2's $b_2$ or $c_2$ has moved. (Measured: $\|g_1\|=0$ at step $0$ and
+$1.7\times10^{-6}$ after one step.)
+
+\subsection*{Lemma 2 (covariance law: which way layer 2 moves) --- proved, exact}
+Let $\kappa$ be any layer-2 number with score feature $\phi_{ij}=\partial s^{(2)}_{ij}/\partial\kappa$
+($\phi=\nu_j$ for $a_2$, $\sigma_ir_j[x_i]$ for $b_2$, $\langle r_i,r_j\rangle_S$ for $c_2$). Since the readout
+denominator is constant,
+\[
+-\frac{\partial\ell_i}{\partial\kappa}
+=\underbrace{\frac{1}{f_i[y_i]+b[y_i]}}_{w_i}\;
+\underbrace{\Big(\sum_jA^{(2)}_{ij}\phi_{ij}\mathbb 1[x_j=y_i]-f_i[y_i]\sum_jA^{(2)}_{ij}\phi_{ij}\Big)}_{\mathrm{Cov}_{j\sim A_i}(\phi_{ij},\ \mathbb 1[x_j=y_i])}.
+\]
+A weight rises if, among the keys the query attends to, those carrying the correct next token have a
+larger feature than average. At $\theta=0$ all attention is uniform ($A^{(2)}_{ij}=1/i$) and
+$r_j=h_j$, the histogram of tokens before $j$, so every first gradient is an explicit average over
+sequences.
+
+\subsection*{Claim (the induction weight $b_2$ rises at step 1) --- ongoing}
+This is the proof that is furthest along, but it is \emph{not yet complete}: the argument below is
+drafted in full and checked numerically, and is now being verified step by step and written up.
+For $b_2$ the feature is $\phi_{ij}=\sigma_ih_j[x_i]$, and the first-step ``pull''
+$P_b=-\partial L/\partial b_2|_{\theta=0}$ should satisfy, for every $\alpha\in(0,1]$ (the expectation is over tables; $S\ge0$ holds table by table),
+\[
+P_b=2\ln2\,\frac{\ln T}{T}\,\alpha^3\,\mathbb E[S(\alpha)]+O\!\Big(\frac1T\Big),
+\]
+\[
+S(\alpha)=\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}},\qquad C_y=\sum_v\pi_v^2P(v,y)D(v,y)\ \ge0,
+\]
+where $\pi$ is the long-run frequency of each state and $D=Z-I$ with
+$Z=(I-P+\mathbf 1\pi^\top)^{-1}$ (the chain's fundamental matrix). The argument uses four lemmas (status in brackets):
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item the covariance law above [proved];
+\item \textbf{lag lemma} [drafted]: summed over all gaps $\ell$, the covariance between ``state $v$ now'' and
+``token $y$ after $\ell$ more tokens'' is $\sum_\ell c_\ell=\alpha\pi_vD(v,y)$. \emph{The noise cancels out of the
+total}: distractors delay the signal by a random amount but do not reduce it. The proof uses
+$\sum_{k\ge0}(Q^k-\Pi)=(Z-\Pi)/\alpha$ and $ZP=Z+\Pi-I$, and covers all tables, including the $3$
+periodic ones;
+\item \textbf{mixing lemma} [cited, Levin--Peres--Wilmer; the error bounds built on it are drafted]: the chain forgets its past geometrically fast.
+Together with a covariance-decay inequality, a variance bound for running averages and four exact
+identities whose leftovers are each $O(1/i)$, this turns every ``$\approx$'' into a bound with explicit
+error $c/T$;
+\item \textbf{sign lemma} [drafted]: $C_y\ge0$ for every table, and $S>0$ exactly for the $1083$ informative tables
+(of $1296$). A hand proof by cases (hitting times, a Dirichlet-form identity, Abel summation) is
+drafted and cross-checked by exact rational arithmetic.
+\end{enumerate}
+\textbf{At the real length $T=100$.} $P_b$ is a finite sum of terms $c\,\alpha^A(1-\alpha)^B\psi(\alpha)$,
+computed exactly over all $1296$ tables by dynamic programming (no sampling). For the average over
+tables, the $\alpha^3$ and $\alpha^4$ Taylor coefficients are exactly $0$ (rational arithmetic) and the
+$\alpha^5$ one is $+12.80$. With a Cauchy bound on the tail this indicates positivity on $(0,10^{-5}]$, and
+second-order interval bisection on $[10^{-5},1]$. These checks currently use floating point with a
+rounding allowance; redoing them in interval or exact arithmetic is part of the remaining work.
+Every informative table also passes the same check for every $\alpha\in[0.05,1]$
+($53$ shapes, $1083$ tables). The only exceptions are uninformative tables trapped in a two-state group
+(never below $-2.3\times10^{-6}$). On all $19$ real training sets the pull is positive. The current draft is
+an $86$-slide deck built on one worked example with exact numbers, plus a written explanation.
+\emph{Remaining:} independent verification of each lemma, rigorous (interval-arithmetic) versions of
+the computer-assisted steps, and a written appendix-style proof.
+
+\section{Proofs in progress, and the plan}
+The plan follows the order in which GD builds the circuit (Lemma~1 forces it).
+
+\paragraph{Phase 1 --- layer 2: how $a_2$, $b_2$, $c_2$ move.}
+\begin{itemize}
+\item \textbf{$a_2$ at step 1 (in progress).} With $\phi=\nu_j$ the covariance law gives, to leading order
+(using $f_S\approx\alpha/4$ and $f_N\approx(1-\alpha)/4$),
+\[
+-\partial_{a_2}L|_0\approx\alpha(1-\alpha)\Big[\frac{f_N}{f_N+b_{\rm noise}}-\frac{f_S}{f_S+b_{\rm sig}}\Big],
+\qquad a_2\downarrow\iff\frac{b_{\rm noise}}{1-\alpha}>\frac{b_{\rm sig}}{\alpha}.
+\]
+This holds for every $\alpha$ with the designed bias, and with a flat bias $b=0.01$ exactly when $\alpha>0.5$.
+It matches the measured gradient (e.g.\ $-0.142$ measured vs.\ $-0.152$ formula at $\alpha=0.6$, and
+$-0.089$ vs.\ $-0.090$ at $\alpha=0.8$). \emph{To do:} replace the leading-order step by a bound, as was done
+for $b_2$.
+\item \textbf{$c_2$ at step 1 (next).} Measured positive at every $\alpha$, but it is the difference of a
+``same-state'' term and a ``wrong-state'' term that cancels $2/3$--$3/4$ of it (e.g.\ $+0.00106$ vs.\
+$-0.00076$ at $\alpha=0.6$). It is an order effect (shuffling the tokens removes it). \emph{To do:} an
+argument that bounds the wrong-state term by the state term, probably through the same lag machinery as
+for $b_2$.
+\item \textbf{How layer 2 moves after step 1.} Under Adam each early step is a sign step, so the
+question is how long the signs of the three layer-2 gradients stay fixed while layer~1 is still almost
+uniform, and when the first one turns. This gives the joint trajectory of $(a_2,b_2,c_2)$ in the early
+phase.
+\end{itemize}
+
+\paragraph{Phase 2 --- layer 1: how $p$ and $a_1$ move.}
+\begin{itemize}
+\item \textbf{The skip seed.} Once $b_2,c_2\neq0$, Lemma~1 gives layer~1's gradient
+$b_2U_0+c_2W_0$. To prove: its first move is towards recency ($p\uparrow$) and towards vetoing noise
+($a_1\downarrow$), with the veto equal to $(1-\alpha)$ times the induction pull. A draft of this as a
+$T\to\infty$ limit exists. The Adam step for a coordinate whose gradient was exactly zero at step~1 also
+needs care.
+\item \textbf{Later stages.} The veto keeps strengthening (measured at every step); $c_2$ settles at the
+balance value $c_2^{*}=b_2/2+\tfrac12\log\frac{1-\alpha}{\alpha}+0.514$ (matches GD within $0.07$ for
+$\alpha\in[0.6,0.99]$); $b_2$ settles exactly when the cost of unseen successors exceeds its gain. Draft
+statements and limit proofs exist. The aim is to bring each to the standard of the $b_2$ proof (every
+approximation bounded, verified at $T=100$).
+\end{itemize}
+
+\paragraph{Write-up.} The results are being written as a paper, \emph{How Gradient Descent Builds a
+Noise-Skipping Induction Head}. The construction is kept short; the contributions are state recovery as a
+primitive, the dynamics from zero (layer~2 first, induction switch-on, the skip seed scaling with the
+noise), and the $\alpha\to1$ limit, in which the setup reduces to the noise-free case of prior work. The
+computer-assisted steps will be redone in interval arithmetic for full rigour.
+
+\section{Earlier work of this period that led to the setup (Jun--Aug)}
+\begin{itemize}
+\item \textbf{Phase transition, $V=20$ model with FFN}. From random initialisation, GD got
+stuck in a worse basin at $\alpha=0.7$ and $0.8$ (test CE $\approx2.26$, $1.59$). Warm-starting from a
+neighbouring $\alpha$ escaped it ($1.70$, $1.42$). Predicting after a noise token is the hard sub-task.
+\item \textbf{Smaller task and a sweep of separate vs.\ combined attention}. Over optimisers,
+learning rates, initialisations and seeds, separate $W_Q,W_K,W_V,W_O$ beat combined $W_{QK},W_{OV}$, and
+longer training or larger learning rates did not close the gap.
+\item \textbf{Expressivity or optimisation?}. Every trained separate model collapses
+\emph{exactly} into the combined space and keeps its loss, so a combined model at least as good exists. The
+gap is an \textbf{optimisation} effect. Polishing with full-batch L-BFGS did not close it.
+\item \textbf{Readout audit}. The earlier construction normalised counts outside the network.
+Rebuilding it inside the network led to the observation that, with $W_{OV}=I$, the log and softmax only
+renormalise, and hence to the readout of Section~2.
+\item \textbf{Zero initialisation}. Same circuit and loss as random init, with exactly zero
+layer-1 gradient at the start: the first evidence for Lemma~1.
+\end{itemize}
+
+\section{Summary of contributions this period}
+\begin{itemize}
+\item A verified reduction from a $93{,}312$-entry model to five numbers, each step checked to preserve
+GD's behaviour, with a reason for every modelling choice and a derived readout bias.
+\item GD matches the hand construction within $0.003$ nats, an ablation map of which parts of the
+construction matter, and a gauge-fixed comparison metric that does not depend on how the circuit is
+written.
+\item Proved: layer~1 cannot move first (exact) and the covariance law (exact). Ongoing: the proof that
+the induction weight rises at the first step for every table and noise level (drafted, being verified).
+\item A proof plan, in the order GD builds the circuit: layer~2 ($b_2$, $a_2$, $c_2$, then their joint motion),
+then layer~1 ($p$, $a_1$).
+\end{itemize}
+
+\section*{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.4em]
+\item E.~Aky\"urek, D.~Schuurmans, J.~Andreas, T.~Ma, D.~Zhou. What learning algorithm is
+in-context learning? Investigations with linear models. \emph{ICLR}, 2023.
+\item A.~Bietti, V.~Cabannes, D.~Bouchacourt, H.~J\'egou, L.~Bottou. Birth of a Transformer: a
+memory viewpoint. \emph{NeurIPS}, 2023.
+\item B.~L.~Edelman, E.~Edelman, S.~Goel, E.~Malach, N.~Tsilivis. The evolution of statistical
+induction heads: in-context learning Markov chains. \emph{NeurIPS}, 2024.
+\item N.~Elhage et al. A mathematical framework for transformer circuits.
+\emph{Transformer Circuits Thread}, Anthropic, 2021.
+\item D.~A.~Levin, Y.~Peres, E.~L.~Wilmer. \emph{Markov Chains and Mixing Times}. American
+Mathematical Society, 2009.
+\item E.~Nichani, A.~Damian, J.~D.~Lee. How transformers learn causal structure with gradient
+descent. \emph{ICML}, 2024.
+\item C.~Olsson et al. In-context learning and induction heads.
+\emph{Transformer Circuits Thread}, Anthropic, 2022.
+\item Unveiling induction heads: provable training dynamics and feature learning in
+transformers. arXiv:\allowbreak 2409.10559, \emph{NeurIPS}, 2024.
+\item Selective induction heads: how transformers select causal structures in context.
+arXiv:2509.08184, 2025.
+\item J.~von Oswald et al. Transformers learn in-context by gradient descent. \emph{ICML}, 2023.
+\item G.~Reddy. The mechanistic basis of data dependence and abrupt learning in an in-context
+classification task. \emph{ICLR}, 2024.
+\end{enumerate}
+
+\end{document}
