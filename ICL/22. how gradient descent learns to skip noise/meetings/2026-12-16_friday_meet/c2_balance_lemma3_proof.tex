@@ -1,0 +1,252 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{stmt}[1]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK #1}}
+\newtcolorbox{where}{colback=white,colframe=black!30,title={WHERE THIS SITS}}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newcommand{\head}[1]{\par\bigskip{\large\bfseries #1}\par\nopagebreak\smallskip}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries LEMMA 3 OF THE $c_2$ BALANCE:}\\[3pt]
+{\Large\bfseries AFTER A NOISE TOKEN, $c_2$ ALWAYS HELPS}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; \texttt{c2\_balance\_lemma3\_proof}}
+\end{center}
+
+\begin{where}
+\small Proves the Proposition of \S2 of \texttt{proofs/2\_c2\_b2\_balance.tex} (``after a noise token: $c_2$ always helps'') and its
+``leading order'' paragraph; the same statement is the ``after noise'' half of part (iv) of \texttt{proofs/7\_complete\_theorem.tex}.
+Uses: \texttt{c2\_balance\_lemma1\_proof} (under A1--A3, $f=\sum_uw_u\mu_u$ with $w_u\propto\pi_ue^{\mathrm{score}(u)}$; noise targets do not
+depend on $c_2$; $-\partial_{c_2}\ell=\partial_{c_2}f[y]/(f[y]+b_{\rm sig})$) and \texttt{c2\_balance\_lemma2\_proof} (boosting one group:
+$\frac{df[y]}{dt}=w_s(1-w_s)(\mu_s[y]-m_s)$, $\ge0$ when the boosted vote is the largest). Used by \texttt{c2\_balance\_lemma5\_proof}.
+\end{where}
+
+\begin{stmt}{LEMMA 3 (statement; assumptions A1--A3 of Lemma 1; A4 only for part (iii))}
+Take a \textbf{post-noise} query with state $s$ (visited: $\pi_s>0$).
+\begin{enumerate}[label=(\roman*),leftmargin=1.5em,itemsep=2pt]
+\item \textbf{[exact, every $c_2$ and every $b_2$]} If the target is noise, $\partial_{c_2}\ell=0$. If the target is a signal $y\in\succS(s)$,
+$f[y]$ is nondecreasing in $c_2$, \emph{strictly} unless every other visited state also has $y$ as a successor. Hence
+$-\partial_{c_2}\ell\ge0$ at every post-noise query.
+\item \textbf{[exact closed form]} With $\pi_y$ the stationary probability of $y$,
+$$-\frac{\partial\ell}{\partial c_2}=\frac{\pi_s\,e^{c_2}\,\big(\tfrac12-\pi_y\big)}{\big(\pi_se^{c_2}+1-\pi_s\big)^2\,\big(f[y]+b_{\rm sig}\big)},\qquad
+\tfrac12-\pi_y\ge0 .$$
+\item \textbf{[leading order, $c_2\to\infty$]}
+$$-\frac{\partial\ell}{\partial c_2}=\frac{e^{-c_2}}{\tfrac12+b_{\rm sig}}\cdot\frac{\tfrac12-\pi_y}{\pi_s}\cdot\big(1+O(e^{-c_2})\big).$$
+\item \textbf{[leading order, averaged]} Averaging over $s\sim\pi$ and $y\sim\mu_s$ (the $\pi_s$ cancels):
+$$\text{gain per post-noise position with signal target}=\frac{A\,e^{-c_2}}{\tfrac12+b_{\rm sig}}\big(1+O(e^{-c_2})\big),$$
+$$A=\sum_{s\ \text{visited}}\Big(\tfrac12-\tfrac{\pi_{y_1(s)}+\pi_{y_2(s)}}2\Big)\ \ge0 .$$
+\end{enumerate}
+\end{stmt}
+
+\head{WORDS USED}
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token } x_t}{the symbol at position $t$; one of $8$: \textbf{signal} $S=\{0,1,2,3\}$ or \textbf{noise} $N=\{4,5,6,7\}$}
+\term{\nu_t,\ \sigma_t}{$\nu_t=\one[x_t\in N]$ (``is noise''), $\sigma_t=1-\nu_t$ (``is signal'')}
+\term{\text{table}}{drawn fresh for every sequence: each signal state $s$ gets two distinct \textbf{successors} $\succS(s)=\{y_1(s),y_2(s)\}\subset S$ (a state may be its own successor: a \textbf{self-loop}). $6^4=1296$ possible tables, all equally likely}
+\term{\mu_s}{the \textbf{vote} of state $s$: the distribution putting $\tfrac12$ on each successor of $s$ and $0$ elsewhere. So $\mu_s[y]\in\{0,\tfrac12\}$ always}
+\term{P}{$4\times4$ transition matrix, $P(s,y)=\mu_s[y]$}
+\term{\alpha}{signal density: each step emits w.p.\ $\alpha$ a successor of the current state (which becomes the new state), w.p.\ $1-\alpha$ a uniform noise token (state unchanged)}
+\term{\st(t)}{the \textbf{state} at $t$: last signal token at or before $t$; it generates the target}
+\term{\pv(t)}{the last signal token \emph{strictly before} $t$ (``previous''); what a perfect layer 1 outputs}
+\term{\text{query } i,\ \text{key } j}{$i$ = position making a prediction; $j<i$ = earlier position it may attend to (strictly causal)}
+\term{y=y_i}{$=x_{i+1}$, the \textbf{target} of query $i$}
+\term{\text{post-noise query}}{a query whose own token $x_i$ is noise ($\nu_i=1$)}
+\term{\text{post-signal query}}{a query whose own token $x_i$ is signal ($\sigma_i=1$)}
+\term{r_j}{layer 1's output at position $j$ (a vector of length 8)}
+\term{\langle u,v\rangle_S}{$\sum_{s\in S}u[s]v[s]$: overlap on the 4 signal slots}
+\term{a_2,b_2,c_2}{layer-2 weights: noise veto, induction weight, \textbf{state weight}}
+\term{s_{ij}}{layer-2 score: $s_{ij}=a_2\nu_j+b_2\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S$}
+\term{A_{ij}}{layer-2 attention $e^{s_{ij}}/\sum_{k<i}e^{s_{ik}}$}
+\term{f_i}{layer-2 output $f_i=\sum_{j<i}A_{ij}e_{x_j}$ (a probability vector; $e_x$ = one-hot of $x$)}
+\term{b,\ b_{\rm sig}}{fixed readout bias: $b[y]=b_{\rm sig}=0.01$ on signal $y$, $b_{\rm noise}$ on noise $y$}
+\term{q_i,\ \ell_i}{prediction $q_i=(f_i+b)/(1+\one^\top b)$; loss $\ell_i=-\log q_i[y_i]$}
+\term{\text{group } u}{the set of signal keys $j$ with $\pv(j)=u$: keys \emph{emitted from} state $u$}
+\term{\pi_u}{share of the signal keys that lie in group $u$ (long context: the stationary probability of $u$)}
+\term{\mathcal C}{the \textbf{recurrent class}: the states the chain keeps visiting; ``visited'' means $\pi_u>0$}
+\term{w_u}{total layer-2 attention on group $u$ (the \textbf{group weight}); $\sum_uw_u=1$}
+\term{L_\infty(c_2;b_2)}{the idealised loss (Lemma 1), averaged over positions, sequences and tables}
+\term{\E[\cdot]}{average over the 1296 tables and over the recurrent class a sequence ends up in}
+\bottomrule
+\end{tabularx}}
+
+{\small Extra symbols: $m$ = the other groups' average vote for $y$ (Lemma 2's $m_s$); $\rho_s=(1-\pi_s)/\pi_s$; $A$ = the table's ``help constant''.}
+
+\begin{idea}
+After a noise token the query's own token says nothing, layer 1 hands over the true state $s$, and $c_2$ turns up exactly the group of $s$ ---
+whose vote ($\tfrac12$ on each true successor) is the best any group can give --- so more $c_2$ can only help; the help is the weight still
+missing from group $s$, which shrinks like $e^{-c_2}$.
+\end{idea}
+
+\head{A PICTURE}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\draw[-{Stealth}] (0,0) -- (10.5,0) node[right] {$c_2$};
+\draw[-{Stealth}] (0,0) -- (0,3.3) node[above] {$f[y]$};
+\draw[dashed] (0,2.8) -- (10,2.8) node[right] {$\tfrac12$};
+\draw[dashed] (0,0.93) -- (10,0.93) node[right] {$m$};
+\draw[thick,blue,domain=-0:10,samples=80] plot (\x,{0.93+1.87/(1+3*exp(-(\x-2)))});
+\node[blue] at (6.5,2.2) {$f[y]=m+w_s(\tfrac12-m)$};
+\draw[{Stealth}-{Stealth},red] (8.5,2.8) -- (8.5,2.74);
+\node[red,font=\scriptsize] at (8.5,3.1) {gap $\propto e^{-c_2}$};
+\end{tikzpicture}
+\end{center}
+$f[y]$ rises from the background level $m$ towards $\tfrac12$ as $c_2$ grows (an S-curve in $c_2$); the slope is what is still missing, which
+decays like $e^{-c_2}$.
+
+\newpage
+\head{PROOF OF (i): THE SIGN, EXACT}
+\step{1 --- WHICH GROUPS GET WHICH SCORE}
+The query token is noise, so $\sigma_i=0$, and by Lemma 1(a) $\pv(i)=\st(i)=s$. Lemma 1(b) gives
+\begin{align*}
+\mathrm{score}(u)&=b_2\cdot0\cdot\one[u=x_i]+c_2\,\one[u=s]=c_2\,\one[u=s].\why{Lemma 1(b) with $\sigma_i=0$}
+\end{align*}
+So $b_2$ plays no role at all, and $c_2$ boosts \textbf{only} group $s$.
+
+\step{2 --- THE WEIGHT OF GROUP $s$}
+\begin{align*}
+w_s&=\frac{\pi_se^{c_2}}{\pi_se^{c_2}+\sum_{u\ne s}\pi_u\,e^0}\why{Lemma 1(b)}\\
+&=\frac{\pi_se^{c_2}}{\pi_se^{c_2}+1-\pi_s}.\why{the $\pi_u$ of visited states add to $1$}
+\end{align*}
+
+\step{3 --- THE BOOSTED VOTE IS THE LARGEST}
+$y\in\succS(s)$, so $\mu_s[y]=\tfrac12$. Every vote is $\mu_u[y]\in\{0,\tfrac12\}$, so $\mu_u[y]\le\tfrac12=\mu_s[y]$ for every $u$.
+
+\step{4 --- APPLY THE MIXTURES LEMMA}
+Lemma 2 with $t=c_2$, $\phi_u=\one[u=s]$, $\lambda_u=\pi_u>0$ (visited states). By Lemma 2(ii),(iii) and Step 3:
+\begin{align*}
+\frac{df[y]}{dc_2}&=w_s(1-w_s)\big(\tfrac12-m\big)\ \ge0,\qquad m=\frac{\sum_{u\ne s}\pi_u\mu_u[y]}{1-\pi_s}.\why{Lemma 2(ii); $\tfrac{w_u}{1-w_s}=\tfrac{\pi_u}{1-\pi_s}$ for $u\ne s$}
+\end{align*}
+Then $-\partial_{c_2}\ell=\frac{df[y]}{dc_2}/(f[y]+b_{\rm sig})\ge0$ (Lemma 1(c); the denominator is positive). For a noise target
+$\partial_{c_2}\ell=0$ (Lemma 1(c)).
+
+\step{5 --- WHEN IS IT STRICT?}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item $0<\pi_s<1$: $\pi_s>0$ (visited). And $\pi_s<1$: the recurrent class is closed and $s$ has two \emph{distinct} successors, both in
+the class, so the class has $\ge2$ states, each with positive $\pi$. Hence $0<w_s<1$ and $w_s(1-w_s)>0$.
+\item So $\frac{df[y]}{dc_2}=0$ iff $m=\tfrac12$ iff (Lemma 2(iii)) every visited $u\ne s$ has $\mu_u[y]=\tfrac12$, i.e.\ $y\in\succS(u)$.
+\end{itemize}
+This is exactly the source's ``strictly unless every other visited state also has $y$ as a successor''. \hfill$\square$(i)
+
+\head{PROOF OF (ii): THE EXACT CLOSED FORM}
+\step{6 --- STATIONARITY REMOVES $m$}
+\begin{align*}
+\pi_y&=\sum_u\pi_u\mu_u[y]\why{$\pi P=\pi$ (Lemma 1, Step d1), with $P(u,y)=\mu_u[y]$}\\
+&=\pi_s\cdot\tfrac12+\sum_{u\ne s}\pi_u\mu_u[y]\why{separate $u=s$; $\mu_s[y]=\tfrac12$}\\
+(1-\pi_s)\,m&=\pi_y-\tfrac12\pi_s\why{definition of $m$}\\
+(1-\pi_s)\big(\tfrac12-m\big)&=\tfrac12(1-\pi_s)-\pi_y+\tfrac12\pi_s\why{multiply out}\\
+&=\tfrac12-\pi_y .\why{$-\tfrac12\pi_s+\tfrac12\pi_s=0$}
+\end{align*}
+Also $\pi_y=\sum_u\pi_u\mu_u[y]\le\tfrac12\sum_u\pi_u=\tfrac12$, so $\tfrac12-\pi_y\ge0$ (consistent with (i)).
+
+\step{7 --- THE WEIGHT FACTOR}
+Let $D:=\pi_se^{c_2}+1-\pi_s$. From Step 2, $w_s=\pi_se^{c_2}/D$ and $1-w_s=(1-\pi_s)/D$, so
+$$w_s(1-w_s)=\frac{\pi_se^{c_2}(1-\pi_s)}{D^2}.$$
+
+\step{8 --- PUT TOGETHER}
+\begin{align*}
+\frac{df[y]}{dc_2}&=\frac{\pi_se^{c_2}(1-\pi_s)}{D^2}\big(\tfrac12-m\big)\why{Steps 4, 7}\\
+&=\frac{\pi_se^{c_2}\big(\tfrac12-\pi_y\big)}{D^2}\why{Step 6}\\
+-\frac{\partial\ell}{\partial c_2}&=\frac{\pi_se^{c_2}\big(\tfrac12-\pi_y\big)}{\big(\pi_se^{c_2}+1-\pi_s\big)^2\big(f[y]+b_{\rm sig}\big)} .\why{Lemma 1(c)}
+\end{align*}
+\hfill$\square$(ii)
+
+\head{PROOF OF (iii): THE LEADING FORM}
+\step{9 --- FACTOR OUT THE BIG TERM}
+Write $\rho_s=(1-\pi_s)/\pi_s$ (a fixed number for the table). Then $D=\pi_se^{c_2}\big(1+\rho_se^{-c_2}\big)$ and
+\begin{align*}
+\frac{\pi_se^{c_2}}{D^2}&=\frac{\pi_se^{c_2}}{\pi_s^2e^{2c_2}(1+\rho_se^{-c_2})^2}=\frac{e^{-c_2}}{\pi_s}\cdot\frac{1}{(1+\rho_se^{-c_2})^2}.\why{cancel $\pi_se^{c_2}$}
+\end{align*}
+
+\step{10 --- THE DENOMINATOR $f[y]+b_{\rm sig}$}
+From Lemma 2(ii), $f[y]=\tfrac12-(1-w_s)(\tfrac12-m)$. Here $0\le\tfrac12-m\le\tfrac12$ and $1-w_s=\frac{\rho_se^{-c_2}}{1+\rho_se^{-c_2}}\le\rho_se^{-c_2}$. So
+$$\tfrac12+b_{\rm sig}-\tfrac12\rho_se^{-c_2}\ \le\ f[y]+b_{\rm sig}\ \le\ \tfrac12+b_{\rm sig}.$$
+
+\step{11 --- THE RATIO TO THE LEADING FORM}
+Call the leading form $G:=\frac{e^{-c_2}}{\frac12+b_{\rm sig}}\cdot\frac{\frac12-\pi_y}{\pi_s}$. Steps 8--10 give
+$$-\frac{\partial\ell}{\partial c_2}=G\cdot\underbrace{\frac{1}{(1+\rho_se^{-c_2})^2}}_{\in[1-2\rho_se^{-c_2},\,1]}\cdot
+\underbrace{\frac{\frac12+b_{\rm sig}}{f[y]+b_{\rm sig}}}_{\in[1,\ (1-\rho_se^{-c_2}/(1+2b_{\rm sig}))^{-1}]} .$$
+Both factors are $1+O(\rho_se^{-c_2})$. (For the first: $(1+x)^{-2}\ge1-2x$ for $x\ge0$.) \hfill$\square$(iii)
+
+\head{PROOF OF (iv): THE AVERAGE, AND THE CONSTANT $A$}
+\step{12 --- AVERAGE OVER THE STATE AND THE TARGET}
+By Lemma 1(d), at a post-noise query with signal target, $s\sim\pi$ and $y\sim\mu_s$ ($\tfrac12$ on each successor):
+\begin{align*}
+\sum_s\pi_s\sum_{y\in\succS(s)}\tfrac12\cdot G(s,y)&=\frac{e^{-c_2}}{\tfrac12+b_{\rm sig}}\sum_s\pi_s\sum_{y\in\succS(s)}\tfrac12\cdot\frac{\tfrac12-\pi_y}{\pi_s}\why{Step 11}\\
+&=\frac{e^{-c_2}}{\tfrac12+b_{\rm sig}}\sum_{s\ \text{visited}}\ \sum_{y\in\succS(s)}\tfrac12\big(\tfrac12-\pi_y\big)\why{the $\pi_s$ cancels}\\
+&=\frac{e^{-c_2}}{\tfrac12+b_{\rm sig}}\sum_{s\ \text{visited}}\Big(\tfrac12-\tfrac{\pi_{y_1(s)}+\pi_{y_2(s)}}2\Big)=\frac{A\,e^{-c_2}}{\tfrac12+b_{\rm sig}} .\why{two successors, $\tfrac12\cdot\tfrac12\cdot2=\tfrac12$}
+\end{align*}
+$A\ge0$ term by term (Step 6). The error factor is uniform: there are finitely many (table, class) pairs, so $\max\rho_s<\infty$. \hfill$\square$(iv)
+
+\newpage
+\head{WORKED EXAMPLE (CHECK BY HAND)}
+Table $0\to\{1,2\}$, $1\to\{2,3\}$, $2\to\{3,0\}$, $3\to\{0,1\}$. Every state has exactly two predecessors, so $\pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$
+(check: $\pi_y=\sum_u\tfrac14\mu_u[y]=\tfrac14(\tfrac12+\tfrac12)=\tfrac14$). State $s=0$, target $y=1$, $c_2=2$, $b_{\rm sig}=0.01$.
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+quantity & formula & value\\\midrule
+$m$ & $(\pi_y-\tfrac12\pi_s)/(1-\pi_s)=(\tfrac14-\tfrac18)/\tfrac34$ & $\tfrac16$\\
+check of Step 6 & $(1-\pi_s)(\tfrac12-m)=\tfrac34\cdot\tfrac13$ vs $\tfrac12-\pi_y$ & $\tfrac14=\tfrac14$ \checkmark\\
+$w_s$ & $e^2/(e^2+3)$ & $0.711235$\\
+$f[y]$ & $m+w_s(\tfrac12-m)$ & $0.403745$\\
+closed form (ii) & $\frac{\frac14e^2\cdot\frac14}{(\frac14e^2+\frac34)^2(0.403745+0.01)}$ & $0.165464$\\
+autograd / finite difference of $-\ell$ & (\texttt{float64}) & $0.165464$ \checkmark\\
+leading form (iii) & $e^{-2}\cdot\frac{1/4}{1/4}\big/0.51$ & $0.265363$\\
+\bottomrule
+\end{tabular}\end{center}
+At $c_2=2$ the leading form is still $60\%$ too big ($\rho_se^{-c_2}=3e^{-2}=0.41$ is not small). At $c_2=6$, $\rho_se^{-c_2}=0.0074$ and they agree to $1.5\%$.
+The help constant of this table: $A=\sum_{s}(\tfrac12-\tfrac{1/4+1/4}2)=4\cdot\tfrac14=1$.
+
+\begin{numcheck}
+Exact idealised model over all $1299$ (table, class) pairs (exact rational $\pi$, uniform first state): (a) the post-noise $-\partial_{c_2}\ell$ was
+$\ge0$ at every configuration for $c_2\in[-10,30]$, $b_2\in[-5,40]$ (smallest value $-4\times10^{-16}$ = rounding); (b) table-averaged help divided by
+its leading form $\E[A]e^{-c_2}/(\tfrac12+b_{\rm sig})$:
+\begin{center}\begin{tabular}{lcccccc}\toprule
+$c_2$ & 2 & 3 & 4 & 5 & 6 & 8\\\midrule
+ratio & 0.625 & 0.818 & 0.923 & 0.970 & 0.989 & 0.998\\\bottomrule\end{tabular}\end{center}
+It tends to $1$, as (iii)--(iv) say; at trained values ($c_2\approx6$) the leading form is accurate to about $1\%$.
+\end{numcheck}
+
+\begin{gap}
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{``Exact, every $c_2$'' is exact only under (A1)--(A3).} On real $T=100$ data with a perfect layer 1 and $a_2=-30$
+(\texttt{e8\_ideal\_c2\_curves}), the post-noise loss is \emph{not} monotone in $c_2$ for $\alpha\le0.6$: at $b_2=12$ it has a minimum at
+$c_2=3.0$ ($\alpha=0.2$), $4.5$ ($\alpha=0.4$), $6.5$ ($\alpha=0.6$) and then rises by $0.021$, $0.004$, $0.0004$ nats up to $c_2=14$.
+Reason: in a short context group $s$'s keys need not split $\tfrac12$--$\tfrac12$ (a successor may not have been seen yet, so the group votes
+$0$ for it), and then boosting group $s$ can hurt. (A3) removes exactly this.
+\item The source writes $(1+O(e^{-c_2}))$; the constant in the $O$ is $\rho_s=(1-\pi_s)/\pi_s$ (Step 11), which is large for rarely visited
+states. Uniformity over tables holds only because the table family is finite.
+\end{enumerate}
+\end{gap}
+
+\begin{proved}
+Under (A1)--(A3), at a post-noise query in state $s$: \textbf{(i) exact:} $-\partial_{c_2}\ell\ge0$ for every $c_2,b_2$ ($=0$ for noise targets;
+for $y\in\succS(s)$ strictly $>0$ unless all other visited states have $y$ as successor). \textbf{(ii) exact:}
+$-\partial_{c_2}\ell=\pi_se^{c_2}(\tfrac12-\pi_y)\big/\big[(\pi_se^{c_2}+1-\pi_s)^2(f[y]+b_{\rm sig})\big]$. \textbf{(iii) leading:}
+$=\frac{e^{-c_2}}{1/2+b_{\rm sig}}\frac{1/2-\pi_y}{\pi_s}(1+O(\rho_se^{-c_2}))$. \textbf{(iv) averaged:}
+$\frac{A\,e^{-c_2}}{1/2+b_{\rm sig}}(1+O(e^{-c_2}))$ with $A=\sum_s(\tfrac12-\frac{\pi_{y_1(s)}+\pi_{y_2(s)}}2)\ge0$, independent of $\alpha$ and $b_2$.
+\end{proved}
+
+\head{WHERE IT IS USED}
+\texttt{c2\_balance\_lemma5\_proof}: the ``help'' side $(1-\alpha)\,\alpha\,\E[A]\,e^{-c_2}$ of the balance. \texttt{7\_complete\_theorem} part (v)(Q) uses
+(i) for positions where $g_j\to0$.
+\end{document}

@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}[1][]{colback=red!5,colframe=red!70!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{numcheck}{colback=green!4,colframe=green!45!black,title={NUMERICAL CHECK}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries THE VETO KEEPS STRENGTHENING --- LEMMA 1}\\[3pt]
+{\Large\bfseries THE GAIN LEMMA}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{proofs/7\_complete\_theorem.pdf}, Lemma 2 (``gain lemma'') and part (v)}
+\end{center}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}]
+Proves the \textbf{gain lemma} of \texttt{7\_complete\_theorem} (Lemma 2), the first ingredient of part (v) ``the skip keeps growing''.
+Uses no other lemma document. It is used by
+\texttt{veto\_persistence\_lemma2\_proof} (the exact reduction $\partial_{a_1}L=\sum_jm_j(1-m_j)\Gamma_j$) and, through it,
+by lemmas 3--5 of this series.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- THE GAIN LEMMA (EXACT)}]
+Fix any $\theta=(p,a_1,a_2,b_2,c_2)$, any sequence $x_0,\dots,x_{T-1}$ and any position $j$. Let
+$$m_j:=\sum_{k\,:\,\nu_k=1}A^{(1)}_{jk}\qquad\text{(layer 1's attention mass on noise keys at $j$)},\qquad g_j:=1-m_j .$$
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item \textbf{Signal output = gain $\times$ split.} \quad $(r_j)_S=g_j\,\tilde r_j$, where
+$$\tilde r_j=\frac{\sum_{k\in K_j,\ \nu_k=0}e^{-p(j-k)}\,e_{x_k}}{\sum_{k\in K_j,\ \nu_k=0}e^{-p(j-k)}}\qquad(\tilde r_j:=0\text{ if $j$ has no signal key})$$
+does \textbf{not} depend on $a_1$.
+\item \textbf{Derivative.} \quad $\dfrac{\partial m_j}{\partial a_1}=m_j(1-m_j)$, \ equivalently \ $\dfrac{\partial g_j}{\partial a_1}=-m_j(1-m_j)$.
+\item \textbf{What the gain depends on.} $m_j$ (and so $g_j$) depends on the sequence only through the noise
+pattern $\nu_0,\dots,\nu_{j-1}$ before $j$ (and on $p,a_1$); not on which signal tokens appear, and not on $x_j$.
+\item \textbf{Layer 2 sees layer 1 only through $g_j\tilde r_j$.} So $a_1$ enters the loss only through the gains $g_0,\dots,g_{T-1}$.
+\end{enumerate}
+\textbf{Conditions.} None: every $\theta$, every sequence, every $T$, every $\alpha$. Nothing is approximated.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token } x_t}{the symbol at position $t$: signal $S=\{0,1,2,3\}$ or noise $N=\{4,5,6,7\}$}
+\term{\nu_t,\ \sigma_t}{$\nu_t=1$ if $x_t$ is noise, else $0$; \ $\sigma_t=1-\nu_t$}
+\term{e_x}{one-hot vector of token $x$ (length 8). For a noise token $x$, $e_x$ has \emph{zeros} in the four signal slots}
+\term{(v)_S}{the four signal slots of a length-8 vector $v$ (entries $0,1,2,3$)}
+\term{\text{query } j}{(in layer 1) the position whose output $r_j$ we compute}
+\term{K_j}{the keys layer 1 may use at $j$: all $k<j$ (strictly causal); for $j=0$ the only key is $k=0$ itself}
+\term{s^{(1)}_{jk}}{layer-1 score: $s^{(1)}_{jk}=-p\,(j-k)+a_1\nu_k$ ($p$ = recency, $a_1$ = noise veto, negative = avoid noise)}
+\term{A^{(1)}_{jk}}{layer-1 attention: $e^{s^{(1)}_{jk}}/\sum_{k'\in K_j}e^{s^{(1)}_{jk'}}$}
+\term{r_j}{layer-1 output: $r_j=\sum_{k\in K_j}A^{(1)}_{jk}e_{x_k}$}
+\term{m_j,\ g_j}{noise mass and \textbf{gain} at $j$ (definition in the box). $g_j=1$: layer 1 is clean; $g_j<1$: it leaks to noise}
+\term{\tilde r_j}{the \textbf{split}: how layer 1 shares its attention \emph{among the signal keys only}}
+\term{\mathrm{pv}(j)}{the last signal token strictly before $j$; a perfect layer 1 writes $r_j=e_{\mathrm{pv}(j)}$}
+\term{\text{gap } d}{the distance from $j$ back to its last signal key: that key is $j-d$, and $j-d+1,\dots,j-1$ are noise}
+\term{H}{the skip horizon $H=1+|a_1|/p$ (README E13/E14); explained in the section ``THE CLIFF''}
+\term{Q_S,\ Q_N}{$Q_S=\sum_{k\in K_j,\nu_k=0}e^{-p(j-k)}$, \ $Q_N=\sum_{k\in K_j,\nu_k=1}e^{-p(j-k)}$ (signal and noise ``recency mass'')}
+\bottomrule
+\end{tabularx}}
+
+\begin{idea}
+Every noise key receives the \emph{same} extra score $a_1$, so $a_1$ only decides how much of layer 1's attention goes to
+noise \emph{as a block}; how the rest is shared among the signal keys is untouched --- $a_1$ is a volume knob (the gain), not a steering wheel.
+\end{idea}
+
+\newpage
+{\large\bfseries PROOF}
+
+Fix $\theta$, one sequence and one position $j$. Every sum over $k$ below runs over $k\in K_j$.
+
+\step{1 --- WRITE THE EXPONENTIAL OF EACH SCORE}
+\begin{align*}
+e^{s^{(1)}_{jk}}&=e^{-p(j-k)+a_1\nu_k}\why{definition of the score}\\
+&=e^{-p(j-k)}\,e^{a_1\nu_k}\why{$e^{u+v}=e^ue^v$}\\
+&=\begin{cases}e^{-p(j-k)} & \text{if $k$ is a signal key ($\nu_k=0$, so $e^{a_1\cdot0}=1$)}\\[2pt]
+e^{a_1}\,e^{-p(j-k)} & \text{if $k$ is a noise key ($\nu_k=1$).}\end{cases}
+\end{align*}
+
+\step{2 --- SPLIT THE NORMALISER INTO A SIGNAL PART AND A NOISE PART}
+\begin{align*}
+Z_j:=\sum_{k}e^{s^{(1)}_{jk}}&=\sum_{k:\nu_k=0}e^{-p(j-k)}+\sum_{k:\nu_k=1}e^{a_1}e^{-p(j-k)}\why{Step 1, sort keys into two groups}\\
+&=Q_S+e^{a_1}Q_N .\why{definitions of $Q_S,Q_N$; $e^{a_1}$ is common to the noise keys}
+\end{align*}
+\textbf{Neither $Q_S$ nor $Q_N$ contains $a_1$}: they only contain $p$, the distances $j-k$, and which keys are noise.
+
+\step{3 --- THE NOISE MASS}
+\begin{align*}
+m_j&=\sum_{k:\nu_k=1}A^{(1)}_{jk}=\sum_{k:\nu_k=1}\frac{e^{a_1}e^{-p(j-k)}}{Z_j}\why{definition of $m_j$, Step 1}\\
+&=\frac{e^{a_1}Q_N}{Q_S+e^{a_1}Q_N}.\why{definition of $Q_N$; Step 2}
+\end{align*}
+And
+\begin{align*}
+g_j=1-m_j&=\frac{Q_S+e^{a_1}Q_N-e^{a_1}Q_N}{Q_S+e^{a_1}Q_N}=\frac{Q_S}{Q_S+e^{a_1}Q_N}=\frac{Q_S}{Z_j}.\why{common denominator}
+\end{align*}
+
+\step{4 --- THE SIGNAL SLOTS OF $r_j$}
+\begin{align*}
+(r_j)_S&=\sum_{k}A^{(1)}_{jk}\,(e_{x_k})_S\why{definition of $r_j$, keep only signal slots}\\
+&=\sum_{k:\nu_k=0}A^{(1)}_{jk}\,(e_{x_k})_S+\sum_{k:\nu_k=1}A^{(1)}_{jk}\cdot 0\why{a noise one-hot has zeros in the signal slots}\\
+&=\sum_{k:\nu_k=0}\frac{e^{-p(j-k)}}{Z_j}\,e_{x_k}\why{Step 1 for signal keys; $(e_{x_k})_S=e_{x_k}$ for signal $x_k$}\\
+&=\frac{Q_S}{Z_j}\cdot\frac{\sum_{k:\nu_k=0}e^{-p(j-k)}e_{x_k}}{Q_S}\why{multiply and divide by $Q_S$ (if $Q_S>0$)}\\
+&=g_j\,\tilde r_j .\why{Step 3 and the definition of $\tilde r_j$}
+\end{align*}
+$\tilde r_j$ is built from $p$, the distances and the signal tokens only: \textbf{it does not contain $a_1$}. This proves (a) when $Q_S>0$.
+
+\emph{Case $Q_S=0$} (no signal key before $j$, e.g.\ the sequence starts with noise): then $(r_j)_S=0$ (only noise keys) and
+$g_j=Q_S/Z_j=0$, so $(r_j)_S=0=g_j\cdot\tilde r_j$ with the convention $\tilde r_j:=0$. (a) holds again.
+
+\newpage
+\step{5 --- THE DERIVATIVE OF THE NOISE MASS}
+Write $u:=e^{a_1}Q_N\ (\ge0)$, so $m_j=u/(Q_S+u)$ and $\partial u/\partial a_1=e^{a_1}Q_N=u$.
+\begin{align*}
+\frac{\partial m_j}{\partial a_1}&=\frac{\frac{\partial u}{\partial a_1}(Q_S+u)-u\,\frac{\partial u}{\partial a_1}}{(Q_S+u)^2}\why{quotient rule; $Q_S$ is constant in $a_1$}\\
+&=\frac{u\,(Q_S+u)-u\cdot u}{(Q_S+u)^2}\why{$\partial u/\partial a_1=u$}\\
+&=\frac{u\,Q_S}{(Q_S+u)^2}\why{$u(Q_S+u)-u^2=uQ_S$}\\
+&=\frac{u}{Q_S+u}\cdot\frac{Q_S}{Q_S+u}\why{split the fraction}\\
+&=m_j\,(1-m_j).\why{Step 3: $m_j=u/(Q_S+u)$, $1-m_j=Q_S/(Q_S+u)$}
+\end{align*}
+Since $g_j=1-m_j$: $\ \partial g_j/\partial a_1=-\partial m_j/\partial a_1=-m_j(1-m_j)$. This proves (b).
+(Edge cases: if $Q_N=0$ then $m_j\equiv0$ and both sides are $0$; if $Q_S=0$ then $m_j\equiv1$ and both sides are $0$.)
+
+\step{6 --- WHAT THE GAIN DEPENDS ON}
+By Step 3, $m_j=e^{a_1}Q_N/(Q_S+e^{a_1}Q_N)$. $Q_S$ and $Q_N$ need only: $p$; the distances $j-k$; and, for each key $k<j$,
+whether it is noise ($\nu_k$). They never look at \emph{which} signal token sits at $k$, nor at $x_j$ (position $j$ is not one of its own keys,
+$j\ge1$; for $j=0$ the single key is $0$ itself and $m_0=\nu_0$). This proves (c).
+
+\step{7 --- LAYER 2 ONLY READS THE SIGNAL SLOTS OF $r$}
+The layer-2 score is $s^{(2)}_{ij}=a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\,\langle r_i,r_j\rangle_S$.
+\begin{itemize}[itemsep=1pt]
+\item The $b_2$ term is multiplied by $\sigma_i$: it is non-zero only if $x_i$ is a signal token, and then $r_j[x_i]$ is a \textbf{signal} slot of $r_j$.
+\item The $c_2$ term is $\langle r_i,r_j\rangle_S=\sum_{s\in S}r_i[s]\,r_j[s]$: \textbf{signal} slots only.
+\item The $a_2$ term and the layer-2 output $f_i=\sum_jA^{(2)}_{ij}e_{x_j}$ do not involve $r$ at all.
+\end{itemize}
+So layer 2, the readout and the loss see layer 1 only through $(r_j)_S=g_j\tilde r_j$ (Step 4). In $g_j\tilde r_j$, only $g_j$ moves with $a_1$
+(Steps 3--4). Therefore $a_1$ reaches the loss \textbf{only through the gains} $g_0,\dots,g_{T-1}$. This proves (d). $\blacksquare$
+
+\begin{numcheck}
+\texttt{veto\_persistence\_checks.py} [1] (float64, 400 test sequences, $\alpha=0.6$, $p=2$): the split $\tilde r_j$ changes by at most
+$6.7\times10^{-16}$ when $a_1$ goes $0\to-3\to-10$; autograd's $\partial m_j/\partial a_1$ matches $m_j(1-m_j)$ to $3.6\times10^{-15}$.
+(Earlier float32 check, \texttt{e22b}: $1.8\times10^{-7}$.) Both are rounding error, as they must be for an exact identity.
+\end{numcheck}
+
+\newpage
+{\large\bfseries WORKED EXAMPLE (BY HAND)}
+
+Query $j=5$, keys $k=0,\dots,4$, $p=1$:
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccccc}\toprule
+key $k$ & 0 & 1 & 2 & 3 & 4\\\midrule
+token $x_k$ & 2 & 5 & 3 & 6 & 7\\
+signal / noise & S & N & S & N & N\\
+distance $j-k$ & 5 & 4 & 3 & 2 & 1\\
+$e^{-p(j-k)}$ & 0.006738 & 0.018316 & 0.049787 & 0.135335 & 0.367879\\\bottomrule
+\end{tabular}\end{center}
+The last signal before $j$ is key 2 (token $3$), so $\mathrm{pv}(5)=3$ and the gap is $d=3$.
+\begin{align*}
+Q_S&=0.049787+0.006738=0.056525,\qquad Q_N=0.367879+0.135335+0.018316=0.521530 .
+\end{align*}
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lcccc}\toprule
+ & $e^{a_1}Q_N$ & $m_5$ & $g_5$ & $m_5(1-m_5)$\\\midrule
+$a_1=-2$ & $0.135335\times0.521530=0.070581$ & $\frac{0.070581}{0.127106}=0.55529$ & $0.44471$ & $0.24694$\\
+$a_1=-4$ & $0.018316\times0.521530=0.009552$ & $\frac{0.009552}{0.066077}=0.14456$ & $0.85544$ & $0.12366$\\\bottomrule
+\end{tabular}\end{center}
+The split is the same in both rows:
+$$\tilde r_5=\frac{0.049787\,e_3+0.006738\,e_2}{0.056525}=0.88080\,e_3+0.11920\,e_2 .$$
+So $(r_5)_S=0.44471\,\tilde r_5=0.39170\,e_3+0.05301\,e_2$ at $a_1=-2$, and $0.85544\,\tilde r_5$ at $a_1=-4$: \textbf{same direction, different length}.
+
+\emph{Derivative by hand.} At $a_1=-2.0001$ the same computation gives $m_5=0.555269$. The finite difference
+$(0.555294-0.555269)/0.0001\approx0.247$ agrees with $m_5(1-m_5)=0.24694$ (Step 5).
+
+{\large\bfseries THE CLIFF: WHERE $m_j(1-m_j)$ IS NOT TINY}
+
+Lemma 2 of this series weights each position by $m_j(1-m_j)$. This is $\le\frac14$, largest at $m_j=\frac12$, and tiny when $m_j\approx0$ or $\approx1$.
+Which positions have $m_j$ in between? Take a position with gap $d\ge2$ (so key $j-1$ is noise). Compare the \emph{last signal key}
+(distance $d$) with the \emph{nearest noise key} (distance $1$):
+\begin{align*}
+\frac{e^{s^{(1)}_{j,j-d}}}{e^{s^{(1)}_{j,j-1}}}&=\frac{e^{-pd}}{e^{-p+a_1}}\why{Step 1}\\
+&=e^{-p(d-1)-a_1}\why{$e^u/e^v=e^{u-v}$}\\
+&=e^{\,p\,(H-d)}\qquad\text{with }H:=1+\frac{-a_1}{p}=1+\frac{|a_1|}{p}\ (a_1<0).\why{$-p(d-1)-a_1=p(1-d)+p(H-1)$}
+\end{align*}
+So for $d<H$ the last signal beats the nearest noise by a factor $e^{p(H-d)}$; for $d>H$ it loses by $e^{p(d-H)}$. With $p$ of a few logits this switch
+is sharp: a \textbf{cliff} at the horizon $H$ (README E13). Measured on GD's own layer 1 (Adam, step 1000, \texttt{e13}):
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccccccc}\toprule
+$\alpha=0.6$ ($H=6.82$), gap $d$ & 1--4 & 5 & 6 & 7 & 8\\\midrule
+mass on noise $m$ (mean) & $0.000$ & $0.001$ & $0.044$ & $0.661$ & $0.988$\\\midrule
+$\alpha=0.8$ ($H=4.68$), gap $d$ & 1--2 & 3 & 4 & 5 & \\\midrule
+mass on noise $m$ (mean) & $0.000$ & $0.0002$ & $0.031$ & $0.838$ & \\\bottomrule
+\end{tabular}\end{center}
+Only positions with gap near $H$ have $0<m_j<1$ in a non-negligible way: $0.08\%$--$1.4\%$ of positions at GD's final $\theta$
+(\texttt{veto\_persistence\_checks.py} [4], $\alpha=0.9\ldots0.4$).\\ On them the $m(1-m)$-weighted mean gain is $\bar g=0.49$--$0.59$, i.e.\ $g\approx\frac12$.
+These \textbf{cliff positions} are where the veto acts.
+
+\newpage
+{\large\bfseries ONE MORE EXACT FACT: THE SPLIT IS EXACT AS $p\to\infty$, FOR ANY $a_1$}
+
+Lemmas 3--4 use the idealisation ``layer-1 split exact'', $\tilde r_j=e_{\mathrm{pv}(j)}$. By (a) this is a statement about $p$ alone:
+\begin{align*}
+\tilde r_j[\mathrm{pv}(j)]&\ge\frac{e^{-pd}}{Q_S}\why{key $j-d$ carries token $\mathrm{pv}(j)$; other keys only add}\\
+&\ge\frac{e^{-pd}}{e^{-pd}+e^{-p(d+1)}+e^{-p(d+2)}+\cdots}\why{at most one older signal key per distance $d+1,d+2,\dots$}\\
+&=\frac{1}{1+e^{-p}/(1-e^{-p})}\why{divide by $e^{-pd}$; geometric series}\\
+&=1-e^{-p}.\why{$\frac{1-e^{-p}}{1-e^{-p}+e^{-p}}$}
+\end{align*}
+At GD's late $p\approx3.7$--$6$ this is $\ge0.975$--$0.998$. So ``split exact'' and ``gain $g_j$'' are two independent knobs: $p$ sets the split,
+$a_1$ (with $p$) sets the gain. This is why lemmas 3--4 may treat the gains $g_j$ as free numbers in $[0,1]$ while the split is exact.
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={WHAT WE PROVED}]
+For every $\theta$, sequence and position: layer 1's signal output is $(r_j)_S=g_j\tilde r_j$ with a split $\tilde r_j$ that does not depend on $a_1$;
+the gain $g_j=1-m_j$ depends only on $(p,a_1)$ and the noise pattern before $j$; $\partial g_j/\partial a_1=-m_j(1-m_j)$; and layer 2 sees $a_1$
+only through the gains. \textbf{Status: exact.} Also exact: $\tilde r_j[\mathrm{pv}(j)]\ge1-e^{-p}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHERE IT IS USED}]
+\texttt{veto\_persistence\_lemma2\_proof}: chain rule through the gains gives $\partial_{a_1}L=\sum_jm_j(1-m_j)\Gamma_j$ (part (v)(a)).
+Fact (c) (gain depends only on the noise pattern before $j$) is the independence used in lemmas 3 and 4.
+\end{tcolorbox}
+\end{document}

@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{stmt}[1]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK #1}}
+\newtcolorbox{where}{colback=white,colframe=black!30,title={WHERE THIS SITS}}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newcommand{\head}[1]{\par\bigskip{\large\bfseries #1}\par\nopagebreak\smallskip}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries LEMMA 5 OF THE $c_2$ BALANCE: THE BALANCE POINT}\\[3pt]
+{\Large $c_2^\ast=\tfrac{b_2}{2}+\tfrac12\log\tfrac{1-\alpha}{\alpha}+\kappa,\qquad\kappa=\tfrac12\log\tfrac{\E A}{\E B}=0.514$}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; \texttt{c2\_balance\_lemma5\_proof}}
+\end{center}
+
+\begin{where}
+\small Proves the Theorem of \S4 and the checks of \S5 of \texttt{proofs/2\_c2\_b2\_balance.tex}, and the conclusion of part (iv) of
+\texttt{proofs/7\_complete\_theorem.tex} (``unique root in any window $c_2=b_2/2+O(1)$''); also Result 4 of \texttt{paper\_theory.pdf}.
+Uses: \texttt{c2\_balance\_lemma1\_proof} (only signal targets feel $c_2$; post-noise w.p.\ $1-\alpha$, post-signal w.p.\ $\alpha$, signal target
+w.p.\ $\alpha$; $\pi$ independent of $\alpha$), \texttt{c2\_balance\_lemma3\_proof} (after noise, help per position $=\frac{A\,e^{-c_2}}{1/2+b_{\rm sig}}(1+O(e^{-c_2}))$),
+\texttt{c2\_balance\_lemma4\_proof} (after signal, cost per position $=\frac{B\,e^{c_2-b_2}}{1/2+b_{\rm sig}}(1+o(1))$; the sub-cases are lower order).
+\end{where}
+
+\begin{stmt}{LEMMA 5 --- BALANCE POINT (statement; idealised loss of Lemma 1, averaged over tables)}
+Let $0<\alpha<1$, $P:=(1-\alpha)\,\alpha\,\E[A]$, $Q:=\alpha^2\,\E[B]$, and
+$$\delta^\ast:=\tfrac12\log\tfrac{1-\alpha}{\alpha}+\kappa,\qquad\kappa:=\tfrac12\log\frac{\E[A]}{\E[B]} .$$
+\begin{enumerate}[label=(\roman*),leftmargin=1.5em,itemsep=2pt]
+\item \textbf{[leading order]} $(\tfrac12+b_{\rm sig})\,\partial_{c_2}L_\infty=-P\,e^{-c_2}(1+\varepsilon_1)+Q\,e^{c_2-b_2}(1+\varepsilon_2)$, with
+$\varepsilon_1,\varepsilon_2\to0$ as $c_2\to\infty$ and $b_2-c_2\to\infty$. Setting the leading terms equal gives
+$c_2=\tfrac{b_2}2+\delta^\ast$.
+\item \textbf{[exact limit; uniqueness in the window]} Fix any $K>|\delta^\ast|$. For all sufficiently large $b_2$, $\partial_{c_2}L_\infty$ has
+\emph{exactly one} zero $c_2^\ast(b_2)$ in the window $|c_2-\tfrac{b_2}2|\le K$; it is a minimum of $L_\infty$ there, and
+$$c_2^\ast(b_2)-\frac{b_2}{2}\ \longrightarrow\ \delta^\ast\quad(b_2\to\infty),\qquad\text{in fact}\quad c_2^\ast(b_2)-\tfrac{b_2}2-\delta^\ast=O(e^{-b_2/2}).$$
+\item \textbf{[exact, computer-assisted]} Over the table distribution (all $6^4$ tables, uniform first state, absorbed into a recurrent class):
+$$\E[A]=\tfrac{1702609}{2993760}=0.56872,\qquad\E[B]=\tfrac{20405839}{100590336}=0.20286,\qquad\kappa=0.51543 .$$
+(The sources' simulated values $0.569$, $0.203$, $0.514$ agree to the third digit.)
+\item \textbf{[exact]} $\kappa$ does not depend on $\alpha$ (nor on $b_2$ or $b_{\rm sig}$).
+\item \textbf{[empirical, not part of the lemma]} With GD's own $b_2$, the formula matches GD's learned $c_2$ within $0.07$ for $\alpha\in[0.6,0.99]$.
+\end{enumerate}
+\end{stmt}
+
+\head{WORDS USED}
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token } x_t}{the symbol at position $t$; one of $8$: \textbf{signal} $S=\{0,1,2,3\}$ or \textbf{noise} $N=\{4,5,6,7\}$}
+\term{\nu_t,\ \sigma_t}{$\nu_t=\one[x_t\in N]$ (``is noise''), $\sigma_t=1-\nu_t$ (``is signal'')}
+\term{\text{table}}{drawn fresh for every sequence: each signal state $s$ gets two distinct \textbf{successors} $\succS(s)=\{y_1(s),y_2(s)\}\subset S$ (a state may be its own successor: a \textbf{self-loop}). $6^4=1296$ possible tables, all equally likely}
+\term{\mu_s}{the \textbf{vote} of state $s$: the distribution putting $\tfrac12$ on each successor of $s$ and $0$ elsewhere. So $\mu_s[y]\in\{0,\tfrac12\}$ always}
+\term{P}{$4\times4$ transition matrix, $P(s,y)=\mu_s[y]$}
+\term{\alpha}{signal density: each step emits w.p.\ $\alpha$ a successor of the current state (which becomes the new state), w.p.\ $1-\alpha$ a uniform noise token (state unchanged)}
+\term{\st(t)}{the \textbf{state} at $t$: last signal token at or before $t$; it generates the target}
+\term{\pv(t)}{the last signal token \emph{strictly before} $t$ (``previous''); what a perfect layer 1 outputs}
+\term{\text{query } i,\ \text{key } j}{$i$ = position making a prediction; $j<i$ = earlier position it may attend to (strictly causal)}
+\term{y=y_i}{$=x_{i+1}$, the \textbf{target} of query $i$}
+\term{\text{post-noise query}}{a query whose own token $x_i$ is noise ($\nu_i=1$)}
+\term{\text{post-signal query}}{a query whose own token $x_i$ is signal ($\sigma_i=1$)}
+\term{r_j}{layer 1's output at position $j$ (a vector of length 8)}
+\term{\langle u,v\rangle_S}{$\sum_{s\in S}u[s]v[s]$: overlap on the 4 signal slots}
+\term{a_2,b_2,c_2}{layer-2 weights: noise veto, induction weight, \textbf{state weight}}
+\term{s_{ij}}{layer-2 score: $s_{ij}=a_2\nu_j+b_2\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S$}
+\term{A_{ij}}{layer-2 attention $e^{s_{ij}}/\sum_{k<i}e^{s_{ik}}$}
+\term{f_i}{layer-2 output $f_i=\sum_{j<i}A_{ij}e_{x_j}$ (a probability vector; $e_x$ = one-hot of $x$)}
+\term{b,\ b_{\rm sig}}{fixed readout bias: $b[y]=b_{\rm sig}=0.01$ on signal $y$, $b_{\rm noise}$ on noise $y$}
+\term{q_i,\ \ell_i}{prediction $q_i=(f_i+b)/(1+\one^\top b)$; loss $\ell_i=-\log q_i[y_i]$}
+\term{\text{group } u}{the set of signal keys $j$ with $\pv(j)=u$: keys \emph{emitted from} state $u$}
+\term{\pi_u}{share of the signal keys that lie in group $u$ (long context: the stationary probability of $u$)}
+\term{\mathcal C}{the \textbf{recurrent class}: the states the chain keeps visiting; ``visited'' means $\pi_u>0$}
+\term{w_u}{total layer-2 attention on group $u$ (the \textbf{group weight}); $\sum_uw_u=1$}
+\term{L_\infty(c_2;b_2)}{the idealised loss (Lemma 1), averaged over positions, sequences and tables}
+\term{\E[\cdot]}{average over the 1296 tables and over the recurrent class a sequence ends up in}
+\bottomrule
+\end{tabularx}}
+
+{\small Extra symbols: $A,B$ = the per-table help and harm constants of Lemmas 3, 4 (\textbf{not} attention); $P,Q$ = their weighted averages;
+$\delta=c_2-b_2/2$ = position of $c_2$ relative to half of $b_2$; $\varepsilon=e^{-b_2/2}$; $H$ = the rescaled derivative (Step 4).}
+
+\begin{idea}
+The help of $c_2$ (after noise, a fraction $1-\alpha$ of positions) decays like $e^{-c_2}$ and its harm (after a real token, a fraction $\alpha$)
+grows like $e^{c_2-b_2}$; one is falling and one is rising, so they cross exactly once, and solving ``help = harm'' is a two-line logarithm.
+\end{idea}
+
+\head{A PICTURE}
+\begin{center}
+\begin{tikzpicture}[font=\small,scale=0.95]
+\draw[-{Stealth}] (0,0) -- (10.5,0) node[right] {$c_2$};
+\draw[-{Stealth}] (0,0) -- (0,4) node[above] {size of the pull};
+\draw[thick,blue,domain=0.3:10,samples=80] plot (\x,{3.6*exp(-0.45*(\x-0.3))});
+\draw[thick,red,domain=0.3:10,samples=80] plot (\x,{0.08*exp(0.45*(\x-0.3))});
+\node[blue] at (2.6,3) {help after noise $\;P\,e^{-c_2}$};
+\node[red] at (8.0,3) {harm after signal $\;Q\,e^{c_2-b_2}$};
+\draw[dashed] (4.53,0) -- (4.53,0.54);
+\node[below] at (4.53,0) {$c_2^\ast$};
+\node[font=\scriptsize,align=center] at (4.53,-0.75) {gradient descent: pushed up on the left, down on the right};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\head{PROOF OF (i): ADD UP THE TWO KINDS OF QUERY}
+\step{1 --- SPLIT THE GRADIENT BY QUERY TYPE}
+By Lemma 1(c),(d), only queries with a signal target contribute; they are post-noise w.p.\ $(1-\alpha)\alpha$ and post-signal w.p.\ $\alpha\cdot\alpha$:
+\begin{align*}
+-\partial_{c_2}L_\infty&=(1-\alpha)\,\alpha\;\E\big[\text{post-noise }(-\partial_{c_2}\ell)\big]+\alpha^2\;\E\big[\text{post-signal }(-\partial_{c_2}\ell)\big]\why{Lemma 1(c),(d)}
+\end{align*}
+where $\E$ also averages over tables (each table is one more term in a finite average; $c_2$ is shared by all tables).
+
+\step{2 --- INSERT LEMMAS 3 AND 4}
+For one table: post-noise $=\frac{A\,e^{-c_2}}{1/2+b_{\rm sig}}(1+\varepsilon_1)$ (Lemma 3(iv)); post-signal $=-\frac{B\,e^{c_2-b_2}}{1/2+b_{\rm sig}}(1+\varepsilon_2)$
+(Lemma 4(d); a cost is a negative $-\partial\ell$). Averaging over the finitely many (table, class) pairs keeps the form, with $A,B$ replaced by
+$\E[A],\E[B]$, because the error bounds are uniform (Lemmas 3, 4). Multiply by $-(\tfrac12+b_{\rm sig})$:
+$$(\tfrac12+b_{\rm sig})\,\partial_{c_2}L_\infty=-(1-\alpha)\alpha\,\E[A]\,e^{-c_2}(1+\varepsilon_1)+\alpha^2\,\E[B]\,e^{c_2-b_2}(1+\varepsilon_2).$$
+That is (i), with $P=(1-\alpha)\alpha\E[A]$, $Q=\alpha^2\E[B]$. The common factor $\frac1{1/2+b_{\rm sig}}$ appeared on both sides and has left.
+
+\step{3 --- SOLVE ``HELP = HARM'' AT LEADING ORDER}
+\begin{align*}
+(1-\alpha)\,\alpha\,\E[A]\,e^{-c_2}&=\alpha^2\,\E[B]\,e^{c_2-b_2}\why{leading terms equal}\\
+(1-\alpha)\,\E[A]&=\alpha\,\E[B]\,e^{2c_2-b_2}\why{divide by $\alpha$, multiply by $e^{c_2}$}\\
+e^{2c_2-b_2}&=\frac{1-\alpha}{\alpha}\cdot\frac{\E[A]}{\E[B]}\why{divide by $\alpha\E[B]>0$}\\
+2c_2-b_2&=\log\frac{1-\alpha}{\alpha}+\log\frac{\E[A]}{\E[B]}\why{take $\log$; $\log(xy)=\log x+\log y$}\\
+c_2&=\frac{b_2}{2}+\frac12\log\frac{1-\alpha}{\alpha}+\underbrace{\frac12\log\frac{\E[A]}{\E[B]}}_{\kappa}=\frac{b_2}2+\delta^\ast .\why{add $b_2$, divide by $2$}
+\end{align*}
+Notice: at this $c_2$, $c_2\approx b_2/2$, so \emph{both} conditions of (A4) hold when $b_2$ is large: $c_2\to\infty$ and $b_2-c_2\to\infty$. This is why the
+natural window is $c_2=b_2/2+O(1)$. \hfill$\square$(i)
+
+\head{PROOF OF (ii): EXACTLY ONE ZERO IN THE WINDOW (MADE RIGOROUS)}
+Step 3 equates approximations. To show the true derivative has exactly one zero nearby, we zoom in on the window.
+
+\step{4 --- CHANGE OF VARIABLES}
+Write $c_2=\tfrac{b_2}2+\delta$ with $|\delta|\le K$, and $\varepsilon:=e^{-b_2/2}$ (so $b_2\to\infty$ means $\varepsilon\to0$). Then
+$e^{-c_2}=\varepsilon e^{-\delta}$ and $e^{c_2-b_2}=\varepsilon e^{\delta}$: \textbf{both terms are of the same size $\varepsilon$}. Define the rescaled derivative
+$$H(\delta,\varepsilon):=\frac{1}{\varepsilon}\,(\tfrac12+b_{\rm sig})\,\partial_{c_2}L_\infty\Big|_{c_2=b_2/2+\delta} .$$
+It has the same zeros as $\partial_{c_2}L_\infty$.
+
+\step{5 --- $H$ IS A SMOOTH FUNCTION OF $(\delta,\varepsilon)$, ALSO AT $\varepsilon=0$}
+The derivative of $L_\infty$ is a finite sum (over tables, classes, and query configurations) of the exact per-query formulas of Lemmas 3 and 4.
+Put $e^{c_2}=e^\delta/\varepsilon$, $e^{b_2}=1/\varepsilon^2$ into each of them and multiply by $1/\varepsilon$:
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lll}
+\toprule
+term & after the substitution & value at $\varepsilon=0$\\\midrule
+post-noise (Lemma 3(ii)) & $\dfrac{\pi_se^{\delta}(\frac12-\pi_y)}{(\pi_se^\delta+(1-\pi_s)\varepsilon)^2(f+b_{\rm sig})}$ & $\dfrac{e^{-\delta}(\frac12-\pi_y)}{\pi_s(\frac12+b_{\rm sig})}$\\
+post-signal (a): $\frac1\varepsilon w_{s'}\frac{f}{f+b_{\rm sig}}$ & $\dfrac{\pi_{s'}e^\delta}{\pi_v+\pi_{s'}e^\delta\varepsilon+R\varepsilon^2}\cdot\dfrac{f}{f+b_{\rm sig}}$ & $\dfrac{\pi_{s'}}{\pi_v}e^{\delta}\dfrac{1/2}{1/2+b_{\rm sig}}$\\
+post-signal (b) & same prefactor $\times\frac{\frac12-f}{f+b_{\rm sig}}$, with $\tfrac12-f=O(\varepsilon^2)$ & $0$\\
+post-signal (c) & $\frac1\varepsilon(1-w_v)\cdots$, $\ 1-w_v=\frac{(1-\pi_v)\varepsilon^3}{\pi_ve^\delta+(1-\pi_v)\varepsilon^3}$ & $0$\\
+\bottomrule
+\end{tabular}\end{center}
+Every $f$ and $w$ is likewise a ratio of polynomials in $(e^\delta,\varepsilon)$ whose denominator is $\ge\min(\pi)\,e^{-K}>0$, and $f+b_{\rm sig}\ge b_{\rm sig}>0$.
+So $H$ is infinitely differentiable on $[-K,K]\times[0,\varepsilon_0]$, and
+$$H(\delta,0)=G(\delta):=-P\,e^{-\delta}+Q\,e^{\delta}\qquad\text{(the average of the right column, weighted as in Step 1).}$$
+
+\step{6 --- THE LIMIT FUNCTION $G$}
+$G'(\delta)=Pe^{-\delta}+Qe^\delta>0$: strictly increasing. $G(\delta)=0\iff e^{2\delta}=P/Q\iff\delta=\tfrac12\log\frac{P}{Q}=\tfrac12\log\frac{(1-\alpha)\E A}{\alpha\E B}=\delta^\ast$
+(Step 3). It lies inside the window because $K>|\delta^\ast|$. Here $P>0$ and $Q>0$ need $\E[A]>0$, $\E[B]>0$: true by (iii).
+
+\step{7 --- EXISTENCE (INTERMEDIATE VALUE THEOREM)}
+Pick $\eta>0$ small with $[\delta^\ast-\eta,\delta^\ast+\eta]\subset(-K,K)$. Then $G(\delta^\ast-\eta)<0<G(\delta^\ast+\eta)$. $H$ is continuous at $\varepsilon=0$, so for all
+small $\varepsilon$ also $H(\delta^\ast-\eta,\varepsilon)<0<H(\delta^\ast+\eta,\varepsilon)$, and $H(\cdot,\varepsilon)$ has a zero in between.
+
+\step{8 --- NO ZERO FAR FROM $\delta^\ast$}
+On the compact set $\{|\delta|\le K,\ |\delta-\delta^\ast|\ge\eta\}$, $|G|\ge g_\eta>0$ (continuous and nonzero there). $H\to G$ uniformly there (a continuous
+function on a compact set), so $|H|>0$ there for small $\varepsilon$.
+
+\step{9 --- AT MOST ONE ZERO NEAR $\delta^\ast$}
+$\partial_\delta H(\delta,0)=G'(\delta)\ge Pe^{-K}>0$, and $\partial_\delta H$ is continuous on a compact set, so $\partial_\delta H>0$ on
+$[\delta^\ast-\eta,\delta^\ast+\eta]\times[0,\varepsilon_1]$. A strictly increasing function has at most one zero.
+
+\step{10 --- CONCLUSION}
+Steps 7--9: for large $b_2$ there is exactly one zero $\delta(\varepsilon)$ in the window, within $\eta$ of $\delta^\ast$; $\eta$ was arbitrary, so
+$\delta(\varepsilon)\to\delta^\ast$. The implicit function theorem (Steps 5, 9) even gives $\delta(\varepsilon)$ differentiable at $0$, so $\delta(\varepsilon)-\delta^\ast=O(\varepsilon)=O(e^{-b_2/2})$.
+The derivative goes from $-$ to $+$ across the zero, so it is a minimum of $L_\infty$ on the window. \hfill$\square$(ii)
+
+\newpage
+\head{PROOF OF (iii): COMPUTING $\E A$ AND $\E B$ FROM THE TABLE DISTRIBUTION}
+\step{11 --- WHAT ``$\E$'' AVERAGES OVER}
+A sequence draws a table uniformly from the $6^4=1296$ tables (each state: one of the $\binom42=6$ successor pairs). Its first state is uniform on
+$\{0,1,2,3\}$. The chain may first pass through \textbf{transient} states and is then absorbed into one \textbf{recurrent class} $\mathcal C$ (a closed set it
+never leaves). Some tables have two classes; which one the sequence ends in is random. Long contexts only see the class. So
+$$\E[X]=\frac{1}{1296}\sum_{\text{tables}}\ \sum_{\text{classes }\mathcal C}\Pr(\text{absorbed in }\mathcal C)\cdot X(\text{table},\mathcal C).$$
+
+\step{12 --- THE RECIPE FOR ONE (TABLE, CLASS)}
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+\item Find the classes: $u$ is recurrent iff every state reachable from $u$ can reach $u$ back.
+\item Absorption probability from the uniform start: $h_{\mathcal C}(s)=1$ on $\mathcal C$, $0$ on other classes, and $h_{\mathcal C}(s)=\tfrac12\sum_{y\in\succS(s)}h_{\mathcal C}(y)$
+on transient $s$ (one step of the chain); then $\Pr(\mathcal C)=\tfrac14\sum_sh_{\mathcal C}(s)$.
+\item Stationary law on $\mathcal C$: solve $\pi_y=\sum_{u\in\mathcal C}\pi_u\mu_u[y]$, $\sum\pi=1$.
+\item $A=\sum_{s\in\mathcal C}\big(\tfrac12-\tfrac{\pi_{y_1(s)}+\pi_{y_2(s)}}2\big)$ (Lemma 3) and
+$B=\tfrac14\sum_{s'\in\mathcal C}\sum_{v\in\succS(s'),v\ne s'}\frac{\pi_{s'}^2}{\pi_v}\Pr_{y\sim\mu_v}(y\notin\succS(s'))$ (Lemma 4).
+\end{enumerate}
+Everything is a rational number, so the averages can be computed \textbf{exactly} (sympy rationals): $1299$ (table, class) pairs, giving the
+fractions in (iii).
+
+\step{13 --- TWO TABLES BY HAND}
+\textbf{Table 1:} $0\to\{1,2\}$, $1\to\{2,3\}$, $2\to\{3,0\}$, $3\to\{0,1\}$. One class $\{0,1,2,3\}$, $\pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$.
+$A=1$ (Lemma 3's example), $B=\tfrac38$ (Lemma 4's example). Its own $\tfrac12\log\frac AB=\tfrac12\log\tfrac83=0.490$.\\
+\textbf{Table 2:} $0\to\{0,1\}$, $1\to\{0,1\}$, $2\to\{0,3\}$, $3\to\{1,2\}$. States $2,3$ are transient (from $2$ or $3$ the chain eventually
+enters $\{0,1\}$ and never leaves); one class $\{0,1\}$, absorbed w.p.\ $1$; $\pi_0=\pi_1=\tfrac12$.
+$A=(\tfrac12-\tfrac{1/2+1/2}{2})+(\tfrac12-\tfrac{1/2+1/2}2)=0$. $B$: for $s'=0$, $v=1$: $\succS(1)=\{0,1\}\subset\succS(0)$, so the probability is $0$; the same for
+$s'=1$, $v=0$; so $B=0$. An uninformative table (both states have the same successors): $c_2$ neither helps nor hurts it at leading order.\\
+$\E[A]$ and $\E[B]$ are the absorption-weighted averages of such numbers over all $1296$ tables.
+
+\begin{numcheck}[(iii)]
+Exact enumeration: $\E[A]=1702609/2993760=0.5687193$, $\E[B]=20405839/100590336=0.2028608$, $\kappa=0.5154334$.
+Source (\texttt{e9\_kappa\_theory.py}, 8 simulated chains of 4000 steps per table, empirical $\pi$): $\E[A]=0.5688$, $\E[B]=0.2033$, $\kappa=0.5144$.
+The $0.001$ difference in $\kappa$ comes from plugging noisy empirical $\pi$ into the nonlinear $\pi_{s'}^2/\pi_v$; the exact value is $0.5154$.
+\end{numcheck}
+
+\head{PROOF OF (iv): $\kappa$ DOES NOT DEPEND ON $\alpha$}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item $\pi$ is the stationary law of $P$, and also of the noisy chain $\alpha P+(1-\alpha)I$ (Lemma 1, Step d1): no $\alpha$.
+\item The class probabilities are computed from the jumps of $P$ only (noise steps do not move the state): no $\alpha$.
+\item $A$, $B$ are functions of $\pi$ and the table only (Step 12): no $\alpha$, no $b_2$, no $b_{\rm sig}$.
+\end{itemize}
+All the $\alpha$-dependence sits in the weights $(1-\alpha)\alpha$ and $\alpha^2$, which produced the separate term $\tfrac12\log\frac{1-\alpha}\alpha$. \hfill$\square$(iv)
+
+\newpage
+\head{CHECKS: IDEALISED MODEL, AND GRADIENT DESCENT}
+\begin{numcheck}[--- the exact idealised zero converges to the formula]
+Exact $\partial_{c_2}L_\infty$ (all $1299$ pairs, all configurations, $b_{\rm sig}=0.01$): its zero $c_2^\ast$ minus the formula $\tfrac{b_2}2+\delta^\ast$ (exact $\kappa$):
+\begin{center}\begin{tabular}{lcccccccc}\toprule
+$b_2$ & 4 & 6 & 8 & 10 & 12 & 16 & 20 & 30\\\midrule
+$\alpha=0.2$ & $+0.242$ & $+0.089$ & $+0.033$ & $+0.012$ & $+0.004$ & $+0.0006$ & $+0.0001$ & $0.0000$\\
+$\alpha=0.6$ & $-0.056$ & $-0.028$ & $-0.012$ & $-0.004$ & $-0.002$ & $-0.0002$ & $0.0000$ & $0.0000$\\
+$\alpha=0.8$ & $-0.224$ & $-0.097$ & $-0.038$ & $-0.014$ & $-0.005$ & $-0.0007$ & $-0.0001$ & $0.0000$\\
+$\alpha=0.99$ & $-0.310$ & $-0.512$ & $-0.230$ & $-0.088$ & $-0.033$ & $-0.0045$ & $-0.0006$ & $0.0000$\\\bottomrule
+\end{tabular}\end{center}
+The error shrinks by $\approx e^{2}=7.4$ per $4$ units of $b_2$: the $O(e^{-b_2/2})$ rate of (ii). On $c_2\in[-15,b_2+15]$ the derivative changed sign
+\textbf{exactly once} in every one of the $48$ cases computed ($\alpha\in\{0.2,0.4,0.6,0.8,0.9,0.99\}$, 8 values of $b_2$), so there the zero is also the
+global minimiser --- numerically.
+\end{numcheck}
+
+\textbf{Gradient descent vs.\ the formula} (Adam, step 1000, \texttt{runs/main}; GD's own $b_2$ plugged in; source value $\kappa=0.514$; ``ideal scan'' = \texttt{e8b},
+real $T=100$ data with perfect layer 1 and $a_2=-30$, grid $0.25$; ``exact ideal'' = exact zero of $\partial_{c_2}L_\infty$ at GD's $b_2$):
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccccccc}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.7 & 0.8 & 0.9 & 0.95 & 0.99\\\midrule
+GD $b_2$ & 4.84 & 8.39 & 11.60 & 12.42 & 12.58 & 12.21 & 11.62 & 10.05\\
+\textbf{GD $c_2$} & 3.02 & 4.67 & 6.09 & 6.31 & 6.15 & 5.58 & 4.92 & 3.26\\
+\textbf{formula} & 3.63 & 4.91 & 6.11 & 6.30 & 6.11 & 5.52 & 4.85 & 3.24\\
+GD $-$ formula & $-0.61$ & $-0.24$ & $-0.02$ & $+0.01$ & $+0.03$ & $+0.06$ & $+0.07$ & $+0.02$\\
+exact ideal ($L_\infty$) & 3.79 & 4.92 & 6.11 & 6.30 & 6.11 & 5.52 & 4.84 & 3.16\\
+ideal scan (\texttt{e8b}, real data) & 2.75 & 4.50 & 6.00 & 6.25 & 6.00 & 5.50 & 5.00 & 3.25\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Reading.} For $\alpha\ge0.6$ GD sits within $0.07$ of the formula. For dense noise the formula and the exact $L_\infty$ zero still agree
+($0.16$ and $0.01$ apart), but GD and the real-data scan are lower: the failure at $\alpha\le0.4$ is \textbf{(A3)} (few signal tokens per state in 100 tokens),
+not the leading-order expansion.
+
+\textbf{During training} (same run; formula with GD's $b_2$ at that step):
+\begin{center}\begin{tabular}{lcccc}\toprule
+step & 50 & 100 & 500 & 1000\\\midrule
+$\alpha=0.8$: GD $c_2$ / formula & 2.06 / 2.06 & 3.05 / 3.02 & 5.29 / 5.19 & 6.15 / 6.11\\
+$\alpha=0.6$: GD $c_2$ / formula & 2.97 / 2.66 & 4.10 / 3.78 & 5.71 / 5.60 & 6.09 / 6.11\\\bottomrule
+\end{tabular}\end{center}
+(The source quotes only $\alpha=0.8$. At $\alpha=0.6$ GD is $0.3$ above the formula early on and catches up by step 1000; at step 50 GD's $a_2\approx-2.6$
+and $b_2\approx4.7$, far from (A2), (A4).)
+
+\begin{gap}
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{``Unique balance point'' (\texttt{paper\_theory.pdf}, R4) is proved only inside the window $|c_2-b_2/2|\le K$ and only for large $b_2$.}
+The source argument (``the first term is increasing and the second decreasing'') applies to the \emph{leading} terms; for the true derivative one
+needs the zoom of Steps 4--10, added here. Global uniqueness (all $c_2\in\mathbb R$) is \textbf{numerical only} (48 cases above).
+\item \textbf{The theorem is about the idealised loss $L_\infty$} (A1--A3). That GD's $c_2$ matches it is an \emph{empirical} finding (table above),
+not a consequence: GD's $a_2$ is $\approx-5$, its layer 1 is not exactly one-hot, and $T=100$.
+\item \textbf{$\kappa$:} exact value $0.5154$ (enumeration) vs.\ the sources' $0.514$ (simulation). Immaterial for every comparison (shifts predictions by $+0.001$).
+\end{enumerate}
+\end{gap}
+
+\begin{proved}
+In the idealised late regime, averaged over tables: \textbf{(i)} $(\tfrac12+b_{\rm sig})\partial_{c_2}L_\infty=-(1-\alpha)\alpha\E[A]e^{-c_2}(1+\varepsilon_1)+\alpha^2\E[B]e^{c_2-b_2}(1+\varepsilon_2)$;
+\textbf{(ii)} for large $b_2$ there is exactly one stationary point in any window $|c_2-\tfrac{b_2}2|\le K$ ($K>|\delta^\ast|$), a minimum, with
+$$c_2^\ast=\frac{b_2}2+\frac12\log\frac{1-\alpha}\alpha+\kappa+O(e^{-b_2/2});$$
+\textbf{(iii)} $\E[A]=0.56872$, $\E[B]=0.20286$, $\kappa=\tfrac12\log\frac{\E A}{\E B}=0.5154$ (exact enumeration); \textbf{(iv)} $\kappa$ is independent of $\alpha$.
+Empirically GD's $c_2$ follows the formula within $0.07$ for $\alpha\ge0.6$.
+\end{proved}
+
+\head{WHERE IT IS USED}
+Part (iv) of \texttt{7\_complete\_theorem}; Result 4 of \texttt{paper\_theory}; part (v)(b) of \texttt{7\_complete\_theorem} uses ``$c_2\le c_2^\ast$''
+(the balance $(1-\alpha)\E A\,e^{-c_2^\ast}=\alpha\E B\,e^{c_2^\ast-b_2}$ at leading order).
+\end{document}

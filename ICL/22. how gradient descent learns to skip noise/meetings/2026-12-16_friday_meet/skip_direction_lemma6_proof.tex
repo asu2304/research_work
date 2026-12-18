@@ -1,0 +1,261 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\sgn}{\mathrm{sign}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stmt}[1][]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{where}{colback=white,colframe=black!40,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 6 OF THE SKIP DIRECTION:\\[2pt] THE VETO AT STEP 2 (BOTH ROUTES), REDUCED TO ONE INEQUALITY}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/8\_skip\_seed\_direction.pdf}, Proposition 4, the $c_2$-route paragraph and Theorem 3 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{where}
+Proves Proposition 4 (``the $b_2$ route of the veto''), examines the paragraph ``the $c_2$ route does not drop out'', and proves Theorem 3 (``the veto
+at step 2'') of \texttt{8\_skip\_seed\_direction.pdf}. Uses: \texttt{skip\_direction\_lemma2\_proof} (\emph{$a_1$ falls at step 2 iff $g_{a_1}(\theta_1)>0$});
+\texttt{skip\_direction\_lemma3\_proof} (\emph{$g=\eta_bU_0+\eta_cW_0+O(\eta^2)$}); \texttt{skip\_direction\_lemma4\_proof} (\emph{the formulas for $-U_0^{a_1}$, $-W_0^{a_1}$});
+\texttt{skip\_seed\_lemma2\_proof} (\emph{$-U_0^{a_1}/P_b\to-(1-\alpha)$ as $T\to\infty$, the fluctuation being $O(1/T)$}); \texttt{b2\_pull\_lemma3\_proof}
+(\emph{$P_b=2\ln2\,\alpha^3\E S\,\frac{\ln T}T+O(\frac1T)$}); \texttt{b2\_pull\_lemma4\_proof} and \texttt{skip\_direction\_lemma5\_proof} Step 6 (\emph{$\E S>0$});
+\texttt{c2\_pull\_lemma1\_proof} and \texttt{c2\_pull\_lemma5\_proof} (\emph{$P_c$ is the covariance of $\langle h_i,h_j\rangle_S$; its table average is $>0$ at leading order}).
+\end{where}
+
+%=====================================================================
+\section*{1. THE STATEMENTS, AS IN THE SOURCE}
+\begin{stmt}[PROPOSITION 4 (the $b_2$ route of the veto)]
+$-U_0^{(a_1)}=-(1-\alpha)\,P_b\,(1+o(1))$, where $P_b=-\partial L/\partial b_2|_{\theta_0}$ is the initial induction pull,
+$P_b=2\ln2\,\alpha^3\,\E[S(\alpha)]\,\frac{\log T}T(1+o(1))>0$.
+\end{stmt}
+\begin{stmt}[THE $c_2$ ROUTE (source paragraph) \ +\ THEOREM 3 (the veto at step 2)]
+The veto's $c_2$ route is of the same order as its $b_2$ route; its feature is $\approx-2(1-\alpha)\langle r_i,r_j\rangle_S$, so it is roughly $-2(1-\alpha)P_c$.\\[2pt]
+(i) At $\alpha=1$ there are no noise tokens, $\bar\nu\equiv0$, both channels vanish identically, and $a_1$ does not move at step 2 (exact).\\
+(ii) For $\alpha<1$, Adam's step 2 lowers $a_1$ by $\approx0.744\,\mathrm{lr}$ if and only if
+\[
+(\ast)\qquad \eta_b\big(-U_0^{(a_1)}\big)+\eta_c\big(-W_0^{(a_1)}\big)<0 \quad(\text{up to }O(\eta^2)).
+\]
+The first term is negative and of exact order $(1-\alpha)\log T/T$. So $(\ast)$ holds whenever $W_0^{(a_1)}/U_0^{(a_1)}>-1$.\\
+\textbf{Status of $(\ast)$:} measured, not proved; a proof would follow from $P_c\ge0$ together with control of the $(\bar\nu_j-(1-\alpha))$ fluctuation term.
+\end{stmt}
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW --- AND THE ONE INEQUALITY THAT REMAINS]
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item[(a)] \textbf{$\alpha=1$, exact, for all of training:} $\partial L/\partial a_1\equiv0$ at every $\theta$, so $a_1=0$ at every step (stronger than the source's ``at step 2'').
+\item[(b)] \textbf{Exact reduction:} $a_1$ falls at step 2 (by $0.0716$ up to $\epsilon$) iff $g_{a_1}(\theta_1)>0$; at first order in $\eta$ this is $(\ast)$.
+\item[(c)] \textbf{$b_2$ route, exact split:} $-U_0^{a_1}=-(1-\alpha)P_b+F_b$, with $F_b$ the noise-fraction fluctuation term (Step 3).
+\item[(d)] \textbf{$b_2$ route, limit} (quoting \texttt{skip\_seed\_lemma2\_proof} and \texttt{b2\_pull\_lemma3/4\_proof}): for $0<\alpha<1$, $F_b=O(1/T)$ while $P_b$ is of exact order
+$\frac{\ln T}T$, so $-U_0^{a_1}=-(1-\alpha)P_b(1+O(\frac1{\ln T}))<0$ for all large $T$.
+\item[(e)] \textbf{$c_2$ route, exact split:} $-W_0^{a_1}=-2(1-\alpha)P_c+F_c$ (Step 5). The main part has the sign of $-P_c$ (helps the veto whenever $P_c>0$).
+The fluctuation $F_c$ is \textbf{not controlled}, and it is \textbf{not small}: measured $T\,F_c\approx$ const, comparable to the main part, with the
+\emph{opposite} sign at $\alpha=0.2$.
+\item[(f)] \textbf{The remaining inequality.} Given (d), with $\rho:=W_0^{a_1}/U_0^{a_1}$,
+\[
+(\ast)\iff \rho>-\frac{\eta_b}{\eta_c}\qquad\big(\tfrac{\eta_b}{\eta_c}\in[1.0000,1.0080]\text{ in the run}\big).
+\]
+\textbf{Status: checked numerically, not proved.} $\rho\ge-0.13$ at every tested $(\alpha,T)$. Asymptotic version: if $F_c=o(\ln T/T)$ and $\E P_c\ge0$, then $(\ast)$
+holds for every large $T$; measured, $T\,F_c$ is constant in $T$ (so $F_c=O(1/T)$), but this is not proved.
+\end{enumerate}
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+a_1 & layer 1's noise veto: score $+a_1$ on noise keys. $a_1$ \textbf{down} = veto noise = skip it.\\
+h_j,\ \bar\nu_j & histogram of $x_{<j}$ and its noise fraction ($h_0=e_{x_0}$, $\bar\nu_0=0$).\\
+\delta_j & the \textbf{noise-fraction fluctuation} $\bar\nu_j-(1-\alpha)$: how much noisier than average the past of $j$ is.\\
+P_b & initial induction pull $-\partial L/\partial b_2|_{\theta_0}=\E[\frac1N\sum_iw_i\sigma_i\Cov_j(\one[x_j=y_i],h_j[x_i])]$ (\texttt{b2\_pull\_lemma1\_proof}, A$'$4).\\
+P_c & initial state pull $-\partial L/\partial c_2|_{\theta_0}=\E[\frac1N\sum_iw_i\Cov_j(\one[x_j=y_i],\langle h_i,h_j\rangle_S)]$ (covariance law with the $c_2$ feature).\\
+-U_0^{a_1},\ -W_0^{a_1} & $b_2$ and $c_2$ routes of the push on $a_1$ (\texttt{skip\_direction\_lemma4\_proof}). Negative = pushes $a_1$ down (veto).\\
+F_b,\ F_c & the parts of these two routes that come from $\delta$ (Steps 3, 5).\\
+\rho & the ratio $W_0^{a_1}/U_0^{a_1}$: $c_2$ route relative to $b_2$ route. $\rho>0$: both push the same way.\\
+\eta_b,\eta_c & step-1 sizes of $b_2,c_2$ (lemma 1).\\
+S(\alpha) & the table constant $\sum_y C_y/(\alpha\pi_y+b_{\rm sig})\ge0$ of the induction pull.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[]
+The veto's feature is the induction feature multiplied by $-\bar\nu$, and $\bar\nu\approx1-\alpha$, so the veto is pushed by $(1-\alpha)$ times the
+induction pull (noise dilutes the evidence ``this key follows my token'', and the model has just started to rely on that evidence); the $c_2$ route
+is the same story for the state feature, but there the fluctuation of $\bar\nu$ around $1-\alpha$ is as large as the main part, and its sign is what
+remains open.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. THE CASE $\alpha=1$ (EXACT)}
+\begin{align*}
+\nu_k&=0\quad\text{for every position }k \why{$\alpha=1$: every token is signal}\\
+s^{(1)}_{jk}&=-p\,(j-k)+a_1\cdot0=-p\,(j-k) \why{layer-1 score}\\
+\frac{\partial L}{\partial a_1}&=0\quad\text{at every }\theta \why{$a_1$ appears nowhere in the model}\\
+a_1&=0\ \text{after every Adam step} \why{zero gradients keep $m_t=v_t=0$; each move is $-\mathrm{lr}\cdot0/(0+\epsilon)=0$}
+\end{align*}
+In the formulas of lemma 4: $\bar\nu_j=0$ for all $j$, so both features $-\bar\nu_jh_j[x_i]$ and $-(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S$ are $0$. Measured:
+$a_1=0.000000$ at $\alpha=1$ at every step of the run.
+
+%=====================================================================
+\section*{5. PROOF FOR $0<\alpha<1$}
+
+\subsection*{Step 1 --- the step becomes a sign (exact)}
+\begin{align*}
+a_1\ \text{falls at step 2}&\iff g_{a_1}(\theta_1)>0 \why{\texttt{skip\_direction\_lemma2\_proof}}\\
+g_{a_1}(\theta_1)&=\eta_b\,U_0^{a_1}+\eta_c\,W_0^{a_1}+O(\eta^2) \why{\texttt{skip\_direction\_lemma3\_proof}}
+\end{align*}
+So, at first order, $a_1$ falls iff $\eta_b(-U_0^{a_1})+\eta_c(-W_0^{a_1})<0$: this is $(\ast)$.
+
+\subsection*{Step 2 --- write the noise fraction as average plus fluctuation}
+\begin{align*}
+\bar\nu_j&=(1-\alpha)+\delta_j,\qquad\delta_j:=\bar\nu_j-(1-\alpha) \why{definition of $\delta_j$}\\
+-\bar\nu_j\,h_j[x_i]&=-(1-\alpha)\,h_j[x_i]-\delta_j\,h_j[x_i] \why{multiply by $-h_j[x_i]$}
+\end{align*}
+
+\subsection*{Step 3 --- the $b_2$ route splits exactly}
+\begin{align*}
+-U_0^{a_1}&=\E\Big[\tfrac1N\textstyle\sum_iw_i\sigma_i\Cov_j\big(\one[x_j=y_i],-\bar\nu_jh_j[x_i]\big)\Big] \why{lemma 4}\\
+&=\E\Big[\tfrac1N\textstyle\sum_iw_i\sigma_i\Big(-(1-\alpha)\Cov_j\big(\one[x_j=y_i],h_j[x_i]\big)-\Cov_j\big(\one[x_j=y_i],\delta_jh_j[x_i]\big)\Big)\Big] \why{Step 2; linearity}\\
+&=-(1-\alpha)\,P_b\;+\;F_b,\qquad F_b:=-\E\Big[\tfrac1N\textstyle\sum_iw_i\sigma_i\Cov_j\big(\one[x_j=y_i],\delta_jh_j[x_i]\big)\Big] \why{definition of $P_b$}
+\end{align*}
+This is an identity: no approximation, every $T$, every data set.
+
+\subsection*{Step 4 --- the $b_2$ route in the limit (quoted)}
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item \texttt{skip\_seed\_lemma2\_proof} (rigorous there; its $R_T$ is our $-F_b$): $|F_b|\le c/T$ for every table and $0<\alpha<1$ (per key, $\Cov(\one[x_j=y],\delta_jh_j[v])$ is a sum of third-order joint cumulants of
+(target, noise flag, earlier signal token), which are summable; the second-order terms vanish because whether position $k$ is noise is independent of the
+signal chain's states; the argument of \texttt{7\_complete\_theorem.pdf}, part (iii)). Measured: $T\,F_b$ is constant in $T$ (table below).
+\item \texttt{b2\_pull\_lemma3\_proof}: $\big|P_b-2\ln2\,\alpha^3\E S\,\frac{\ln T}T\big|\le\frac cT$; \ \texttt{b2\_pull\_lemma4\_proof} and lemma 5, Step 6: $\E S>0$.
+\end{itemize}
+Therefore
+\begin{align*}
+-U_0^{a_1}&=-(1-\alpha)P_b+O(\tfrac1T)=-(1-\alpha)\,2\ln2\,\alpha^3\E S\,\frac{\ln T}T\Big(1+O\big(\tfrac1{\ln T}\big)\Big) \why{the two bullets}
+\end{align*}
+which is negative for every large $T$ when $0<\alpha<1$. This is Proposition 4. (The $1+o(1)$ is $1+O(1/\ln T)$: slow.)
+
+\subsection*{Step 5 --- the $c_2$ route splits exactly}
+\begin{align*}
+\bar\nu_i+\bar\nu_j&=2(1-\alpha)+(\delta_i+\delta_j) \why{Step 2 twice}\\
+-W_0^{a_1}&=\E\Big[\tfrac1N\textstyle\sum_iw_i\Cov_j\big(\one[x_j=y_i],-(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S\big)\Big] \why{lemma 4}\\
+&=-2(1-\alpha)\,P_c\;+\;F_c \why{linearity; definition of $P_c$}\\
+F_c&:=-\E\Big[\tfrac1N\textstyle\sum_iw_i\Cov_j\big(\one[x_j=y_i],(\delta_i+\delta_j)\langle h_i,h_j\rangle_S\big)\Big] \why{the fluctuation part}
+\end{align*}
+Again an identity. The main part $-2(1-\alpha)P_c$ pushes the veto \textbf{down} exactly when $P_c>0$. What is known about $P_c$ (\texttt{c2\_pull\_lemma5\_proof}):
+its table average is $>0$ at leading order ($1/T$ coefficient, proved for $b_{\rm sig}\to0$; per table the sign is not fixed); at $T=100$, $\E P_c>0$ by exact
+recursion on a grid of 20 values of $\alpha$ (numerical).
+
+\subsection*{Step 6 --- the fluctuation $F_c$ is not a small correction}
+Unlike $F_b$, the term $F_c$ contains $\delta_i\langle h_i,h_j\rangle_S$: the \emph{query's} own noise fraction, multiplied by a feature that itself shrinks when the
+query's past is noisy ($\sum_sh_i[s]=1-\bar\nu_i$). The two are correlated at the same order as $P_c$ itself. Measured (table): $F_c$ is $+$ at $\alpha=0.2$ and larger than
+the main part (so the whole $c_2$ route pushes \emph{against} the veto there), about $0$ at $\alpha=0.4$, and $-$ (helping) at $\alpha\ge0.6$, where it is $35$--$45\%$ of
+the route. \textbf{No proof of its sign or size is given here or in the sources.}
+
+\subsection*{Step 7 --- Theorem 3, part (ii): the one inequality}
+For large $T$, Step 4 gives $-U_0^{a_1}<0$, i.e.\ $U_0^{a_1}>0$. Divide $(\ast)$ by $\eta_c\,U_0^{a_1}>0$:
+\begin{align*}
+\eta_b(-U_0^{a_1})+\eta_c(-W_0^{a_1})<0&\iff-\eta_bU_0^{a_1}<\eta_cW_0^{a_1} \why{move one term}\\
+&\iff-\frac{\eta_b}{\eta_c}<\frac{W_0^{a_1}}{U_0^{a_1}}=\rho \why{divide by $\eta_cU_0^{a_1}>0$}
+\end{align*}
+In the run $\eta_b/\eta_c=1.0079$ at $\alpha=0.2$, $1.0029$ at $0.3$, $1.0010$ at $0.4$, $\le1.0003$ for $\alpha\ge0.6$ (lemma 1), so $(\ast)$ is $\rho>-1.008$ to $\rho>-1.000$.
+\textbf{This inequality is the only unproved link} between ``the induction head exists'' and ``layer 1 starts to veto noise''.
+
+\subsection*{Step 8 --- a sufficient asymptotic condition}
+Suppose $\E P_c\ge0$ for large $T$ (proved at leading order for the table average, Step 5) and $F_c\le\varepsilon_T\,\frac{\ln T}T$ with $\varepsilon_T\to0$. Then
+\begin{align*}
+\eta_b(-U_0^{a_1})+\eta_c(-W_0^{a_1})&\le\frac{\ln T}T\Big(-\eta_b(1-\alpha)2\ln2\,\alpha^3\E S\,(1+o(1))+\eta_c\,\varepsilon_T\Big) \why{Steps 4, 5; $-2(1-\alpha)P_c\le0$}\\
+&<0\quad\text{for every large }T \why{$\E S>0$, $\varepsilon_T\to0$}
+\end{align*}
+So $(\ast)$ for large $T$ follows from \textbf{$F_c=o(\ln T/T)$}. Measured: $T\,F_c$ is constant from $T=100$ to $800$ at every tested $\alpha$, i.e.\ $F_c=O(1/T)$ --- but this
+is not proved. \hfill(conditional)$\;\square$
+
+%=====================================================================
+\section*{6. WORKED EXAMPLES}
+\textbf{One query by hand} (the 6-token example of \texttt{skip\_direction\_lemma4\_proof}: tokens $0,6,1,3,2\,|\,0\to1$, $\alpha=0.6$, so $1-\alpha=\frac25$).
+Keys $j=0..4$: $h_j[0]=1,1,\frac12,\frac13,\frac14$; \ $\bar\nu_j=0,0,\frac12,\frac13,\frac14$; \ $\delta_j=-\frac25,-\frac25,\frac1{10},-\frac1{15},-\frac3{20}$; only key 2 is a hit.
+\begin{align*}
+\Cov_j(\text{hit},h_j[0])&=\tfrac15\cdot\tfrac12-\tfrac1{25}\big(1+1+\tfrac12+\tfrac13+\tfrac14\big)=-\tfrac7{300} \why{only key 2 is a hit}\\
+-(1-\alpha)\Cov_j(\text{hit},h_j[0])&=-\tfrac25\cdot\big(-\tfrac7{300}\big)=+\tfrac{7}{750} \why{main part}\\
+-\Cov_j(\text{hit},\delta_jh_j[0])&=-\Big[\tfrac15\cdot\tfrac1{20}-\tfrac1{25}\big(-\tfrac25-\tfrac25+\tfrac1{20}-\tfrac1{45}-\tfrac3{80}\big)\Big] \why{fluctuation part}\\
+&=-\tfrac{763}{18000} \why{arithmetic}\\
+\text{sum}&=\tfrac{168}{18000}-\tfrac{763}{18000}=-\tfrac{595}{18000}=-\tfrac{119}{3600} \why{= lemma 4's $b_2/a_1$ covariance}
+\end{align*}
+In a 6-token context the fluctuation dominates (the hit key happens to have a noisy past). Over long contexts and many sequences, Step 4 says the main part wins.
+
+\textbf{The full training set, $T=100$} (numbers of lemma 4):
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l|ccc|ccc|c@{}}\toprule
+$\alpha$ & $-U_0^{a_1}$ & $-(1-\alpha)P_b$ & $F_b$ & $-W_0^{a_1}$ & $-2(1-\alpha)P_c$ & $F_c$ & $\eta_b(-U_0^{a_1})+\eta_c(-W_0^{a_1})$\\\midrule
+0.2 & $-9.082e{-}5$ & $-1.393e{-}4$ & $+4.85e{-}5$ & $+1.149e{-}5$ & $-1.947e{-}5$ & $+3.10e{-}5$ & $-7.64e{-}6<0$\\
+0.6 & $-1.188e{-}3$ & $-1.222e{-}3$ & $+3.46e{-}5$ & $-3.968e{-}4$ & $-2.596e{-}4$ & $-1.37e{-}4$ & $-1.524e{-}4<0$\\
+0.8 & $-1.269e{-}3$ & $-1.224e{-}3$ & $-4.45e{-}5$ & $-5.135e{-}4$ & $-2.907e{-}4$ & $-2.23e{-}4$ & $-1.715e{-}4<0$\\\bottomrule
+\end{tabular}\end{center}
+At $\alpha=0.2$: $\rho=W_0^{a_1}/U_0^{a_1}=-0.126$; the $c_2$ route pushes the wrong way but is 8 times weaker, and $(\ast)$ holds.
+
+%=====================================================================
+\section*{7. ALL MEASUREMENTS OF $(\ast)$}
+\begin{numcheck}[$\rho=W_0^{a_1}/U_0^{a_1}$ AND THE FLUCTUATIONS (\texttt{e25} PART B, FRESH SAMPLES; FULL TRAINING SET AT $T=100$)]
+\centering\small
+\begin{tabular}{@{}l|cccc|cccc|cccc@{}}\toprule
+ & \multicolumn{4}{c|}{$\rho$} & \multicolumn{4}{c|}{$T\cdot F_b\ (\times10^{-3})$} & \multicolumn{4}{c}{$T\cdot F_c\ (\times10^{-3})$}\\
+$\alpha$ & 100 & 200 & 400 & 800 & 100 & 200 & 400 & 800 & 100 & 200 & 400 & 800\\\midrule
+0.2 & $-0.11$ & $-0.04$ & $-0.04$ & $+0.04$ & $4.5$ & $4.3$ & $4.7$ & $4.2$ & $3.2$ & $3.5$ & $3.7$ & $3.6$\\
+0.4 & $+0.22$ & $+0.21$ & $+0.19$ & $+0.19$ & $9.0$ & $7.6$ & $9.7$ & $6.2$ & $-0.7$ & $0.0$ & $1.1$ & $0.6$\\
+0.6 & $+0.33$ & $+0.31$ & $+0.30$ & $+0.27$ & $3.9$ & $2.8$ & $4.4$ & $5.3$ & $-13.5$ & $-13.3$ & $-12.7$ & $-12.0$\\
+0.8 & $+0.40$ & $+0.39$ & $+0.36$ & $+0.35$ & $-4.0$ & $-2.6$ & $-3.3$ & $-5.2$ & $-21.9$ & $-21.8$ & $-20.9$ & $-22.3$\\\bottomrule
+\end{tabular}
+
+\raggedright Full training set, $T=100$, $\rho$ at $\alpha=0.2,0.3,\dots,0.9,0.95,0.99$: $-0.126,+0.081,+0.211,+0.297,+0.334,+0.361,+0.405,+0.437,+0.476,+0.493$.
+The ratio $-U_0^{a_1}/(-(1-\alpha)P_b)$ at $T=800$: $0.85,0.95,0.97,1.03$ for $\alpha=0.2,0.4,0.6,0.8$.
+\end{numcheck}
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item $\rho>-0.13$ everywhere: $(\ast)$ holds with a wide margin (it needs only $\rho>-1$).
+\item $T\,F_b$ and $T\,F_c$ are constant in $T$ within noise: both fluctuations behave like $c/T$, while the main $b_2$ part is $\propto\ln T/T$. This is the numerical
+content of Step 8's condition.
+\item The exact recorded gradient of the run (all orders in $\eta$) has $g_{a_1}(\theta_1)>0$ at every $\alpha<1$, so $a_1$ did fall at step 2 (lemma 2's table).
+\end{itemize}
+
+\begin{gap}[{(1): the $c_2$ route is not ``$\approx-2(1-\alpha)P_c$''}]
+The exact split is $-W_0^{a_1}=-2(1-\alpha)P_c+F_c$, and $F_c$ is \emph{not} a small correction: at $T=100$ it is $+160\%$ of the main part at $\alpha=0.2$ (flipping the
+sign of the route), $35$--$45\%$ of the route at $\alpha\ge0.6$. So the source's suggested proof route ``$P_c\ge0$ plus control of the fluctuation'' is right in
+form, but \textbf{controlling $F_c$ is the whole difficulty}, not a remainder estimate. In particular, $P_c>0$ (now known for the table average at leading order)
+does \emph{not} by itself give the sign of the $c_2$ route.
+\end{gap}
+\begin{gap}[{(2): what is and is not proved in Theorem 3}]
+\textbf{Proved:} (i) exactly, and in the stronger form ``$a_1\equiv0$ for all of training at $\alpha=1$''; the reduction (b); the two exact splits; the $b_2$-route
+sign for large $T$ (using \texttt{skip\_seed\_lemma2\_proof}). \textbf{Not proved:} $(\ast)$ itself, i.e.\ $\rho>-\eta_b/\eta_c$, at any $T$; the sufficient asymptotic condition
+$F_c=o(\ln T/T)$. \textbf{Numerical:} $(\ast)$ at all 10 values $\alpha\in[0.2,0.99]$ at $T=100$ and at $\alpha\in\{0.2,0.4,0.6,0.8\}$ up to $T=800$; $T\,F_c\approx$ const.
+The source's ``first term of exact order $(1-\alpha)\log T/T$'' is correct, with relative error $O(1/\ln T)$, which is still $\approx15\%$ at $T=800$ for $\alpha=0.2$.
+\end{gap}
+
+%=====================================================================
+\section*{8. WHAT WE PROVED}
+\begin{proved}[]
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item \textbf{$\alpha=1$ (exact):} $a_1$ never moves.
+\item \textbf{$0<\alpha<1$ (exact):} $a_1$ falls at step 2 iff $g_{a_1}(\theta_1)>0$; at first order iff $(\ast)$.
+\item \textbf{Exact splits:} $-U_0^{a_1}=-(1-\alpha)P_b+F_b$ and $-W_0^{a_1}=-2(1-\alpha)P_c+F_c$.
+\item \textbf{Limit:} $-U_0^{a_1}=-(1-\alpha)P_b(1+O(1/\ln T))<0$ for large $T$ (Proposition 4).
+\item \textbf{Remaining inequality (numerical, not proved):} $\rho=W_0^{a_1}/U_0^{a_1}>-\eta_b/\eta_c\ (\approx-1)$. Measured $\rho\ge-0.13$. It would follow for all large $T$ from
+$F_c=o(\ln T/T)$ (measured $F_c\approx c/T$).
+\end{itemize}
+\end{proved}
+
+\textbf{Where it is used.} With lemma 5 this completes ``layer 1's first move is towards skipping noise'': recency up (lemma 5), veto down (this lemma,
+modulo the one inequality); at $\alpha=1$ layer 1 becomes a plain recency (previous-token) head.
+
+\end{document}

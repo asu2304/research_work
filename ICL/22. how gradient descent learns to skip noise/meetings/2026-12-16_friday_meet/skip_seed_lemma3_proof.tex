@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,tikz}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\sloppy
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{\tag*{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stepbox}[1][]{breakable,colback=gray!3,colframe=black!50,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries SKIP SEED, LEMMA 3: THE RECENCY PUSH $\to\tfrac{\alpha^3}{2}\,\E[S]\ge0$}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/7\_complete\_theorem}, part (iii) (second limit) \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{tcolorbox}[colback=yellow!6,colframe=black!50,title={WHERE THIS SITS}]
+Proves $\lim_{T\to\infty}(-U_0^{(p)})=\frac{\alpha^3}2\E[S(\alpha)]\ge0$ of part (iii). Uses:
+\texttt{skip\_seed\_lemma1\_proof} ($-U_0^{(p)}=\E\frac2T\sum_iw_i\sigma_i\Cov_j(\mathrm{hit}_{ij},\mathrm{rec}_j(x_i))$, exact);
+\texttt{skip\_seed\_lemma2\_proof} (tools T0--T3: coins vs chain, cumulants, cumulant decay $|\kappa_n|\le2\gamma_n\bar d(G-1)$);
+\texttt{b2\_pull\_lemma2\_proof} (lag lemma: $\Gamma(v,y):=\sum_{\ell\ge1}c_\ell(v,y)=\alpha\pi_vD(v,y)$);
+\texttt{b2\_pull\_lemma3\_proof} (tools M2--M4, hypothesis (H), Supplement A);
+\texttt{b2\_pull\_lemma4\_proof} ($C_y\ge0$, so $S\ge0$).
+\end{tcolorbox}
+
+%=====================================================================
+\section*{1. THE LEMMA}
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- THE RECENCY PUSH IS NOT DILUTED}]
+Let $V_p(T)=-U_0^{(p)}$ (the push on $p$ per unit $b_2$, at $\theta=0$). For every table and $0<\alpha<1$:
+$$\E\big[\sigma_iw_i\Cov_j\big(\mathrm{hit}_{ij},\mathrm{rec}_j(x_i)\big)\big]=\frac{\alpha^3}2\,S+O\big(i^{-1/2}\big),\qquad
+S=\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}},\ \ C_y=\sum_v\pi_v^2P(v,y)D(v,y),$$
+hence, averaging over the window and over tables,
+$$V_p(T)=\frac{\alpha^3}2\,\E[S]+O\big(T^{-1/2}\big)\ \longrightarrow\ \frac{\alpha^3}2\,\E[S]\ \ge0,$$
+and the limit is $>0$ for every $\alpha\in(0,1)$ ($\E[S]>0$). Compare: the $b_2$ pull itself is only $\sim\ln T/T$.
+\end{tcolorbox}
+\textbf{Status: rigorous limit.} The rate $T^{-1/2}$ is what the proof gives (one Cauchy--Schwarz step, Q3); the measured error
+shrinks faster (about $1/T$, Section 7). Constants not computed. Finite $T$: measured only.
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same as \texttt{skip\_seed\_lemma1\_proof} and \texttt{skip\_seed\_lemma2\_proof}, plus:
+
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright$}p{3.3cm}<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\mathrm{rec}_j=\mathrm{rec}_j(v) & $\frac1j\sum_{k<j}\big(\bar d_j-(j-k)\big)b_k=\sum_{k<j}\omega_{jk}b_k$, with weight $\omega_{jk}=\frac{k-(j-1)/2}{j}$ (key $k$ at distance $j-k$).\\
+\ell=j-k & the \textbf{lag} (distance) between the hit position $j$ and an earlier $v$ at $k$.\\
+c_\ell(v,y) & stationary lag covariance $\Cov_{\rm st}(\one[x_t=y],\one[x_{t-\ell}=v])$; $\Gamma=\sum_{\ell\ge1}c_\ell$.\\
+X^{\rm rec} & the per-query covariance $\Cov_j(a_j,\mathrm{rec}_j)=\frac1i\sum_j(a_j-f)\mathrm{rec}_j$ (keys uniform).\\
+\bar R & key average $\frac1i\sum_{j<i}\mathrm{rec}_j=\sum_kC_kb_k$, \ $C_k=\frac1i\sum_{j=k+1}^{i-1}\omega_{jk}$.\\
+\beta_k,\ \tilde a_j & $\beta_k=b_k-\mu_v$, \ $\tilde a_j=a_j-\mu_y$.\\
+p_i,\ \bar p & $\Pr(x_i=v,x_{i+1}=y)$ and its stationary value ($\alpha\pi_v\cdot\alpha P(v,y)$ for signal $y$).\\
+\bottomrule
+\end{tabularx}}
+
+\section*{3. IDEA IN ONE SENTENCE --- AND A PICTURE}
+\begin{plainbox}[{IDEA}]
+The $b_2$ feature $h_j[v]$ gives every earlier position the same weight $\frac1j$, so the one place where a $v$ predicts the hit (a few
+steps back) gets only $\frac1j$ of the say: the pull is \emph{diluted}, $\Gamma/j$ per key. The recency feature gives the recent positions
+weight $\approx+\frac12$ \emph{whatever $j$ is}: the same $\Gamma$ enters with weight $\frac12$, \textbf{not diluted}, so the push is $O(1)$.
+\end{plainbox}
+\begin{center}
+\begin{tikzpicture}[x=0.5cm,y=4.2cm,font=\small]
+\draw[->] (0,0) -- (21,0) node[below left=2pt] {distance $\ell=j-k$};
+\draw[->] (0,-0.62) -- (0,0.72) node[above] {weight of $\one[x_{j-\ell}=v]$};
+\draw[gray,dashed] (0,0.5) -- (20,0.5); \node[left] at (0,0.5) {$\tfrac12$};
+\draw[gray,dashed] (0,-0.5) -- (20,-0.5); \node[left] at (0,-0.5) {$-\tfrac12$};
+\draw[very thick,blue] (1,0.475) -- (20,-0.475) node[above=3pt] {$\mathrm{rec}_j$: weight $\tfrac{(j+1)/2-\ell}{j}$};
+\draw[very thick,red!70!black] (1,0.05) -- (20,0.05) node[above left=1pt] {$h_j$: weight $\tfrac1j$ at every distance};
+\foreach \l/\h in {1/0.42,2/0.25,3/0.14,4/0.08,5/0.045,6/0.025}{\fill[green!50!black,opacity=0.55] (\l-0.35,0) rectangle (\l+0.35,\h);}
+\node[green!40!black,align=left] at (6.5,-0.25) {green bars: lag covariance $c_\ell$\\(lives at small $\ell$)};
+\node at (10,-0.68) {\footnotesize (here $j=20$; for large $j$ the red line goes to $0$, the blue line keeps $+\tfrac12$ at small $\ell$)};
+\end{tikzpicture}
+\end{center}
+Pushes per key: $\sum_\ell(\text{weight})\times c_\ell$: \ red $\approx\frac1j\Gamma$, \ blue $\approx\frac12\Gamma$.
+
+\newpage
+%=====================================================================
+\section*{4. PART I: ONE KEY, STATIONARY LAW (THE HEART)}
+Fix $(v,y)$ and a key $j\ge1$ under the stationary law. $\mathrm{rec}_j=\sum_{\ell=1}^{j}\omega_\ell\,\one[x_{j-\ell}=v]$ with $\omega_\ell=\frac{(j+1)/2-\ell}{j}$ (put $k=j-\ell$).
+\begin{align*}
+\Cov(a_j,\mathrm{rec}_j)&=\textstyle\sum_{\ell=1}^{j}\omega_\ell\,\Cov\big(\one[x_j=y],\one[x_{j-\ell}=v]\big) \why{a covariance is linear}\\
+&=\textstyle\sum_{\ell=1}^{j}\frac{(j+1)/2-\ell}{j}\,c_\ell \why{definition of $c_\ell$ (same at every $t$)}\\
+&=\tfrac{j+1}{2j}\textstyle\sum_{\ell=1}^{j}c_\ell-\tfrac1j\sum_{\ell=1}^{j}\ell\,c_\ell \why{split the fraction}
+\end{align*}
+Now let $j\to\infty$. By M3 (\texttt{b2\_pull\_lemma3}) $|c_\ell|\le\bar d(\ell-1)\le C\rho^{\ell-1}$, so $\sum_\ell|c_\ell|<\infty$ and $\Lambda:=\sum_\ell\ell|c_\ell|<\infty$.
+\begin{align*}
+\Big|\Cov(a_j,\mathrm{rec}_j)-\tfrac12\Gamma\Big|&\le\tfrac{1}{2j}|\Gamma|+\tfrac{j+1}{2j}\textstyle\sum_{\ell>j}|c_\ell|+\tfrac1j\Lambda \why{triangle inequality}\\
+&\le\frac{|\Gamma|/2+C\rho^{j}(j+1)/(2(1-\rho))+\Lambda}{j}=O\Big(\frac1j\Big) \why{geometric tail}
+\end{align*}
+By the lag lemma (\texttt{b2\_pull\_lemma2}), $\Gamma(v,y)=\alpha\pi_vD(v,y)$ for signal $v,y$ in the class; for a \textbf{noise} target $y$,
+$c_\ell=0$ for every $\ell$ (the noise coin and label at $t$ are drawn after everything earlier), so $\Gamma=0$.
+
+\begin{tcolorbox}[colback=white,colframe=green!40!black]
+\large $\Cov_{\rm st}\big(\one[x_j=y],\mathrm{rec}_j(v)\big)=\tfrac12\,\alpha\pi_vD(v,y)+O(1/j)$ \qquad versus \qquad
+$\Cov_{\rm st}\big(\one[x_j=y],h_j[v]\big)=\tfrac1j\,\alpha\pi_vD(v,y)+O(\rho^j/j)$.
+\end{tcolorbox}
+\textbf{Mean of the feature.} $\sum_{k<j}\omega_{jk}=\frac1j\big(\sum_kk-j\frac{j-1}2\big)=\frac1j\big(\frac{j(j-1)}2-\frac{j(j-1)}2\big)=0$. So
+$\mathrm{rec}_j$ is unchanged if every $b_k$ is shifted by a constant, and under the stationary law $\E\,\mathrm{rec}_j=\mu_v\sum_k\omega_{jk}=0$.
+
+%=====================================================================
+\section*{5. PART II: FROM ONE KEY TO THE ACTUAL PUSH}
+As in Lemma 2: $\sigma_iw_iX^{\rm rec}_i=\sum_{v,y}\one_E\,w\,X^{\rm rec}(v,y)$; fix $(v,y)$, write $X=X^{\rm rec}$, assume (H).
+
+\subsection*{Step Q1 --- the pair form, and why it is needed}
+\textbf{Warning.} $\mathrm{rec}_j$ is \emph{not} small: it is a sum of $j$ terms with weights up to $\pm\frac12$, so its typical size is
+$\sqrt j$ (e.g.\ $\approx1$ at $j=100$). The key average $\bar R=\frac1i\sum_j\mathrm{rec}_j$ is likewise of size $\sqrt i$. Bounding $X$ term by term
+would give nothing. The cancellations are exact, and the pair form makes them visible:
+\begin{align*}
+X&=\tfrac1i\textstyle\sum_ja_j\mathrm{rec}_j-f\,\bar R \why{covariance over keys}\\
+&=\textstyle\sum_{j,k<i}\Omega_{jk}\,a_j\,b_k,\qquad \Omega_{jk}=\frac{\omega_{jk}\one[k<j]-C_k}{i} \why{$\bar R=\sum_kC_kb_k$, $f=\frac1i\sum_ja_j$}
+\end{align*}
+\textbf{Facts.} (i) $|\Omega_{jk}|\le\frac1i$ (both $|\omega|,|C|<\frac12$). (ii) Column sums: $\sum_j\Omega_{jk}=\frac1i\big(\sum_{j>k}\omega_{jk}-iC_k\big)=0$.
+(iii) Row sums: $\sum_k\Omega_{jk}=\frac1i\big(0-\sum_kC_k\big)=0$, because $\sum_kC_k=\frac1i\sum_j\sum_{k<j}\omega_{jk}=0$.
+By (ii)--(iii) any constant can be subtracted from $a_j$ and from $b_k$:\quad $X=\sum_{j,k}\Omega_{jk}\,\tilde a_j\,\beta_k$.
+
+\subsection*{Step Q2 --- $X$ has size $O(1)$}
+Write $\tilde a_j=Y_j+e_j$, $\beta_k=W_k+e'_k$ with $Y,W$ of mean exactly $0$ and $|e_j|\le\bar d(j)$, $|e'_k|\le\bar d(k)$ (M2). Then
+$X=X_0+X_1+X_2+X_3$ with $X_0=\sum\Omega Y_jW_k$, and $|X_1|=|\sum_k(\sum_j\Omega_{jk}e_j)W_k|\le\frac Ki\cdot i=K$, likewise $|X_2|\le K$, $|X_3|\le K^2/i$. For $X_0$,
+Fact 1 of Lemma 2 (four mean-zero variables) gives
+$$\E[X_0^2]=\textstyle\sum\Omega_{jk}\Omega_{j'k'}\big[\kappa_4+\Cov(a_j,b_k)\Cov(a_{j'},b_{k'})+\Cov(a_j,a_{j'})\Cov(b_k,b_{k'})+\Cov(a_j,b_{k'})\Cov(b_k,a_{j'})\big].$$
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item $\kappa_4$: by T2 of Lemma 2, $|\kappa_4|\le150\,C\rho^{G-1}$; over all $4$-tuples in $[0,i)$ the sum is $\le i\cdot L_4$ ($L_4=24\cdot150\,C\rho^{-1}\sum_n((n+1)^3-n^3)\rho^n$: choose the smallest
+position, then three gaps, then an order). Times $|\Omega|^2\le i^{-2}$: $\le L_4/i$.
+\item each pair product: $\sum_{k}|\Cov(a_j,b_k)|\le1+2K$ (M3 in both directions), so each of the three terms is $\le\frac1{i^2}\big(i(1+2K)\big)^2=(1+2K)^2$.
+\end{itemize}
+So $\|X\|_2\le\sqrt{L_4+3(1+2K)^2}+2K+K^2=:c_X$, a constant.
+
+\subsection*{Step Q3 --- replace $w$ by $\bar w_y$ (the only $i^{-1/2}$ step)}
+\begin{align*}
+\big|\E[\one_E(w-\bar w_y)X]\big|&\le\tfrac1{b_y^2}\|f-\mu_y\|_2\,\|X\|_2\le\frac{(1+K)\,c_X}{b_y^2\sqrt i} \why{Lemma 2, B2; M4; Q2}
+\end{align*}
+
+\subsection*{Step Q4 --- take the query event out}
+$\E[\one_EX]=\sum\Omega_{jk}\E[\one_E\tilde a_j\beta_k]$. With $\tilde a_j=Y_j+e_j$, $\beta_k=W_k+e'_k$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item $\E[\one_EY_jW_k]=\kappa_3(\one_E,Y_j,W_k)+p_i\Cov(a_j,b_k)$ (Fact 1). The $\kappa_3$ part: largest gap $\ge\max(i-\max(j,k),|j-k|)$, so
+$\sum_{j,k}|\kappa_3|\le26\,C\,L_2'$ (a constant, as T3(ii)); times $\frac1i$: $O(\frac1i)$.
+\item $\sum\Omega_{jk}e_j\E[\one_EW_k]$: $|\E[\one_EW_k]|=|\Cov(\one_E,b_k)|\le\bar d(i-1-k)$, so $\le\frac1iK\cdot K$. The same for the $e'_k$ term; $\sum\Omega ee'\E\one_E\le K^2/i$.
+\end{itemize}
+Hence $\E[\one_EX]=p_i\sum_{j,k}\Omega_{jk}\Cov(a_j,b_k)+O(\frac1i)$, and
+$$\textstyle\sum_{j,k}\Omega_{jk}\Cov(a_j,b_k)=\underbrace{\tfrac1i\sum_{j<i}\Cov(a_j,\mathrm{rec}_j)}_{\text{Q5}}\;-\;\underbrace{\tfrac1i\sum_kC_k\sum_{j'<i}\Cov(a_{j'},b_k)}_{\text{Q6}} .$$
+
+\subsection*{Step Q5 --- the main term $\to\frac12\Gamma$}
+Real law vs stationary: $|\Cov(a_j,b_k)-c_{j-k}|\le3\bar d(k)$ (M2 three times) and $\le2\bar d(j-1-k)$ (M3, both laws), so $\le3C\rho^{\max(k,\,j-1-k)}$.
+Summing over $k$ with $|\omega_{jk}|\le\frac12$: $|\Cov(a_j,\mathrm{rec}_j)-\Cov_{\rm st}(a_j,\mathrm{rec}_j)|\le\frac32Cj\rho^{(j-1)/2}$, summable in $j$. With Part I:
+$$\tfrac1i\textstyle\sum_{j<i}\Cov(a_j,\mathrm{rec}_j)=\tfrac12\Gamma+\tfrac1i\sum_jO(\tfrac1j)+O(\tfrac1i)=\tfrac12\Gamma+O\big(\tfrac{\ln i}i\big).$$
+
+\subsection*{Step Q6 --- the key-average term vanishes (because $\sum_kC_k=0$)}
+Let $\Gamma_2=\sum_{\ell\in\mathbb Z}\Cov_{\rm st}(\one[x_t=y],\one[x_{t-\ell}=v])$ (two-sided, absolutely convergent by M3). For each $k$,
+$\sum_{j'<i}\Cov(a_{j'},b_k)=\Gamma_2-t_k$, where $t_k$ collects (1) the stationary terms with $j'<0$ or $j'\ge i$: $\le\frac{C}{1-\rho}(\rho^{k}+\rho^{i-1-k})$,
+and (2) real-minus-stationary differences: $\le3C\sum_{j'}\rho^{\max(\min(j',k),\,|j'-k|-1)}\le3C\big((k+3+\tfrac1{1-\rho})\rho^{k}+k\rho^{(k-1)/2}\big)$.
+So $\sum_k|t_k|\le c_t$, a constant, and
+\begin{align*}
+\Big|\tfrac1i\textstyle\sum_kC_k(\Gamma_2-t_k)\Big|&=\Big|\tfrac1i\Gamma_2\underbrace{\textstyle\sum_kC_k}_{=0}-\tfrac1i\sum_kC_kt_k\Big|\le\frac{c_t}{2i} .\why{$|C_k|<\frac12$}
+\end{align*}
+Without the exact identity $\sum_kC_k=0$ this term would be $\Gamma_2\cdot\frac1i\sum_k|C_k|$, of order $1$ --- the same size as the answer.
+
+\subsection*{Step Q7 --- assemble}
+$p_i=\bar p+O(\bar d(i))$ (M2). For signal $y$: $\bar p=\alpha\pi_v\cdot\alpha P(v,y)$, $\bar w_y=\frac1{\alpha\pi_y+b_{\rm sig}}$, $\Gamma=\alpha\pi_vD(v,y)$; noise $y$: $\Gamma=0$. So
+\begin{align*}
+\E[\sigma_iw_iX^{\rm rec}_i]&=\textstyle\sum_{v,y}\bar w_y\,\bar p\,\tfrac12\Gamma(v,y)+O(i^{-1/2}) \why{Q3--Q6}\\
+&=\textstyle\sum_{v,y}\frac{1}{\alpha\pi_y+b_{\rm sig}}\cdot\alpha^2\pi_vP(v,y)\cdot\frac12\alpha\pi_vD(v,y)+O(i^{-1/2})\\
+&=\frac{\alpha^3}2\sum_y\frac{\sum_v\pi_v^2P(v,y)D(v,y)}{\alpha\pi_y+b_{\rm sig}}+O(i^{-1/2})=\frac{\alpha^3}2S+O(i^{-1/2}) .
+\end{align*}
+Average over $i\in[T/2,T)$: $V_p(T)=\frac{\alpha^3}2S+O(T^{-1/2})$. Two-class tables: condition on the class (Lemma 2, Section 7); there
+$P=\one\pi^\top$ on the class, $D=0$, $S=0$. Average over the finitely many tables: $\frac{\alpha^3}2\E[S]$. \hfill$\square$
+
+\textbf{Sign.} $C_y\ge0$ for every table and class (\texttt{b2\_pull\_lemma4}), so $S\ge0$ and the limit is $\ge0$; $\E[S]>0$ because the
+informative tables have $S>0$. \texttt{e25b} also checks with exact rational arithmetic that $\E[S](\alpha)$ has no zero on $(0,1]$.
+
+\newpage
+%=====================================================================
+\section*{6. WORKED EXAMPLE (FROM LEMMA 1)}
+Tokens $3,\textcolor{gray}{5},0,1,\textcolor{gray}{6}\,|\,0\to1$, query $i=5$. $\mathrm{rec}_j(0)=(0,0,0,\frac13,\frac18)$, hit at key 3.
+The hit's prefix has its $0$ at distance 1 (the most recent slot, weight $\frac{2-1}3=\frac13$); the induction label of the same key is
+$h_3[0]=\frac13$ too, but at key 50 it would be $\frac1{50}$, while the recency weight of distance 1 would be $\frac{25.5-1}{50}=0.49$.
+Per-query recency push $\frac{29}{126}=0.230$ vs induction pull $\frac{13}{63}=0.206$ here; over long contexts the first stays $O(1)$, the second decays like $\ln i/i$.
+
+%=====================================================================
+\section*{7. NUMBERS}
+\begin{numcheck}[{RECENCY PUSH VERSUS ITS LIMIT (\texttt{e17} at $T=100$; \texttt{e25} for $T=100$--$800$, fresh samples; $\E[S]$ from \texttt{e25} part C)}]
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccccccccc}\toprule
+$\alpha$ & 0.2 & 0.3 & 0.4 & 0.5 & 0.6 & 0.7 & 0.8 & 0.9 & 0.99\\\midrule
+$V_p$ at $T=100$ ($\times10^{-2}$) & 0.188 & 0.534 & 1.079 & 1.826 & 2.722 & 3.870 & 5.137 & 6.558 & 8.273\\
+limit $\frac{\alpha^3}2\E[S]$ ($\times10^{-2}$) & 0.299 & 0.718 & 1.319 & 2.105 & 3.074 & 4.227 & 5.565 & 7.086 & 8.612\\
+ratio & 0.63 & 0.74 & 0.82 & 0.87 & 0.89 & 0.92 & 0.92 & 0.93 & 0.96\\\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{c|cccc|c}\toprule
+$\alpha$ & $T=100$ & 200 & 400 & 800 & limit\\\midrule
+0.2 & 0.188 & 0.241 & 0.267 & 0.284 & 0.299\\
+0.4 & 1.084 & 1.195 & 1.249 & 1.275 & 1.319\\
+0.6 & 2.754 & 2.874 & 2.955 & 3.020 & 3.074\\
+0.8 & 5.122 & 5.375 & 5.453 & 5.447 & 5.565\\\bottomrule
+\end{tabular}\quad {\footnotesize ($\times10^{-2}$; s.e.\ $\le0.06\times10^{-2}$)}
+\end{center}
+The push is positive at every $\alpha$ and $T$, rises towards the limit as $T$ grows, and at $T=100$ is already $63$--$96\%$ of it. It is
+$8$--$11\times$ the induction pull at $T=100$ and $46$--$64\times$ at $T=800$ (the pull decays like $\ln T/T$).
+\end{numcheck}
+
+%=====================================================================
+\section*{8. GAPS AND CORRECTIONS}
+\begin{gap}[{(1): two steps missing from the source}]
+\texttt{proofs/7\_complete\_theorem}, part (iii), computes the per-key ensemble covariance (Part I here --- correct) and then says ``the same
+weighting as in (ii) yields $\frac{\alpha^3}2\E[S]$''. Two things in between are not automatic, because $\mathrm{rec}_j$ is of size $\sqrt j$:
+(a) the key-average term $f\bar R$ is \emph{not} small term by term; it vanishes only through the exact identity $\sum_kC_k=0$ (Q6);
+(b) replacing the random weight $w_i$ needs $\|X\|_2=O(1)$, which requires fourth-order cumulants (Q2). Both are supplied; the limit is unchanged.
+\end{gap}
+\begin{gap}[{(2): rate, scope}]
+Proved error $O(T^{-1/2})$ (from Q3 only; every other step is $O(\ln T/T)$); the measured approach is faster. The lemma is about the $b_2$ channel;
+the $c_2$ channel $W_0^{(p)}$ is positive in all measurements but not covered (\texttt{e25}: $\approx0.17\times U_0^{(p)}$ at $T=100$, $\alpha=0.6$,
+decreasing in $T$). The ``recency/pull limit at $T=100$ $=7.4$'' row of \texttt{proofs/7}, \S6 is the ratio of the two limit formulas
+evaluated at $T=100$ (with $\frac2T\sum_iH_{i-1}/i$), not a limit of anything.
+\end{gap}
+
+%=====================================================================
+\section*{9. WHAT WE PROVED}
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large The push on recency at the start is $\frac{\alpha^3}2\E[S]+O(T^{-1/2})$: positive, and \textbf{not diluted} by the context length,
+because its feature weighs a recent $v$ by $\approx\frac12$ at every key while the induction feature weighs it by $\frac1j$. Same table quantity
+$S\ge0$ as the induction pull; the extra $\frac12$ is the recency weight at short lags.
+\end{tcolorbox}
+\textbf{WHERE IT IS USED.} Part (iii) of the theorem (``first layer-1 motion is towards recency''), \texttt{paper\_theory.pdf} R3. Together
+with Lemma 2: the first move of layer 1 is $p\uparrow$ (strong, $O(1)$) and $a_1\downarrow$ (weak, $\sim(1-\alpha)\ln T/T$).
+\end{document}

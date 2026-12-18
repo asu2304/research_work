@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}[1][]{breakable,colback=red!5,colframe=red!70!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=green!4,colframe=green!45!black,title={MEASURED #1}}
+\newtcolorbox{where}{colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries THE VETO KEEPS STRENGTHENING --- LEMMA 5}\\[3pt]
+{\Large\bfseries THE SHARPER CONDITION $c_2g_j<c_2^\ast$, AND THE EVIDENCE}\\[3pt]
+{\small companion of \texttt{proofs/7\_complete\_theorem.pdf}, the Remark after part (v) and \S6; README E13/E14, E22--E22f}
+\end{center}
+
+\begin{where}
+Proves (and corrects by a constant) the Remark after part (v) of \texttt{7\_complete\_theorem}, and collects every measurement about the veto's persistence.
+Uses: \texttt{veto\_persistence\_lemma2\_proof} (exact reduction, $\partial_{a_1}L=\sum_j\E[m_j(1-m_j)\E[\Gamma_j|g_j]]$),
+\texttt{veto\_persistence\_lemma3\_proof} (query side: $\E[\Gamma^{(Q)}_j|g_j]=\frac{c_2}{|W|}h(c_2g_j)$, positive iff $c_2g_j<c^\ast_0$ at leading order),
+\texttt{veto\_persistence\_lemma4\_proof} (key side: hurt $=\frac{\bar wc_2}{|W|}S_j\alpha^2\E B\,e^{c_2g_j-b_2}$, help(N) $=\frac{\bar wc_2}{|W|}S_j(1-\alpha)\alpha\E A\,e^{c_2g_j-2c_2}$, induction help $\ge0$),
+and \texttt{c2\_balance\_lemma5\_proof} (the balance $c^\ast_0$). Experiments \texttt{e13}, \texttt{e14}, \texttt{e22}--\texttt{e22f}; checks \texttt{veto\_persistence\_checks*.py}.
+\end{where}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 5 --- THE SHARPER CONDITION (LEADING ORDER, REGIME A1--A5)}]
+\textbf{Source (Remark).} ``The proof gives the sharper sufficient condition $c_2g_j<c_2^\ast$ on cliff positions. Since $g_j\approx\frac12$ there, gradient descent can
+sit somewhat above balance and still strengthen the veto.''
+
+\textbf{What is proved here.}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item \textbf{Query side alone:} $\E[\Gamma^{(Q)}_j|g_j]>0$ iff $c_2g_j<c^\ast_0$ (leading order; with a margin $\Delta$) --- exactly the source's condition, with $c_2$ free.
+\item \textbf{Query + key side, all positions of a given gain $g$:} the total contribution to $\partial_{a_1}L$ of the positions with gain $g$ is $>0$ if
+$$\boxed{\ c_2\,g\ <\ c^\ast_0-\tfrac12\ln2+\tfrac12\ln\!\big(1+e^{-2c_2(1-g)}\big)\ }$$
+(the induction help, $\ge0$, only enlarges the region). For $g$ bounded away from $1$ and $c_2$ large the right side is $c^\ast_0-0.347$; at $g=1$ it is $c^\ast_0$.
+\item \textbf{Hence} the veto strengthens even when $c_2$ is above the balance, as long as the cliff gains satisfy (b); with $g\approx\frac12$ this allows $c_2$ up to
+$\approx2c^\ast_0-0.7$.
+\end{enumerate}
+\textbf{Status:} (a), (b), (c) leading order in the idealised regime A1--A5 of lemma 3. Everything in the second half of this document is \textbf{numerical}.
+\end{tcolorbox}
+
+\begin{idea}
+A leaky position is a weak state cue, and weak state cues sit on the helpful side of the $c_2$ balance; so what must be below the balance is not $c_2$ but the
+\emph{effective} weight $c_2g$ --- minus a little ($\frac12\ln2$), because a leaky position also hurts as a key exactly as much as it hurts as a query.
+\end{idea}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{cliff position}}{a position with $0<m_j<1$: its gap to the last signal is near the horizon $H=1+|a_1|/p$ (lemma 1)}
+\term{g,\ \bar g}{a gain value; $\bar g$ = the $m(1-m)$-weighted mean gain over positions (measured $0.49$--$0.59$)}
+\term{c^\ast_0}{leading-order balance $\frac{b_2}2+\frac12\log\frac{1-\alpha}\alpha+0.514$}
+\term{\text{excess}}{$c_2-c^\ast_0$: how far GD's state weight is above the balance}
+\term{\text{edge}}{mean of $m(1-m)$ over positions (\texttt{e22e/f}); edge $<10^{-4}$ = no cliff, $\partial_{a_1}L\approx0$}
+\term{S_j}{$\sum_{i\in W,i>j}1/n_i$, total attention a key receives (lemma 4); $\sum_{j\ \rm signal}S_j=|W|$ (Step 1)}
+\term{\text{steps}}{Adam: 18 values of $\alpha\in[0.2,0.99]$ $\times$ 998 steps $=17{,}964$; plain GD (lr 30): 9 values $\times$ 2998 $=26{,}982$}
+\bottomrule
+\end{tabularx}}
+
+\newpage
+{\large\bfseries PROOF OF (a)--(c)}
+
+\step{1 --- HOW MUCH ATTENTION ALL KEYS RECEIVE TOGETHER}
+\begin{align*}
+\sum_{j\ \text{signal}}S_j&=\sum_{j\ \text{signal}}\ \sum_{i\in W,\,i>j}\frac1{n_i}\why{definition of $S_j$}\\
+&=\sum_{i\in W}\ \sum_{j<i,\ j\ \text{signal}}\frac1{n_i}\why{swap the two finite sums}\\
+&=\sum_{i\in W}\frac{n_i}{n_i}=|W| .\why{there are $n_i$ signal keys before $i$}
+\end{align*}
+So, summed over all keys, the key side carries the same total weight $|W|$ as the query side (one term per scored query).
+
+\step{2 --- SUM THE FOUR LEADING TERMS OVER ALL POSITIONS WITH GAIN $g$}
+The gain's law does not depend on whether $j$ is in $W$ or on $j$'s type (lemma 1(c), lemma 4 Step 8), so the positions with gain $g$ are, in proportion,
+scored queries ($|W|$ of them) and signal keys (total weight $\sum S_j=|W|$). Adding lemma 3 (query help and harm at $c'=c_2g$) and lemma 4 (key help (N) and hurt (R)),
+and dividing by the common factor $\bar wc_2$:
+\begin{align*}
+\text{total}(g)\ &\propto\ \underbrace{(1-\alpha)\alpha\E A\,e^{-c_2g}}_{\text{query help}}-\underbrace{\alpha^2\E B\,e^{c_2g-b_2}}_{\text{query harm}}
++\underbrace{(1-\alpha)\alpha\E A\,e^{c_2g-2c_2}}_{\text{key help (N)}}-\underbrace{\alpha^2\E B\,e^{c_2g-b_2}}_{\text{key hurt (R)}}\ +\ (\text{I})\\
+&=(1-\alpha)\alpha\E A\,e^{-c_2g}\big(1+e^{-2c_2(1-g)}\big)-2\alpha^2\E B\,e^{c_2g-b_2}+(\text{I}).\why{collect; $e^{c_2g-2c_2}=e^{-c_2g}e^{-2c_2(1-g)}$}
+\end{align*}
+\textbf{The two harms are equal} (a leaky position is under-weighted by $e^{c_2(g-1)}$ both when it reads the rival group and when the rival reader reads it),
+\textbf{but the two helps are not}: as a query, a weak cue has much to gain ($e^{-c_2g}$); as a key, its group is already won by clean keys ($e^{c_2g-2c_2}$).
+
+\step{3 --- SOLVE FOR THE SIGN}
+Insert the balance $(1-\alpha)\alpha\E A=\alpha^2\E B\,e^{2c^\ast_0-b_2}$ (lemma 3, Step 4) and drop (I) $\ge0$:
+\begin{align*}
+\text{total}(g)&\ \ge\ \alpha^2\E B\,e^{-b_2}\Big[e^{2c^\ast_0-c_2g}\big(1+e^{-2c_2(1-g)}\big)-2e^{c_2g}\Big]\why{factor $\alpha^2\E Be^{-b_2}$}\\
+\text{total}(g)>0&\ \Leftarrow\ e^{2c^\ast_0-2c_2g}\big(1+e^{-2c_2(1-g)}\big)>2\why{divide by $e^{c_2g}>0$}\\
+&\iff 2(c^\ast_0-c_2g)>\ln2-\ln\big(1+e^{-2c_2(1-g)}\big)\why{take $\ln$}\\
+&\iff c_2g<c^\ast_0-\tfrac12\ln2+\tfrac12\ln\big(1+e^{-2c_2(1-g)}\big).\why{rearrange}
+\end{align*}
+This is (b). As in lemma 3, the leading-order statement holds with any fixed margin as $b_2\to\infty$. Part (a) is lemma 3(f). (c): with $g=\frac12$ the condition reads
+$c_2<2c^\ast_0-\ln2+\ln(1+e^{-c_2})\approx2c^\ast_0-0.69$. $\blacksquare$
+
+{\large\bfseries WORKED NUMBERS ($\alpha=0.6$, GD's $b_2=11.60$, $c^\ast_0=6.11$)}
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lccc}\toprule
+gain $g$ & $0.5$ & $0.75$ & $0.9$\\\midrule
+largest $c_2$ allowed by the source's $c_2g<c^\ast_0$ & $12.22$ & $8.15$ & $6.79$\\
+largest $c_2$ allowed by (b) (solved numerically) & $11.53$ & $7.70$ & $6.54$\\
+GD's $c_2$ at step 1000 & \multicolumn{3}{c}{$6.09$ \ (well inside both)}\\\bottomrule
+\end{tabular}\end{center}
+(Solved by bisection: the source's bound is $c^\ast_0/g$; (b) lowers it by $0.69$, $0.45$, $0.25$ logits for $g=0.5,0.75,0.9$.)
+
+\begin{gap}[(CONSTANT IN THE REMARK)]
+The Remark's ``$c_2g_j<c_2^\ast$'' is the condition for the \emph{query side} only (lemma 3(f)). Once the key side is added (lemma 4), the leading-order sufficient
+condition for the total at gain $g$ is (b): stricter by up to $\frac12\ln2=0.35$ logits (for $g$ away from $1$). The qualitative conclusion of the Remark --- GD may sit
+above the balance by about a logit and still strengthen the veto, because cliff gains are $\approx\frac12$ --- survives (see the table above and the measurements below).
+\end{gap}
+
+\newpage
+{\large\bfseries THE MEASUREMENTS (ALL NUMERICAL)}
+
+\begin{numcheck}[1 --- THE CLIFF (README E13/E14)]
+\textbf{E13} (\texttt{e13}, GD's layer 1, Adam): layer 1 leaks to noise like a cliff at $H=1+|a_1|/p$: at $\alpha=0.6$ ($H=6.82$) the noise mass is $0.000$ for gaps
+$1$--$4$, $0.001$ at gap 5, $0.044$ at 6, $0.661$ at 7, $0.988$ at 8; at $\alpha=0.8$ ($H=4.68$) $0.031$ at gap 4 and $0.838$ at 5 (lemma 1 proves why).
+
+\textbf{E14} (\texttt{e14}, layer 2 fixed at GD's step 1000): there is \textbf{no finite best layer 1}. Scaling $(p,a_1)\to s(p,a_1)$ lowers the loss up to $s\approx2$
+and is then flat (change in millinats vs GD, $s=1.5,2,3,4$: $\alpha=0.6$: $-0.60,-0.62,-0.58,-0.54$; $\alpha=0.8$: $-0.21$ each); moving the horizon beyond GD's $H$ at
+fixed $p$ also lowers it slightly ($\alpha=0.6$, $H=8\ldots30$: $-0.38\ldots-0.58$). The fraction of scored positions with gap $>H$ is $0.1$--$0.7\%$.
+
+\textbf{Cliff statistics at GD's final $\theta$} (\texttt{veto\_persistence\_checks.py} [4]):
+\begin{center}\small\begin{tabular}{lccccc}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.8 & 0.9\\\midrule
+$H$ & 22.70 & 10.66 & 6.82 & 4.68 & 3.83\\
+positions with $0.01<m<0.99$ & 0.80\% & 1.40\% & 0.91\% & 0.79\% & 0.08\%\\
+$\bar g$ ($m(1-m)$-weighted) & 0.591 & 0.593 & 0.549 & 0.590 & 0.491\\
+$c_2$ \ / \ $c^\ast_0$ & 3.02 / 3.63 & 4.67 / 4.91 & 6.09 / 6.11 & 6.15 / 6.11 & 5.58 / 5.52\\
+$c_2\bar g$ & 1.78 & 2.77 & 3.34 & 3.63 & 2.74\\\bottomrule
+\end{tabular}\end{center}
+So \textbf{$g\approx\frac12$ on cliff positions} (the Remark's premise) is confirmed, and $c_2\bar g$ is $2.4$--$2.8$ logits below $c^\ast_0$.
+Reading: the veto keeps a tiny but positive gradient because a small share of positions sits on the cliff; this matches E14's ``no finite optimum, slow drift''.
+\end{numcheck}
+
+\begin{numcheck}[2 --- ALONG TRAINING (E22, E22B)]
+\textbf{The veto strengthened at every step}: $\partial L/\partial a_1>0$ at $17{,}964/17{,}964$ Adam steps and $26{,}982/26{,}982$ plain-GD steps --- $\mathbf{44{,}946/44{,}946}$
+(\texttt{e22}; steps 0--1 excluded, where layer 1 has exactly zero gradient by gating).
+
+\textbf{But GD is often above the leading-order balance}, so the theorem's hypothesis $c_2\le c^\ast_0$ does \emph{not} hold along most of training: under Adam,
+$c_2>c^\ast_0$ at 917 of 999 steps for $\alpha=0.6$ and 951 for $\alpha=0.8$, by small amounts late (e.g.\ $+0.04$ at step 1000, $\alpha=0.8$). The largest excess
+(\texttt{e22b}): Adam $0.99$ ($\alpha=0.2$), $0.92$ (0.4), $0.63$ (0.6), $0.81$ (0.8), $1.10$ (0.9), $1.42$ (0.95), $1.75$ (0.975), $2.20$ (0.99), reached at steps 9--48;
+plain GD $0.66$ (0.2), $0.47$ (0.4), $0.34$ (0.6), $0.37$ (0.8), $0.40$ (0.9), $1.55$ (0.99).
+
+\textbf{The sharper condition does hold} (\texttt{veto\_persistence\_checks.py} [5], every 3rd Adam step with $c_2>c^\ast_0$, 200 test sequences): $c_2\bar g<c^\ast_0$ at
+$18/18$ ($\alpha=0.2$), $102/102$ (0.4), $306/306$ (0.6), $312/318$ (0.8), $276/282$ (0.9), $40/49$ (0.99) steps. The stricter (b) (with $-\frac12\ln2$) fails at only
+5, 5, 5, 7, 7, 9 steps respectively (\texttt{veto\_persistence\_checks4.py}).
+\textbf{Every failing step is early} (Adam steps $2$--$50$) and far outside the regime: $b_2\le4.6$, $p\le2.3$, $a_2\ge-3.2$ (e.g.\ $\alpha=0.8$, step 20:
+$(p,a_1,a_2,b_2,c_2)=(1.72,-1.75,-1.58,1.98,1.20)$). There the veto is driven by the early dynamics (the skip seed, part (iii), and the middle stage), not by part (v).
+\end{numcheck}
+
+\begin{numcheck}[3 --- RANDOM POINTS (E22, E22B, E22C, E22E, E22F)]
+Random $\theta$ in the box $p\in[0,8]$, $a_1\in[-30,0]$, $a_2\in[-10,0]$, $b_2\in[0,15]$, $c_2\in[0,10]$; ``weakens'' = $\partial L/\partial a_1\le0$.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{6.4cm}ccccc}\toprule
+rule tested & $\alpha=0.2$ & 0.4 & 0.6 & 0.8 & 0.9\\\midrule
+none (\texttt{e22}, 300 points; 0.4, 0.8 not run) & 33/300 & --- & 71/300 & --- & 117/300\\
+$c_2\le c^\ast_0$ only (\texttt{e22b}) & 7/180 & 10/181 & 5/153 & 19/133 & 6/119\\
+$c_2\le b_2$, edge $\ge10^{-4}$ (\texttt{e22e}) & 34/487 & 3/505 & 5/419 & 23/326 & 27/277\\
+$p\ge2$, $c_2\le b_2$ (\texttt{e22f}) & 19/387 & 1/404 & 1/421 & 23/405 & 25/387\\
+$\mathbf{p\ge2}$\textbf{, }$\mathbf{c_2\le c^\ast_0}$\textbf{, edge $\ge10^{-4}$} (\texttt{e22f}) & \textbf{10/294} & \textbf{1/271} & \textbf{0/274} & \textbf{0/219} & \textbf{0/196}\\\bottomrule
+\end{tabular}\end{center}
+\textbf{0 exceptions in 689 points at $\alpha\in\{0.6,0.8,0.9\}$}; $1/271$ at $\alpha=0.4$ and $10/294$ at $\alpha=0.2$. Without $p\ge2$ (layer 1 not localised, A1 fails)
+exceptions appear at every $\alpha$ (row 2): \textbf{both} conditions of the theorem are needed. The ``uniform gain'' criterion (\texttt{e22c}: sign of
+$b_2\partial_{b_2}L+2c_2\partial_{c_2}L$) predicts the veto direction at only $28$--$71\%$ of random points: the per-position weighting of lemma 2 is essential.
+\end{numcheck}
+
+\newpage
+{\large\bfseries THE 11 EXCEPTIONS UNDER DENSE NOISE, ONE BY ONE}
+
+\texttt{e22f}, $p\ge2$, $c_2\le c^\ast_0$, edge $\ge10^{-4}$, yet $\partial L/\partial a_1\le0$ (\texttt{veto\_persistence\_checks4.py} adds $c^\ast_0$ and $H$):
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{ccccccccc}\toprule
+$\alpha$ & $p$ & $a_1$ & $a_2$ & $b_2$ & $c_2$ & $c^\ast_0$ & $H$ & edge\\\midrule
+0.2 & 6.53 & $-10.09$ & $-1.44$ & 13.19 & 5.48 & 7.80 & 2.55 & 0.0103\\
+0.2 & 3.83 & $-5.74$ & $-6.12$ & 8.11 & 5.01 & 5.26 & 2.50 & 0.0325\\
+0.2 & 3.59 & $-0.41$ & $-5.15$ & 12.31 & 0.77 & 7.36 & 1.11 & 0.0093\\
+0.2 & 3.19 & $-0.56$ & $-9.98$ & 14.25 & 8.13 & 8.33 & 1.18 & 0.0143\\
+0.2 & 7.90 & $-0.72$ & $-7.72$ & 9.36 & 2.64 & 5.89 & 1.09 & 0.0002\\
+0.2 & 3.93 & $-0.22$ & $-2.16$ & 13.57 & 4.71 & 7.99 & 1.06 & 0.0063\\
+0.2 & 5.48 & $-0.63$ & $-2.01$ & 6.00 & 3.44 & 4.21 & 1.11 & 0.0016\\
+0.2 & 7.74 & $-22.32$ & $-0.43$ & 14.51 & 7.36 & 8.46 & 3.88 & 0.0213\\
+0.2 & 6.90 & $-0.52$ & $-3.97$ & 5.60 & 3.90 & 4.01 & 1.08 & 0.0004\\
+0.2 & 7.48 & $-11.53$ & $-6.57$ & 12.13 & 5.77 & 7.27 & 2.54 & 0.0066\\
+0.4 & 7.08 & $-0.03$ & $-3.87$ & 11.34 & 6.05 & 6.39 & 1.00 & 0.0004\\\bottomrule
+\end{tabular}\end{center}
+What they share, and which assumption of the regime they break:
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Short horizon, $H\le3.9$ (all 11).} With $H\approx1$--$2.5$ at $\alpha=0.2$ (mean noise run $\approx4$), a large share of positions sits beyond the cliff with
+$g\approx0$, so the ``clean background'' A5 fails badly: many keys in every group have low gain.
+\item \textbf{Noise not vetoed in layer 2} (A2): $a_2\ge-2.2$ at 4 of the 11 points, so noise keys still take layer-2 attention.
+\item \textbf{Dense noise, finite $T$} (A3): at $\alpha=0.2$ a 100-token context has $\approx20$ signal tokens; even the $c_2$ balance formula is off by $0.61$ there
+(\texttt{simplified\_proofs/4}, Step 10).
+\item \textbf{Tiny gradients:} edge $\le0.03$ everywhere; at four points edge $\le0.002$, so $\partial L/\partial a_1$ is a sum of very few cliff positions.
+\end{itemize}
+None of them is a point GD visits: along training at $\alpha=0.2$, GD has $H=22.7$ and $a_2=-5.7$ at step 1000.
+
+\begin{gap}[]
+\begin{enumerate}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Constant in the Remark:} see the first GAP box ($-\frac12\ln2$ once the key side is included).
+\item \textbf{``excess up to $\approx1$ logit''} (Remark) is accurate for $\alpha\le0.85$ under Adam (max $1.04$) but not for $\alpha\ge0.9$: $1.10$, $1.42$, $1.75$, $2.20$ at
+$\alpha=0.9,0.95,0.975,0.99$, reached at steps 9--11, i.e.\ outside the regime ($b_2$ still small).
+\item \textbf{The persistence along training is broader than the theorem.} At most training steps $c_2>c^\ast_0$, so the theorem's hypothesis $c_2\le c^\ast_0$ does not hold;
+the sharper condition does (except at the earliest steps, outside the regime). And at the earliest steps nothing in part (v) applies; that the veto still strengthens
+there is a measurement (and the subject of part (iii) and the middle-stage analysis), not a consequence of this lemma.
+\item \textbf{Dense noise} ($\alpha\le0.4$): 11 exceptions at random points satisfying the stated conditions; they break A2/A3/A5 (table above). The theorem is a statement
+about the idealised regime, and the dense-noise finite-$T$ model is not close to it.
+\end{enumerate}
+\end{gap}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={WHAT WE PROVED, AND WHAT WE MEASURED}]
+\textbf{Proved (leading order, regime A1--A5):} the query side needs only $c_2g_j<c^\ast_0$; query and key sides together need
+$c_2g<c^\ast_0-\frac12\ln2+\frac12\ln(1+e^{-2c_2(1-g)})$ at each cliff gain $g$. Both allow $c_2$ above the balance when $g\approx\frac12$.\\
+\textbf{Measured:} $g\approx0.5$--$0.6$ on cliff positions; the veto strengthened at $44{,}946/44{,}946$ training steps although $c_2>c^\ast_0$ at most of them; the sharper
+condition holds at every checked step inside the regime; $0/689$ random-point exceptions at $\alpha\ge0.6$, $1/271$ at $0.4$, $10/294$ at $0.2$.
+\end{tcolorbox}
+\end{document}

@@ -1,0 +1,277 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Kc}{K_{\rm cost}}
+\newcommand{\Kg}{K_{\rm gain}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{statusbox}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{empbox}[1][]{breakable,colback=violet!3,colframe=violet!50!black,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries WHEN THE INDUCTION WEIGHT $b_2$ SETTLES}\\[3pt]
+{\Large\bfseries LEMMA 3: FINITE OPTIMUM IFF $K_{\rm cost}>K_{\rm gain}$, AND WHAT TRAINING DOES}\\[3pt]
+{\small companion to \texttt{proofs/2\_c2\_b2\_balance.pdf} \S\S6--8 and \texttt{proofs/7\_complete\_theorem.pdf} part (vi)
+\;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{plainbox}[WHERE THIS SITS]
+Proves the \textbf{conclusion} of the source: ``if $\Kc>\Kg$ the loss eventually rises in $b_2$ and the best $b_2$ is finite;
+if $\Kc<\Kg$ it keeps falling and there is no finite best'', in the precise form that is actually true; then sets the
+count model next to the $b_2$ that training reached (Adam and plain GD), and separates what is proved from what is measured.\\
+Uses \texttt{b2\_settle\_lemma1\_proof}: \emph{$f_y=\frac{tk+Rg}{tn+R}$, and only post-signal queries with signal target feel $b_2$.}\\
+Uses \texttt{b2\_settle\_lemma2\_proof}: \emph{$\big|e^{b_2}\partial_{b_2}L_Q-(\Kc-\Kg)\big|\le C_1e^{-b_2}$ for every $b_2$, with $c_2$ fixed.}
+\end{plainbox}
+
+%=====================================================================
+\section*{1. THE LEMMA}
+
+\begin{tcolorbox}[breakable,colback=gray!4,colframe=black!60,title={AS STATED IN THE SOURCE}]
+\texttt{7\_complete\_theorem} (vi): ``The optimal $b_2$ is finite iff $\Kc>\Kg$.''
+\texttt{2\_c2\_b2\_balance} \S7: ``Hence if $\Kc>\Kg$ the loss eventually \emph{rises} in $b_2$ and the best $b_2$ is finite; if
+$\Kc<\Kg$ it keeps falling and there is no finite best.'' Plus a table comparing the count model's best $b_2$ with GD.
+\end{tcolorbox}
+
+\begin{tcolorbox}[breakable,colback=gray!4,colframe=black!60,title={LEMMA 3 --- PRECISE VERSION PROVED HERE}]
+Setting of Lemma 2: (A1) exact layer 1, (A2) noise vetoed, $T$ finite, $c_2$ fixed. Let $D:=\Kc-\Kg\ne0$ and
+$$B_0:=\log\frac{C_1}{|D|}\qquad(\text{$C_1$ from Lemma 2(c)}).$$
+\textbf{(a) Certified sign.} For every $b_2>B_0$: \ $\operatorname{sign}\partial_{b_2}L_Q=\operatorname{sign}D$.
+
+\textbf{(b) Cost wins ($D>0$).} $L_Q$ is strictly increasing on $[B_0,\infty)$. Therefore
+(i) $L_Q(b_2)<\lim_{b'\to\infty}L_Q(b')$ for every $b_2\ge B_0$: ``$b_2=+\infty$'' is \emph{not} optimal;
+(ii) every minimiser of $L_Q$ over $\mathbb R$ lies in $(-\infty,B_0]$;
+(iii) gradient flow $\dot b_2=-\eta\,\partial_{b_2}L_Q$ (any $\eta>0$) satisfies $b_2(\tau)\le\max(b_2(0),B_0)$ for all times $\tau\ge0$.
+
+\textbf{(c) Gain wins ($D<0$).} $L_Q$ is strictly decreasing on $[B_0,\infty)$, so it has no minimiser there. Gradient flow
+started at $b_2(0)>B_0$ satisfies $b_2(\tau)\to\infty$, and more precisely
+$$b_2(\tau)=\log\tau+\log\big(\eta\,|D|\big)+o(1)\qquad(\tau\to\infty):$$
+$b_2$ grows by \textbf{one logit per $e$-fold of training time}.
+
+\textbf{(d) What ``iff'' means.} (b) and (c) together say: \emph{$b_2$ eventually stops (stays bounded) under gradient flow iff
+$D>0$.} They do \textbf{not} say that when $D<0$ no finite $b_2$ beats the limit, nor (when $D>0$) that the minimiser is not at
+$b_2=-\infty$; both are settled numerically for our data (Section 5).
+\end{tcolorbox}
+
+\begin{statusbox}[STATUS OF EACH PIECE]
+\begin{tabular}{@{}p{4.3cm}p{11.6cm}@{}}
+(a), (b), (c), (d) & \textbf{exact} consequences of Lemma 2 (with $c_2$ fixed, (A1), (A2), finite $T$).\\
+the values of $D$, $C_1$, $B_0$ & \textbf{numerical}: computed on 5000 training sequences per $\alpha$.\\
+``no finite optimum'' for $\alpha\ge0.7$ & \textbf{numerical}: exact derivative negative at every grid point of $[0,40]$.\\
+count model vs training & \textbf{empirical comparison} (the count model is an idealisation; training is not).\\
+``what sets $b_2$'' (knee, plateau) & \textbf{empirical}, not derived (as the source itself says).\\
+drift rate with $c_2$ moving & \textbf{heuristic}, not proved (Remark in Section 4).
+\end{tabular}
+\end{statusbox}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+L_Q(b_2) & the \textbf{count-model loss}: average of $-\log\big((f_y+b_{\rm sig})/Z\big)$ over $Q$ (post-signal positions with signal target), with $f_y$ from Lemma 1. All other weights held fixed.\\
+\text{count model} & Lemma 1's formula evaluated on the \emph{real} counts $n,k,n',k',m,m_y$ of every position of the training data. No attention is computed; it equals the model with exact layer 1 and vetoed noise to $6\times10^{-7}$ (Lemma 1, Section 5).\\
+D=\Kc-\Kg & cost of unseen targets minus gain on seen ones (Lemma 2).\\
+C_1,\ B_0 & error constant of Lemma 2 and the threshold $\log(C_1/|D|)$ beyond which the error is smaller than $|D|$.\\
+\text{gradient flow} & the continuous-time limit of gradient descent, $\frac{d b_2}{d\tau}=-\eta\,\partial_{b_2}L$, $\tau$ = training time, $\eta$ = learning rate.\\
+\text{minimiser} & a value of $b_2$ where $L_Q$ is smallest.\\
+\text{settled / drifts} & in training: $b_2$ grows $<0.2$ logits per $e$-fold of steps (settled) or keeps growing like $k\log(\text{step})$ (drifts).\\
+\text{growth per $e$-fold} & slope of $b_2$ against $\log(\text{step})$ (fitted over steps 200--1000 for Adam, 1000--3000 for plain GD).\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=white,colframe=black!40]
+Lemma 2 pins the derivative to $e^{-b_2}D$ within $C_1e^{-2b_2}$; once $b_2>B_0$ the error cannot flip the sign, so the
+loss is monotone from $B_0$ on --- \emph{upward} if unseen targets cost more than seen ones gain (then $b_2$ is trapped
+below $B_0$), \emph{downward} otherwise (then $e^{b_2}$ grows linearly in time, i.e.\ $b_2\approx\log\tau$).
+\end{tcolorbox}
+
+%=====================================================================
+\section*{4. THE PROOF}
+
+\subsection*{Step 1. Part (a): the error cannot flip the sign beyond $B_0$.}
+\begin{align*}
+\big|e^{b_2}\partial_{b_2}L_Q-D\big|&\le C_1e^{-b_2}\why{Lemma 2(c)}\\
+b_2>B_0=\log(C_1/|D|)\ &\Longleftrightarrow\ e^{b_2}>C_1/|D|\ \Longleftrightarrow\ C_1e^{-b_2}<|D|\why{exp is increasing; rearrange}\\
+\text{so for }b_2>B_0:\quad e^{b_2}\partial_{b_2}L_Q&\in\big(D-|D|,\ D+|D|\big)\why{distance to $D$ is $<|D|$}
+\end{align*}
+If $D>0$ this interval is $(0,2D)$; if $D<0$ it is $(2D,0)$. Either way it excludes $0$ and has the sign of $D$. Since
+$e^{b_2}>0$, $\partial_{b_2}L_Q$ has the sign of $D$. \hfill$\square$
+
+\subsection*{Step 2. Part (b), $D>0$.}
+\textbf{Monotone.} On $(B_0,\infty)$ the derivative is $>0$ (Step 1); a function with positive derivative on an interval is
+strictly increasing there (mean value theorem), and by continuity on $[B_0,\infty)$.\\
+\textbf{(i)} The limit $L_Q(\infty):=\lim_{b'\to\infty}L_Q(b')$ exists: $L_Q$ is increasing on $[B_0,\infty)$ and bounded above (each
+$f_y\in[0,1]$, so each loss is at most $-\log(b_{\rm sig}/Z)$); concretely $f_y\to k/n$ (Lemma 1, Step 5). For $b_2\ge B_0$ pick any
+$b'>b_2$: $L_Q(b_2)<L_Q(b')\le L_Q(\infty)$.\\
+\textbf{(ii)} If $b^\ast>B_0$ then $L_Q(B_0)<L_Q(b^\ast)$, so $b^\ast$ is not a minimiser. Hence minimisers lie in $(-\infty,B_0]$.\\
+\textbf{(iii)} Let $M=\max(b_2(0),B_0)$ and suppose $b_2(\tau_2)>M$ for some $\tau_2$. The path is continuous and $b_2(0)\le M$, so
+there is a last time $\tau_1<\tau_2$ with $b_2(\tau_1)=M$, and $b_2>M\ge B_0$ on $(\tau_1,\tau_2]$. There
+$\dot b_2=-\eta\,\partial_{b_2}L_Q<0$ (Step 1), so $b_2(\tau_2)<b_2(\tau_1)=M$: a contradiction. \hfill$\square$
+
+\subsection*{Step 3. Part (c), $D<0$: monotone, and $b_2\to\infty$.}
+Monotone decreasing on $[B_0,\infty)$: as in Step 2 with the sign reversed; a strictly decreasing function has no minimiser
+on that interval. Now the flow. Put $u(\tau)=e^{b_2(\tau)}$ and $r:=e^{b_2}\partial_{b_2}L_Q-D$, so $|r|\le C_1/u$ (Lemma 2(c)):
+\begin{align*}
+\dot u&=e^{b_2}\,\dot b_2\why{chain rule}\\
+&=-\eta\,e^{b_2}\partial_{b_2}L_Q=-\eta\,(D+r)=\eta\,(|D|-r)\why{gradient flow; $D=-|D|$}\\
+\dot u&\ge\eta\Big(|D|-\frac{C_1}{u}\Big).\why{$r\le|r|\le C_1/u$}
+\end{align*}
+At $\tau=0$, $u(0)=e^{b_2(0)}>e^{B_0}=C_1/|D|$, so $\dot u>0$. By the argument of Step 2(iii) (with reversed direction)
+$u(\tau)\ge u(0)$ for all $\tau$, hence $\dot u\ge\eta\big(|D|-C_1/u(0)\big)=:\eta\delta>0$, and $u(\tau)\ge u(0)+\eta\delta\tau\to\infty$.
+
+\subsection*{Step 4. Part (c): the rate $b_2\approx\log\tau$.}
+\begin{align*}
+u(\tau)&=u(0)+\eta|D|\,\tau-\eta\int_0^\tau r\,ds\why{integrate $\dot u=\eta(|D|-r)$}\\
+\Big|\int_0^\tau r\,ds\Big|&\le\int_0^\tau\frac{C_1}{u(0)+\eta\delta s}\,ds=\frac{C_1}{\eta\delta}\log\Big(1+\frac{\eta\delta\tau}{u(0)}\Big)\why{Step 3 bound on $u$}\\
+\frac{u(\tau)}{\tau}&=\eta|D|+O\Big(\frac{\log\tau}{\tau}\Big)\longrightarrow\eta|D|\why{divide by $\tau$}\\
+b_2(\tau)&=\log u(\tau)=\log\tau+\log(\eta|D|)+o(1).\why{take logs}
+\end{align*}
+For the training loss $L_T$, replace $|D|$ by $\frac{|Q|}{N}|D|$ (Lemma 2(d)); the slope ``1 per $e$-fold'' is unchanged. \hfill$\square$
+
+\emph{Training starts at $b_2=0<B_0$}, outside part (c)'s hypothesis. For our data at $\alpha\ge0.7$ the exact derivative is negative at every grid point of $[0,40]$ (numerical, Section 5), so there is no stationary point for the flow to stop at below $B_0$: it reaches $B_0$ and part (c) then applies.
+
+\textbf{Part (d)} is a reading of (b), (c): bounded iff $D>0$. The two missing pieces are global, and Lemma 2 says nothing
+about $b_2<B_0$, so they cannot be proved from $D$ alone.
+
+\begin{gap}[1: THE SOURCE'S ``IFF'' IS SLIGHTLY TOO STRONG]
+``The optimal $b_2$ is finite iff $\Kc>\Kg$'' is true in the sense of (d) (eventual monotonicity, bounded vs unbounded flow).
+As a statement about the \emph{global} minimiser it needs two extra facts that are not consequences of $\Kc\gtrless\Kg$:
+(1) when $\Kc>\Kg$, that the minimiser is not at $b_2=-\infty$; (2) when $\Kc<\Kg$, that no finite $b_2<B_0$ has a loss below
+the limit $L_Q(\infty)$. On our data both hold numerically by a wide margin (Section 5): $L_Q(-\infty)\approx2.0$--$2.3$ against
+$\min L_Q\approx0.70$--$1.03$; and for $\alpha\ge0.7$ the exact derivative is negative at \emph{every} grid point of $[0,40]$.
+\end{gap}
+
+\begin{gap}[2: SIGN-FROM-$D$ IS ONLY CERTIFIED BEYOND $B_0$; THE OPTIMUM SITS BELOW IT]
+The certified thresholds are $B_0=8.3,\ 9.3,\ 10.5,\ 11.4,\ 13.1$ at $\alpha=0.2,\dots,0.6$, and the actual minimisers of the count model
+are $5.25,\ 7.0,\ 8.5,\ 10.25,\ 12.75$ --- all \emph{below} $B_0$, as (b)(ii) requires, but in the region where Lemma 2's leading order is
+inaccurate (Lemma 2, Gap 1). So the location of the optimum is a \textbf{numerical} fact about the exact count model,
+\emph{not} a consequence of the expansion.
+\end{gap}
+
+\begin{tcolorbox}[breakable,colback=white,colframe=black!40,title={REMARK (HEURISTIC, NOT PROVED): WHY OBSERVED DRIFT IS FASTER THAN 1 PER $e$-FOLD}]
+Part (c) holds with $c_2$ fixed. In training, $c_2$ follows $b_2$ (balance law $c_2^\ast\approx b_2/2+\text{const}$,
+\texttt{c2\_balance} documents). By Lemma 2(e), $D=e^{c_2}D_1+D_0+e^{-c_2}D_{-1}$, and on our data $D_1<0$ for $\alpha\ge0.7$.
+If $c_2=b_2/2+\gamma$ exactly and the leading order held, $\partial_{b_2}L_Q\approx e^{-b_2}e^{b_2/2+\gamma}D_1$, i.e.\ $\propto e^{-b_2/2}$, and the
+argument of Step 4 with $u=e^{b_2/2}$ gives $b_2\approx2\log\tau$: \textbf{2 per $e$-fold}. Measured plain GD (steps 1000--3000):
+$0.95,\ 1.35,\ 1.93,\ 1.89$ at $\alpha=0.7,0.8,0.9,0.99$ --- between the two idealised rates $1$ and $2$. Adam ($2.4$--$2.9$) is a different
+optimiser and is not analysed here.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{5. THE NUMBERS: COUNT MODEL VS TRAINING (NUMERICAL / EMPIRICAL)}
+Count model = Lemma 1 on the real counts of 5000 training sequences per $\alpha$, $c_2$ fixed at the trained value,
+best $b_2$ by scanning $[0,40]$ in steps of $0.25$. ``Adam'': \texttt{runs/main}, step 1000. ``Plain GD'': \texttt{runs/gd\_lr30} (lr 30, full
+batch), step 3000; its count-model column uses plain GD's own $c_2$.
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{l|rrrrr|rrrr}
+\toprule
+$\alpha$ & 0.2 & 0.3 & 0.4 & 0.5 & 0.6 & 0.7 & 0.8 & 0.9 & 0.99\\\midrule
+$\Kc/\Kg$ & 12.65 & 5.88 & 4.16 & 2.32 & 1.24 & 0.78 & 0.51 & 0.29 & 0.26\\
+Lemma 3 verdict & finite & finite & finite & finite & finite & drifts & drifts & drifts & drifts\\
+certified threshold $B_0$ & 8.31 & 9.33 & 10.46 & 11.40 & 13.11 & 13.08 & 11.86 & 10.23 & 7.95\\
+exact $\partial_{b_2}L_Q$ changes sign at & 5.25 & 7.25 & 8.75 & 10.25 & 13.0 & never & never & never & never\\\midrule
+\textbf{count-model best $b_2$}, Adam's $c_2$ & \textbf{5.25} & \textbf{7.00} & \textbf{8.50} & \textbf{10.25} & \textbf{12.75} & $\infty$ & $\infty$ & $\infty^{\dagger}$ & $\infty^{\dagger}$\\
+\textbf{Adam $b_2$} (step 1000) & \textbf{4.84} & \textbf{6.68} & \textbf{8.39} & \textbf{10.01} & 11.60 & 12.42 & 12.58 & 12.21 & 10.05\\
+\quad Adam growth per $e$-fold & 0.06 & 0.04 & 0.19 & 0.78 & 1.73 & 2.37 & 2.68 & 2.85 & 2.39\\\midrule
+\textbf{count-model best $b_2$}, GD's $c_2$ & \textbf{5.25} & \textbf{7.00} & \textbf{8.50} & \textbf{10.25} & \textbf{13.00} & $\infty$ & $\infty$ & $\infty$ & $\infty$\\
+\textbf{plain GD $b_2$} (step 3000) & \textbf{4.90} & \textbf{6.70} & \textbf{8.39} & \textbf{10.14} & 12.28 & 14.44 & 15.73 & 16.03 & 14.87\\
+\quad plain GD growth per $e$-fold & 0.06 & 0.03 & 0.03 & 0.15 & 0.54 & 0.95 & 1.35 & 1.93 & 1.89\\\midrule
+$L_Q(-\infty)$ / $\min L_Q$ & 2.08/1.03 & 2.16/0.88 & 2.21/0.81 & 2.24/0.77 & 2.25/0.74 & 2.26/0.72 & 2.26/0.71 & 2.24/0.71 & 2.03/0.70\\
+\bottomrule
+\end{tabular}}
+\end{center}
+{\small $^\dagger$ the scan returns $39.75$ and $39.25$: float round-off on a curve that is flat to $10^{-16}$; the exact derivative is
+negative at every grid point, so the true infimum is at $+\infty$. Sources: \texttt{b2\_settle\_lemmas\_check.log}; the Adam rows reproduce
+\texttt{runs/e12b\_b2\_with\_c2.json}; plain-GD values from \texttt{runs/gd\_lr30} and \texttt{runs/e21\_gd\_vs\_adam.json}.}
+
+\begin{center}
+\includegraphics[width=\linewidth]{b2_settle_fig2_profiles.png}\\
+{\small Count-model loss minus its minimum (millinats) against $b_2$, with $c_2$ fixed at Adam's value. Dense noise: a real
+valley, and both optimisers sit in it. Sparse noise ($\alpha=0.8$): the curve only flattens; both optimisers keep walking right.}
+\end{center}
+
+\begin{empbox}[READING THE TABLE (EMPIRICAL)]
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Where Lemma 3 says ``finite'' and training has (nearly) settled ($\alpha\le0.5$; Adam at $\alpha=0.5$ still moves $0.78$ per $e$-fold)}, the count model's best $b_2$ is above the trained
+value by $0.41,\ 0.32,\ 0.11,\ 0.24$ (Adam) and $0.35,\ 0.30,\ 0.11,\ 0.11$ (plain GD) --- the source's ``within $0.1$--$0.4$'' holds for both
+optimisers. The grid step is $0.25$, so differences of $0.1$--$0.2$ are at its resolution. The trained value is \emph{below} the
+count optimum in all eight cases; the reason was not investigated (the trained layer 1 is not exact, state mass
+$0.95$--$0.99$; $a_2$ is finite).
+\item \textbf{$\alpha=0.6$} (ratio $1.24$, just above 1): finite optimum $12.75$/$13.0$; Adam is at $11.60$ and plain GD at $12.28$, both
+still climbing ($1.73$ and $0.54$ per $e$-fold). Consistent with ``settles, but late'' --- not yet a confirmation.
+\item \textbf{Where Lemma 3 says ``drifts'' ($\alpha\ge0.7$)}, both optimisers keep growing: plain GD $0.95$--$1.93$ per $e$-fold, Adam
+$2.4$--$2.9$. Plain GD's $b_2$ is $2$--$5$ logits above Adam's at the end, because it ran 3000 steps, not 1000: on a
+curve with no minimum, the value of $b_2$ only reflects training time.
+\item The settle/drift switch ($\Kc/\Kg$ crossing 1) lies between $\alpha=0.6$ and $0.7$; with $c_2=0$ (\texttt{e12}) it moves to between
+$0.7$ and $0.8$.
+\end{itemize}
+\end{empbox}
+
+\begin{gap}[3: A SMALL NUMBER IN THE SOURCE]
+``Dropping $c_2$ from the count model (\texttt{e12}) \dots\ underestimates $b_2$ by 2--4.'' From \texttt{runs/e12\_b2\_finite\_sample.json} the
+$c_2=0$ best $b_2$ is $2.75,\ 3.75,\ 4.5,\ 5.25,\ 6.25$ at $\alpha=0.2,\dots,0.6$ against Adam's $4.84,\ 6.68,\ 8.39,\ 10.01,\ 11.60$: it is low by
+$2.1,\ 2.9,\ 3.9,\ 4.8,\ 5.3$, i.e.\ \textbf{2--5}, and ``2--4'' only for $\alpha\le0.4$. The conclusion (the rival group matters) is unchanged.
+\end{gap}
+
+\begin{empbox}[WHAT SETS $b_2$ --- EMPIRICAL, NOT DERIVED (source \S6, \texttt{e10}, \texttt{e10b})]
+In the idealised model on the real data with $c_2$ \emph{re-optimised} for every $b_2$ (profile loss, \texttt{e10b}): the loss falls steeply up to
+a \textbf{knee}, then is flat. Knee (smallest $b_2$ within 1 millinat of the plateau): $4,\ 7,\ 10,\ 11,\ 11,\ 11,\ 11,\ 10,\ 7$ at
+$\alpha=0.2,0.4,0.6,0.7,0.8,0.9,0.95,0.99,1.0$ (the source says ``$7$--$11$''; $\alpha=0.2$ is at $4$). The joint $(b_2,c_2)$ scan (\texttt{e10})
+has a finite best for dense noise ($b_2=5$ at $\alpha=0.2$, $8$ at $0.4$, $13$ at $0.6$) and an arbitrary grid value on the flat plateau
+otherwise ($19$--$31$). Neither the knee location nor the dense-noise optimum is derived anywhere; Lemmas 1--3 only explain
+\emph{whether} a finite optimum exists ($\Kc$ vs $\Kg$), and why: \textbf{dense noise $\Rightarrow$ few examples per state ($n\approx5$ at
+$\alpha=0.2$ vs $25$ at $\alpha=1$, \texttt{e11}) $\Rightarrow$ many unseen targets ($12.9\%$ vs $0.15\%$) $\Rightarrow$ each costs $Rg/(nb_{\rm sig})$, large
+because $b_{\rm sig}=0.01$.}
+\end{empbox}
+
+%=====================================================================
+\section*{6. WORKED EXAMPLE: ONE COST, ONE GAIN}
+Take the two queries of \texttt{b2\_settle\_lemma1\_proof} as a two-position ``dataset'' $Q=\{i{=}9,\ i{=}10\}$ ($c_2=1$).
+Lemma 2 gives $\lambda_9=200$ (unseen) and $\lambda_{10}=-2.803$ (seen), so
+$$\Kc=\tfrac12\cdot200=100,\qquad \Kg=\tfrac12\cdot2.803=1.402,\qquad D=98.6>0 .$$
+Lemma 3(b): $L_Q$ eventually rises, $b_2$ stays bounded. Check with the exact derivatives of Lemma 2's table, averaged:
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{r|rrrrrr}
+\toprule
+$b_2$ & 0 & 2 & 5 & 8 & 12 & 20\\\midrule
+$\partial L_Q/\partial b_2=\frac12(\partial\ell_9+\partial\ell_{10})$ & $-0.0853$ & $+0.1184$ & $+0.2578$ & $+0.0308$ & $+0.0006$ & $+2\times10^{-7}$\\\bottomrule
+\end{tabular}
+\end{center}
+(From Lemmas 1--2, at $b_2=0,2,5,8,12$: $\partial\ell_9=0.1099,\ 0.4548,\ 0.5338,\ 0.0626,\ 0.0012$ and $\partial\ell_{10}=-0.2806,\ -0.2180,\ -0.0183,\ -0.0009,\ -0.00002$.)
+The derivative changes sign once, between $b_2=0$ and $2$: this tiny dataset's best $b_2$ is $1.24$ (root found numerically), below its certified threshold $B_0=\log(C_1/D)$ $=\log(21551/98.6)$ $=5.39$, as part (b)(ii) requires. With one unseen target
+against one seen, the cost wins by a factor $70$; on real data at $\alpha=0.8$ there are $\sim400$ seen positions per unseen one, and the
+gain wins (ratio $0.51$).
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{tcolorbox}[breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+With exact layer 1, vetoed noise, finite $T$ and $c_2$ fixed, let $D=\Kc-\Kg\ne0$ and $B_0=\log(C_1/|D|)$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item[] \textbf{Exact:} beyond $B_0$ the derivative of the count-model loss has the sign of $D$. If $D>0$ the loss rises from $B_0$ on,
+every minimiser is $\le B_0$ and gradient flow never passes $\max(b_2(0),B_0)$. If $D<0$ it falls from $B_0$ on and gradient flow drifts,
+$b_2(\tau)=\log\tau+\log(\eta|D|)+o(1)$.
+\item[] \textbf{Numerical (our data):} $D>0$ for $\alpha\le0.6$, $D<0$ for $\alpha\ge0.7$; the count-model optimum is $5.25,\,7.0,\,8.5,\,10.25,\,12.75$ for
+$\alpha=0.2,\dots,0.6$ and $+\infty$ for $\alpha\ge0.7$.
+\item[] \textbf{Empirical:} where training has settled ($\alpha\le0.5$) Adam and plain GD both sit $0.1$--$0.4$ below the count optimum; where
+$D<0$ both keep growing. What fixes the actual value of $b_2$ (the knee) is measured, not derived.
+\end{enumerate}
+\end{tcolorbox}
+\end{document}

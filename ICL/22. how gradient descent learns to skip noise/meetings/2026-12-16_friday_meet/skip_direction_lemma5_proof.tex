@@ -1,0 +1,282 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\sgn}{\mathrm{sign}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stmt}[1][]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{where}{colback=white,colframe=black!40,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 5 OF THE SKIP DIRECTION:\\[2pt] RECENCY, BOTH ROUTES, AND ``$p$ GOES UP AT STEP 2''}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/8\_skip\_seed\_direction.pdf}, Proposition 3, Remark 1 and Theorem 2 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{where}
+Proves Proposition 3 (``recency, both routes''), Remark 1 (``why the $c_2$ route is almost silent'') and Theorem 2 (``$p$ goes up at step 2'')
+of \texttt{8\_skip\_seed\_direction.pdf}. Uses: \texttt{skip\_direction\_lemma2\_proof} (\emph{$p$ rises at step 2 iff $g_p(\theta_1)<0$; it then
+rises by $0.0716$}); \texttt{skip\_direction\_lemma3\_proof} (\emph{$g=\eta_bU_0+\eta_cW_0+O(\eta^2)$}); \texttt{skip\_direction\_lemma4\_proof}
+(\emph{the formulas for $-U_0^p$, $-W_0^p$}); \texttt{skip\_seed\_lemma3\_proof} (\emph{the $T\to\infty$ recency limit $-U_0^p\to\frac{\alpha^3}2S$, and its
+per-key step $\Cov(\one[x_j=y],\rec_j(s))\to\frac12\alpha\pi_sD(s,y)$}); \texttt{b2\_pull\_lemma4\_proof} (\emph{$C_y\ge0$, so $S\ge0$, for every table});
+experiment \texttt{e25b} (exact rational arithmetic).
+\end{where}
+
+%=====================================================================
+\section*{1. THE STATEMENTS, AS IN THE SOURCE}
+\begin{stmt}[PROPOSITION 3 (recency, both routes) \ +\ REMARK 1]
+Per table, as $T\to\infty$,
+\[
+-U_0^{(p)}\to\frac{\alpha^3}2\,S(\alpha),\qquad -W_0^{(p)}\to\frac{\alpha^3}2\,R(\alpha),
+\]
+\[
+S(\alpha)=\sum_{y}\frac{\sum_{s}\pi_s^2P(s,y)D(s,y)}{\alpha\pi_y+b_{\rm sig}},\quad
+R(\alpha)=\sum_{y}\frac{\pi_y\sum_{s}\pi_s^2D(s,y)}{\alpha\pi_y+b_{\rm sig}} .
+\]
+(Proof sketch in the source: key term $\to\frac{\alpha^3}2R$; query term ``$O(\log T/T)$''.) \textbf{Remark:} each row of $D$ sums to zero, so $R$ is of
+order $b_{\rm sig}$; $\E R/\E S=0.6\%$ at $\alpha=0.2$, $0.24\%$ at $0.6$, $0.15\%$ at $0.99$.
+\end{stmt}
+\begin{stmt}[THEOREM 2 ($p$ goes up at step 2)]
+For every $\alpha\in(0,1]$, at leading order in the context length,
+$-g_p=\eta\,\frac{\alpha^3}2\big(\E[S(\alpha)]+\tfrac{\eta_c}{\eta_b}\E[R(\alpha)]\big)(1+o(1))>0$, so Adam's step 2 raises $p$ by $0.744\,\mathrm{lr}$.
+\end{stmt}
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW --- AND WHAT IS NOT]
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item[(a)] \textbf{Exact.} $p$ rises at step 2 (by $0.0716$ logits, up to Adam's $\epsilon$) iff $g_p(\theta_1)<0$, and
+$-g_p=\eta_b(-U_0^p)+\eta_c(-W_0^p)+O(\eta^2)$.
+\item[(b)] \textbf{$b_2$ route, limit} (quoted from \texttt{skip\_seed\_lemma3\_proof}, rigorous there for $0<\alpha<1$, error $O(T^{-1/2})$): per table $-U_0^p\to\frac{\alpha^3}2S(\alpha)$, and $S\ge0$.
+At $\alpha=1$ this limit is not covered by that document.
+\item[(c)] \textbf{$c_2$ route, exact split:} $-W_0^p=K_T+Q_T$ (key term $+$ query term, Section 4, Step 2).
+\item[(d)] \textbf{Key term, leading order:} $K_T\to\frac{\alpha^3}2R(\alpha)$ per table, given the same per-key limit and error control as in (b).
+\item[(e)] \textbf{Remark, exact identity:} $R(\alpha)=-\frac{b_{\rm sig}}{\alpha}\sum_y\frac{\sum_s\pi_s^2D(s,y)}{\alpha\pi_y+b_{\rm sig}}$, so $R=O(b_{\rm sig})$; $R=0$ when $\pi$ is uniform.
+\item[(f)] \textbf{Positivity, exact} (computer-assisted rational arithmetic, \texttt{e25b}): $\E S>0$ and $\E R>0$ for every $\alpha\in(0,1]$.
+\item[(g)] \textbf{NOT proved: the query term $Q_T\to0$.} Measured: $Q_T>0$ and decaying, but at $T\le800$ it is the \emph{larger} part of the $c_2$ route.
+\end{enumerate}
+\textbf{Hence Theorem 2 is proved in this form} (for $0<\alpha<1$): the $b_2$ route of $-g_p$ tends to $\eta_b\frac{\alpha^3}2\E S>0$; if $Q_T\to0$ (or merely $\liminf Q_T\ge0$),
+then $-g_p>0$ for all large $T$ and Adam raises $p$ by $0.0716$. For the training run itself ($T=100$) $g_p(\theta_1)<0$ is read off exactly at every $\alpha$.
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+h_j,\ \bar\nu_j,\ \rec_j(s) & histogram of $x_{<j}$, its noise fraction, and the recency of token $s$ before $j$ (\texttt{skip\_direction\_lemma4\_proof}).\\
+-U_0^p,\ -W_0^p & the $b_2$ route and the $c_2$ route of the push on $p$ (per unit $b_2$, per unit $c_2$):
+$-U_0^p=\E[\frac1N\sum_iw_i\sigma_i\Cov_j(\one[x_j=y_i],\rec_j(x_i))]$, \ $-W_0^p=\E[\frac1N\sum_iw_i\Cov_j(\one[x_j=y_i],\langle\rec_i,h_j\rangle_S+\langle h_i,\rec_j\rangle_S)]$.\\
+K_T,\ Q_T & the \textbf{key term} (from $\langle h_i,\rec_j\rangle_S$) and the \textbf{query term} (from $\langle\rec_i,h_j\rangle_S$) of $-W_0^p$.\\
+\text{table } P & the $4\times4$ signal transition matrix of a sequence; $P(s,y)=\frac12$ if $y$ is a successor of $s$.\\
+\text{class } \mathcal C & the closed set of states the chain ends in; all of $\pi,D,S,R$ are computed on it.\\
+\pi_s & long-run share of state $s$ among signal tokens: $\sum_s\pi_sP(s,y)=\pi_y$, $\sum_s\pi_s=1$.\\
+Z,\ D & $Z=(I-P+\one\pi^\top)^{-1}$, $D=Z-I$. $D(s,y)$: how much more often than average $y$ follows $s$, summed over all later steps.\\
+S(\alpha) & $\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}}$, $C_y=\sum_s\pi_s^2P(s,y)D(s,y)$: the $b_2$-route constant ($C_y\ge0$ always).\\
+R(\alpha) & $\sum_y\frac{\pi_y\,M_y}{\alpha\pi_y+b_{\rm sig}}$, $M_y=\sum_s\pi_s^2D(s,y)$: the $c_2$-route constant.\\
+\E & over tables (and over the class a sequence ends in, with its absorption probability), as in the loss.\\
+\eta_b,\eta_c & the step-1 sizes of $b_2,c_2$ (\texttt{skip\_direction\_lemma1\_proof}); both $\approx\eta=0.0962$.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[]
+Raising $p$ moves layer 1 towards recent tokens; a key that sits \emph{right after} a recent occurrence of the token $s$ is more likely than
+average to hold a successor of $s$ (the lag lemma, with the noise cancelling), so in the $b_2$ route --- where $s$ is the query's own token --- this
+helps by a fixed amount $\frac{\alpha^3}2S$, while in the $c_2$ route $s$ is weighted by the query's whole past, the successor information averages
+out over $y$ (rows of $D$ sum to $0$), and only a tiny $b_{\rm sig}$-sized remainder $R$ is left.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. PROOF}
+
+\subsection*{Step 1 --- from the step to a sign (exact)}
+\begin{align*}
+p\ \text{rises at step 2}\ &\iff\ g_p(\theta_1)<0 \why{\texttt{skip\_direction\_lemma2\_proof}}\\
+-g_p(\theta_1)&=\eta_b\,(-U_0^p)+\eta_c\,(-W_0^p)+O(\eta^2) \why{\texttt{skip\_direction\_lemma3\_proof}, (D)}
+\end{align*}
+(the rise is $0.0716\cdot|g_p|/(|g_p|+1.47\times10^{-7})$). So we study the signs of $-U_0^p$ ($b_2$ route) and $-W_0^p$ ($c_2$ route).
+
+\subsection*{Step 2 --- the $b_2$ route (quoted)}
+\texttt{skip\_seed\_lemma3\_proof} proves, per table, as $T\to\infty$:
+\[
+-U_0^p\ \longrightarrow\ \frac{\alpha^3}2\,S(\alpha).
+\]
+Its two ingredients, which we reuse below: (i) the \textbf{per-key limit} $\Cov\big(\one[x_j=y],\rec_j(s)\big)\to\frac12\alpha\pi_sD(s,y)$ for signal $s,y$ in the
+class (the lag lemma \texttt{b2\_pull\_lemma2\_proof}; the recency weights do \emph{not} dilute it by $1/j$); (ii) the bookkeeping ``query token $s$ w.p.\
+$\alpha\pi_s$, target $y$ w.p.\ $\alpha P(s,y)$, weight $w_i\to1/(\alpha\pi_y+b_{\rm sig})$, noise targets give $0$''. Multiplying:
+$\sum_{s,y}\alpha\pi_s\cdot\alpha P(s,y)\cdot\frac{\frac12\alpha\pi_sD(s,y)}{\alpha\pi_y+b_{\rm sig}}=\frac{\alpha^3}2S$.
+
+\subsection*{Step 3 --- the $c_2$ route splits into a key term and a query term (exact)}
+\begin{align*}
+-W_0^p&=\E\Big[\tfrac1N\textstyle\sum_iw_i\,\Cov_j\big(\one[x_j=y_i],\ \langle h_i,\rec_j\rangle_S+\langle\rec_i,h_j\rangle_S\big)\Big] \why{lemma 4}\\
+&=K_T+Q_T \why{$\Cov$ is additive in its 2nd argument}\\
+K_T&:=\E\Big[\tfrac1N\textstyle\sum_iw_i\,\Cov_j\big(\one[x_j=y_i],\langle h_i,\rec_j\rangle_S\big)\Big] \why{key term}\\
+Q_T&:=\E\Big[\tfrac1N\textstyle\sum_iw_i\,\Cov_j\big(\one[x_j=y_i],\langle\rec_i,h_j\rangle_S\big)\Big] \why{query term}
+\end{align*}
+Inside $K_T$, the number $h_i[s]$ does not depend on the key $j$, so it comes out of the covariance\\ (linearity, Step B1 of \texttt{b2\_pull\_lemma1\_proof}):
+\begin{align*}
+\Cov_j\big(\one[x_j=y_i],\langle h_i,\rec_j\rangle_S\big)&=\sum_{s=0}^3h_i[s]\,\Cov_j\big(\one[x_j=y_i],\rec_j(s)\big) \why{linearity}\\
+\Cov_j\big(\one[x_j=y_i],\langle\rec_i,h_j\rangle_S\big)&=\sum_{s=0}^3\rec_i(s)\,\Cov_j\big(\one[x_j=y_i],h_j[s]\big) \why{same, $\rec_i(s)$ fixed}
+\end{align*}
+
+\subsection*{Step 4 --- the key term at leading order}
+Compare $K_T$ with the $b_2$ route of Step 2. Two things change:
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l@{}}\toprule
+ & $b_2$ route ($-U_0^p$) & key term ($K_T$)\\\midrule
+which queries count & signal queries only ($\sigma_i$) & every query\\
+which token $s$ & the query's token $s=x_i$ (prob.\ $\alpha\pi_s$) & every $s$, weight $h_i[s]$ ($\to\alpha\pi_s$)\\
+law of the signal target $y$ & $\alpha P(s,y)$ given $x_i=s$ & $\alpha\pi_y$ (any query)\\\bottomrule
+\end{tabular}\end{center}
+Everything else --- the per-key limit (i), the weight $w_i\to1/(\alpha\pi_y+b_{\rm sig})$, noise targets contributing $0$ --- is the same. Replacing each random factor by its limit:
+\begin{align*}
+K_T&\to\sum_{y}\underbrace{\alpha\pi_y}_{\Pr(\text{target }y)}\cdot\underbrace{\frac1{\alpha\pi_y+b_{\rm sig}}}_{w}\cdot\sum_s\underbrace{\alpha\pi_s}_{h_i[s]}\cdot\underbrace{\tfrac12\alpha\pi_sD(s,y)}_{\text{per-key limit}} \why{Step 3 and the table}\\
+&=\frac{\alpha^3}2\sum_y\frac{\pi_y\sum_s\pi_s^2D(s,y)}{\alpha\pi_y+b_{\rm sig}}=\frac{\alpha^3}2\,R(\alpha) \why{collect the three $\alpha$'s and the $\frac12$}
+\end{align*}
+The replacement of $w_i$ and $h_i[s]$ by their limits is justified as in \texttt{skip\_seed\_lemma3\_proof}: both are ergodic averages with $O(i^{-1/2})$
+fluctuations, and Cauchy--Schwarz turns them into $o(1)$ corrections of an $O(1)$ limit. (See GAP (2).)
+
+\subsection*{Step 5 --- the remark: $R$ is of order $b_{\rm sig}$ (exact)}
+\begin{align*}
+(I-P+\one\pi^\top)\one&=\one-P\one+\one(\pi^\top\one)=\one-\one+\one=\one \why{rows of $P$ sum to 1; $\sum_s\pi_s=1$}\\
+Z\one&=\one \why{multiply by $Z=(I-P+\one\pi^\top)^{-1}$}\\
+\textstyle\sum_yD(s,y)&=(Z\one)_s-1=0\quad\text{for every }s \why{$D=Z-I$}\\
+\frac{\pi_y}{\alpha\pi_y+b}&=\frac1\alpha\cdot\frac{\alpha\pi_y+b-b}{\alpha\pi_y+b}=\frac1\alpha-\frac{b}{\alpha}\cdot\frac1{\alpha\pi_y+b} \why{add and subtract $b=b_{\rm sig}$}\\
+R&=\sum_y\Big(\frac1\alpha-\frac b\alpha\cdot\frac1{\alpha\pi_y+b}\Big)M_y,\qquad M_y=\textstyle\sum_s\pi_s^2D(s,y) \why{definition of $R$}\\
+&=\frac1\alpha\sum_s\pi_s^2\underbrace{\textstyle\sum_yD(s,y)}_{=0}-\frac b\alpha\sum_y\frac{M_y}{\alpha\pi_y+b} \why{swap the sums in the first part}\\
+&=-\frac{b_{\rm sig}}\alpha\sum_y\frac{M_y}{\alpha\pi_y+b_{\rm sig}} \why{}
+\end{align*}
+So $R$ carries an explicit factor $b_{\rm sig}=0.01$. If $\pi$ is uniform, the weight $\frac1{\alpha\pi_y+b}$ is the same for all $y$ and $\sum_yM_y=0$, so
+$R=0$ exactly. Per table $R$ can be negative (180 of the 1299 table--class pairs, \texttt{e25} part C); its average is positive (Step 6).
+
+\subsection*{Step 6 --- the signs of $\E S$ and $\E R$ (exact)}
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item $C_y\ge0$ for every table, class and $y$ (\texttt{b2\_pull\_lemma4\_proof}), and $\alpha\pi_y+b_{\rm sig}>0$, so $S(\alpha)\ge0$ for every table and $\alpha$.
+\item $C_y$ and $M_y$ do not depend on $\alpha$, and $\pi_y$ takes only 26 distinct values. So $\E S$ and $\E R$ are each \textbf{one rational function} of $\alpha$:
+$\sum_{\text{26 values }\pi}\frac{c_\pi}{\alpha\pi+1/100}$ with exact rational $c_\pi$. Experiment \texttt{e25b} builds them in exact arithmetic (all 1299 table--class pairs,
+exact absorption probabilities from a uniform first state).
+\item Sturm sequences: the numerator and the denominator of $\E S$, of $\E R$ and of $\E S+\E R$ have \textbf{no real root in $(0,1]$}. A continuous function
+on $(0,1]$ with no zero has one sign; the values at $\alpha=1$ are $\E S=0.1758>0$ and $\E R=0.000264>0$. Hence
+\[
+\E S(\alpha)>0\quad\text{and}\quad\E R(\alpha)>0\qquad\text{for every }\alpha\in(0,1].
+\]
+\end{itemize}
+Consequently $\E S+c\,\E R>0$ for every $c\ge0$, in particular for $c=\eta_c/\eta_b$.
+
+\subsection*{Step 7 --- Theorem 2}
+Combine Steps 1, 2, 4, 6. Averaging the per-table limits over the finitely many tables:
+\begin{align*}
+\eta_b(-U_0^p)&\to\eta_b\,\frac{\alpha^3}2\,\E S\ >\ 0 \why{Steps 2, 6}\\
+\eta_c(-W_0^p)&=\eta_c\,K_T+\eta_c\,Q_T,\qquad \eta_cK_T\to\eta_c\frac{\alpha^3}2\E R>0 \why{Steps 3, 4, 6}\\
+-(\eta_bU_0^p+\eta_cW_0^p)&=\eta_b\frac{\alpha^3}2\Big(\E S+\frac{\eta_c}{\eta_b}\E R\Big)+\eta_cQ_T+o(1) \why{add}
+\end{align*}
+If $Q_T\to0$ this is the source's formula, and its limit is $>0$. More generally, \textbf{if $\liminf_TQ_T\ge0$, then $-(\eta_bU_0^p+\eta_cW_0^p)>0$ for every
+large enough $T$}, and by Step 1 (at first order in $\eta$) Adam's step 2 raises $p$ by $0.0716$. \hfill$\square$ (conditional on GAP (1))
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE: A TABLE WHERE $R=0$ EXACTLY}
+Table $0\to\{0,1\}$, $1\to\{2,3\}$, $2\to\{0,1\}$, $3\to\{2,3\}$. Every state is a successor of exactly two states, so the columns of $P$ sum to $1$ and
+$\pi=(\frac14,\frac14,\frac14,\frac14)$. Every state's two successors are one of $\{0,2\}$-type and one of $\{1,3\}$-type, so two moves already give the uniform law:
+$P^m=\one\pi^\top$ for $m\ge2$ (\texttt{b2\_pull\_lemma1\_proof}, worked example of Part B). Then
+\begin{align*}
+D&=\sum_{m\ge1}(P^m-\one\pi^\top)=P-\one\pi^\top,\qquad D(s,y)=P(s,y)-\tfrac14 \why{only $m=1$ survives}\\
+M_y&=\sum_s\tfrac1{16}\big(P(s,y)-\tfrac14\big)=\tfrac1{16}\big(1-1\big)=0 \why{column sum of $P$ is 1}\\
+R&=0 \why{every $M_y=0$}\\
+C_y&=\sum_s\tfrac1{16}P(s,y)\big(P(s,y)-\tfrac14\big)=\tfrac1{16}\cdot2\cdot\tfrac12\cdot\tfrac14=\tfrac1{64} \why{two $s$ with $P(s,y)=\frac12$}\\
+S&=\sum_y\frac{1/64}{\alpha/4+0.01}=\frac{1/16}{\alpha/4+0.01} \why{four equal terms}
+\end{align*}
+At $\alpha=0.6$: $S=\frac{0.0625}{0.16}=0.390625$ and the $b_2$-route limit is $\frac{0.216}2\times0.390625=0.042188$. In this table \textbf{the $c_2$ route of
+recency is silent in the limit}: whatever the query's past is, the successor information of each $s$ is cancelled when summed over all targets $y$.
+
+%=====================================================================
+\section*{6. NUMBERS: HOW THE TWO ROUTES BEHAVE AT FINITE $T$}
+\begin{numcheck}[$b_2$ ROUTE: $-U_0^p$ AS A FRACTION OF ITS LIMIT $\frac{\alpha^3}2\E S$ (\texttt{e25} PART B, FRESH SAMPLES; s.e.\ $\le1.5\%$)]
+\centering\small
+\begin{tabular}{@{}lcccc|c@{}}\toprule
+$\alpha$ & $T{=}100$ & 200 & 400 & 800 & limit $\frac{\alpha^3}2\E S$\\\midrule
+0.2 & 63\% & 81\% & 89\% & 95\% & 0.002994\\
+0.4 & 82\% & 91\% & 95\% & 97\% & 0.013193\\
+0.6 & 90\% & 93\% & 96\% & 98\% & 0.030740\\
+0.8 & 92\% & 97\% & 98\% & 98\% & 0.055646\\\bottomrule
+\end{tabular}
+\end{numcheck}
+
+\begin{numcheck}[$c_2$ ROUTE SPLIT INTO KEY TERM $K_T$ AND QUERY TERM $Q_T$ (NEW; FRESH SAMPLES, \texttt{skip\_direction\_lemmas\_split.py})]
+\centering\small
+\begin{tabular}{@{}l l cccc|c@{}}\toprule
+$\alpha$ & & $T{=}100$ & 200 & 400 & 800 & limit\\\midrule
+0.2 & $K_T$ & $8.0e{-}5$ & $1.13e{-}4$ & $1.01e{-}4$ & --- & $\frac{\alpha^3}2\E R=1.8e{-}5$\\
+    & $Q_T$ & $4.73e{-}4$ & $4.45e{-}4$ & $3.89e{-}4$ & --- & $0$ (claimed)\\
+0.6 & $K_T$ & $6.5e{-}4$ & $5.8e{-}4$ & $4.4e{-}4$ & $2.4e{-}4$ & $7.3e{-}5$\\
+    & $Q_T$ & $3.96e{-}3$ & $2.72e{-}3$ & $1.64e{-}3$ & $7.3e{-}4$ & $0$ (claimed)\\
+0.8 & $K_T$ & $9.7e{-}4$ & $6.5e{-}4$ & $5.3e{-}4$ & $2.0e{-}4$ & $1.03e{-}4$\\
+    & $Q_T$ & $5.75e{-}3$ & $3.25e{-}3$ & $2.13e{-}3$ & $1.04e{-}3$ & $0$ (claimed)\\\bottomrule
+\end{tabular}
+
+\raggedright s.e.: $K_T$ about $(1$--$9)\times10^{-5}$, $Q_T$ about $(2$--$20)\times10^{-5}$; 16{,}000/16{,}000/10{,}000/6{,}000 sequences. On the full training set ($T=100$) the
+same split gives $Q_T/K_T\approx6$--$7$ at every $\alpha\in[0.3,1]$ and $4$ at $\alpha=0.2$.
+\end{numcheck}
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item Both routes push $p$ \textbf{up} at every measured $(\alpha,T)$: $K_T>0$, $Q_T>0$.
+\item The key term is falling towards its small limit; the query term is falling too ($\times0.45$ from $T=400$ to $800$ at $\alpha=0.6$), consistent with $Q_T\to0$.
+\item The whole $c_2$ route is $3$--$25\%$ of the $b_2$ route ($-W_0^p/-U_0^p$: $0.25,0.17,0.12$ at $T=100$ and $0.11,0.03,0.03$ at $T=800$ for $\alpha=0.2,0.6,0.8$).
+\end{itemize}
+
+\begin{gap}[{(1): the query term is not shown to vanish, and it is not ``$O(\log T/T)$'' in the measured range}]
+The source argues that $Q_T=\E[\frac1N\sum_iw_i\sum_s\rec_i(s)\Cov_j(\one[x_j=y_i],h_j[s])]$ is $O(\log T/T)$ because $\rec_i(s)$ has mean $0$ and only ``joint
+cumulants of three close positions'' survive. This is \textbf{not proved} here, and two facts make it delicate: (i) $\rec_i(s)$ has mean $\approx0$ but
+standard deviation of order $\sqrt i$ (its weights $\frac{i+1}2-(i-k)$ over $i$ keys are of size up to $\frac i2$, divided by $i$), while $\Cov_j(\one[x_j=y],h_j[s])$
+fluctuates by $O(i^{-1/2})$; Cauchy--Schwarz alone gives only $Q_T=O(1)$. (ii) Measured, $Q_T$ is the \emph{dominant} part of the $c_2$ route at every $T\le800$
+and decays like $T^{-0.6}$ to $T^{-1}$, slower than $\log T/T$ in this range. \textbf{Consequence:} Proposition 3's $c_2$-route limit and Theorem 2 are proved
+\emph{conditionally on $\liminf Q_T\ge0$}; the numbers support $Q_T>0$ and $Q_T\to0$. The $b_2$-route part (and hence ``the induction head pushes
+$p$ up'') is unconditional.
+\end{gap}
+\begin{gap}[{(2): the key-term limit reuses the error control of the $b_2$ route}]
+Step 4 is the bookkeeping. Its error control (replacing $w_i$ and $h_i[s]$ by limits, conditioning on the target, the initial transient) is the one of
+\texttt{skip\_seed\_lemma3\_proof}, with one extra ergodic average $h_i[s]$; it is \textbf{not rewritten here}. That document shows the step is not automatic,
+because $\rec_j$ has size $\sqrt j$: the key-average term cancels only through an exact identity, and replacing $w_i$ needs fourth-order cumulants. The same
+two steps must be redone with the weight $h_i[s]$; we expect them to go through but have not written them. Also, $\alpha=1$ (periodic tables) is not covered. Note also that at $T\le800$
+$K_T$ is still $2$--$9$ times its limit, so ``the $c_2$ route is almost silent'' is a $T\to\infty$ statement only.
+\end{gap}
+\begin{gap}[{(3, small): $\eta$ vs.\ $\eta_b$}]
+The source writes $-g_p=\eta\frac{\alpha^3}2(\dots)$; precisely the prefactor is $\eta_b$ ($=\eta$ to 4 digits, lemma 1), and the $O(\eta^2)$ remainder of lemma 3 is
+an additional, separate approximation.
+\end{gap}
+
+\begin{numcheck}[THE TRAINING RUN ($T=100$)]
+The exact recorded $g_p(\theta_1)$ is negative at every $\alpha\in\{0.2,0.25,\dots,0.99,1.0\}$ (e.g.\ $-2.39\times10^{-4}$ at $0.2$, $-3.09\times10^{-3}$ at $0.6$,
+$-8.77\times10^{-3}$ at $1.0$), and $p$ rose to $+0.07156$--$0.07160$ at step 2 (\texttt{skip\_direction\_lemma2\_proof}).
+\end{numcheck}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{proved}[]
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item \textbf{Exact:} $-W_0^p=K_T+Q_T$ (key and query terms); $R(\alpha)=-\frac{b_{\rm sig}}\alpha\sum_y\frac{\sum_s\pi_s^2D(s,y)}{\alpha\pi_y+b_{\rm sig}}$ (so $R=O(b_{\rm sig})$, and $R=0$ for uniform $\pi$);
+$\E S>0$ and $\E R>0$ on all of $(0,1]$ (exact rational arithmetic).
+\item \textbf{Limit $T\to\infty$ (quoted):} $-U_0^p\to\frac{\alpha^3}2S\ge0$ per table.
+\item \textbf{Leading order:} $K_T\to\frac{\alpha^3}2R$ per table (same error control as the $b_2$ route).
+\item \textbf{Conditional:} if $\liminf_TQ_T\ge0$, then layer 1's first-order gradient satisfies $-g_p\ge\eta_b\frac{\alpha^3}2(\E S+\frac{\eta_c}{\eta_b}\E R)+o(1)>0$, and
+Adam's step 2 raises $p$ by $0.0716$ for every large $T$ and every $\alpha\in(0,1]$.
+\item \textbf{Measured:} $Q_T>0$ at every tested $(\alpha,T)$; at $T=100$ the run has $g_p<0$ at every $\alpha$.
+\end{itemize}
+\end{proved}
+
+\textbf{Where it is used.} \texttt{skip\_direction\_lemma6\_proof} does the same for the veto $a_1$, where the $c_2$ route is \emph{not} negligible.
+
+\end{document}

@@ -1,0 +1,294 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}}
+\newtcolorbox{meas}[1]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newcommand{\EX}{\colorbox{green!20}{\scriptsize\bfseries EXACT}}
+\newcommand{\LIM}{\colorbox{blue!15}{\scriptsize\bfseries PROVED IN A LIMIT}}
+\newcommand{\MEAS}{\colorbox{orange!25}{\scriptsize\bfseries MEASURED}}
+\newcommand{\COMP}{\colorbox{violet!15}{\scriptsize\bfseries COMPUTED}}
+\newcommand{\NOT}{\colorbox{red!20}{\scriptsize\bfseries NOT PROVED}}
+\newcommand{\sgn}{\mathrm{sign}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries MIDDLE STAGE, LEMMA 3:}\\[2pt]
+{\Large\bfseries THE FIRST TURN --- WHICH NUMBER TURNS FIRST, AND WHEN}\\[3pt]
+{\small every step written \;$\cdot$\; companion of \texttt{proofs/5\_middle.pdf}, \S2 ``The first turn''}
+\end{center}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}]
+Covers \S2 of \texttt{proofs/5\_middle.tex}. Uses \texttt{middle\_lemma1\_proof} (Prop.\ D: \emph{exact sign descent from $0$ follows the line
+$\theta_{\rm SD}(k)=\eta\,(k-1,-(k-1),-k,k,k)$ as long as no coordinate turns}; Parts C, F: \emph{Adam is slightly behind that line}) and
+\texttt{middle\_lemma2\_proof} (\emph{on the line $H=2$: a position is won / tied / lost with probability $\alpha$ / $\alpha(1-\alpha)$ / $(1-\alpha)^2$}).
+Used by \texttt{middle\_lemma4\_proof} (what happens after the turn). \textbf{This document is mostly computation and measurement; it says precisely
+which few statements are exact.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={SOURCE STATEMENT (copied from \texttt{proofs/5\_middle.tex}, \S2)}]
+Walking $\theta_{\rm SD}(k)$ and evaluating the full-batch gradient at each $k$ (no GD involved), the first coordinate whose descent direction disagrees
+with its start sign is (\texttt{e20}):
+\begin{center}\small\begin{tabular}{lcccccc}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.8 & 0.9 & 1.0\\\midrule
+predicted & $p$ @10 & $p$ @15 & $c_2$ @20, $p$ @21 & $c_2$ @12 & $c_2$ @9 & $c_2$ @7\\
+GD's own gradient & $p$ @11 & $p$ @16 & $c_2$ @21, $p$ @22 & $c_2$ @13 & $c_2$ @10 & $c_2$ @8\\\bottomrule
+\end{tabular}\end{center}
+Correct parameter at every $\alpha$, one step early throughout (GD's first steps are shorter than full sign steps). Later sign changes are not predicted
+(the path is no longer straight).
+
+\textbf{Why $p$ turns under dense noise.} With $H$ stuck at $2$, every position whose last signal is more than one noise token back is mis-recovered;
+with dense noise these are most positions, so recency starts to hurt and $p$ reverses, letting $|a_1|$ outrun $p$. Under sparse noise $H=2$ already covers
+almost every position, $p$ keeps growing, and the first turn is instead $c_2$ braking: its post-signal pull (which flips at $k=4$--$7$ on the line, at
+layer-1 state mass $0.18$--$0.63$, increasing with $\alpha$) overtakes its post-noise pull.
+\end{tcolorbox}
+
+{\large\bfseries WHAT IS EXACT AND WHAT IS NOT}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}l X >{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
+ & claim & status\\\midrule
+(a) & the first turn on the line $=$ the step at which \emph{exact sign descent} leaves the line & \EX\\
+(b) & the table ``predicted'': which coordinate turns first on the line, and at which $k$ (now for all 19 values of $\alpha$) & \COMP\ (6000 sequences, float32)\\
+(c) & the table ``GD's own gradient'': Adam's first turn in \texttt{runs/main} & \MEAS\\
+(d) & same coordinate at every $\alpha$; Adam's turn is $0$--$2$ steps after the line's, never before & \MEAS\ (19/19)\\
+(e) & \emph{why} later, never earlier: Adam is behind the line & part \EX\ (warm-up), part \MEAS\\
+(f) & $c_2$'s pull $=$ post-signal pull $+$ post-noise pull; $c_2$ turns when the first outweighs the second & \EX\ (identity) + \COMP\ (values)\\
+(g) & raising $p$ moves layer-1 weight onto the state iff the state is nearer than the average attended key & \EX\ (formula)\\
+(h) & \emph{why} $p$ turns first under dense noise and $c_2$ under sparse noise; the switch at $\alpha\approx0.55$--$0.6$ & \NOT\ (explanation with supporting numbers)\\\bottomrule
+\end{tabularx}}
+
+\newpage
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\theta=(p,a_1,a_2,b_2,c_2)}{the five numbers (logits); start-sign vector $s=(+,-,-,+,+)$ for $\alpha<1$, $(+,0,0,+,+)$ at $\alpha=1$}
+\term{\theta_{\rm SD}(k)}{the sign-descent line $\eta\,(k-1,-(k-1),-k,k,k)$, $\eta=1/\sqrt{108}$ (\texttt{middle\_lemma1\_proof})}
+\term{L}{training loss: mean cross-entropy over the scored positions $[50,100)$. ``Line'' computations use the first 6000 training sequences; Adam used all 25{,}000}
+\term{-g_n(\theta)}{the descent direction (``pull'') on coordinate $n$ at $\theta$: $-\partial L/\partial\theta_n$}
+\term{\text{turn}}{coordinate $n$ \textbf{turns} at $k$ if $\sgn(-g_n)\ne s_n$ there}
+\term{k^\star_n}{first turn of $n$ \textbf{on the line}: $\min\{k\ge2:\ \sgn(-g_n(\theta_{\rm SD}(k)))\ne s_n\}$}
+\term{k^\star}{$=\min_nk^\star_n$, the first turn on the line (of any coordinate)}
+\term{k^{\rm A}_n,\ k^{\rm A}}{the same for \textbf{Adam}: $\min\{k\ge2:\ \sgn(-g_n(\theta^{(k)}))\ne s_n\}$, read from the gradients saved in \texttt{runs/main} ($\theta^{(k)}$ = after $k$ Adam steps)}
+\term{\text{post-signal query}}{a scored position $i$ whose own token $x_i$ is signal (probability $\alpha$)}
+\term{\text{post-noise query}}{a scored position $i$ whose own token $x_i$ is noise (probability $1-\alpha$); its state is hidden behind the noise}
+\term{\text{post-signal pull on } c_2}{$-\partial L_{\rm sig}/\partial c_2$ where $L_{\rm sig}$ = the part of the sum in $L$ coming from post-signal queries (divided by the same total count). ``post-noise pull'' likewise}
+\term{\text{state mass}}{layer 1's weight on the state, $r_i[\mathrm{pv}(i)]$, averaged over scored positions that have a previous signal token}
+\term{d,\ d^\star,\ \bar d_i}{distance $i-j$ of a key; distance of the state key; $\bar d_i=\sum_jA^{(1)}_{ij}(i-j)$ = layer 1's average attended distance}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+Sign descent stays on the straight line exactly until one of the five pulls changes sign, so ``where does the line end'' is the question ``which pull
+changes sign first along the line'' --- a finite computation, which we do for every $\alpha$ and then check against Adam's own gradients.
+\end{tcolorbox}
+
+\step{(a) --- THE FIRST TURN IS WHERE SIGN DESCENT LEAVES THE LINE \quad\EX}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item By definition of $k^\star$, no coordinate has turned at $\theta_{\rm SD}(2),\dots,\theta_{\rm SD}(k^\star-1)$. Together with the start signs at
+$\theta_{\rm SD}(1)$ (\texttt{middle\_lemma1\_proof}, Part E) this is assumption (ii) of Prop.\ D there, with $K=k^\star$. So exact sign descent is at
+$\theta_{\rm SD}(k)$ for every $k\le k^\star$. \hfill\textit{(Prop.\ D)}
+\item At $k^\star$ some coordinate $n$ has $\sgn(-g_n)\ne s_n$, i.e.\ $\sgn(-g_n)\in\{0,-s_n\}$. Its next sign-descent move is $\eta\,\sgn(-g_n)\in\{0,-\eta s_n\}$,
+not the line's $+\eta s_n$. \hfill\textit{(definition of sign descent)}
+\item So $\theta^{\rm SD}_{k^\star+1}\ne\theta_{\rm SD}(k^\star+1)$: the path leaves the line exactly at step $k^\star+1$. \hfill$\square$
+\end{enumerate}
+(The point $k=1$, i.e.\ the start signs at $\theta^{(1)}$, is handled in \texttt{middle\_lemma1\_proof}, Part E; the search starts at $k=2$.)
+
+\newpage
+{\large\bfseries (b) AND (c) --- THE FIRST TURN, ON THE LINE AND IN ADAM}
+
+\textbf{How (b) is computed} (\texttt{experiments/e20\_middle\_sign\_descent.py}, and \texttt{middle\_lemmas\_check.py} for the $\alpha$ not in \texttt{e20}).
+For $k=2,3,\dots,K$ ($K=60$ in \texttt{e20}, $40$ in the check): put $\theta=\theta_{\rm SD}(k)$, evaluate the full-batch gradient on the first 6000 training
+sequences with autograd, and record the first $k$ at which each coordinate's pull has the wrong sign. No training is involved. This is a
+\emph{computation of an exact object}: by (a) its minimum is where exact sign descent (on this 6000-sequence loss) leaves the line.
+
+\textbf{How (c) is measured.} The same test on the gradients saved at every step of the Adam runs (\texttt{runs/main/traj\_x\_*.npz}, 25{,}000 sequences).
+
+\begin{center}\scriptsize\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}c|cc|cc|l|l|c|c@{}}\toprule
+ & \multicolumn{2}{c|}{\textbf{first turn}} & & & \multicolumn{2}{c|}{all turns up to step 40} & $c_2$ post-signal & \\
+$\alpha$ & line $k^\star$ & Adam $k^{\rm A}$ & $k^{\rm A}-k^\star$ & same? & on the line & Adam & flip $k$ (mass) & source\\\midrule
+0.2 & $p$ @10 & $p$ @11 & $+1$ & yes & $p$@10, $b_2$@19, $c_2$@20 & $p$@11, $c_2$@39 & 4 (0.18) & e20\\
+0.25 & $p$ @11 & $p$ @12 & $+1$ & yes & $p$@11, $c_2$@22, $b_2$@23 & $p$@12 & 6 (0.26) & check\\
+0.3 & $p$ @12 & $p$ @14 & $+2$ & yes & $p$@12, $c_2$@24, $b_2$@30 & $p$@14, $c_2$@38 & 5 (0.27) & check\\
+0.35 & $p$ @14 & $p$ @15 & $+1$ & yes & $p$@14, $c_2$@25, $b_2$@40 & $p$@15, $c_2$@40 & 6 (0.33) & check\\
+0.4 & $p$ @15 & $p$ @16 & $+1$ & yes & $p$@15, $c_2$@25 & $p$@16 & 6 (0.36) & e20\\
+0.45 & $p$ @16 & $p$ @18 & $+2$ & yes & $p$@16, $c_2$@25 & $p$@18 & 7 (0.42) & check\\
+0.5 & $p$ @18 & $p$ @19 & $+1$ & yes & $p$@18, $c_2$@23 & $p$@19, $c_2$@27 & 7 (0.45) & check\\
+0.55 & $p$ @19 & $p$ @21 & $+2$ & yes & $p$@19, $c_2$@21 & $p$@21, $c_2$@23 & 7 (0.47) & check\\
+0.6 & $c_2$ @20 & $c_2$ @21 & $+1$ & yes & $c_2$@20, $p$@21 & $c_2$@21, $p$@22 & 6 (0.46) & check\\
+0.65 & $c_2$ @18 & $c_2$ @18 & $+0$ & yes & $c_2$@18, $p$@22 & $c_2$@18, $p$@28 & 7 (0.52) & check\\
+0.7 & $c_2$ @16 & $c_2$ @16 & $+0$ & yes & $c_2$@16, $p$@22 & $c_2$@16, $p$@35 & 7 (0.54) & check\\
+0.75 & $c_2$ @14 & $c_2$ @14 & $+0$ & yes & $c_2$@14, $p$@23 & $c_2$@14 & 7 (0.56) & check\\
+0.8 & $c_2$ @12 & $c_2$ @13 & $+1$ & yes & $c_2$@12, $p$@22 & $c_2$@13 & 7 (0.57) & e20\\
+0.85 & $c_2$ @11 & $c_2$ @11 & $+0$ & yes & $c_2$@11, $p$@22, $a_1$@29 & $c_2$@11 & 7 (0.59) & check\\
+0.9 & $c_2$ @9 & $c_2$ @10 & $+1$ & yes & $c_2$@9, $p$@21, $a_1$@22 & $c_2$@10 & 7 (0.60) & e20\\
+0.95 & $c_2$ @8 & $c_2$ @9 & $+1$ & yes & $c_2$@8, $a_1$@20, $p$@20 & $c_2$@9 & 7 (0.62) & check\\
+0.975 & $c_2$ @8 & $c_2$ @8 & $+0$ & yes & $c_2$@8, $a_1$@19, $p$@19 & $c_2$@8 & 7 (0.62) & check\\
+0.99 & $c_2$ @8 & $c_2$ @8 & $+0$ & yes & $c_2$@8, $a_1$@19, $p$@19 & $c_2$@8 & 7 (0.63) & check\\
+1.0 & $c_2$ @7 & $c_2$ @8 & $+1$ & yes & $c_2$@7, $p$@19 & $c_2$@8 & 7 (0.63) & e20\\
+\bottomrule
+\end{tabular}\end{center}
+{\small ``source'': \texttt{e20} = \texttt{runs/e20\_middle\_sign\_descent.json}; check = \texttt{middle\_lemmas\_check.json} part B (same code as \texttt{e20}).
+The Adam columns are part A of the check (all 19 runs). ``$c_2$ post-signal flip'': first $k$ on the line at which the post-signal pull on $c_2$ is
+negative, with layer 1's state mass there (see (f)).}
+
+\textbf{Reading the table.}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \COMP\ \textbf{Which coordinate turns first on the line:} $p$ for every $\alpha\le0.55$, $c_2$ for every $\alpha\ge0.6$. The switch is sharp: at
+$\alpha=0.55$, $p$@19 vs $c_2$@21; at $\alpha=0.6$, $c_2$@20 vs $p$@21. The veto $a_1$ turns on the line only for $\alpha\ge0.85$ and always after $c_2$;
+$a_2$ never turns within 40 steps.
+\item \COMP\ \textbf{When:} $k^\star$ grows with $\alpha$ under dense noise ($10\to19$ for $\alpha=0.2\to0.55$) and shrinks with $\alpha$ under sparse noise
+($20\to7$ for $\alpha=0.6\to1.0$): the first turn comes \emph{latest} near the switch.
+\item \MEAS\ \textbf{Adam turns the same coordinate at all 19 values of $\alpha$.} Its turn is \textbf{$0$, $1$ or $2$ steps after the line's, never
+before}: $0$ steps at 6 values ($0.65,0.7,0.75,0.85,0.975,0.99$), $1$ step at 10, $2$ steps at 3 ($0.3,0.45,0.55$).
+\item \MEAS\ \textbf{Later turns are not predicted:} e.g.\ $\alpha=0.2$: $c_2$ turns at $20$ on the line but at $39$ in Adam; $\alpha=0.8$: $p$ turns at
+$22$ on the line, never (in 200 steps) in Adam. After the first turn the paths separate, so this is expected.
+\item \COMP\ \textbf{Reproducibility:} $\alpha=0.6$ was recomputed by the check script and gives exactly the \texttt{e20} values ($c_2$@20, $p$@21,
+post-signal flip at 6, state mass $0.4637$).
+\end{itemize}
+
+\newpage
+{\large\bfseries (e) --- WHY ADAM TURNS LATER (NEVER EARLIER)}
+
+The turning is a property of the \emph{point} $\theta$: the pull on a coordinate changes sign at some place in parameter space. Adam reaches that place
+later if it travels more slowly than the line.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \EX\ Layer 1 starts with a short step: $0.744\eta$ instead of $\eta$, and with a constant gradient it would stay $0.55$--$0.67$ steps behind for
+$k=5$--$20$ (\texttt{middle\_lemma1\_proof}, Part C).
+\item \MEAS\ At Adam's first turn, its coordinates are at $83$--$103\%$ of the line's, mostly below $100\%$ (\texttt{middle\_lemma1\_proof}, Part F).
+\end{itemize}
+Both say ``Adam is a little behind'', which is consistent with Adam never turning \emph{before} the line (19/19). The size of the delay ($0$, $1$ or $2$
+steps) is a measurement, not derived. Two things blur it: Adam is behind by less than one step in most coordinates (so a turn can land on the same
+step), and the line was computed on 6000 sequences while Adam used 25{,}000, so a near-tied sign change can move by a step for that reason alone.
+
+{\large\bfseries (f) --- HOW $c_2$ TURNS: TWO PULLS, ONE IDENTITY \quad\EX\ + \COMP}
+
+\step{f1 --- THE PULL SPLITS EXACTLY}
+The loss is a sum over scored positions, divided by their number $N$. Split the positions by the query's own token:
+\begin{align*}
+L&=\frac1N\sum_{i\ \text{post-signal}}\ell_i+\frac1N\sum_{i\ \text{post-noise}}\ell_i=L_{\rm sig}+L_{\rm noise}\why{every query is one or the other}\\
+-\frac{\partial L}{\partial c_2}&=\underbrace{-\frac{\partial L_{\rm sig}}{\partial c_2}}_{\text{post-signal pull}}+\underbrace{-\frac{\partial L_{\rm noise}}{\partial c_2}}_{\text{post-noise pull}} .\why{derivative of a sum}
+\end{align*}
+So $c_2$ turns (total pull $<0$) exactly when the post-signal pull is negative and larger in size than the post-noise pull.
+
+\step{f2 --- THE TWO PULLS ALONG THE LINE (computed, \texttt{e20})}
+\begin{center}\footnotesize\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c|rrrc|rrrc@{}}\toprule
+ & \multicolumn{4}{c|}{$\alpha=0.8$ (units $10^{-3}$)} & \multicolumn{4}{c}{$\alpha=0.2$ (units $10^{-4}$)}\\
+$k$ & post-signal & post-noise & total & state mass & post-signal & post-noise & total & state mass\\\midrule
+2 & $+0.79$ & $+0.50$ & $+1.29$ & 0.342 & $+0.05$ & $+1.30$ & $+1.34$ & 0.122\\
+4 & $+0.91$ & $+1.96$ & $+2.86$ & 0.450 & $\mathbf{-0.08}$ & $+5.00$ & $+4.92$ & 0.183\\
+6 & $+0.12$ & $+3.99$ & $+4.12$ & 0.536 & $-0.37$ & $+8.82$ & $+8.45$ & 0.222\\
+7 & $\mathbf{-0.76}$ & $+5.10$ & $+4.34$ & 0.573 & $-0.59$ & $+10.6$ & $+9.98$ & 0.237\\
+10 & $-5.77$ & $+8.32$ & $+2.56$ & 0.661 & $-1.67$ & $+14.6$ & $+12.9$ & 0.266\\
+11 & $-8.23$ & $+9.29$ & $+1.06$ & 0.685 & $-2.23$ & $+15.4$ & $+13.1$ & 0.272\\
+12 & $-11.0$ & $+10.2$ & $\mathbf{-0.88}$ & 0.705 & $-2.88$ & $+15.8$ & $+13.0$ & 0.277\\
+16 & $-24.4$ & $+12.5$ & $-11.9$ & 0.767 & $-6.32$ & $+14.7$ & $+8.39$ & 0.286\\
+20 & $-38.2$ & $+12.9$ & $-25.3$ & 0.806 & $-10.0$ & $+9.63$ & $\mathbf{-0.39}$ & 0.289\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Reading ($\alpha=0.8$).} The post-signal pull flips at $k=7$ (state mass $0.573$) and then grows fast; it overtakes the post-noise pull at $k=12$:
+that is the first turn. \textbf{($\alpha=0.2$)} The post-signal pull flips already at $k=4$ (state mass $0.183$) but stays small, because only $20\%$ of
+queries are post-signal; $c_2$ turns only at $k=20$ --- after $p$ has turned at $k=10$.
+
+The source's ``post-signal pull flips at $k=4$--$7$, state mass $0.18$--$0.63$, increasing with $\alpha$'' is confirmed for the six $\alpha$ of \texttt{e20}
+and extended in the table on the previous page. \textbf{The mechanism} (why the post-signal pull turns negative once layer 1 starts to localise: a large
+$c_2$ pulls post-signal queries towards the successors of the \emph{previous} state) is the tug-of-war of README E2 and \texttt{paper\_theory.pdf}
+Result 4; it is proved there only in the late regime (layer 1 exact), \emph{not} at these early points.
+
+\newpage
+{\large\bfseries (g) --- WHAT RAISING $p$ DOES TO THE STATE'S WEIGHT \quad\EX}
+
+\textbf{Claim.} For any $\theta$ and any query $i$, with $j^\star$ the state key at distance $d^\star$:
+\[
+\frac{\partial A^{(1)}_{ij^\star}}{\partial p}=A^{(1)}_{ij^\star}\,\big(\bar d_i-d^\star\big),\qquad \bar d_i=\sum_{j<i}A^{(1)}_{ij}\,(i-j).
+\]
+\step{g1}
+\begin{align*}
+s^{(1)}_{ij}&=-p\,(i-j)+a_1\nu_j\quad\Rightarrow\quad\frac{\partial s^{(1)}_{ij}}{\partial p}=-(i-j)\why{definition of the layer-1 score}\\
+\frac{\partial A^{(1)}_{ij^\star}}{\partial p}&=A^{(1)}_{ij^\star}\Big(\frac{\partial s^{(1)}_{ij^\star}}{\partial p}-\sum_jA^{(1)}_{ij}\frac{\partial s^{(1)}_{ij}}{\partial p}\Big)\why{softmax rule (as in \texttt{c2\_pull\_lemma1\_proof}, Step 2)}\\
+&=A^{(1)}_{ij^\star}\Big(-d^\star+\sum_jA^{(1)}_{ij}(i-j)\Big)=A^{(1)}_{ij^\star}\big(\bar d_i-d^\star\big).\why{substitute}
+\end{align*}
+\textbf{In words:} more recency moves weight onto the state iff the state is \emph{nearer} than the average key layer 1 currently looks at.
+
+\step{g2 --- THE SIGN ON THE LINE, FAR ALONG IT}
+By \texttt{middle\_lemma2\_proof} (d), as $k\to\infty$ on the line layer 1's weight concentrates on: the state at $d=1$ ($n=0$); the state and the noise
+token at $d=2,1$, half each ($n=1$); the noise token at $d=1$ ($n\ge2$). So $\bar d_i\to1,\ 1.5,\ 1$, and
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}\toprule
+case (probability) & $d^\star$ & $\bar d_i$ (limit) & $\bar d_i-d^\star$\\\midrule
+$n=0$ \ ($\alpha$) & 1 & $\ge1$, $\to1$ & $\ge0$: recency helps (vanishing as the weight is already $\approx1$)\\
+$n=1$ \ ($\alpha(1-\alpha)$) & 2 & $1.5$ & $-0.5$: recency hurts\\
+$n\ge2$ \ ($(1-\alpha)^2$) & $n+1$ & $1$ & $-n$: recency hurts\\\bottomrule
+\end{tabular}\end{center}
+At $n=0$, $\bar d_i\ge1=d^\star$ always (every distance is $\ge1$), so this sign is exact at every $\theta$. The other two rows are the $k\to\infty$ limit.
+\emph{Every} query behind a noise token wants less recency, and how many there are is $1-\alpha$.
+
+{\large\bfseries (h) --- WHY $p$ FIRST UNDER DENSE NOISE, $c_2$ FIRST UNDER SPARSE NOISE \quad\NOT}
+
+\textbf{The explanation} (the source's, made precise with (f), (g) and \texttt{middle\_lemma2\_proof}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item On the line $H=2$ is frozen. Queries behind noise (fraction $1-\alpha$) want \emph{less} recency (g); queries after a signal (fraction $\alpha$) want
+more, but their gain shrinks as their state weight approaches $1$. With dense noise the first group is large and $p$'s pull turns early.
+\item Under sparse noise few queries are behind noise ($(1-\alpha)^2=0.04$ at $\alpha=0.8$ are lost outright), $p$'s pull stays positive for longer, and
+meanwhile the post-signal pull on $c_2$ grows (f) and turns $c_2$ first.
+\end{itemize}
+\textbf{What is missing for a proof.} (g) is about layer 1's \emph{attention}; $p$'s \emph{loss} gradient also passes through layer 2 (the keys' $r_j$ used by
+$b_2$ and $c_2$) with weights that change along the line. The threshold $\alpha\approx0.55$--$0.6$ where the first turn switches from $p$ to $c_2$ comes
+out of the computation (b); no formula for it is derived, and neither $1-\alpha$ nor $(1-\alpha)^2$ alone predicts it.
+
+\newpage
+\begin{gap}
+\textbf{1. ``One step early throughout'' holds for the six $\alpha$ of \texttt{e20} only.} Over all 19 values the line is $0$, $1$ or $2$ steps early
+($0$ at six values, $2$ at $\alpha=0.3,0.45,0.55$), never late. The coordinate is right at every $\alpha$. Correct statement: \emph{``the line predicts
+the first turning coordinate at every $\alpha$ and its step to within $0$--$2$ steps, always early.''}
+
+\textbf{2. The parenthesis ``GD's first steps are shorter than full sign steps''} is a fair partial explanation (exact for layer 1's first step,
+$0.744\eta$; measured otherwise), but it does not explain why the delay is sometimes $0$ and sometimes $2$.
+
+\textbf{3. ``Why $p$ turns under dense noise'' is an explanation, not a proof} (part (h)). Two imprecisions: (i) ``every position whose last signal is more
+than one noise token back is mis-recovered'' --- on the line one noise token is already a \emph{tie} (\texttt{middle\_lemma2\_proof}), and by (g)
+\emph{every} position behind noise (fraction $1-\alpha$, not $(1-\alpha)^2$) pushes against recency; (ii) the switch point $\alpha\approx0.55$--$0.6$ is
+computed, not derived.
+
+\textbf{4. ``Post-signal pull flips at $k=4$--$7$, state mass $0.18$--$0.63$, increasing with $\alpha$.''} Confirmed over all 19 values ($k=4$--$7$; mass
+$0.18$--$0.63$), but the mass is \emph{not strictly} increasing: $0.475$ at $\alpha=0.55$ (flip at $k=7$) vs $0.464$ at $\alpha=0.6$ (flip at $k=6$),
+because $k$ is an integer. It increases with $\alpha$ when compared at the same $k$.
+
+\textbf{5. ``Correct parameter at every $\alpha$''} was checked in the source at six values; it is now checked at 19 (all agree).
+\end{gap}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED, COMPUTED AND MEASURED}]
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item \EX\ The first turn along the line is the step after which exact sign descent leaves the line.
+\item \COMP\ On the line the first turn is $p$ for $\alpha\le$\,0.55\ and $c_2$ for $\alpha\ge$\,0.6, at the steps of the table.
+\item[(c,d)] \MEAS\ Adam turns the same coordinate, at every one of 19 values of $\alpha$, $0$--$2$ steps after the line, never before.
+\item[(e)] \EX\ part of the delay (layer 1's $0.744\eta$ warm-up); \MEAS\ the rest.
+\item[(f)] \EX\ $c_2$'s pull $=$ post-signal $+$ post-noise pull; \COMP\ the post-signal pull flips at $k=4$--$7$ and overtakes at the first turn.
+\item[(g)] \EX\ $\partial A^{(1)}_{ij^\star}/\partial p=A^{(1)}_{ij^\star}(\bar d_i-d^\star)$: recency helps the state only if it is nearer than layer 1's average
+attended distance.
+\item[(h)] \NOT\ Why the first turn is $p$ under dense and $c_2$ under sparse noise; the switch point.
+\end{enumerate}
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \texttt{middle\_lemma4\_proof}: after the first turn, $p$ slows or reverses while $|a_1|$ keeps growing, so $H$ grows.
+\item \texttt{paper\_theory.pdf} p.\,7 (scope): ``the middle of training \dots\ is not proved''. This document is what can be said instead.
+\end{itemize}
+
+{\small\textbf{Numbers:} \texttt{runs/e20\_middle\_sign\_descent.json} (6 $\alpha$), \texttt{middle\_lemmas\_check.json} (part A: Adam's turns for 19 $\alpha$;
+part B: the line for 13 more $\alpha$, plus $\alpha=0.6$ recomputed), \texttt{runs/main/traj\_x\_*.npz}.}
+
+\end{document}

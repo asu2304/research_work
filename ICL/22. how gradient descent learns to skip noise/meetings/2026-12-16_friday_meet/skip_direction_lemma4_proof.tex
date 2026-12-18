@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\sgn}{\mathrm{sign}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stmt}[1][]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{where}{colback=white,colframe=black!40,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 4 OF THE SKIP DIRECTION: THE FOUR CHANNEL FORMULAS}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/8\_skip\_seed\_direction.pdf}, Theorem 1 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{where}
+Proves Theorem 1 (``channel formulas'') of \texttt{8\_skip\_seed\_direction.pdf}: closed formulas for the four numbers
+$U_0^p,U_0^{a_1}$ ($b_2$ route) and $W_0^p,W_0^{a_1}$ ($c_2$ route) of \texttt{skip\_direction\_lemma3\_proof} (\emph{layer 1's first gradient is
+$\eta_bU_0+\eta_cW_0+O(\eta^2)$}). Uses the covariance law, \texttt{b2\_pull\_lemma1\_proof} Part A and A$'$ (\emph{at $\theta=0$,
+$\partial\ell_i/\partial s_{ij}=-\frac{w_i}{i}(\one[x_j=y_i]-f_i[y_i])$, and $\frac1i\sum_j(\one[x_j=y_i]-f_i[y_i])\phi_j$ is a covariance over keys}).
+The two $b_2$-route formulas are also derived in \texttt{skip\_seed\_lemma1\_proof}; here all four are proved together.
+\end{where}
+
+%=====================================================================
+\section*{1. THE STATEMENT, AS IN THE SOURCE}
+\begin{stmt}[THEOREM 1 (channel formulas)]
+With $\Cov_j$ the uniform covariance over keys $j<i$ and $N=|W|$,
+\begin{align*}
+-U_0^{(p)}&=\tfrac1N\textstyle\sum_iw_i\sigma_i\,\Cov_j\big(\one[x_j=y_i],\ \rec_j(x_i)\big),\\
+-U_0^{(a_1)}&=\tfrac1N\textstyle\sum_iw_i\sigma_i\,\Cov_j\big(\one[x_j=y_i],\ -\bar\nu_j\,r_j[x_i]\big),\\
+-W_0^{(p)}&=\tfrac1N\textstyle\sum_iw_i\,\Cov_j\big(\one[x_j=y_i],\ \langle \rec_i,r_j\rangle_S+\langle r_i,\rec_j\rangle_S\big),\\
+-W_0^{(a_1)}&=\tfrac1N\textstyle\sum_iw_i\,\Cov_j\big(\one[x_j=y_i],\ -(\bar\nu_i+\bar\nu_j)\langle r_i,r_j\rangle_S\big).
+\end{align*}
+\end{stmt}
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW]
+\textbf{Exact, no condition.} For every data set (in particular the 25{,}000 training sequences, or the population), with $\E$ the average over its
+sequences, $W=[T/2,T)$, $N=T/2$, and at $\theta_0=0$ (so $r_j=h_j$, the token histogram of $x_{<j}$, and $f_i=h_i$):
+\begin{align*}
+-U_0^{p}&=\E\Big[\tfrac1N\textstyle\sum_{i\in W}w_i\sigma_i\,\Cov_j\big(\one[x_j=y_i],\ \rec_j(x_i)\big)\Big],\\
+-U_0^{a_1}&=\E\Big[\tfrac1N\textstyle\sum_{i\in W}w_i\sigma_i\,\Cov_j\big(\one[x_j=y_i],\ -\bar\nu_j\,h_j[x_i]\big)\Big],\\
+-W_0^{p}&=\E\Big[\tfrac1N\textstyle\sum_{i\in W}w_i\,\Cov_j\big(\one[x_j=y_i],\ \langle\rec_i,h_j\rangle_S+\langle h_i,\rec_j\rangle_S\big)\Big],\\
+-W_0^{a_1}&=\E\Big[\tfrac1N\textstyle\sum_{i\in W}w_i\,\Cov_j\big(\one[x_j=y_i],\ -(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S\big)\Big],
+\end{align*}
+with $w_i=1/(h_i[y_i]+b[y_i])$ and the conventions for the key $j=0$ (which attends only to itself): $h_0=e_{x_0}$, $\bar\nu_0=0$, $\rec_0\equiv0$.
+The source's formulas are these, with the average $\E$ over sequences left implicit (it is part of $L$).
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+x_t,\ y_i & token at position $t$; target of query $i$: $y_i=x_{i+1}$.\\
+\nu_t,\ \sigma_t & $\nu_t=1$ if $x_t$ is noise (4--7), else $0$; $\sigma_t=1-\nu_t$.\\
+h_j & the \textbf{histogram} of the tokens before $j$: $h_j[t]=\frac1j\sum_{k<j}\one[x_k=t]$ ($j\ge1$); $h_0=e_{x_0}$. Layer 1's output at $\theta=0$.\\
+\bar\nu_j & \textbf{noise fraction} before $j$: $\bar\nu_j=\frac1j\sum_{k<j}\nu_k$ ($j\ge1$); $\bar\nu_0:=0$.\\
+\rec_j(s) & \textbf{recency of token $s$ before $j$}: $\rec_j(s)=\frac1j\sum_{k<j}\big(\tfrac{j+1}2-(j-k)\big)\one[x_k=s]$; $\rec_0:=0$. Positive if $s$ sits closer to $j$ than the average key, negative if far back.\\
+\rec_j & the vector $(\rec_j(s))_s$; \ $\langle u,v\rangle_S=\sum_{s=0}^{3}u[s]v[s]$ (signal slots only).\\
+\one[x_j=y_i] & the \textbf{hit}: key $j$ holds the right answer for query $i$.\\
+\Cov_j(F,G) & covariance over the keys $j=0,\dots,i-1$ of one sequence, each with weight $\frac1i$: $\frac1i\sum_jF_jG_j-\big(\frac1i\sum_jF_j\big)\big(\frac1i\sum_jG_j\big)$.\\
+w_i & surprise at $\theta=0$: $1/(h_i[y_i]+b[y_i])$; $b_{\rm sig}=0.01$, $b_{\rm noise}=(1-\alpha)(1.04)/(4\alpha)$.\\
+U_0^\lambda,\ W_0^\lambda & $b_2$-route and $c_2$-route parts of layer 1's first gradient (\texttt{skip\_direction\_lemma3\_proof}), $\lambda\in\{p,a_1\}$.\\
+\text{feature} & what multiplies the hit inside $\Cov_j$: it says which keys the layer-1 move would favour in layer 2.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[]
+A layer-1 knob acts on layer 2 exactly like a layer-2 weight whose feature is ``how this knob changes $b_2$'s feature'' (or $c_2$'s), so the
+covariance law applies unchanged; all that is left is to differentiate the uniform layer-1 softmax, which gives $-\bar\nu_jh_j$ for the veto
+and $\rec_j$ for recency.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. PROOF}
+
+\subsection*{Step 1 --- the layer-2 factor at $\theta_0$}
+At $\theta_0$ all scores are $0$, so $A_{ij}=1/i$ and $f_i=h_i$ (\texttt{b2\_pull\_lemma1\_proof}, Steps A$'$1--A$'$3). By the covariance law (Step A7 there),
+\begin{align*}
+\frac{\partial\ell_i}{\partial s_{ij}}\Big|_{\theta_0}&=-w_i\,A_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big) \why{covariance law, any $\theta$}\\
+&=-\frac{w_i}{i}\big(\one[x_j=y_i]-h_i[y_i]\big) \why{$A_{ij}=\frac1i$, $f_i=h_i$}
+\end{align*}
+
+\subsection*{Step 2 --- the softmax rule in layer 1}
+Fix a position $j\ge1$; its keys are $k=0,\dots,j-1$, with scores $s^{(1)}_{jk}=-p\,(j-k)+a_1\nu_k$. For one knob $\lambda$ write
+$\phi_k=\partial s^{(1)}_{jk}/\partial\lambda$ (it does not depend on $\lambda$). By Step A2 of \texttt{b2\_pull\_lemma1\_proof},
+$\partial A_{jk}/\partial s_{jm}=A_{jk}(\one[k=m]-A_{jm})$. Chain rule over all scores of row $j$:
+\begin{align*}
+\frac{\partial A^{(1)}_{jk}}{\partial\lambda}&=\sum_{m<j}A^{(1)}_{jk}\big(\one[k=m]-A^{(1)}_{jm}\big)\phi_m \why{chain rule}\\
+&=A^{(1)}_{jk}\Big(\phi_k-\sum_{m<j}A^{(1)}_{jm}\phi_m\Big) \why{$\one[k=m]$ keeps only $m=k$}
+\end{align*}
+In words: a key gains weight if its own $\phi_k$ is above the attention-weighted average of $\phi$.
+
+\subsection*{Step 3 --- the veto knob $a_1$}
+Here $\phi_k=\nu_k$. At $p=a_1=0$, $A^{(1)}_{jk}=\frac1j$:
+\begin{align*}
+\frac{\partial A^{(1)}_{jk}}{\partial a_1}&=\frac1j\Big(\nu_k-\frac1j\sum_{m<j}\nu_m\Big)=\frac1j\big(\nu_k-\bar\nu_j\big) \why{Step 2; definition of $\bar\nu_j$}\\
+\partial_{a_1}r_j&=\sum_{k<j}\frac{\partial A^{(1)}_{jk}}{\partial a_1}\,e_{x_k}=\frac1j\sum_{k<j}\big(\nu_k-\bar\nu_j\big)e_{x_k} \why{$r_j=\sum_kA^{(1)}_{jk}e_{x_k}$}\\
+\partial_{a_1}r_j[s]&=\frac1j\sum_{k<j}\big(\nu_k-\bar\nu_j\big)\one[x_k=s] \why{entry $s$; $e_{x_k}[s]=\one[x_k=s]$}\\
+&=\frac1j\sum_{k<j}\nu_k\one[x_k=s]-\bar\nu_j\,\frac1j\sum_{k<j}\one[x_k=s] \why{split}\\
+&=0-\bar\nu_j\,h_j[s] \why{$s$ signal: a noise key never holds $s$; definition of $h_j$}
+\end{align*}
+\begin{plainbox}[]
+\textbf{Raising $a_1$ drains every signal entry of $r_j$ by the same fraction $\bar\nu_j$} (the attention goes to the noise keys). Lowering $a_1$
+(the veto) concentrates $r_j$ on the signal tokens.
+\end{plainbox}
+
+\subsection*{Step 4 --- the recency knob $p$}
+Here $\phi_k=-(j-k)$ (minus the distance). At $p=a_1=0$:
+\begin{align*}
+\sum_{m<j}\frac1j\big(-(j-m)\big)&=-\frac1j\big(j+(j-1)+\dots+1\big) \why{$m=0,\dots,j-1$ gives distances $j,\dots,1$}\\
+&=-\frac1j\cdot\frac{j(j+1)}2=-\frac{j+1}2 \why{sum $1+\dots+j=j(j+1)/2$}\\
+\frac{\partial A^{(1)}_{jk}}{\partial p}&=\frac1j\Big(-(j-k)+\frac{j+1}2\Big) \why{Step 2}\\
+\partial_pr_j[s]&=\frac1j\sum_{k<j}\Big(\frac{j+1}2-(j-k)\Big)\one[x_k=s]=\rec_j(s) \why{as in Step 3; definition of $\rec_j$}
+\end{align*}
+The bracket $\frac{j+1}2-(j-k)$ is ``average distance minus my distance'': positive for recent keys, negative for old ones, and it sums to $0$
+over $k$. This formula holds for every token $s$ (signal or noise); we only use signal $s$.
+
+\subsection*{Step 5 --- position $0$}
+Position $0$ has one key, itself, so $A^{(1)}_{00}=1$ whatever $p,a_1$ are. Hence $\partial_\lambda r_0=0$. The conventions $\bar\nu_0=0$, $\rec_0=0$
+make the formulas of Steps 3--4 give this $0$ also at $j=0$ ($-\bar\nu_0h_0[s]=0$).
+
+\subsection*{Step 6 --- the $b_2$ route}
+The layer-1 factor of $U^\lambda$ is $\sigma_i\,\partial_\lambda r_j[x_i]$ (\texttt{skip\_direction\_lemma3\_proof}, Section 2). When $\sigma_i=1$, $x_i$ is a signal token, so
+Steps 3--4 apply with $s=x_i$. With Step 1:
+\begin{align*}
+-U_0^\lambda&=\E\Big[\frac1N\sum_{i\in W}\sum_{j<i}\frac{w_i}i\big(\one[x_j=y_i]-h_i[y_i]\big)\,\sigma_i\,\partial_\lambda r_j[x_i]\Big] \why{definition of $U$; Step 1; sign flipped}\\
+&=\E\Big[\frac1N\sum_{i\in W}w_i\sigma_i\,\Cov_j\big(\one[x_j=y_i],\ \partial_\lambda r_j[x_i]\big)\Big] \why{Step A9 of \texttt{b2\_pull\_lemma1}}
+\end{align*}
+Insert $\partial_pr_j[x_i]=\rec_j(x_i)$ and $\partial_{a_1}r_j[x_i]=-\bar\nu_jh_j[x_i]$: the first two formulas.
+
+\subsection*{Step 7 --- the $c_2$ route}
+The layer-1 factor of $W^\lambda$ is $\partial_\lambda\langle r_i,r_j\rangle_S$. Both $r_i$ and $r_j$ depend on $\lambda$ (product rule):
+\begin{align*}
+\partial_\lambda\langle r_i,r_j\rangle_S&=\sum_{s=0}^3\big(\partial_\lambda r_i[s]\,r_j[s]+r_i[s]\,\partial_\lambda r_j[s]\big) \why{product rule, slot by slot}\\
+\text{for }a_1:\quad&=\sum_s\big(-\bar\nu_ih_i[s]\,h_j[s]+h_i[s]\,(-\bar\nu_jh_j[s])\big)=-(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S \why{Step 3 twice; factor out}\\
+\text{for }p:\quad&=\sum_s\big(\rec_i(s)h_j[s]+h_i[s]\rec_j(s)\big)=\langle\rec_i,h_j\rangle_S+\langle h_i,\rec_j\rangle_S \why{Step 4 twice}
+\end{align*}
+Then, exactly as in Step 6 (now without $\sigma_i$, since the $c_2$ term is present for every query):
+\[
+-W_0^\lambda=\E\Big[\frac1N\sum_{i\in W}w_i\,\Cov_j\big(\one[x_j=y_i],\ \partial_\lambda\langle r_i,r_j\rangle_S\big)\Big],
+\]
+which with the two lines above gives the last two formulas. \hfill$\square$
+
+\begin{plainbox}[WHAT EACH FEATURE ASKS]
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+route / knob & feature of key $j$ & question the covariance asks\\\midrule
+$b_2$ / $p$ & $\rec_j(x_i)$ & is my token \emph{recently} before the keys that hold the answer?\\
+$b_2$ / $a_1$ & $-\bar\nu_jh_j[x_i]$ & does letting noise into layer 1 dilute my token most at the keys that hold the answer?\\
+$c_2$ / $p$ & $\langle\rec_i,h_j\rangle_S+\langle h_i,\rec_j\rangle_S$ & same as $b_2/p$, with ``my token'' replaced by ``my whole past'' (two terms: query side, key side)\\
+$c_2$ / $a_1$ & $-(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S$ & same as $b_2/a_1$, for the overlap of my past with the key's past\\
+\end{tabularx}
+\end{plainbox}
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE (CHECK BY HAND)}
+Table: $0\to\{0,1\}$, $1\to\{2,3\}$, $2\to\{0,1\}$, $3\to\{2,3\}$; $\alpha=0.6$. Six tokens, query $i=5$:
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{r|ccccc|c|c}
+position & 0&1&2&3&4& 5 (query) & 6\\\hline
+token & 0 & \textcolor{gray}{6} & 1 & 3 & 2 & \textbf{0} & \textbf{1}\\
+\end{tabular}
+\end{center}
+Chain: $0\to$ (noise) $\to1\to3\to2\to0\to1$. So $x_5=0$ (signal, $\sigma_5=1$), $y_5=1$. Only key $2$ holds a $1$: hit $=(0,0,1,0,0)$,
+$f=h_5[1]=\frac15$, $w=1/(\frac15+0.01)=\frac{100}{21}$. The query's own past $0,6,1,3,2$: $h_5=\frac15$ on each of $0,1,2,3$ (and on $6$),
+$\bar\nu_5=\frac15$, and (distances $5,4,3,2,1$, average $3$) $\rec_5(0)=-\frac25$, $\rec_5(1)=0$, $\rec_5(3)=\frac15$, $\rec_5(2)=\frac25$.
+\begin{center}\renewcommand{\arraystretch}{1.35}\small\resizebox{\linewidth}{!}{%
+\begin{tabular}{c|c|c|c|c|c|c|c|c|c}\toprule
+key $j$ & $x_j$ & hit & signal part of $h_j$ & $\bar\nu_j$ & $\rec_j$ (signal) & $\rec_j(0)$ & $-\bar\nu_jh_j[0]$ & $\langle\rec_5,h_j\rangle{+}\langle h_5,\rec_j\rangle$ & $-(\bar\nu_5{+}\bar\nu_j)\langle h_5,h_j\rangle$\\\midrule
+0 & 0 & 0 & $e_0$ (itself) & 0 & 0 & 0 & 0 & $-\frac25+0$ & $-\frac15\cdot\frac15=-\frac1{25}$\\
+1 & 6 & 0 & $e_0$ & 0 & 0 & 0 & 0 & $-\frac25+0$ & $-\frac1{25}$\\
+2 & 1 & \textbf{1} & $\frac12e_0$ & $\frac12$ & $\rec(0)=-\frac14$ & $-\frac14$ & $-\frac14$ & $-\frac15-\frac1{20}=-\frac14$ & $-\frac7{10}\cdot\frac1{10}=-\frac7{100}$\\
+3 & 3 & 0 & $\frac13(e_0+e_1)$ & $\frac13$ & $-\frac13,\ +\frac13$ & $-\frac13$ & $-\frac19$ & $-\frac2{15}+0$ & $-\frac8{15}\cdot\frac2{15}=-\frac{16}{225}$\\
+4 & 2 & 0 & $\frac14(e_0{+}e_1{+}e_3)$ & $\frac14$ & $-\frac38,+\frac18,+\frac38$ & $-\frac38$ & $-\frac1{16}$ & $-\frac1{20}+\frac1{40}$ & $-\frac9{20}\cdot\frac3{20}=-\frac{27}{400}$\\\bottomrule
+\end{tabular}}\end{center}
+(Row 4, $\rec_4$: tokens $0,6,1,3$ at distances $4,3,2,1$, average $2.5$: $\rec_4(0)=\frac{2.5-4}4=-\frac38$, $\rec_4(1)=\frac{2.5-2}4=\frac18$, $\rec_4(3)=\frac{2.5-1}4=\frac38$.
+Row 2: $\langle h_5,\rec_2\rangle_S=\frac15\rec_2(0)=-\frac1{20}$. Row 4: $\langle h_5,\rec_4\rangle_S=\frac15(-\frac38+\frac18+\frac38)=\frac1{40}$.)
+
+Covariance over the 5 keys, $\Cov_j(\text{hit},\phi)=\frac15\phi_2-\frac15\cdot\frac15\sum_j\phi_j$ (only key 2 is a hit):
+\begin{align*}
+b_2/p:&\quad \tfrac15(-\tfrac14)-\tfrac1{25}\big(-\tfrac14-\tfrac13-\tfrac38\big)=-\tfrac1{20}+\tfrac1{25}\cdot\tfrac{23}{24}=-\tfrac{7}{600}, & w\Cov&=-\tfrac1{18}=-0.0555556\\
+b_2/a_1:&\quad \tfrac15(-\tfrac14)-\tfrac1{25}\big(-\tfrac14-\tfrac19-\tfrac1{16}\big)=-\tfrac1{20}+\tfrac1{25}\cdot\tfrac{61}{144}=-\tfrac{119}{3600}, & w\Cov&=-\tfrac{17}{108}=-0.1574074\\
+c_2/p:&\quad \tfrac15(-\tfrac14)-\tfrac1{25}\big(-\tfrac25-\tfrac25-\tfrac14-\tfrac2{15}-\tfrac1{40}\big)=-\tfrac1{20}+\tfrac1{25}\cdot\tfrac{29}{24}=-\tfrac1{600}, & w\Cov&=-\tfrac1{126}=-0.0079365\\
+c_2/a_1:&\quad \tfrac15(-\tfrac7{100})-\tfrac1{25}\big(-\tfrac1{25}-\tfrac1{25}-\tfrac7{100}-\tfrac{16}{225}-\tfrac{27}{400}\big)=-\tfrac{221}{90000}, & w\Cov&=-\tfrac{221}{18900}=-0.0116931
+\end{align*}
+\begin{numcheck}[NUMERICAL CHECK (PyTorch autograd of \texttt{src/five.py}, loss of query 5 only, $\theta=0$)]
+$-\partial^2\ell_5/\partial b_2\partial p=-0.0555555$, \ $-\partial^2\ell_5/\partial b_2\partial a_1=-0.1574074$, \ $-\partial^2\ell_5/\partial c_2\partial p=-0.0079365$,
+\ $-\partial^2\ell_5/\partial c_2\partial a_1=-0.0116931$ (float32): equal to the four hand values above (and $\partial\ell_5/\partial(p,a_1)=0$ exactly).
+\end{numcheck}
+In this query the hit key $2$ has a noise token in its own past ($\bar\nu_2=\frac12$), so letting noise into layer 1 hurts it most: the
+$b_2/a_1$ covariance is negative, i.e.\ this query pushes the \textbf{veto down}. It also pushes recency \emph{down} (its $0$ is far behind
+the noise). One query can push either way; only averages have a sign (lemmas 5 and 6).
+
+%=====================================================================
+\section*{6. CHECKS ON REAL DATA}
+\begin{numcheck}[THE FOUR FORMULAS VS.\ AUTOGRAD (MIXED SECOND DERIVATIVES, \texttt{e16}) --- \texttt{e25} PART A, 8000 TRAINING SEQUENCES, $T=100$]
+\small\centering\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}\toprule
+$\alpha$ & $-U_0^p$ formula / autograd & $-U_0^{a_1}$ & $-W_0^p$ & $-W_0^{a_1}$\\\midrule
+0.2 & $1.88196e{-}3$ / $1.88196e{-}3$ & $-8.8581e{-}5$ / $-8.8581e{-}5$ & $4.93444e{-}4$ / $4.93444e{-}4$ & $1.11643e{-}5$ / $1.11643e{-}5$\\
+0.6 & $2.72215e{-}2$ / $2.72215e{-}2$ & $-1.17034e{-}3$ / $-1.17034e{-}3$ & $4.73663e{-}3$ / $4.73663e{-}3$ & $-3.89363e{-}4$ / $-3.89363e{-}4$\\
+0.8 & $5.13703e{-}2$ / $5.13703e{-}2$ & $-1.26291e{-}3$ / $-1.26291e{-}3$ & $6.67873e{-}3$ / $6.67873e{-}3$ & $-5.00567e{-}4$ / $-5.00567e{-}4$\\
+0.99 & $8.27276e{-}2$ / $8.27276e{-}2$ & $-1.21850e{-}4$ / $-1.21850e{-}4$ & $9.37238e{-}3$ / $9.37238e{-}3$ & $-6.12899e{-}5$ / $-6.12900e{-}5$\\\bottomrule
+\end{tabular}}
+
+\raggedright(also $\alpha=0.4$; every entry agrees to the 6 digits shown, the difference being float32 autograd.)
+\end{numcheck}
+
+\begin{numcheck}[THE FOUR NUMBERS ON THE FULL TRAINING SET (25{,}000 SEQUENCES, $T=100$), USED IN LEMMAS 3, 5, 6]
+\small\centering
+\begin{tabular}{@{}lcccc|cc@{}}\toprule
+$\alpha$ & $-U_0^p$ & $-U_0^{a_1}$ & $-W_0^p$ & $-W_0^{a_1}$ & $P_b$ & $P_c$\\\midrule
+0.2 & $+1.9119e{-}03$ & $-9.0821e{-}05$ & $+5.3921e{-}04$ & $+1.1486e{-}05$ & $1.7411e{-}04$ & $1.2170e{-}05$\\
+0.3 & $+5.3363e{-}03$ & $-2.9145e{-}04$ & $+1.2849e{-}03$ & $-2.3462e{-}05$ & $5.1435e{-}04$ & $3.3903e{-}05$\\
+0.4 & $+1.0786e{-}02$ & $-5.8682e{-}04$ & $+2.4456e{-}03$ & $-1.2410e{-}04$ & $1.0785e{-}03$ & $9.1366e{-}05$\\
+0.5 & $+1.8014e{-}02$ & $-9.1575e{-}04$ & $+3.6821e{-}03$ & $-2.7156e{-}04$ & $1.9329e{-}03$ & $2.0172e{-}04$\\
+0.6 & $+2.7374e{-}02$ & $-1.1876e{-}03$ & $+4.7484e{-}03$ & $-3.9680e{-}04$ & $3.0555e{-}03$ & $3.2446e{-}04$\\
+0.7 & $+3.8620e{-}02$ & $-1.3298e{-}03$ & $+5.4560e{-}03$ & $-4.7958e{-}04$ & $4.4084e{-}03$ & $4.6778e{-}04$\\
+0.8 & $+5.1337e{-}02$ & $-1.2689e{-}03$ & $+6.5831e{-}03$ & $-5.1346e{-}04$ & $6.1218e{-}03$ & $7.2683e{-}04$\\
+0.9 & $+6.6340e{-}02$ & $-8.7185e{-}04$ & $+8.2014e{-}03$ & $-3.8116e{-}04$ & $8.1213e{-}03$ & $9.8047e{-}04$\\
+0.95 & $+7.4876e{-}02$ & $-5.1191e{-}04$ & $+8.0846e{-}03$ & $-2.4377e{-}04$ & $9.2588e{-}03$ & $1.1578e{-}03$\\
+0.99 & $+8.1829e{-}02$ & $-1.2224e{-}04$ & $+8.3686e{-}03$ & $-6.0211e{-}05$ & $1.0203e{-}02$ & $1.2897e{-}03$\\
+1.0 & $+8.3700e{-}02$ & $0$ & $+8.2701e{-}03$ & $0$ & $1.0499e{-}02$ & $1.3364e{-}03$\\\bottomrule
+\end{tabular}
+
+\raggedright $P_b,P_c$ (the initial pulls on $b_2,c_2$, same formulas with features $\sigma_ih_j[x_i]$ and $\langle h_i,h_j\rangle_S$) equal the run's $-g_{b_2},-g_{c_2}$ at $\theta_0$
+to 7 digits. Signs: $-U_0^p,-W_0^p>0$ and $-U_0^{a_1}<0$ at every $\alpha<1$; $-W_0^{a_1}<0$ except at $\alpha=0.2$.
+\end{numcheck}
+
+\begin{gap}[{(small): conventions the source leaves implicit}]
+(1) The source's sums over $i$ omit the average over sequences; $U_0,W_0$ are defined from the loss $L$, which contains it. (2) The source writes
+$r_j$ inside the formulas; at $\theta_0$, $r_j=h_j$. (3) The key $j=0$ needs $h_0=e_{x_0}$, $\bar\nu_0=0$, $\rec_0=0$ (it attends to itself). With these, the
+statement is exact; nothing else is missing.
+\end{gap}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{proved}[]
+Exactly, at $\theta_0$: $\partial_{a_1}r_j[s]=-\bar\nu_jh_j[s]$ and $\partial_pr_j[s]=\rec_j(s)$ for signal $s$; and the four numbers of layer 1's first gradient are
+\[
+-U_0^\lambda=\E\Big[\tfrac1N\sum_iw_i\sigma_i\Cov_j\big(\one[x_j{=}y_i],\partial_\lambda r_j[x_i]\big)\Big],\qquad
+-W_0^\lambda=\E\Big[\tfrac1N\sum_iw_i\Cov_j\big(\one[x_j{=}y_i],\partial_\lambda\langle r_i,r_j\rangle_S\big)\Big],
+\]
+i.e.\ the four formulas of Theorem 1 (Section 1 box), checked against autograd to 6 digits and by hand on a 6-token example.
+\end{proved}
+
+\textbf{Where it is used.} Lemma 5 takes $T\to\infty$ in the two $p$ formulas; lemma 6 splits the two $a_1$ formulas into ``$(1-\alpha)\times$ pull'' plus a fluctuation.
+
+\end{document}

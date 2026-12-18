@@ -1,0 +1,17 @@
+[a] alpha=0.2 p=6.53 a1=-10.09 a2=-1.44 b2=13.19 c2=5.48 c2*0=7.80 H=2.55 edge=0.01033
+[a] alpha=0.2 p=3.83 a1=-5.74 a2=-6.12 b2=8.11 c2=5.01 c2*0=5.26 H=2.50 edge=0.03251
+[a] alpha=0.2 p=3.59 a1=-0.41 a2=-5.15 b2=12.31 c2=0.77 c2*0=7.36 H=1.11 edge=0.00927
+[a] alpha=0.2 p=3.19 a1=-0.56 a2=-9.98 b2=14.25 c2=8.13 c2*0=8.33 H=1.18 edge=0.01433
+[a] alpha=0.2 p=7.9 a1=-0.72 a2=-7.72 b2=9.36 c2=2.64 c2*0=5.89 H=1.09 edge=0.00015
+[a] alpha=0.2 p=3.93 a1=-0.22 a2=-2.16 b2=13.57 c2=4.71 c2*0=7.99 H=1.06 edge=0.00632
+[a] alpha=0.2 p=5.48 a1=-0.63 a2=-2.01 b2=6.0 c2=3.44 c2*0=4.21 H=1.11 edge=0.00161
+[a] alpha=0.2 p=7.74 a1=-22.32 a2=-0.43 b2=14.51 c2=7.36 c2*0=8.46 H=3.88 edge=0.02132
+[a] alpha=0.2 p=6.9 a1=-0.52 a2=-3.97 b2=5.6 c2=3.9 c2*0=4.01 H=1.08 edge=0.00037
+[a] alpha=0.2 p=7.48 a1=-11.53 a2=-6.57 b2=12.13 c2=5.77 c2*0=7.27 H=2.54 edge=0.00662
+[a] alpha=0.4 p=7.08 a1=-0.03 a2=-3.87 b2=11.34 c2=6.05 c2*0=6.39 H=1.00 edge=0.0004
+[b] alpha=0.2: steps(every 3rd) above balance 18; violating refined threshold 5; those steps: [38, 41, 44, 47, 50] (last 50)
+[b] alpha=0.4: steps(every 3rd) above balance 102; violating refined threshold 5; those steps: [35, 38, 41, 44, 47] (last 47)
+[b] alpha=0.6: steps(every 3rd) above balance 306; violating refined threshold 5; those steps: [8, 11, 14, 17, 20] (last 20)
+[b] alpha=0.8: steps(every 3rd) above balance 318; violating refined threshold 7; those steps: [2, 5, 8, 11, 14, 17, 20] (last 20)
+[b] alpha=0.9: steps(every 3rd) above balance 282; violating refined threshold 7; those steps: [2, 5, 8, 11, 14, 17, 20] (last 20)
+[b] alpha=0.99: steps(every 3rd) above balance 49; violating refined threshold 9; those steps: [2, 5, 8, 11, 14, 17, 20, 23, 26] (last 26)

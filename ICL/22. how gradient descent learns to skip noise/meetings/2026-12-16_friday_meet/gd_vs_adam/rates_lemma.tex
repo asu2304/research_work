@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,enumitem}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\newcommand{\1}{\mathbf{1}}\newcommand{\E}{\mathbb E}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\title{The rate lemma: how full-model gradient descent\\ moves the five numbers}
+\author{Folder 22, \texttt{adam vs sgd/theory/rates} --- 2026-12-18}
+\date{}
+\begin{document}\maketitle
+
+\noindent Every statement carries one of three tags: \st{exact} (holds for every weight, every data set,
+every step), \st{approx.} (a stated approximation, with its error measured), \st{measured} (a number
+taken from training runs, not derived). Units are logits throughout (raw $W_{qk}$ entry$/\sqrt{108}$).
+
+\section{Setting: what ``rate'' means}
+
+\paragraph{Full model.} Layer $\ell\in\{1,2\}$ has a score matrix $W^\ell$; scores are $s^\ell_{ij}=u_i^{\ell\top}W^\ell u^\ell_j$
+with feature vectors
+\[
+u^1_i=\big[e_{x_i};\,e_i\big]\in\mathbb R^{8+T},\qquad u^2_i=\big[e_{x_i};\,e_i;\,r_i;\,0\big]\in\mathbb R^{2(8+T)},
+\]
+(token one-hot, position one-hot, layer-1 output $r_i=\sum_jA^1_{ij}e_{x_j}$), strictly causal softmax
+$A^\ell_{ij}$ (position 0 attends to itself), $W_{ov}=I$ frozen, fixed readout bias, loss $L$ = mean
+cross-entropy over the scored window $I=[T/2,T)$, $T=100$. All $93{,}312$ entries are trainable.
+
+\paragraph{Embedding and read-off.} The five-number model is the linear slice $W=\mathcal E\theta=\sum_k\theta_kE_k$,
+$\theta=(p,a_1,a_2,b_2,c_2)$:
+$E_p=-(i-j)$ on the position$\times$position block of $W^1$; $E_{a_1}$ ($E_{a_2}$) $=1$ on all token rows $\times$ noise-token
+columns of $W^1$ ($W^2$); $E_{b_2}=I_4$ on signal-token rows $\times$ signal $r$-columns of $W^2$; $E_{c_2}=I_4$ on signal $r$-rows
+$\times$ signal $r$-columns. A \emph{read-off} is a linear map $R:W\mapsto\hat\theta\in\mathbb R^5$ with $R(E_l)=e_l$; the one used in
+\texttt{train.py} (\texttt{five\_from\_full}) is recalled where needed.
+
+\begin{definition}[rate]\label{def:rate}
+Full GD is $W_{t+1}=W_t-\eta G_t$, $G=\nabla_WL$. Since $R$ is linear, $\hat\theta_{t+1}=\hat\theta_t-\eta R(G_t)$ \st{exact}. Let
+$g_k:=\ip{G}{E_k}$, the slope of the full loss along $E_k$ (on the slice $W=\mathcal E\theta$ it is exactly $\partial L/\partial\theta_k$ of the
+five-number model, by the chain rule). The \emph{effective group size} is
+\[
+N_k(W):=\frac{g_k}{R_k(G)}\qquad\Longrightarrow\qquad \hat\theta_{k,t+1}=\hat\theta_{k,t}-\frac{\eta}{N_k}\,g_k .
+\]
+\end{definition}
+So, seen through the read-off, full GD \emph{is} five-number GD with per-number learning rate $\eta/N_k$. The definition is a
+tautology; the content of this note is the value of $N_k$. Whether $g_k$ evaluated at the full $W_t$ equals the five-number
+gradient at $\hat\theta_t$ (faithfulness of the reduction off the slice) is a separate question, tested in \S6.
+
+\section{Two exact lemmas}
+
+\begin{lemma}[the gradient annihilates the softmax gauge]\label{lem:gauge}\st{exact}
+Call a set $K$ of key-feature coordinates a \emph{complete group} if $\sum_{c\in K}u_j[c]=1$ for every key $j$. Then for every
+query-feature row $x$,
+\[
+\textstyle\sum_{c\in K}G^\ell[x,c]=0 .
+\]
+The complete groups are: the 8 token columns (both layers), the $T$ position columns (both layers), and the 8 $r$-columns
+of layer 2 ($\1^\top r_j=1$ because $W_{ov}=I$). At $\alpha=1$ no noise token occurs, so $r_j[s]\equiv0$ for $s\in N$ and the
+4 \emph{signal} $r$-columns alone form a complete group.
+\end{lemma}
+\begin{proof}
+With $\delta_{ij}=\partial L/\partial s_{ij}$ (summed over sequences), $G=\sum_{i,j}\delta_{ij}u_iu_j^\top$. The softmax Jacobian gives
+$\delta_{ij}=A_{ij}(z_{ij}-\sum_kA_{ik}z_{ik})$ with $z=\partial L/\partial A$, so $\sum_j\delta_{ij}=0$ (masked keys have $A_{ij}=0$).
+Hence $G\1_K=\sum_iu_i\sum_j\delta_{ij}(u_j^\top\1_K)=\sum_iu_i\sum_j\delta_{ij}=0$.
+\end{proof}
+This is the differential form of the gauge ``adding a constant to a query row across a complete key group changes nothing''.
+Only \emph{complete} groups qualify: the 4 signal $r$-columns are \emph{not} a complete group when $\alpha<1$.
+
+\begin{lemma}[projection read-offs have a constant rate]\label{lem:proj}\st{exact}
+Let $\mathcal Z$ be the span of the gauge directions of Lemma~\ref{lem:gauge} and of the masked entries, so $G\perp\mathcal Z$ always,
+and let $\bar E_k$ be the component of $E_k$ orthogonal to $\mathcal Z$. If $R_k(W)=\ip{W}{\bar E_k}/\|\bar E_k\|^2$ then
+\[
+N_k=\|\bar E_k\|^2\quad\text{for every }W,\text{ every data set, every step.}
+\]
+\end{lemma}
+\begin{proof}
+$g_k=\ip{G}{E_k}=\ip{G}{\bar E_k}=\|\bar E_k\|^2R_k(G)$, since $E_k-\bar E_k\in\mathcal Z\perp G$.
+\end{proof}
+
+\noindent In words: $g_k$ \emph{sums} the gradient over the entries that $\theta_k$ ties together, the read-off \emph{averages} them;
+$N_k$ is the ratio. It is a constant exactly when the read-off is the gauge-fixed projection onto the embedding.
+
+\section{Induction and state weights: $N_{b_2}=N_{c_2}=3$}
+
+Write $G_B\in\mathbb R^{4\times8}$ for the gradient on signal-token rows $\times$ all 8 $r$-columns of $W^2$, split as $[G_{SS}\,|\,G_{SN}]$
+(signal / noise $r$-slots); $G_C$ likewise for the signal $r$-rows. Let $J$ be the all-ones matrix.
+
+\begin{theorem}[rate of $b_2$ and $c_2$]\label{thm:b2}
+\textbf{(i)} \st{exact} The read-off $b_2=\operatorname{mean}\operatorname{diag}-\operatorname{mean}\operatorname{offdiag}$ of the $4\times4$ block equals
+$\ip{W_{SS}}{I-J/4}/\|I-J/4\|^2$ with $\|I-J/4\|^2=3$, and
+\[
+N_{b_2}=\frac{3}{1+\rho_B/4},\qquad \rho_B=\frac{\1^\top G_{SN}\1}{\operatorname{tr}G_{SS}}\quad(\operatorname{tr}G_{SS}\neq0);
+\]
+identically for $c_2$ with $G_C$.
+\textbf{(ii)} \st{exact} At $\alpha=1$: $N_{b_2}=N_{c_2}=3$ at every weight, data set and step (whenever $\operatorname{tr}G_{SS}\neq0$).
+More generally $N=3$ whenever the gradient on the noise $r$-slots of these rows sums to zero.
+\textbf{(iii)} \st{exact, population loss} If the weights are invariant under relabelling signal tokens and, separately, noise tokens
+($S_4\times S_4$; true along population GD from zero), then $G_B=\big[\,dI+o(J-I)\,\big|\,eJ\,\big]$ with $d+3o+4e=0$, $N_{b_2}=3/(1+e/d)$, and
+\[
+G_B=(d-o)\Big([\,I\,|\,0\,]-\tfrac18J_{4\times8}\Big)+\tfrac{o-e}{2}\big[\,J\,|\,-J\,\big].
+\]
+The first term is the $b_2$ direction gauge-fixed over the 8-slot group, the second a \emph{signal-vs-noise $r$-slot contrast}
+that the five-number model does not have. At $\alpha=1$ the second term is absent ($G_{SN}\equiv0$) and the $B$-block motion of
+full GD is \emph{exactly} $\Delta W_{SS}=-\eta(d-o)(I-J/4)$ modulo gauge: full GD on this block is five-number $b_2$-GD with
+learning rate $\eta/3$, entry by entry. Same for $C$.
+\end{theorem}
+\begin{proof}
+(i) $\ip{X}{I-J/4}=\operatorname{tr}X-\tfrac14\1^\top X\1$ and $\tfrac14\operatorname{tr}X-\tfrac1{12}(\1^\top X\1-\operatorname{tr}X)=\tfrac13(\operatorname{tr}X-\tfrac14\1^\top X\1)$.
+So $R_{b_2}(G)=\tfrac13(\operatorname{tr}G_{SS}-\tfrac14\1^\top G_{SS}\1)$, while $g_{b_2}=\ip{G}{I}=\operatorname{tr}G_{SS}$. Summing
+Lemma~\ref{lem:gauge} (8-slot $r$-group) over the four signal rows gives $\1^\top G_{SS}\1=-\1^\top G_{SN}\1$. Divide.
+(ii) At $\alpha=1$, $G_{SN}=0$ because the features $r_j[s]$, $s\in N$, vanish; so $\rho_B=0$. (Equivalently: the 4 signal $r$-slots are then a complete group and (i) is
+Lemma~\ref{lem:proj} with $\|\bar E_{b_2}\|^2=\|I-J/4\|^2=3$.)
+(iii) Invariance of the population loss under $S_4\times S_4$ (proof~1, Prop.~4) makes $\nabla L$ equivariant, so at an invariant point
+$G_{SS}$ commutes with signal permutations and $G_{SN}$ is invariant under both: the stated form. Lemma~\ref{lem:gauge} on one row:
+$d+3o+4e=0$. Then $\operatorname{tr}G_{SS}=4d$, $\1^\top G_{SN}\1=16e$. The decomposition is checked entrywise using $d+3o+4e=0$; both terms
+are orthogonal to the gauge. At $\alpha=1$, $e=0$, $d=-3o$, so $G_{SS}=(d-o)I+oJ=\tfrac43d\,(I-J/4)$, and $\Delta b_2=-\eta\tfrac43 d\cdot1=-\tfrac\eta3 g_{b_2}$.
+\end{proof}
+
+\paragraph{How large is the deviation for $\alpha<1$?} $\rho_B$ is the noise-$r$-slot share of the push. While $b_2$ is being
+pulled ($|\operatorname{tr}G_{SS}|$ large) it is small: $|\rho_B/4|\le0.05$ at $\alpha=0.4$ for all steps $\le300$, giving $N_{b_2}\in[2.98,3.15]$.
+It becomes large only when $\operatorname{tr}G_{SS}\to0$, i.e.\ when $b_2$ reaches its settling point (proof~7(vi)): there $N$ is a $0/0$
+ratio, $b_2$ is not moving, and the spread $2.3$--$3.6$ of the medians in \texttt{metric.json} (and isolated values such as $-34$) is this
+effect. $c_2$ has a weaker pull than $b_2$, so its $\rho_C$ is larger earlier ($N_{c_2}$ up to $4.0$ around step $100$ at $\alpha\le0.6$).
+Part (iii) is a population statement. On the finite training set the part of $G_B$ not of the form (iii) is $0.1$--$0.9\%$
+of $\|G_B\|^2$ at steps 1 and 10 for $\alpha<1$ (and at step 1 for $\alpha=1$), but it grows as the symmetric pull decays
+($45\%$ at step 100 for $\alpha=0.8$; $21\%$ and $97\%$ at steps 10 and 100 for $\alpha=1$; \texttt{extra\_check.json}). Parts (i)--(ii)
+use no symmetry and are unaffected: $N_{b_2}=N_{c_2}=3.000$ at $\alpha=1$ at every snapshot regardless.
+
+\section{Noise vetoes: $N_{a_2}\approx5$--$8$, $N_{a_1}\approx11$--$15$}
+
+For a query-feature row $x$ (token $t$, position $i$, or $r$-slot $u$) let $\nu(x)=\sum_{c\in N}G[x,c]$ be its \emph{noise-key push}
+(sum over the 4 noise-token columns). The read-off of \texttt{train.py} forms the score a typical query sees,
+$q=\sum_t\pi_tW[t]+\frac1{|I|}\sum_{i\in I}W[i]\ \big(+\tfrac14\sum_{u\in S}W[r_u]$ in layer 2$\big)$, with token frequencies
+$\pi_t=\alpha/4$ (signal), $(1-\alpha)/4$ (noise), and returns the mean noise-column minus mean signal-column entry of $q$.
+
+\begin{proposition}[rate of $a_2$ and $a_1$]\label{prop:a}
+Let $\nu_{\rm tot}=\sum_t\nu(t)$ and the push shares $\kappa_t=\nu(t)/\nu_{\rm tot}$, $\lambda_i=\nu(i)/\nu_{\rm tot}$, $\mu_u=\nu(r_u)/\nu_{\rm tot}$.
+\textbf{(i)} \st{exact} $\sum_t\kappa_t=\sum_i\lambda_i=\sum_{u=0}^7\mu_u=1$, and in layer 2 $\lambda_i=0$ for $i\notin I$. Hence
+\[
+N_{a_2}=\frac{2}{\sum_t\pi_t\kappa_t+\frac1{|I|}+\frac14\mu_S},\qquad
+N_{a_1}=\frac{2}{\sum_t\pi_t\kappa^{(1)}_t+\frac{\varphi}{|I|}},
+\]
+with $\mu_S=\sum_{u\in S}\mu_u$ and $\varphi=\sum_{i\in I}\lambda^{(1)}_i$ (layer-1 push from window queries).
+\textbf{(ii)} \st{approx.: decorrelation} If a query's noise-key push does not depend on its own token ($\kappa_t=\pi_t$) and
+$\mu_S$ equals the mean signal mass $m_S$ of $r$ on the window, then with $\|\pi\|^2=\tfrac14(\alpha^2+(1-\alpha)^2)$:
+\[
+N_{a_2}\approx\frac{2}{\|\pi\|^2+\frac1{|I|}+\frac{m_S}4}\quad(m_S=\alpha\text{ at the start},\ \to1\text{ once layer 1 localises}),
+\]
+\[
+N_{a_1}\approx\frac{2}{\|\pi\|^2+\varphi/|I|}\in\Big[\frac{2}{\|\pi\|^2+1/|I|},\frac{2}{\|\pi\|^2}\Big]\ \text{ if }0\le\varphi\le1
+\]
+($\varphi\approx1$ at the start, $\approx0.5$ later; measured, and not sign-definite in general).
+\end{proposition}
+\begin{proof}
+(i) $g_{a_2}=\ip{G}{E_{a_2}}=\sum_t\nu(t)$. By Lemma~\ref{lem:gauge} (token group) each row has $\sum_{c\in S}G[x,c]=-\nu(x)$, so its
+contrast (mean over noise columns minus mean over signal columns) is $\nu(x)/4+\nu(x)/4=\nu(x)/2$. The read-off is linear,
+so $R_{a_2}(G)=\frac12\big(\sum_t\pi_t\nu(t)+\frac1{|I|}\sum_{i\in I}\nu(i)+\frac14\sum_{u\in S}\nu(r_u)\big)$. For the shares write
+$\nu(x)=\sum_{i,j}\delta_{ij}u_i[x]\1[x_j\in N]=\sum_iu_i[x]\,\nu_i$; summing over a query group with $\sum_xu_i[x]=1$ (one token, one
+position, $\1^\top r_i=1$) gives $\nu_{\rm tot}$ each time. Layer-2 scores affect only window losses, so $\delta^{(2)}_{ij}=0$ for $i\notin I$.
+Divide. Layer 1 is identical without $r$-rows; its queries at all $i$ matter (through $r$), hence the factor $\varphi$.
+(ii) Substitute.
+\end{proof}
+
+\noindent The factor $2$ is the contrast of a zero-sum row; $1/\|\pi\|^2=4/(\alpha^2+(1-\alpha)^2)\in[4,8]$ is the effective number of
+query tokens. The read-off averages over the features a typical query carries, the gradient adds up the push over all rows that
+carry it; $N$ is the inverse of their overlap. (The projection read-off of Lemma~\ref{lem:proj} would instead give $\|\bar E_{a}\|^2=16$
+in both layers, but it weights all 8 query tokens equally, which is not what a typical query sees.)
+
+\section{Position slope: $N_p=\Theta(T^2)$}
+
+\begin{proposition}[rate of $p$]\label{prop:p}
+\textbf{(a)} \st{exact} With the gauge-fixed projection read-off (global least-squares slope of the row-centred ramp),
+\[
+N_p^{\rm proj}=\|\bar E_p\|^2=\sum_{i=1}^{T-1}\frac{i(i^2-1)}{12}=\frac{(T-2)(T-1)T(T+1)}{48}\quad(=2{,}041{,}462.5\text{ at }T=100).
+\]
+\textbf{(b)} \st{$\Omega$: proved given proof~7(iii); $\Theta$ and the constant: measured} With the near-field read-off of \texttt{train.py}
+($-$slope over $d=1..5$ of the key-position score, averaged over $i\in I$ and query tokens), at uniform layer-1 attention
+($W^1=0$, the state from which layer 1 must start) and small five-number layer 2,
+\[
+|g_p|=\Theta(1),\qquad |R_p(G)|=O(T^{-2})\qquad\Longrightarrow\qquad |N_p|=\Omega(T^2),
+\]
+and numerically $N_p=c(\alpha)T^2$ with $c=5.2,\,3.6,\,3.0,\,2.8$ for $\alpha=0.4,0.6,0.8,1.0$.
+\end{proposition}
+\begin{proof}
+(a) Row $i\ge1$ of the position block has reachable keys at distances $1,\dots,i$; the gauge removes the row mean, leaving
+variance $(i^2-1)/12$ per entry over $i$ entries. Apply Lemma~\ref{lem:proj}; sum $\sum(i^3-i)/12$.
+
+(b) \emph{Numerator.} $g_p=\partial L/\partial p$ on the slice; near $\theta=0$ it equals $b_2U^{(p)}_0+c_2W^{(p)}_0+o(\theta)$, and
+$-U^{(p)}_0\to\frac{\alpha^3}2\E[S(\alpha)]>0$ as $T\to\infty$ (proof~7, Thm.~(iii)). So $g_p=\Theta(1)$.
+\emph{Denominator.} At $W^1=0$, $A^1_{ij}=1/i$, and the position-block gradient is
+$\Delta_{ij}=\sum_b\frac1i\big(z_{ij}-\bar z_i\big)$, $z_{ij}=\ip{\gamma_i}{e_{x_j}}$, $\gamma_i=\partial L/\partial r_i$. The loss is a mean over $|I|$
+window tokens; $r_i$ enters them as the query of $\ell_i$ (if $i\in I$) and as a key of $\ell_{i'}$, $i'\in I$, $i'>i$, with
+$\partial\ell_{i'}/\partial s^2_{i'i}=O(A^2_{i'i})=O(1/i')$ for bounded layer-2 scores. Hence $\|\gamma_i\|=O\big(\frac1{|I|}(1+\sum_{i'\in I}\frac1{i'})\big)=O(1/T)$
+and $|\Delta_{ij}|=O(1/(iT))=O(T^{-2})$ for $i\in I$. The position part of $R_p$ is a fixed linear combination of averages of
+such entries: $O(T^{-2})$. The token-row part averages column sums $\sum_{i>j}\Delta_{ij}$ at $j=i-d$; its slope in $d$ telescopes to
+boundary terms divided by $|I|$, again $O(T^{-2})$.
+\end{proof}
+
+\paragraph{Why $T^2$, in one line.} $E_p$ is a global ramp: $g_p$ collects every query's near-field push with a lever arm $\sim i/2$
+(the far keys, where uniform attention puts its weight), summed over $\sim T$ queries; the read-off sees one near entry per query,
+diluted by the $1/i$ attention weight and the $1/|I|$ loss weight. Lower bound rigorous; that the near-field slope is
+non-degenerate (so $N_p=\Theta(T^2)$, not larger) is measured: for $T\in[40,100]$, $T^2R_p$ is constant to $\pm3\%$ and $g_p$
+converges ($g_p(40)/g_p(100)=0.85$--$0.93$) at $\alpha\ge0.6$, so $N_p/T^2$ varies by $\le7\%$; at $\alpha=0.4$ the approach is slower
+($18\%$, Table~\ref{tab:p}).
+
+\paragraph{Later in training} \st{measured}. Once layer-1 attention localises, its push concentrates near the diagonal and
+$N_p$ falls to $\approx1.8\times10^4,\,1.1\times10^4,\,6\times10^3$ (medians after step 300, $\alpha=0.4,0.6,0.8$). No constant $N_p$
+is exact: $g_p$ and $R_p$ are different functionals (global ramp vs.\ near-field slope) of a gradient whose shape changes.
+
+\paragraph{The exact alternative fails functionally.} Definition (a) makes the lemma exact, but it reads the wrong coordinate:
+full GD's position block grows a near-field \emph{capped} profile, not a ramp. Its projection slope after 3000 steps is
+$p^{\rm proj}=0.0085$ ($\alpha=0.6$; near-field read-off $1.40$), and five-number GD with $N_p=2.04\times10^6$ tracks that value
+($p=0.009$) yet never forms layer 1 (CE $1.898$ vs.\ full GD $1.720$, Table~\ref{tab:repro}). The near-field read-off is the
+functionally faithful one (proof~1: it recovers folder 18's loss within $0.0013$), and the price is a non-constant $N_p$.
+
+\section{Numerical check}
+All from \texttt{rates\_check.py} (all 111 weight snapshots per $\alpha$ of the full-GD runs \texttt{full\_sgd\_lr30},
+5000 training sequences, as in \texttt{measure\_metric.py}), \texttt{p\_scaling.py}, \texttt{extra\_check.py}.
+
+\paragraph{Exact identities.} Lemma~\ref{lem:gauge}: largest complete-group row sum $\le2.8\times10^{-5}$ of $\max|G|$ (float32
+round-off). Theorem~\ref{thm:b2}(i) and Proposition~\ref{prop:a}(i) reproduce the measured $N$ at every snapshot to relative
+error $\le8\times10^{-4}$. At $\alpha=1$: $N_{b_2}=N_{c_2}=3.000$ at all 111 snapshots ($|N-3|<10^{-5}$).
+
+\begin{table}[h]\centering\small
+\caption{$N_{b_2}$ / $N_{c_2}$ along full GD (\st{exact}: $3/(1+\rho/4)$; $=3$ at $\alpha=1$). Deviations at late steps
+are the $0/0$ regime where $b_2$ has settled.}
+\begin{tabular}{lccccc}\toprule
+$\alpha$ & step 1 & 10 & 100 & 1000 & 3000\\\midrule
+0.4 & 2.98 / 2.93 & 3.00 / 3.03 & 3.12 / 3.84 & 1.21 / 2.78 & 1.15 / 3.62\\
+0.6 & 3.01 / 3.12 & 3.04 / 3.28 & 3.07 / 4.01 & 5.02 / 2.88 & $-34$ / 3.89\\
+0.8 & 3.01 / 3.11 & 3.04 / 3.33 & 3.62 / 2.56 & 2.92 / 3.00 & 2.85 / 2.67\\
+1.0 & 3.000 / 3.000 & 3.000 / 3.000 & 3.000 / 3.000 & 3.000 / 3.000 & 3.000 / 3.000\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Noise vetoes: decorrelation predictions of Proposition~\ref{prop:a}(ii) vs.\ measured (\texttt{metric.json} values
+recomputed). ``Late'' = median over steps $>300$.}
+\begin{tabular}{lcccccc}\toprule
+& \multicolumn{4}{c}{$N_{a_2}$} & \multicolumn{2}{c}{$N_{a_1}$}\\\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+$\alpha$ & pred.\ start & step 1 & pred.\ late & late & pred.\ range & measured (step 1 / late)\\\midrule
+0.4 & 8.00 & 8.16 & 5.00 & 5.38 & [13.3, 15.4] & 13.4 / 14.8\\
+0.6 & 6.67 & 6.80 & 5.00 & 5.27 & [13.3, 15.4] & 13.4 / 15.0\\
+0.8 & 5.13 & 5.28 & 4.55 & 5.78 & [10.5, 11.8] & 10.7 / 13.8\\\bottomrule
+\end{tabular}\end{table}
+\noindent Early, decorrelation holds to $2\%$. Late at $\alpha=0.8$ it fails: the noise-key push concentrates on \emph{noise} queries
+($\kappa_t/\pi_t\approx3.8$ for noise $t$ at step 3000), which raises $N_{a_1}$ and $N_{a_2}$; the exact formula (i) still holds.
+
+\begin{table}[h]\centering\small
+\caption{$N_p$ at uniform layer 1 ($W^1=0$, layer 2 = five-number embedding of full GD's first step), sequences truncated to $T$,
+window $[T/2,T)$. Prediction: $N_p/T^2$ constant. Last columns: full GD at $T=100$.}\label{tab:p}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{lcccccc}\toprule
+$\alpha$ & $N_p/T^2$ ($T{=}40..100$) & $N_p(100)$ & $\frac{g_p(40)}{g_p(100)}$ & full GD, steps 1--10 & full GD, late & $N_p^{\rm proj}$\\\midrule
+0.4 & 4.38 -- 5.18 & 51{,}766 & 0.77 & ill-cond.$^\ast$ & 18{,}017 & \\
+0.6 & 3.37 -- 3.60 & 35{,}589 & 0.85 & 34{,}500 -- 57{,}700 & 11{,}107 & 2{,}041{,}462.5\\
+0.8 & 2.93 -- 3.00 & 29{,}759 & 0.90 & 30{,}100 -- 30{,}900 & 6{,}351 & (all $\alpha$)\\
+1.0 & 2.75 -- 2.96 & 27{,}520 & 0.93 & 22{,}700 -- 30{,}300 & --$^\ast$ & \\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^\ast$$R_p(G)$ changes sign (near-field slope $\approx0$): at $\alpha=0.4$ early, because full GD's layer 2 has
+off-slice parts; at $\alpha=1$ late, because layer 1 never forms. Doubling $T$ multiplies $N_p$ by $\approx4$.}
+\end{table}
+
+\section{Does five-number GD at rates $\eta/N_k$ reproduce full GD?}
+
+\begin{table}[h]\centering\small
+\caption{Train CE (steps 500/1000/2000/3000) and $p$ at 3000; plain GD, $\eta=30$, 3000 steps. ``Derived'' uses only this note:
+$N=(c(\alpha)T^2,\ 2/(\|\pi\|^2+\frac1{|I|}),\ 2/(\|\pi\|^2+\frac1{|I|}+\frac\alpha4),\ 3,\ 3)$, i.e.\ $(35589,13.3,6.67,3,3)$ at $\alpha=0.6$ and
+$(29759,10.5,5.13,3,3)$ at $\alpha=0.8$, all start-of-training values. ``Measured'' uses the medians of \texttt{metric.json}.}\label{tab:repro}
+\begin{tabular}{llcc}\toprule
+$\alpha$ & run & CE & $(p,a_1,a_2,b_2,c_2)$ at 3000\\\midrule
+0.6 & full GD & 1.824 / 1.800 / 1.746 / 1.720 & (1.40, $-6.21$, $-5.51$, 9.18, 7.05)\\
+    & five, measured $N$ & 1.837 / 1.788 / 1.754 / 1.739 & (0.81, $-7.03$, $-5.42$, 9.32, 6.92)\\
+    & five, derived $N$ & 1.878 / 1.830 / 1.788 / 1.767 & (0.53, $-6.14$, $-5.27$, 8.57, 7.04)\\
+    & five, $N_p^{\rm proj}$ & 1.902 / 1.900 / 1.899 / 1.898 & (0.009, $-5.05$, $-5.06$, 5.61, 7.59)\\
+    & full Adam (ref.) & 1.691 / 1.690 / 1.689 / 1.689 & (5.21, $-32.2$, $-8.98$, 17.0, 9.57)\\\midrule
+0.8 & full GD & 1.486 / 1.459 / 1.418 / 1.401 & (1.18, $-4.47$, $-5.21$, 12.0, 7.23)\\
+    & five, measured $N$ & 1.491 / 1.453 / 1.426 / 1.415 & (1.32, $-6.76$, $-5.12$, 9.79, 6.13)\\
+    & five, derived $N$ & 1.587 / 1.529 / 1.485 / 1.463 & (0.70, $-5.90$, $-5.11$, 8.38, 5.79)\\\bottomrule
+\end{tabular}\end{table}
+\noindent With derived rates the five-number model behaves like full GD and not like Adam: layer 1 forms late and the
+CE stays $0.06$--$0.08$ nats above full Adam at step 3000. It is \emph{slower} than full GD, because the start-of-training $N_p$
+is used throughout while the true $N_p$ falls $3$--$5\times$ as layer 1 localises. In CE, full GD is ahead of both constant-$N$
+reductions ($0.02$ and $0.05$ nats at $\alpha=0.6$). In the onset of layer 1 (first step with $p\ge\frac12p^{\rm full\,GD}_{3000}$) it
+lies between them at $\alpha=0.8$ (measured-$N$ 598, full GD 1575, derived 2210) and ahead of both at $\alpha=0.6$ (2313, 1629,
+not reached). A state-dependent $N_p$ would be needed for a quantitative match; a constant one fixes only the scale.
+The projection alternative tracks full GD's projection slope ($0.009$ vs.\ $0.0085$) and fails completely, as \S5 predicts.
+
+\section{Summary}
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}\toprule
+number & rate $N_k$ & status\\\midrule
+$b_2,c_2$ & $3/(1+\rho/4)$; $=3$ at $\alpha=1$; $=\|I-J/4\|^2$ & exact; $\rho$ small while $b_2$ is pulled (measured)\\
+ & full-GD block motion $=$ five-number GD at $\eta/3$ & exact at $\alpha=1$ under $S_4\times S_4$ symmetry\\
+$a_2$ & $2/(\sum\pi\kappa+1/|I|+\mu_S/4)\approx 2/(\|\pi\|^2+\frac1{|I|}+\frac{m_S}4)$ & exact identity; decorrelation approx.\ (2\% early)\\
+$a_1$ & $2/(\sum\pi\kappa+\varphi/|I|)\approx2/\|\pi\|^2$ & exact identity; decorrelation approx.\\
+$p$ (near-field) & $\Omega(T^2)$; $\approx c(\alpha)T^2$, $c\in[2.8,5.2]$ (uniform layer 1) & $\Omega$ proved (given proof 7); $c$ measured\\
+$p$ (projection) & $(T-2)(T-1)T(T+1)/48$ & exact; functionally wrong coordinate\\\bottomrule
+\end{tabular}\end{center}
+
+\noindent\textbf{Consequence.} Full GD is five-number GD preconditioned by $\mathrm{diag}(1/N_k)$, and the preconditioner spans four orders
+of magnitude: layer 2's $b_2,c_2$ move at $\eta/3$, layer 1's position code at $\eta/(cT^2)\approx\eta/3\times10^4$. Since layer 1 is also
+gated by $b_2,c_2$ (proof~7(i)), it starts late and grows slowly. The $T^2$ law is a testable prediction: under plain GD the
+layer-1 rate should fall $4\times$ when $T$ doubles, while the five-number model (uniform rates) and sign-based optimisers, whose
+step does not scale with how the gradient is split across entries, should not show this dependence (the latter not proved here).
+
+\paragraph{Files} (this folder). \texttt{rates\_check.py}, \texttt{p\_scaling.py}, \texttt{extra\_check.py}, \texttt{compare\_runs.py}
+with their \texttt{.json}/\texttt{.log} outputs; five-number runs in \texttt{runs\_derived/} and \texttt{runs\_proj/}.
+\end{document}

@@ -1,0 +1,232 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\sgn}{\mathrm{sign}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stmt}[1][]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{where}{colback=white,colframe=black!40,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 3 OF THE SKIP DIRECTION: GATING AT $\theta_1$}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/8\_skip\_seed\_direction.pdf}, Proposition 2 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{where}
+Proves Proposition 2 (``gating at $\theta_1$'') of \texttt{8\_skip\_seed\_direction.pdf}. Uses: \texttt{skip\_direction\_lemma1\_proof}
+(\emph{$\theta_1=(0,0,a_{2,1},\eta_b,\eta_c)$ exactly}); the gating identity of \texttt{simplified\_proofs/2\_gating.pdf} (\emph{layer 1's
+gradient is $b_2U(\theta)+c_2W(\theta)$ at every $\theta$}; re-derived below because we need the exact form of $U,W$); the covariance law,
+\texttt{b2\_pull\_lemma1\_proof} Part A (\emph{$\partial\ell_i/\partial s_{ij}=-w_iA_{ij}(\one[x_j=y_i]-f_i[y_i])$ at every $\theta$}).
+Used by \texttt{skip\_direction\_lemma4\_proof} (which computes $U_0,W_0$) and lemmas 5, 6.
+\end{where}
+
+%=====================================================================
+\section*{1. THE STATEMENT, AS IN THE SOURCE}
+\begin{stmt}[PROPOSITION 2 (gating at $\theta_1$)]
+Layer 1 enters layer 2's score only through $b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$. Hence, exactly,
+\[
+g:=\nabla_{(p,a_1)}L(\theta_1)=\eta_b\,U(\theta_1)+\eta_c\,W(\theta_1),
+\]
+where $U$, $W$ use the layer-1 derivatives at $p=a_1=0$ (layer 1 is still uniform at $\theta_1$) and the layer-2 weights
+$\partial\ell_i/\partial s^{(2)}_{ij}$ at $\theta_1$. Replacing those by their values at $\theta_0$ gives $g=\eta_bU_0+\eta_cW_0+O(\eta^2)$.
+\end{stmt}
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW]
+\textbf{(A) exact identity, every $\theta$:} $\nabla_{(p,a_1)}L(\theta)=b_2U(\theta)+c_2W(\theta)$ with $U,W$ as defined in Section 2.\\
+\textbf{(B) exact, at $\theta_1$:} $g=\eta_bU(\theta_1)+\eta_cW(\theta_1)$, where in $U(\theta_1),W(\theta_1)$ the layer-1 factor is the derivative at
+$p=a_1=0$ (the same as at $\theta_0$) and only the layer-2 factor $\partial\ell_i/\partial s_{ij}$ is taken at $\theta_1$.\\
+\textbf{(C) exact:} $U_0=\partial_{b_2}\nabla_{(p,a_1)}L\,\big|_{\theta_0}$ and $W_0=\partial_{c_2}\nabla_{(p,a_1)}L\,\big|_{\theta_0}$ (mixed second derivatives).\\
+\textbf{(D) first order:} $g=\eta_bU_0+\eta_cW_0+R$ with $|R|\le2\sqrt3\,K\eta^2$, $K$ a bound on the derivative of $(U,W)$ along the segment
+$[\theta_0,\theta_1]$. $K$ is finite (the loss is smooth), but \textbf{no useful value of $K$ is computed}: ``$O(\eta^2)$'' is a statement about
+$\eta\to0$. At the real $\eta=0.0962$ the size of $R$ is \textbf{measured} (Section 6): 0.1--1.7\% of $g_p$ and 0.7--6.7\% of $g_{a_1}$, never
+changing a sign.
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+\nu_j,\ \sigma_j & $\nu_j=1$ if token $x_j$ is noise (4--7), else $0$; $\sigma_j=1-\nu_j$.\\
+\text{query } i,\ \text{key } j & $i$ predicts $y_i=x_{i+1}$; it looks at keys $j<i$ (position $0$ looks at itself only).\\
+r_j & layer 1's output at $j$: $r_j=\sum_kA^{(1)}_{jk}e_{x_k}$, with layer-1 scores $s^{(1)}_{jk}=-p\,(j-k)+a_1\nu_k$.\\
+s_{ij}=s^{(2)}_{ij} & layer 2's score: $a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S$, with $\langle u,v\rangle_S=\sum_{s=0}^3u[s]v[s]$.\\
+A_{ij},\ f_i,\ w_i & layer-2 attention (softmax of $s_{i\cdot}$), output $f_i=\sum_jA_{ij}e_{x_j}$, surprise $w_i=1/(f_i[y_i]+b[y_i])$.\\
+\ell_i,\ L & $\ell_i=-\log q_i[y_i]$; $L=\E\big[\frac1N\sum_{i\in W}\ell_i\big]$, $W=[50,100)$, $N=50$; $\E$ = average over the training sequences.\\
+\lambda & one of the two layer-1 numbers, $p$ or $a_1$.\\
+\partial_\lambda r_j & the derivative of the vector $r_j$ with respect to $\lambda$. It depends only on $(p,a_1)$ and the tokens.\\
+U^\lambda(\theta) & $\E\big[\frac1N\sum_{i\in W}\sum_{j<i}\frac{\partial\ell_i}{\partial s_{ij}}(\theta)\;\sigma_i\,\partial_\lambda r_j[x_i]\big]$ \ ($b_2$ route); \ $U=(U^p,U^{a_1})$.\\
+W^\lambda(\theta) & $\E\big[\frac1N\sum_{i\in W}\sum_{j<i}\frac{\partial\ell_i}{\partial s_{ij}}(\theta)\;\partial_\lambda\langle r_i,r_j\rangle_S\big]$ \ ($c_2$ route); \ $W=(W^p,W^{a_1})$.\\
+U_0,\ W_0 & $U(\theta_0)$, $W(\theta_0)$ at $\theta_0=0$.\\
+\theta_1,\ \eta_b,\ \eta_c & after Adam's step 1: $\theta_1=(0,0,a_{2,1},\eta_b,\eta_c)$, $\eta_b,\eta_c\in(0,\eta)$, $\eta=0.0962250$ (lemma 1).\\
+g & $\nabla_{(p,a_1)}L(\theta_1)$, the layer-1 gradient that Adam uses at step 2.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[]
+Layer 1 can only reach the loss through two terms of layer 2's score, and those two terms carry the factors $b_2$ and $c_2$; after step 1
+these factors are $\eta_b$ and $\eta_c$, so layer 1's first gradient is $\eta_b\times$(something)$+\eta_c\times$(something), and the two
+``somethings'' are, up to a correction of order $\eta$, their values at $\theta=0$.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. PROOF}
+
+\subsection*{Step 1 --- the path from $\lambda$ to the loss}
+$\lambda\in\{p,a_1\}$ appears only in the layer-1 scores $s^{(1)}_{jk}$. These make $A^{(1)}$, which makes $r$. The vectors $r$ appear only in
+layer 2's scores. Everything after the scores ($A$, $f$, $q$, $\ell$) uses only the scores. So
+\[
+\lambda\ \longrightarrow\ r\ \longrightarrow\ s_{ij}\ \longrightarrow\ \ell_i .
+\]
+
+\subsection*{Step 2 --- differentiate one score}
+\begin{align*}
+s_{ij}&=a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S \why{layer-2 score}\\
+\frac{\partial s_{ij}}{\partial\lambda}&=0+b_2\,\sigma_i\,\partial_\lambda r_j[x_i]+c_2\,\partial_\lambda\langle r_i,r_j\rangle_S \why{$a_2\nu_j$ contains no $r$; $b_2,c_2,\sigma_i$ do not depend on $\lambda$}
+\end{align*}
+
+\subsection*{Step 3 --- chain rule for one query, then average}
+\begin{align*}
+\frac{\partial\ell_i}{\partial\lambda}&=\sum_{j<i}\frac{\partial\ell_i}{\partial s_{ij}}\,\frac{\partial s_{ij}}{\partial\lambda} \why{$\ell_i$ depends on $\lambda$ only through row $i$ of the scores}\\
+&=b_2\sum_{j<i}\frac{\partial\ell_i}{\partial s_{ij}}\,\sigma_i\,\partial_\lambda r_j[x_i]+c_2\sum_{j<i}\frac{\partial\ell_i}{\partial s_{ij}}\,\partial_\lambda\langle r_i,r_j\rangle_S \why{Step 2; split the sum}\\
+\frac{\partial L}{\partial\lambda}&=\E\Big[\frac1N\sum_{i\in W}\frac{\partial\ell_i}{\partial\lambda}\Big]=b_2\,U^\lambda(\theta)+c_2\,W^\lambda(\theta) \why{average; $b_2,c_2$ are the same for all sequences}
+\end{align*}
+This is (A). It holds at every $\theta$, for the empirical loss as well as for the population loss.
+
+\subsection*{Step 4 --- evaluate at $\theta_1$}
+\begin{align*}
+\theta_1&=(0,\,0,\,a_{2,1},\,\eta_b,\,\eta_c) \why{\texttt{skip\_direction\_lemma1\_proof}}\\
+g=\nabla_{(p,a_1)}L(\theta_1)&=\eta_b\,U(\theta_1)+\eta_c\,W(\theta_1) \why{Step 3 with $b_2=\eta_b$, $c_2=\eta_c$}
+\end{align*}
+
+\subsection*{Step 5 --- what inside $U(\theta_1)$ is still the $\theta_0$ value}
+$U^\lambda(\theta_1)$ is a sum of products of two factors.
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item \textbf{Layer-1 factor} $\sigma_i\,\partial_\lambda r_j[x_i]$ (and $\partial_\lambda\langle r_i,r_j\rangle_S$ in $W$). It depends only on $(p,a_1)$ and the tokens. At $\theta_1$,
+$(p,a_1)=(0,0)$ --- the same as at $\theta_0$. So this factor is \emph{identical} at $\theta_1$ and at $\theta_0$; in particular every layer-1
+attention is still uniform, $A^{(1)}_{jk}=1/j$, and $r_j=h_j$ (the histogram of $x_{<j}$; \texttt{skip\_direction\_lemma4\_proof} computes the derivative).
+\item \textbf{Layer-2 factor} $\partial\ell_i/\partial s_{ij}$. By the covariance law (\texttt{b2\_pull\_lemma1\_proof}, Step A7), at every $\theta$,
+\[
+\frac{\partial\ell_i}{\partial s_{ij}}=-w_i\,A_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big).
+\]
+At $\theta_1$ the scores are $s_{ij}=a_{2,1}\nu_j+\eta_b\sigma_ih_j[x_i]+\eta_c\langle h_i,h_j\rangle_S$, no longer all $0$, so $A_{ij},f_i,w_i$ differ (slightly)
+from their $\theta_0$ values $1/i,\ h_i,\ 1/(h_i[y_i]+b[y_i])$.
+\end{itemize}
+This is (B).
+
+\subsection*{Step 6 --- $U_0$ and $W_0$ are mixed second derivatives}
+Differentiate the identity of Step 3 with respect to $b_2$ (product rule), then put $\theta=\theta_0$:
+\begin{align*}
+\frac{\partial}{\partial b_2}\frac{\partial L}{\partial\lambda}&=U^\lambda(\theta)+b_2\,\frac{\partial U^\lambda}{\partial b_2}(\theta)+c_2\,\frac{\partial W^\lambda}{\partial b_2}(\theta) \why{product rule; $\partial b_2/\partial b_2=1$, $\partial c_2/\partial b_2=0$}\\
+\frac{\partial^2L}{\partial b_2\,\partial\lambda}\Big|_{\theta_0}&=U^\lambda(\theta_0)+0+0=U_0^\lambda \why{$b_2=c_2=0$ at $\theta_0$}
+\end{align*}
+The same lines with $c_2$ give $W_0^\lambda=\partial^2L/\partial c_2\partial\lambda\,|_{\theta_0}$. This is (C): autograd-of-autograd at $\theta_0$
+(experiment \texttt{e16}) computes exactly $U_0$ and $W_0$.
+
+\subsection*{Step 7 --- first order in $\eta$}
+Fix $(p,a_1)=(0,0)$ and view $U^\lambda,W^\lambda$ as functions of $\kappa=(a_2,b_2,c_2)$ only.
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+\item They are infinitely differentiable: the scores are linear in $\kappa$; softmax, products and finite sums are smooth; $w_i=1/(f_i[y_i]+b[y_i])$
+has denominator $\ge b[y_i]\ge\min(b_{\rm sig},b_{\rm noise})>0$.
+\item Mean value theorem on the segment from $\kappa_0=0$ to $\kappa_1=(a_{2,1},\eta_b,\eta_c)$: for some point $\xi$ on it,
+\[
+U^\lambda(\theta_1)-U_0^\lambda=\nabla_\kappa U^\lambda(\xi)\cdot(\kappa_1-\kappa_0),\qquad |U^\lambda(\theta_1)-U_0^\lambda|\le K\,\|\kappa_1\|\le K\sqrt3\,\eta ,
+\]
+with $K$ = the largest $\|\nabla_\kappa U^\lambda\|,\|\nabla_\kappa W^\lambda\|$ on the segment, and $\|\kappa_1\|\le\sqrt{3}\,\eta$ since each coordinate is at most $\eta$ (lemma 1).
+\item Put this into Step 4:
+\end{itemize}
+\begin{align*}
+g&=\eta_b\big(U_0+[U(\theta_1)-U_0]\big)+\eta_c\big(W_0+[W(\theta_1)-W_0]\big) \why{Step 4; add and subtract}\\
+&=\eta_bU_0+\eta_cW_0+R,\qquad R:=\eta_b[U(\theta_1)-U_0]+\eta_c[W(\theta_1)-W_0] \why{collect}\\
+|R|&\le\eta\cdot K\sqrt3\,\eta+\eta\cdot K\sqrt3\,\eta=2\sqrt3\,K\,\eta^2 \why{$\eta_b,\eta_c\le\eta$; bullet above}
+\end{align*}
+This is (D). \hfill$\square$
+
+\begin{plainbox}[PICTURE: TWO KNOBS]
+\begin{center}
+\begin{tabular}{c}
+layer 1 $(p,a_1)$ \ $\xrightarrow{\ \partial_\lambda r\ }$ \ $r$ \ $\xrightarrow{\ \times b_2\ \&\ \times c_2\ }$ \ layer-2 scores \ $\longrightarrow$ \ loss\\[2pt]
+{\small ($b_2$: induction term; \ $c_2$: state term)}
+\end{tabular}
+\end{center}
+At $\theta_0$ both knobs are at $0$: layer 1 is unplugged (lemma 1). Step 1 turns them to $\eta_b,\eta_c\approx0.096$. Layer 1's first gradient is
+$\eta_b\times$(what layer 1 would do for induction) $+\ \eta_c\times$(what it would do for the state term).
+\end{plainbox}
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE ($\alpha=0.6$, THE FULL TRAINING SET)}
+From \texttt{skip\_direction\_lemma4\_proof} (formulas evaluated on the same 25{,}000 sequences):
+$-U_0^p=+2.7374\times10^{-2}$, $-W_0^p=+4.7484\times10^{-3}$, $-U_0^{a_1}=-1.1876\times10^{-3}$, $-W_0^{a_1}=-3.9680\times10^{-4}$.
+From the run: $\eta_b=0.096222$, $\eta_c=0.096194$.
+\begin{align*}
+-g_p&\approx0.096222\times2.7374\times10^{-2}+0.096194\times4.7484\times10^{-3} \why{Step 7, $R$ dropped}\\
+&=2.6340\times10^{-3}+0.4568\times10^{-3}=3.0908\times10^{-3} \why{arithmetic}\\
+-g_{a_1}&\approx0.096222\times(-1.1876\times10^{-3})+0.096194\times(-3.9680\times10^{-4}) \why{same}\\
+&=-1.1427\times10^{-4}-0.3817\times10^{-4}=-1.5244\times10^{-4} \why{arithmetic}
+\end{align*}
+The exact gradient recorded by the run at $\theta_1$: $-g_p=3.0864\times10^{-3}$ (first order is $0.14\%$ off) and $-g_{a_1}=-1.4944\times10^{-4}$
+($2.0\%$ off). Both signs agree.
+
+%=====================================================================
+\section*{6. HOW BIG IS THE REMAINDER $R$ AT THE REAL STEP SIZE?}
+\begin{numcheck}[NUMERICAL CHECK: EXACT $g$ AT $\theta_1$ VS.\ THE FIRST-ORDER $\eta_bU_0+\eta_cW_0$]
+``Recorded'' = the full-batch gradient the run used at step 2 (exact, float32, 25{,}000 sequences). ``First order'' = $\eta_bU_0+\eta_cW_0$ with
+$U_0,W_0$ from the formulas of lemma 4 on the same sequences (float64). Last column of each half: $R/g$.
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc|ccc@{}}\toprule
+$\alpha$ & $g_p$ recorded & first order & $R/g_p$ & $g_{a_1}$ recorded & first order & $R/g_{a_1}$\\\midrule
+0.2 & $-2.3926e{-}04$ & $-2.3531e{-}04$ & +1.7\% & $+8.1579e{-}06$ & $+7.6382e{-}06$ & +6.4\%\\
+0.3 & $-6.4314e{-}04$ & $-6.3665e{-}04$ & +1.0\% & $+3.1239e{-}05$ & $+3.0290e{-}05$ & +3.0\%\\
+0.4 & $-1.2790e{-}03$ & $-1.2729e{-}03$ & +0.5\% & $+6.8949e{-}05$ & $+6.8389e{-}05$ & +0.8\%\\
+0.5 & $-2.0903e{-}03$ & $-2.0874e{-}03$ & +0.1\% & $+1.1344e{-}04$ & $+1.1423e{-}04$ & $-$0.7\%\\
+0.6 & $-3.0864e{-}03$ & $-3.0908e{-}03$ & $-$0.1\% & $+1.4944e{-}04$ & $+1.5244e{-}04$ & $-$2.0\%\\
+0.7 & $-4.2261e{-}03$ & $-4.2411e{-}03$ & $-$0.4\% & $+1.6866e{-}04$ & $+1.7409e{-}04$ & $-$3.2\%\\
+0.8 & $-5.5410e{-}03$ & $-5.5732e{-}03$ & $-$0.6\% & $+1.6408e{-}04$ & $+1.7150e{-}04$ & $-$4.5\%\\
+0.9 & $-7.1190e{-}03$ & $-7.1726e{-}03$ & $-$0.8\% & $+1.1408e{-}04$ & $+1.2057e{-}04$ & $-$5.7\%\\
+0.95 & $-7.9165e{-}03$ & $-7.9828e{-}03$ & $-$0.8\% & $+6.8340e{-}05$ & $+7.2712e{-}05$ & $-$6.4\%\\
+0.99 & $-8.6055e{-}03$ & $-8.6792e{-}03$ & $-$0.9\% & $+1.6449e{-}05$ & $+1.7556e{-}05$ & $-$6.7\%\\
+1.0 & $-8.7712e{-}03$ & $-8.8497e{-}03$ & $-$0.9\% & $0$ & $0$ & ---\\\bottomrule
+\end{tabular}\end{center}
+$|R|$ is at most $1.7\%$ of $g_p$ and $6.7\%$ of $g_{a_1}$; it never changes a sign. (An independent exact check of (B), formula at $\theta_1$ vs.\ autograd at
+$\alpha=0.6$, agrees to 8 digits: \texttt{skip\_seed\_lemmas\_check.log}, item (2).)
+\end{numcheck}
+
+\begin{gap}[{: ``$O(\eta^2)$'' is not a bound at $\eta=0.0962$}]
+Step 7 proves $|R|\le2\sqrt3K\eta^2$, but $K$ is not computed, and crude bounds on it are useless (they contain $w_i\le1/b_{\rm sig}=100$ and
+its powers). So the replacement of $g$ by $\eta_bU_0+\eta_cW_0$ is \textbf{proved only as $\eta\to0$}. For the actual run, the signs of $g_p$ and
+$g_{a_1}$ are read directly from the recorded exact gradient (table above), and the first-order formula reproduces them with the error shown.
+The sign arguments of lemmas 5 and 6 are therefore statements about the first-order direction $-(\eta_bU_0+\eta_cW_0)$.
+\end{gap}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{proved}[]
+(A) $\nabla_{(p,a_1)}L(\theta)=b_2U(\theta)+c_2W(\theta)$ for every $\theta$, with $U,W$ the explicit sums of Section 2. \\
+(B) At $\theta_1$: $g=\eta_bU(\theta_1)+\eta_cW(\theta_1)$ exactly; in $U(\theta_1),W(\theta_1)$ the layer-1 factor is still the $\theta_0$ one.\\
+(C) $U_0=\partial^2L/\partial b_2\partial(p,a_1)|_{\theta_0}$ and $W_0=\partial^2L/\partial c_2\partial(p,a_1)|_{\theta_0}$ exactly.\\
+(D) $g=\eta_bU_0+\eta_cW_0+O(\eta^2)$ as $\eta\to0$ (constant not computed); at the real $\eta$ the remainder is measured at $\le1.7\%$ ($p$) and
+$\le6.7\%$ ($a_1$).
+\end{proved}
+
+\textbf{Where it is used.} The next document, \texttt{skip\_direction\_lemma4\_proof}, gives closed formulas for the four numbers
+$U_0^p,U_0^{a_1},W_0^p,W_0^{a_1}$; lemmas 5 and 6 study their signs.
+
+\end{document}

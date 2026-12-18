@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}[1][]{breakable,colback=red!5,colframe=red!70!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{numcheck}{breakable,colback=green!4,colframe=green!45!black,title={NUMERICAL CHECK}}
+\newtcolorbox{where}{colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries THE VETO KEEPS STRENGTHENING --- LEMMA 4}\\[3pt]
+{\Large\bfseries THE KEY SIDE, AND THE CONCLUSION $\ \partial_{a_1}L>0$}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{proofs/7\_complete\_theorem.pdf}, part (v)(b), paragraph (K) and last line}
+\end{center}
+
+\begin{where}
+Proves paragraph \emph{(K)} and the conclusion of part (v)(b) of \texttt{7\_complete\_theorem}, and fills one gap in it (keys outside the scored window).
+Uses: \texttt{veto\_persistence\_lemma2\_proof} ($\partial_{a_1}L=\sum_j\E[m_j(1-m_j)\E[\Gamma_j|g_j]]$, $\Gamma_j=\Gamma^{(Q)}_j+\Gamma^{(K)}_j$, $D_{ij}=w_iA_{ij}(\one[x_j=y_i]-f_i[y_i])$);
+\texttt{veto\_persistence\_lemma3\_proof} (query side: $\E[\Gamma^{(Q)}_j|g_j]=\frac{c_2}{|W|}h(c_2g_j)>0$ for $c_2g_j\le c^\ast_0-\Delta$; regime A1--A5);
+\texttt{c2\_balance\_lemma1..5\_proof} (groups, $\mu_u$, stationarity identity, constants $A,B$). Used by lemma 5.
+\end{where}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- THE KEY SIDE AND THE CONCLUSION}]
+Regime A1--A5 of lemma 3 ($T\to\infty$ first, then $b_2\to\infty$). $S_j:=\sum_{i\in W,i>j}1/n_i$ with $n_i$ = number of signal keys before $i$ ($S_j\le\frac{\ln2}{\alpha}(1+o(1))$).
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item \textbf{[exact, A1--A2] Who reads key $j$.} If $x_j$ is noise, $\Gamma^{(K)}_j=0$. If $x_j$ is signal, with group $u=\pv(j)$, only three kinds of later
+queries $i$ have $g_j$ in their score for $j$: \ (I) \emph{induction}: $\sigma_i=1$, $x_i=u$ (factor $b_2$); \ (N) \emph{post-noise state}: $\nu_i=1$, $\pv(i)=u$ (factor $c_2g_i$);
+\ (R) \emph{post-signal state}: $\sigma_i=1$, $\pv(i)=u$ (factor $c_2g_i$).
+\item \textbf{[A3] Helps vs hurts.} Averaged over key $j$'s token, each such pair contributes $w_iA_{ij}\big(\mu_u[y_i]-f_i[y_i]\big)\times$factor, and $f_i[y]\le\frac12$.
+(I) and (N) \textbf{help} ($\ge0$) always; (R) helps if $y_i\in\succS(u)$ or $x_i=u$, and \textbf{hurts} only if $x_i\ne u$ and $y_i\notin\succS(u)$.
+\item \textbf{[leading order] The hurt is small.} $\ \E[\text{hurt}_j\mid g_j]=\frac{c_2\bar w}{|W|}S_j\,\alpha^2\E B\,e^{c_2g_j-b_2}(1+o(1))=O\big(c_2e^{c_2g_j-b_2}\big)$, $\bar w=\frac1{1/2+b_{\rm sig}}$.
+Against the query help $\Theta(c_2e^{-c_2g_j})$ of a position $j\in W$ the ratio is $O(e^{2c_2g_j-b_2})=O(e^{-2c_2(1-g_j)})\to0$ when $c_2\le c^\ast_0$ and $g_j<1$ is fixed.
+\item \textbf{[leading order; not in the source] The key side has its own balance.}
+$$\E[\Gamma^{(K)}_j\mid g_j]\ \ge\ \frac{c_2\bar w}{|W|}S_j\,e^{-c_2(1-g_j)}\Big[(1-\alpha)\alpha\,\E A\,e^{-c_2}-\alpha^2\E B\,e^{c_2-b_2}\Big](1+o(1)),$$
+the bracket being the $c_2$ pull \emph{at $c_2$ itself}: $\ge0$ (indeed $>0$) when $c_2\le c^\ast_0-\Delta$.
+\item \textbf{[conclusion]} With $c_2\le c^\ast_0$, $c_2\to\infty$ and a fixed gain $g\in(0,1)$: \ $\E[\Gamma_j\mid g_j=g]>0$ for every $j\in W$; for $j\notin W$ the same holds if
+$c_2\le c^\ast_0-\Delta$, and otherwise $\E[\Gamma_j|g]$ is smaller than the in-window term by a factor $o(1)\,e^{-2c_2(1-g)}$. Hence $\partial L/\partial a_1>0$: \textbf{the veto keeps strengthening.}
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{idea}
+Raising key $j$'s gain makes it more visible inside its own group; that helps every query that is looking for that group for the right reason
+(induction, or the state after noise) and hurts only post-signal queries using the group as a wrongly-chosen rival --- and those already give the rival
+group only an $e^{c_2-b_2}$ share of their attention, so the hurt is small.
+\end{idea}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{group }u}{signal keys $k$ with $\pv(k)=u$; their tokens are the successors of $u$, half on each (A3)}
+\term{\mu_u}{$\frac12$ on each successor of $u$: the average token of a group-$u$ key}
+\term{\text{(I), (N), (R)}}{the three ways a later query reads key $j$ (box, part (a))}
+\term{\text{rival}}{for a post-signal query with token $v$ and previous state $s'=\pv(i)$, the group $s'$ (favoured by $c_2$, usually wrong)}
+\term{n_i,\ S_j}{signal keys before $i$ ($\approx\alpha i$); $S_j=\sum_{i\in W,i>j}1/n_i$: how much attention key $j$ gets in total (each query spreads over $\approx n_i$ keys)}
+\term{\bar w}{$1/(\frac12+b_{\rm sig})$, the surprise weight when $f_i[y_i]\approx\frac12$}
+\term{A,\ B}{per-table help and harm constants of the $c_2$ balance; $\E A=0.569$, $\E B=0.203$}
+\term{c^\ast_0}{leading-order balance, $(1-\alpha)\E A=\alpha\E B\,e^{2c^\ast_0-b_2}$ (lemma 3, Step 4)}
+\term{\text{in-window / out-of-window}}{$j\in W=[T/2,T)$ (both a scored query and a key) / $j<T/2$ (\textbf{only} a key)}
+\bottomrule
+\end{tabularx}}
+
+\newpage
+{\large\bfseries PROOF}
+
+\step{1 --- (a): WHICH LATER QUERIES CONTAIN $g_j$}
+By lemma 2(c), $\Gamma^{(K)}_j=\frac1{|W|}\sum_{i\in W,i>j}D_{ij}\big(b_2\sigma_i\tilde r_j[x_i]+c_2g_i\langle\tilde r_i,\tilde r_j\rangle_S\big)$. With A1, $\tilde r_t=e_{\pv(t)}$:
+\begin{align*}
+b_2\sigma_i\tilde r_j[x_i]&=b_2\,\sigma_i\,\one[x_i=\pv(j)]=b_2\,\one[\sigma_i=1,\ x_i=u]\why{one-hot; $u:=\pv(j)$}\\
+c_2g_i\langle\tilde r_i,\tilde r_j\rangle_S&=c_2g_i\,\one[\pv(i)=u]\why{one-hots}
+\end{align*}
+and $\one[\pv(i)=u]$ splits by the query's type ($\nu_i=1$: (N); $\sigma_i=1$: (R)). If $x_j$ is noise, $A^{(2)}_{ij}=0$ for all $i$ (A2: noise keys vetoed), so $D_{ij}=0$
+and $\Gamma^{(K)}_j=0$. That is (a).
+
+\step{2 --- (b): AVERAGE OVER KEY $j$'S OWN TOKEN}
+$D_{ij}=w_iA_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big)$ (lemma 2, Step 6). Given the table and $u=\pv(j)$, the signal token $x_j$ is a fresh draw from $\succS(u)$, each
+w.p.\ $\frac12$: it is the chain's next step and is \emph{independent} of $g_j$ (lemma 1(c)), of the query's target $y_i$ (a different step of the chain) and,
+as $T\to\infty$, of $w_i,A_{ij},f_i$ (one key out of $n_i\to\infty$ changes them by $O(1/n_i)$). So
+\begin{align*}
+\E\big[\one[x_j=y_i]\ \big|\ u,\ y_i\big]&=\Pr(x_j=y_i\mid u)=\mu_u[y_i]\why{$x_j$ uniform on $\succS(u)$}\\
+\E\big[D_{ij}\ \big|\ \cdots\big]&=w_iA_{ij}\big(\mu_u[y_i]-f_i[y_i]\big).\why{linearity}
+\end{align*}
+
+\step{3 --- (b): EVERY GROUP PUTS AT MOST $\frac12$ ON ANY TOKEN}
+Under A2--A3, $f_i=\sum_{u'}W_{u'}\mu_{u'}$ with group weights $W_{u'}\ge0$, $\sum_{u'}W_{u'}=1$ (\texttt{c2\_balance\_lemma1}). Each $\mu_{u'}$ puts $\frac12$ or $0$ on a token, so
+\begin{align*}
+f_i[y]=\sum_{u'}W_{u'}\mu_{u'}[y]\le\sum_{u'}W_{u'}\cdot\tfrac12=\tfrac12 .\why{convex combination of numbers $\le\frac12$}
+\end{align*}
+
+\step{4 --- (b): SIGN OF EACH KIND}
+The multiplying factor ($b_2$ or $c_2g_i$) is $\ge0$, and $w_iA_{ij}>0$. So the sign is the sign of $\mu_u[y_i]-f_i[y_i]$:
+\begin{center}\renewcommand{\arraystretch}{1.25}\small
+\begin{tabular}{p{3.6cm}p{5.4cm}p{6.2cm}}\toprule
+kind & target $y_i$ & $\mu_u[y_i]-f_i[y_i]$\\\midrule
+(I) induction, $x_i=u$ & $y_i\in\succS(x_i)=\succS(u)$ & $\frac12-f_i[y_i]\ge0$ \hfill\textbf{help}\\
+(N) post-noise, $\pv(i)=u$ & $y_i\in\succS(\st(i))=\succS(u)$ & $\frac12-f_i[y_i]\ge0$ \hfill\textbf{help}\\
+(R), $x_i=u$ (self-loop) & $y_i\in\succS(u)$ & $\frac12-f_i[y_i]\ge0$ \hfill\textbf{help}\\
+(R), $y_i\in\succS(u)$ & by coincidence & $\frac12-f_i[y_i]\ge0$ \hfill\textbf{help}\\
+(R), $x_i\neq u$, $y_i\notin\succS(u)$ & the main rival case & $0-f_i[y_i]<0$ \hfill\textbf{hurt}\\\bottomrule
+\end{tabular}\end{center}
+(Noise targets: $f_i$ has no noise mass, so they do not depend on any score; they contribute $0$.) This proves (b).
+
+\step{5 --- (c): SIZE OF THE HURT}
+Main rival case: query $i$ with token $v\in\succS(u)$, $v\neq u$, $\pv(i)=u$, target $y\in\succS(v)\setminus\succS(u)$. Its keys: group $v$ with score $b_2$ (induction; gain $1$ by A5),
+group $u$ with score $c_2$, others $0$; key $j$ itself has $c_2g_j$. As $b_2\to\infty$ with $b_2-c_2\to\infty$:
+\begin{align*}
+Z_i=\sum_ke^{s_{ik}}&=n_i\big(\pi_ve^{b_2}+\pi_ue^{c_2}+(1-\pi_v-\pi_u)\big)=n_i\pi_ve^{b_2}\big(1+O(e^{c_2-b_2}+e^{-b_2})\big)\why{A3: group sizes $n_i\pi$}\\
+A_{ij}&=\frac{e^{c_2g_j}}{Z_i}=\frac{e^{c_2g_j-b_2}}{n_i\pi_v}(1+o(1)),\qquad f_i[y]=\tfrac12(1+o(1))\why{group $v$ dominates; $\mu_v[y]=\frac12$}\\
+\text{pair contribution}&=w_iA_{ij}(0-f_i[y])\cdot c_2=-\bar w\,c_2\,\frac{e^{c_2g_j-b_2}}{2\,n_i\pi_v}(1+o(1)).\why{Steps 2, 4; $w_i\to\bar w$}
+\end{align*}
+How often: query $i$ is signal (prob.\ $\alpha$), has $\pv(i)=u$ (prob.\ $\pi_u$), token $v$ (prob.\ $\frac12$ for each $v\in\succS(u)$), signal target (prob.\ $\alpha$) $y$ uniform on $\succS(v)$.
+Summing over $i\in W$, $i>j$ (giving $S_j$), and then averaging over $u=\pv(j)\sim\pi$ (as in lemma 3 Step 2):
+\begin{align*}
+\E[\text{hurt}_j\mid g_j]&=\frac{\bar w\,c_2}{|W|}S_j\,e^{c_2g_j-b_2}\,\alpha^2\sum_u\pi_u\cdot\pi_u\!\!\sum_{v\in\succS(u),v\ne u}\!\!\tfrac12\cdot\frac{\Pr_{y\sim\mu_v}(y\notin\succS(u))}{2\pi_v}\,(1+o(1))\\
+&=\frac{\bar w\,c_2}{|W|}S_j\,\alpha^2B\,e^{c_2g_j-b_2}(1+o(1)),\why{$B=\frac14\sum_{s'}\pi_{s'}^2\sum_v\frac{\Pr(y\notin\succS(s'))}{\pi_v}$, \texttt{c2\_balance}}
+\end{align*}
+and averaging over tables replaces $B$ by $\E B$. So the hurt is $O(c_2e^{c_2g_j-b_2})$. Compare with lemma 3 (for $j\in W$): the query help is
+$\frac{\bar w c_2}{|W|}(1-\alpha)\alpha\E A\,e^{-c_2g_j}(1+o(1))$. The ratio is
+\begin{align*}
+\frac{\text{key hurt}}{\text{query help}}&=S_j\frac{\alpha\E B}{(1-\alpha)\E A}e^{2c_2g_j-b_2}(1+o(1))=S_j\,e^{2(c_2g_j-c^\ast_0)}(1+o(1))\why{lemma 3 Step 4}\\
+&\le S_j\,e^{-2c_2(1-g_j)}(1+o(1))\ \longrightarrow\ 0\why{$c_2\le c^\ast_0$; $S_j\le\frac{\ln2}\alpha$; $c_2(1-g_j)\to\infty$}
+\end{align*}
+This is (c), and it is the source's argument: $2c_2-b_2=O(1)$ and $g_j<1$.
+
+\newpage
+\step{6 --- (d): THE HELP OF KIND (N), COMPUTED THE SAME WAY}
+Post-noise query $i$ in state $u$, target $y\in\succS(u)$. Its keys: group $u$ with score $c_2$, the others $0$; key $j$ has $c_2g_j$. Write $W_u=\frac{\pi_ue^{c_2}}{\pi_ue^{c_2}+1-\pi_u}$.
+\begin{align*}
+Z_i&=n_i\big(\pi_ue^{c_2}+1-\pi_u\big),\qquad A_{ij}=\frac{e^{c_2g_j}}{n_i(\pi_ue^{c_2}+1-\pi_u)}\why{A3, A5}\\
+f_i[y]&=W_u\tfrac12+(1-W_u)\rho_u[y],\qquad \rho_u:=\tfrac{1}{1-\pi_u}\textstyle\sum_{u'\neq u}\pi_{u'}\mu_{u'}\why{mixture of the other groups}\\
+\tfrac12-f_i[y]&=(1-W_u)\big(\tfrac12-\rho_u[y]\big)\why{subtract; $W_u+(1-W_u)=1$}\\
+(1-\pi_u)\big(\tfrac12-\rho_u[y]\big)&=\tfrac12(1-\pi_u)-\pi_y+\tfrac12\pi_u=\tfrac12-\pi_y\why{stationarity $\sum_{u'}\pi_{u'}\mu_{u'}[y]=\pi_y$, $\mu_u[y]=\frac12$}\\
+1-W_u&=\frac{1-\pi_u}{\pi_ue^{c_2}+1-\pi_u}\why{definition of $W_u$}
+\end{align*}
+Multiply ($w_i\to\bar w$, factor $c_2g_i=c_2$):
+\begin{align*}
+\text{pair contribution}&=\bar w\,c_2\,\frac{e^{c_2g_j}}{n_i(\pi_ue^{c_2}+1-\pi_u)}\cdot\frac{\frac12-\pi_y}{\pi_ue^{c_2}+1-\pi_u}
+=\bar w\,c_2\,\frac{e^{c_2g_j-2c_2}}{n_i}\,\frac{\frac12-\pi_y}{\pi_u^2}(1+O(e^{-c_2})).
+\end{align*}
+This is $\ge0$ \emph{exactly} ($\pi_y=\sum_s\pi_sP(s,y)\le\frac12\sum_s\pi_s=\frac12$). How often: query noise ($1-\alpha$), state $u$ ($\pi_u$), signal target ($\alpha$), $y$ uniform on $\succS(u)$.
+Sum over $i$ and average over $u\sim\pi$:
+\begin{align*}
+\E[\text{help}^{(N)}_j\mid g_j]&=\frac{\bar w c_2}{|W|}S_j\,e^{c_2g_j-2c_2}(1-\alpha)\alpha\sum_u\pi_u\cdot\frac1{\pi_u}\cdot\tfrac12\!\!\sum_{y\in\succS(u)}\!\!\big(\tfrac12-\pi_y\big)(1+o(1))\\
+&=\frac{\bar w c_2}{|W|}S_j\,(1-\alpha)\alpha\,A\,e^{c_2g_j-2c_2}(1+o(1)).\why{$A=\sum_s\big(\frac12-\frac{\pi_{y_1(s)}+\pi_{y_2(s)}}2\big)$}
+\end{align*}
+
+\step{7 --- (d): PUT HELP (N) AND HURT (R) TOGETHER}
+All other kinds are $\ge0$ (Step 4), so dropping them gives a lower bound:
+\begin{align*}
+\E[\Gamma^{(K)}_j\mid g_j]&\ge\frac{\bar wc_2}{|W|}S_j\Big[(1-\alpha)\alpha\E A\,e^{c_2g_j-2c_2}-\alpha^2\E B\,e^{c_2g_j-b_2}\Big](1+o(1))\why{Steps 5, 6; table average}\\
+&=\frac{\bar wc_2}{|W|}S_j\,e^{c_2g_j-c_2}\Big[(1-\alpha)\alpha\E A\,e^{-c_2}-\alpha^2\E B\,e^{c_2-b_2}\Big](1+o(1)).\why{factor out $e^{c_2g_j-c_2}$}
+\end{align*}
+The bracket is exactly $(\frac12+b)\,h(c_2)$ of lemma 3 at leading order --- the $c_2$ pull at \textbf{$c_2$ itself}, not at $c_2g_j$: a key with low gain is under-used by
+\emph{all} its readers equally, so help and hurt shrink by the same factor $e^{c_2(g_j-1)}$, and their ratio is that of the $c_2$ balance. By lemma 3 Steps 4--6 the bracket
+is $>0$ for $c_2\le c^\ast_0-\Delta$, $b_2$ large. This is (d).
+
+\step{8 --- (e): THE CONCLUSION}
+Fix a gain $g\in(0,1)$. Use lemma 2(b): $\partial_{a_1}L=\sum_j\E[m_j(1-m_j)\E[\Gamma_j|g_j]]$.
+\begin{itemize}[itemsep=2pt]
+\item \textbf{$j\in W$.} $\E[\Gamma_j|g]=\E[\Gamma^{(Q)}_j|g]+\E[\Gamma^{(K)}_j|g]$. The first is $>0$ with help/harm ratio $\ge e^{2c_2(1-g)}$ (lemma 3(e)); in the second, the only negative
+part is the hurt, a vanishing fraction $S_je^{-2c_2(1-g)}$ of the query help (Step 5). So $\E[\Gamma_j|g]>0$.
+\item \textbf{$j\notin W$ ($j<T/2$).} No query term ($j$ is not scored), $\E[\Gamma_j|g]=\E[\Gamma^{(K)}_j|g]$. If $c_2\le c^\ast_0-\Delta$: $>0$ by Step 7. If $c_2$ is within $\Delta$
+of $c^\ast_0$: the lower bound of Step 7 is $\frac{\bar wc_2}{|W|}S_j\,O(\Delta+o(1))\,\alpha^2\E B\,e^{c_2g-b_2}$ in size, which is $S_j\,O(\Delta+o(1))\,e^{-2c_2(1-g)}$ times the
+in-window query help at the same $g$ --- negligible.
+\item \textbf{Summing.} The noise pattern before $j$ has the same law for all large $j$, so out-of-window and in-window positions carry the same law of $g_j$ (up to the first
+$O(1)$ positions, a vanishing share as $T\to\infty$). Every possibly-negative out-of-window term is dominated by in-window positive terms with the same gain.
+\end{itemize}
+Hence $\partial_{a_1}L>0$ whenever cliff positions ($0<m_j<1$) occur: one gradient step lowers $a_1$. $\blacksquare$
+
+\newpage
+{\large\bfseries WORKED EXAMPLE: THE SIZES AT GD'S VALUES ($\alpha=0.6$)}
+
+$b_2=11.60$, $c_2=6.09$, $c^\ast_0=6.11$, $S_j\approx\frac{\ln2}{\alpha}=1.16$ for $j<T/2$.
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccc}\toprule
+gain $g$ & $0.5$ & $0.75$ & $0.9$\\\midrule
+key hurt / query help $=S_je^{2(c_2g-c^\ast_0)}$ & $0.0025$ & $0.053$ & $0.33$\\
+key-side shrink factor $e^{-c_2(1-g)}$ & $0.048$ & $0.22$ & $0.54$\\
+key-side bracket: help(N)/hurt(R) $=e^{2(c^\ast_0-c_2)}$ & $1.04$ & $1.04$ & $1.04$\\\bottomrule
+\end{tabular}\end{center}
+Read: at the typical cliff gain $g\approx\frac12$ the key's hurt is $0.25\%$ of the query help; the key side's own (N)-vs-(R) balance is nearly neutral because GD sits at
+the balance ($c_2\approx c^\ast_0$); the induction help (I), dropped in Step 7, can only add.
+
+\begin{numcheck}
+\texttt{veto\_persistence\_checks.py} [3]: idealised model (layer 1 exact with gains, $a_2=-30$, GD's $b_2$, $T=100$, 1500 test sequences); 5\% of positions get gain
+$\gamma\in\{0.25,0.5,0.75\}$; $c_2=c^\ast_0+\{-2,-1,0,1,2\}$; $\alpha\in\{0.6,0.8\}$ (30 settings). Mean $\Gamma^{(K)}$ at those positions:
+\textbf{positive in all 30 settings, both in-window and out-of-window} (e.g.\ $\alpha=0.6$, $\gamma=0.75$, $c_2=c^\ast_0$: in $+3.2\times10^{-7}$, out $+1.6\times10^{-6}$;
+query side $+1.5\times10^{-7}$). Mean $\Gamma=\Gamma^{(Q)}+\Gamma^{(K)}$ in-window: positive in all 30. The key side stays positive even at $c_2=c^\ast_0+2$, where the bound of
+Step 7 is negative: at these finite values the induction help (I), which is $\ge0$ and of lower order only as $b_2\to\infty$, carries it.
+\end{numcheck}
+
+\begin{gap}[]
+\begin{enumerate}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Out-of-window keys were not covered by the source.} \texttt{7\_complete\_theorem} (K) compares the key hurt with the \emph{query} help of the same
+position. Positions $j<T/2$ are keys but never scored queries, so they have no query help, yet they carry weight $m_j(1-m_j)$ in $\partial_{a_1}L$ like any other
+position. Step 7 (new) closes this: the key side has its own balance, $\ge0$ when $c_2\le c^\ast_0-\Delta$; within $\Delta$ of the balance its possible negative part is
+dominated by in-window terms (Step 8). Leading order.
+\item \textbf{``$\Gamma_j>0$ for every position'' is stronger than what is proved.} Proved: $\E[\Gamma_j|g_j]>0$ for in-window positions at every fixed $g\in(0,1)$, and for
+out-of-window positions strictly below the balance; the \emph{sum} $\partial_{a_1}L>0$ in all cases of the regime. That is what the conclusion needs.
+\item Same idealisations as lemma 3 (A1, A3, A5; leading order in $b_2$). The induction help (I) is only shown $\ge0$, not sized.
+\end{enumerate}
+\end{gap}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={WHAT WE PROVED}]
+Raising a key's gain helps induction and post-noise readers and hurts only post-signal rival readers (exact signs, A1--A3); the hurt is $O(c_2e^{c_2g_j-b_2})$, negligible
+against the query help when $c_2\le c^\ast_0$; and the key side obeys the same balance as $c_2$. Together with lemma 3: in the regime (layer-1 split exact, noise vetoed,
+$T\to\infty$, $b_2\to\infty$, $c_2\to\infty$, $c_2\le c^\ast_0$), $\partial_{a_1}L>0$ --- gradient descent keeps strengthening the veto.
+\textbf{Status:} (a) exact; (b) exact signs in the $T\to\infty$ limit; (c)--(e) leading order as $b_2\to\infty$.
+\end{tcolorbox}
+\end{document}

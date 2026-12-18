@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}}
+\newtcolorbox{meas}[1]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newcommand{\EX}{\colorbox{green!20}{\scriptsize\bfseries EXACT}}
+\newcommand{\LIM}{\colorbox{blue!15}{\scriptsize\bfseries PROVED IN A LIMIT}}
+\newcommand{\MEAS}{\colorbox{orange!25}{\scriptsize\bfseries MEASURED}}
+\newcommand{\COMP}{\colorbox{violet!15}{\scriptsize\bfseries COMPUTED}}
+\newcommand{\NOT}{\colorbox{red!20}{\scriptsize\bfseries NOT PROVED}}
+\newcommand{\sgn}{\mathrm{sign}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries MIDDLE STAGE, LEMMA 4:}\\[2pt]
+{\Large\bfseries AFTER THE LINE --- THE HORIZON GROWS (WHAT IS AND IS NOT PROVED)}\\[3pt]
+{\small full proof of the exact parts, every step written \;$\cdot$\; companion of \texttt{proofs/5\_middle.pdf}, \S3 ``After the line'' and \S4 ``Status and caveats''}
+\end{center}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}]
+Covers \S3 and \S4 of \texttt{proofs/5\_middle.tex}. Uses \texttt{middle\_lemma1\_proof} (A6: \emph{under Adam a coordinate whose gradient keeps one sign
+moves monotonically in its descent direction}), \texttt{middle\_lemma2\_proof} (b): \emph{a signal key at distance $d$ has more / equal / less layer-1
+weight than the nearest noise key iff $d<H$ / $d=H$ / $d>H$}, and \texttt{middle\_lemma3\_proof} (\emph{the line ends at the first gradient turn: $p$ for
+$\alpha\le0.55$, $c_2$ for $\alpha\ge0.6$}). It connects to the end-stage results of \texttt{proofs/7\_complete\_theorem} (cliff-shaped horizon, README
+E13--E14; veto persistence, part v).
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={SOURCE STATEMENT (copied from \texttt{proofs/5\_middle.tex}, \S3--\S4)}]
+\textbf{After the line: the horizon grows.} \textbf{[measured]} After the first turn $a_1$ keeps moving at full rate while $p$ slows (or reverses), so
+$H$ grows: at $\alpha=0.2$ from 2 (step 15) to 15 (step 50); at $\alpha=0.9$ from 2 (step 20) to 3.2 (step 200). This joins the end-stage picture
+(cliff-shaped horizon, README E13--E14).
+
+\textbf{Status and caveats.} \textbf{Exact:} $H=2$ on the line. \textbf{Computed, not proved:} the location of the first turn (evaluated on the line,
+matches GD $\pm1$ step). \textbf{Optimizer-specific:} the straight line is a property of Adam's sign-like steps; plain gradient descent would follow the
+gradient's magnitudes and the middle would look different. The start and end results do not depend on this.
+\end{tcolorbox}
+
+{\large\bfseries WHAT IS EXACT AND WHAT IS NOT}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}l X >{\raggedright\arraybackslash}p{3.3cm}@{}}\toprule
+ & claim & status\\\midrule
+(a) & \textbf{The bookkeeping of $H$:} in one step, $H$ grows iff $\Delta|a_1|>(H-1)\,\Delta p$. In particular $H$ grows whenever $p$ stops or reverses while $|a_1|$ grows & \EX\ (algebra)\\
+(b) & \textbf{What a larger $H$ buys:} the state is the top-scoring layer-1 key iff the number $n$ of noise tokens in front of the query satisfies $n+1<H$ & \EX\ (any $p>0$, $a_1\le0$)\\
+(c) & $a_1$'s gradient never turns, so under Adam $|a_1|$ grows at every step & \MEAS\ (0 turns in 1000 steps, all $\alpha$); consistent with proof 7 (v)\\
+(d) & right after the first turn $|a_1|$ moves at $1.04$--$1.17\,\eta$ per step while $p$ moves at $-0.26$ to $0.91\,\eta$ & \MEAS\\
+(e) & $H$ grows: $\alpha=0.2$: $2.16\to15.1$ (steps 15$\to$50); $\alpha=0.9$: $2.01\to3.18$ (steps 20$\to$200) & \MEAS\ (source confirmed)\\
+(f) & \emph{why} $p$ slows, how fast $H$ grows, where it ends ($\alpha H\approx4$) & \NOT\\
+(g) & the straight line and $H=2$ are Adam-specific; under plain GD the middle looks different & \MEAS\ (\texttt{runs/gd\_lr30})\\\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+$H-1$ is the ratio ``price of being noise'' / ``price of one step of distance'' $=|a_1|/p$; after the line the veto price keeps rising while the distance
+price stalls, so the ratio --- and with it the number of noise tokens layer 1 can see past --- grows.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{p,\ a_1}{layer 1's recency slope and noise veto (logits); layer-1 score $s^{(1)}_{ij}=-p\,(i-j)+a_1\nu_j$, $\nu_j=1$ if $x_j$ is noise}
+\term{A=|a_1|}{the veto strength (on the whole trajectory $a_1\le0$)}
+\term{H}{skip horizon, $H=1+A/p$ (needs $p>0$)}
+\term{\Delta p,\ \Delta A}{the change of $p$ and of $A$ in one optimiser step}
+\term{\theta^{(k)}}{Adam's parameters after $k$ steps (\texttt{runs/main})}
+\term{\eta}{$=1/\sqrt{108}=0.0962$ logits, one full Adam step; ``rate'' = step size$/\eta$}
+\term{\text{first turn}, k_1}{the first step at which some coordinate's gradient has the opposite sign to its start sign (\texttt{middle\_lemma3\_proof}): $k_1=11,16,21,13,10$ for $\alpha=0.2,0.4,0.6,0.8,0.9$}
+\term{n}{number of noise tokens between the query and its state (the last signal token before the query); the state key is at distance $n+1$}
+\term{\text{top-scoring key}}{the key with the largest layer-1 score; it gets the largest weight, and all the weight as the scores are scaled up}
+\bottomrule
+\end{tabularx}}
+
+\vspace{4pt}
+{\large\bfseries PART (a) --- THE BOOKKEEPING OF $H$ \quad\EX}
+
+\textbf{Claim.} Let $p>0$, $A\ge0$, and one step change them to $p+\Delta p>0$ and $A+\Delta A$. With $H=1+A/p$ and $H'=1+(A+\Delta A)/(p+\Delta p)$,
+\[
+H'-H=\frac{\Delta A-(H-1)\,\Delta p}{p+\Delta p},\qquad\text{so}\qquad H'>H\iff \Delta A>(H-1)\,\Delta p .
+\]
+
+\step{a1 --- SUBTRACT}
+\begin{align*}
+H'-H&=\Big(1+\frac{A+\Delta A}{p+\Delta p}\Big)-\Big(1+\frac Ap\Big)\why{definitions}\\
+&=\frac{A+\Delta A}{p+\Delta p}-\frac Ap\why{the $1$'s cancel}\\
+&=\frac{p\,(A+\Delta A)-A\,(p+\Delta p)}{p\,(p+\Delta p)}\why{common denominator}\\
+&=\frac{pA+p\,\Delta A-Ap-A\,\Delta p}{p\,(p+\Delta p)}\why{expand}\\
+&=\frac{p\,\Delta A-A\,\Delta p}{p\,(p+\Delta p)}\why{$pA-Ap=0$}\\
+&=\frac{\Delta A-(A/p)\,\Delta p}{p+\Delta p}\why{divide top and bottom by $p>0$}\\
+&=\frac{\Delta A-(H-1)\,\Delta p}{p+\Delta p} .\why{$A/p=H-1$}
+\end{align*}
+
+\step{a2 --- READ OFF THE SIGN}
+The denominator $p+\Delta p$ is $>0$ by assumption, so $H'-H$ has the sign of $\Delta A-(H-1)\Delta p$. \hfill$\square$
+
+\textbf{Three special cases (all exact):}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \textbf{On the line} ($\Delta A=\Delta p=\eta$, $H=2$): $\Delta A-(H-1)\Delta p=\eta-\eta=0$. $H$ stays at $2$ --- the same as \texttt{middle\_lemma2\_proof} (a).
+\item \textbf{$p$ reverses or stops} ($\Delta p\le0$) while the veto grows ($\Delta A>0$): $\Delta A-(H-1)\Delta p\ge\Delta A>0$ since $H-1\ge0$. $H$ grows, by at least $\Delta A/(p+\Delta p)$.
+\item \textbf{Both grow}, $\Delta p>0$: $H$ grows iff $\Delta A/\Delta p>H-1$. At $H=2$ this is $\Delta A>\Delta p$: ``the veto moves faster than recency''.
+\end{itemize}
+
+\begin{meas}{WORKED EXAMPLE: ONE STEP OF \texttt{runs/main}, $\alpha=0.2$, STEP 20 $\to$ 21}
+\small
+Rates read from the run: $\Delta p=-0.866\,\eta$ ($p$ is moving backwards), $\Delta A=+1.159\,\eta$. Before the step $H=3.128$, i.e.\ $A/p=2.128$.
+\begin{align*}
+\Delta A-(H-1)\Delta p&=1.159\,\eta-2.128\times(-0.866\,\eta)=1.159\,\eta+1.843\,\eta=3.002\,\eta>0\why{(a), numbers}
+\end{align*}
+so $H$ must grow; measured: $H=3.128\to3.521$. (Both terms push the same way: the veto grows \emph{and} recency shrinks.)
+\end{meas}
+
+\newpage
+{\large\bfseries PART (b) --- WHAT A LARGER $H$ BUYS \quad\EX}
+
+\textbf{Claim.} Fix any $p>0$ and $a_1=-A\le0$. For a query with $n$ noise tokens in front of it (state key at distance $d^\star=n+1$), the state key has the
+strictly largest layer-1 score among \emph{all} keys iff $n+1<H$.
+
+\step{b1 --- THE THREE KINDS OF COMPETITORS}
+\begin{align*}
+\text{state key:}\quad s^{(1)}&=-p\,(n+1)\why{signal, distance $n+1$}\\
+\text{noise key inside the run, distance } m\le n:\quad s^{(1)}&=-p\,m-A\le-p-A=-pH\why{largest at $m=1$; $p+A=pH$}\\
+\text{older key, distance } d'>n+1:\quad s^{(1)}&\le-p\,d'<-p\,(n+1)\why{$-A\nu\le0$; $p>0$}
+\end{align*}
+
+\step{b2 --- COMPARE}
+Older keys always lose (last line). The strongest noise competitor is the noise key at distance $1$, with score $-pH$ (exists when $n\ge1$). So
+\begin{align*}
+\text{state is top}&\iff-p\,(n+1)>-pH\iff n+1<H .\why{divide by $-p<0$, which flips the inequality}
+\end{align*}
+(When $n=0$ there is no noise key in the run, and $n+1=1<H$ holds because $H\ge1$; consistent.) \hfill$\square$
+
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l c c c c c@{}}\toprule
+horizon $H$ & 2 (the line) & 3 & 5 & 15 & 22.7 ($\alpha=0.2$, step 1000)\\\midrule
+longest noise run with the state on top & 0 (one run is a tie) & 1 & 3 & 13 & 21\\\bottomrule
+\end{tabular}\end{center}
+
+\textbf{Caution.} ``Top-scoring'' is not ``all the weight'': at finite $p$ the other keys keep some weight. With $p$ small, a top-scoring state can still
+have a modest share. The state's actual share is the ``state mass'' measured in README E2/E13 (e.g.\ $\alpha=0.8$, step 50: $0.975$ at distance 1,
+$0.816$ at distance 2, $0.178$ at distance 3; \texttt{runs/main/anatomy\_x\_0.8.json}).
+
+\vspace{4pt}
+{\large\bfseries PART (c)--(e) --- WHAT TRAINING DOES AFTER THE LINE \quad\MEAS}
+
+\begin{center}
+\includegraphics[width=0.86\linewidth]{middle_fig4_horizon.png}\\
+{\small $H=1+|a_1|/p$ along the Adam runs (\texttt{runs/main}). Flat at $2$ on the line, then growing; denser noise $\Rightarrow$ earlier and larger growth.}
+\end{center}
+
+\newpage
+\textbf{(c) The veto never turns.} In all 18 runs with $\alpha<1$, $a_1$'s gradient keeps its start sign (pull downwards) at \emph{every} one of the 1000 steps. By
+\texttt{middle\_lemma1\_proof} A6, Adam therefore makes $|a_1|$ grow at every step. That the veto keeps strengthening is the content of
+\texttt{proofs/7\_complete\_theorem} part (v) (exact reduction + asymptotics, under ``layer 1 localised and $c_2\le c_2^\star$''); its hypotheses are not
+checked at every step here, so for this document (c) is a measurement.
+
+\textbf{(d) Rates of $p$ and $|a_1|$} (average step size$/\eta$ over each window; negative = moving backwards):
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}c c c c c c@{}}\toprule
+$\alpha$ & $k_1$ (first turn) & steps $k_1$..$k_1{+}20$ & steps 50..100 & steps 100..200 & steps 200..1000\\
+ & & $p$ \;/\; $|a_1|$ & $p$ \;/\; $|a_1|$ & $p$ \;/\; $|a_1|$ & $p$ \;/\; $|a_1|$\\\midrule
+0.2 & 11 ($p$) & $-0.22$ / $1.16$ & $0.04$ / $0.70$ & $0.02$ / $0.40$ & $0.01$ / $0.22$\\
+0.4 & 16 ($p$) & $-0.26$ / $1.17$ & $0.04$ / $0.68$ & $0.03$ / $0.37$ & $0.01$ / $0.17$\\
+0.6 & 21 ($c_2$) & $0.21$ / $1.11$ & $0.05$ / $0.62$ & $0.04$ / $0.32$ & $0.01$ / $0.14$\\
+0.8 & 13 ($c_2$) & $0.79$ / $1.04$ & $0.07$ / $0.61$ & $0.03$ / $0.29$ & $0.02$ / $0.11$\\
+0.9 & 10 ($c_2$) & $0.91$ / $1.04$ & $0.10$ / $0.59$ & $0.05$ / $0.21$ & $0.02$ / $0.09$\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Reading.} Right after the first turn the veto moves at full rate or faster ($1.04$--$1.17$); recency moves backwards under dense noise
+($\alpha\le0.4$, where $p$ was the coordinate that turned) and slower than the veto under sparse noise. By (a) at $H\approx2$, ``veto faster than recency''
+is exactly the condition for $H$ to grow. \emph{Later} both slow down, but $p$ slows much more ($10$--$20\times$ slower than $|a_1|$ after step 50).
+Note: at $\alpha=0.9$, $p$'s gradient \emph{never} turns in 1000 steps, yet $p$ slows to $0.02\eta$ per step: Adam's $\sqrt{\hat v}$ remembers the large
+early gradients ($\beta_2=0.999$ forgets over $\sim1000$ steps), so a shrinking gradient means a shrinking step.
+
+\textbf{(e) The horizon, step by step} ($H=1+|a_1|/p$ from \texttt{runs/main}):
+\begin{center}\small\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}c cccccccccc c@{}}\toprule
+$\alpha$ & $k$=10 & 15 & 20 & 25 & 30 & 50 & 100 & 200 & 500 & 1000 & $\alpha H(1000)$\\\midrule
+0.2 & 1.92 & 2.16 & 3.13 & 7.68 & 8.30 & 15.13 & 16.92 & 18.06 & 20.09 & 22.70 & 4.5\\
+0.4 & 1.93 & 1.98 & 2.13 & 2.51 & 3.30 & 5.40 & 7.27 & 8.27 & 9.58 & 10.66 & 4.3\\
+0.6 & 1.94 & 1.97 & 2.03 & 2.15 & 2.31 & 3.37 & 4.40 & 5.06 & 5.95 & 6.82 & 4.1\\
+0.8 & 1.96 & 1.98 & 2.02 & 2.07 & 2.13 & 2.52 & 3.24 & 3.80 & 4.12 & 4.68 & 3.7\\
+0.9 & 1.96 & 1.98 & 2.01 & 2.05 & 2.09 & 2.37 & 2.94 & 3.18 & 3.71 & 3.83 & 3.4\\\bottomrule
+\end{tabular}\end{center}
+The source's numbers are confirmed: $\alpha=0.2$: $2.16$ at step 15, $15.13$ at step 50; $\alpha=0.9$: $2.01$ at step 20, $3.18$ at step 200. The growth
+never stops within 1000 steps. The last column is the measured ``$\alpha\cdot H\approx4$'' law of the README (roughly constant for $\alpha\le0.6$, lower
+under sparse noise); it is \NOT.
+
+\newpage
+{\large\bfseries PART (g) --- WHY THIS IS ADAM-SPECIFIC \quad\MEAS}
+
+Plain gradient descent (\texttt{runs/gd\_lr30}, lr $30$ in logits, the run of README E21) on the same data:
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}c l l@{}}\toprule
+$\alpha$ & first step $(p,a_1,a_2,b_2,c_2)$ & horizon $H$ during training\\\midrule
+0.2 & $(0,\ 0,\ -3.19,\ 0.005,\ 0.0004)$ & 1.12 (step 20), 1.77 (50), 6.25 (100), 20.1 (200), 22.8 (3000)\\
+0.6 & $(0,\ 0,\ -4.25,\ 0.092,\ 0.0097)$ & 3.23 (step 20), 4.42 (50), 4.95 (100), 5.96 (500), 7.54 (3000)\\
+0.9 & $(0,\ 0,\ -1.54,\ 0.244,\ 0.029)$ & 1.08 (step 20), 1.12 (100), 1.23 (500), 2.77 (1000), 3.65 (3000)\\\bottomrule
+\end{tabular}\end{center}
+Under plain GD the first step is \emph{not} equal in all coordinates (it is proportional to the gradient: $a_2$ moves 50--8000$\times$ more than $c_2$), so there is
+no straight line, and $H$ is not pinned at $2$ (at $\alpha=0.9$ it stays near $1$ for hundreds of steps; at $\alpha=0.6$ it is already $3.2$ at step 20).
+The \emph{end} values are similar to Adam's ($\alpha H$ at step 3000: $4.6$ at $\alpha=0.2$, $4.5$ at $\alpha=0.6$), which is the source's remark that
+``the start and end results do not depend on this''.
+
+\begin{gap}
+\textbf{1. ``$a_1$ keeps moving at full rate'' holds only just after the turn.} Over the 20 steps after the first turn $|a_1|$ moves at $1.04$--$1.17\eta$
+per step (full rate); afterwards it slows to $0.6\eta$ (steps 50--100) and $0.1$--$0.2\eta$ (steps 200--1000). What stays true for the whole run is the
+\emph{direction} (never turns) and that $p$ slows \emph{more}. By the exact identity (a), that is enough for $H$ to keep growing.
+
+\textbf{2. ``$p$ slows (or reverses).''} Reverses only under dense noise ($\alpha\le0.4$, rates $-0.22$, $-0.26$); under sparse noise $p$ never turns
+(its gradient never changes sign at $\alpha=0.9$ in 1000 steps) and it slows because Adam's step shrinks with a shrinking gradient. Neither behaviour is
+derived from the loss; both are measured.
+
+\textbf{3. ``The location of the first turn \dots\ matches GD $\pm1$ step.''} Precisely: Adam turns the same coordinate as the line at all 19 values of $\alpha$,
+$0$--$2$ steps later (never earlier); see \texttt{middle\_lemma3\_proof}.
+
+\textbf{4. ``The start and end results do not depend on this.''} The start results (gating, the first pulls) are statements about the gradient at
+$\theta=0$ and $\theta^{(1)}$, so they hold for any optimiser whose first step follows the sign of the gradient (true for Adam and plain GD). The end
+results are about balance points of the gradient field; that plain GD reaches similar end values is \emph{measured} (README E21), not proved.
+\end{gap}
+
+\newpage
+{\large\bfseries THE WHOLE MIDDLE STAGE: FINAL STATUS (all four documents)}
+
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}X >{\raggedright\arraybackslash}p{4.0cm} l@{}}\toprule
+statement & status & document\\\midrule
+Adam's step is scale-free; while a gradient keeps its sign the coordinate moves monotonically; band $[\eta/\kappa,\eta\kappa]$ & \EX & lemma 1, A\\
+Step 1: layer 1 stays at $0$, layer 2 moves by one sign step ($\ge0.9915\eta$) & \EX\ (uses R1) & lemma 1, B\\
+Layer 1's first move is $0.744\eta$ & \EX & lemma 1, C\\
+Exact sign descent from $0$ follows $\theta_{\rm SD}(k)$ until the first turn & \EX & lemma 1, D\\
+Start signs $(-,+,+)$ then $(+,-)$ & \LIM\ + \MEAS\ 19/19 & lemma 1, E\\
+Adam stays within $83$--$103\%$ of the line until the first turn & \MEAS & lemma 1, F\\
+On the line $p=|a_1|$, $H=2$ & \EX & lemma 2 (a)\\
+$H$ = break-even distance; on the line one noise token is a \emph{tie}, two are lost & \EX & lemma 2 (b),(c)\\
+State weight on the line $\to1,\tfrac12,0$ ($n=0,1,\ge2$) & \LIM\ ($k\to\infty$) & lemma 2 (d)\\
+Adam's $H\in[1.895,2.00]$ until steps 13--18 & \MEAS & lemma 2, E\\
+First turn on the line: which coordinate, which step & \COMP\ (exact sign descent, 6000 seqs) & lemma 3\\
+Adam's first turn is the same coordinate, 0--2 steps later & \MEAS & lemma 3\\
+Why $p$ turns first under dense noise / $c_2$ under sparse noise & \NOT\ (explanation + supporting numbers) & lemma 3\\
+$H$ grows iff $\Delta|a_1|>(H-1)\Delta p$ & \EX & lemma 4 (a)\\
+State is top-scoring iff $n+1<H$ & \EX & lemma 4 (b)\\
+After the line: veto never turns, $p$ stalls or reverses, $H$ grows to $\approx4/\alpha$ & \MEAS & lemma 4 (c)--(e)\\
+Line and $H=2$ are Adam-specific & \MEAS\ (plain GD run) & lemma 4 (g)\\\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED (THIS DOCUMENT)}]
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item \EX\ $H'-H=\dfrac{\Delta|a_1|-(H-1)\Delta p}{p+\Delta p}$; so $H$ grows iff the veto grows faster than $(H-1)$ times recency, and always when
+recency stops or reverses while the veto grows.
+\item \EX\ For any $p>0$, $a_1\le0$: the state is the top-scoring layer-1 key iff the run of noise in front of the query is shorter than $H-1$.
+\end{enumerate}
+Everything else in \S3 of the source --- the veto never turning, the rates, the growth of $H$, the $\alpha H\approx4$ end value --- is \MEAS\ on
+\texttt{runs/main}; the source's numbers are confirmed. The middle stage after the line has \textbf{no proof}, and it is optimiser-specific.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item The paper's limitations paragraph (\texttt{paper\_theory.pdf} p.\,7: ``the middle of training is not proved'').
+\item The link to the end stage: the cliff-shaped horizon of README E13--E14 is the large-$H$ regime of (b).
+\end{itemize}
+
+{\small\textbf{Numbers:} \texttt{runs/main/traj\_x\_*.npz}, \texttt{runs/gd\_lr30/traj\_x\_*.npz}, read by \texttt{middle\_lemmas\_check.py} and
+\texttt{middle\_figs.py} (this folder).}
+
+\end{document}

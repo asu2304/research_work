@@ -1,0 +1,255 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}[1][]{breakable,colback=red!5,colframe=red!70!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{numcheck}{breakable,colback=green!4,colframe=green!45!black,title={NUMERICAL CHECK}}
+\newtcolorbox{where}{colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}}
+\newtcolorbox{regime}{breakable,colback=gray!2,colframe=black!40,title={THE REGIME (WHAT IS ASSUMED, AND HOW)}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries THE VETO KEEPS STRENGTHENING --- LEMMA 3}\\[3pt]
+{\Large\bfseries THE QUERY SIDE: $\ \E[\Gamma^{(Q)}_j\mid g_j]>0$ BELOW BALANCE}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{proofs/7\_complete\_theorem.pdf}, part (v)(b), paragraph (Q)}
+\end{center}
+
+\begin{where}
+Proves paragraph \emph{(Q)} of the proof of part (v)(b) of \texttt{7\_complete\_theorem}. Uses:
+\texttt{veto\_persistence\_lemma1\_proof} (gain lemma; $g_j$ depends only on the noise pattern before $j$);
+\texttt{veto\_persistence\_lemma2\_proof} (exact formula $\Gamma^{(Q)}_j=\frac{\one[j\in W]}{|W|}c_2\sum_kD_{jk}g_k\langle\tilde r_j,\tilde r_k\rangle_S$);
+the $c_2$ balance \texttt{c2\_balance\_lemma1..5\_proof}: Lemma 1 (idealised regime A1--A4: layer 2 attends to source-state groups),
+Lemma 3 (after noise $c_2$ never hurts, exact; help $\approx e^{-c_2}$), Lemma 4 (after signal the harm $\approx e^{c_2-b_2}$),
+Lemma 5 (the balance $c_2^\ast=\frac{b_2}2+\frac12\log\frac{1-\alpha}\alpha+\kappa$). Used by lemma 4 (conclusion) and lemma 5.
+\end{where}
+
+\begin{regime}
+\small
+\begin{description}[leftmargin=1.2em,itemsep=1pt]
+\item[(A1) split exact:] $\tilde r_t=e_{\pv(t)}$, so $(r_t)_S=g_t\,e_{\pv(t)}$. The gains $g_t\in[0,1]$ are kept as free numbers (lemma 1: the split
+depends only on $p$, $\tilde r_t[\pv(t)]\ge1-e^{-p}$; the gain on $a_1$ and $p$).
+\item[(A2) noise vetoed:] $a_2=-\infty$ (noise keys get zero layer-2 attention).
+\item[(A3) long context, $T\to\infty$:] group $u$ (signal keys with $\pv(k)=u$) holds a fraction $\pi_u$ of the signal keys, half of them on each successor of $u$.
+\item[(A4) $b_2\to\infty$:] the leading forms of \texttt{c2\_balance} lemmas 3--5 (errors $\varepsilon_1,\varepsilon_2$ below).
+\item[(A5) clean background:] every key $k\neq j$ and every query $i\neq j$ has gain $1$. (Cliff positions are rare: $0.08$--$1.4\%$ of positions at
+GD's final $\theta$, lemma 1.) This is the reading of ``keys with $g_k=1$ dominate every group'' in \texttt{7\_complete\_theorem}.
+\end{description}
+(A1)--(A3) are \texttt{c2\_balance\_lemma1}'s A1--A3, with A1 relaxed to allow gains. Order of limits: $T\to\infty$ first, then $b_2\to\infty$.
+\end{regime}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- THE QUERY SIDE}]
+Let $c^\ast_0(b_2):=\frac{b_2}2+\frac12\log\frac{1-\alpha}\alpha+\kappa$, $\kappa=\frac12\log\frac{\E A}{\E B}=0.514$ (the leading-order balance), and for
+a position $j$ write $c':=c_2g_j$ (its \emph{effective} state weight).
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item \textbf{[exact under A1, A2, A5]} \ $\Gamma^{(Q)}_j=\frac{\one[j\in W]}{|W|}\;c_2\cdot\Big(-\dfrac{\partial\ell_j}{\partial c}\Big)\Big|_{c=c'}$, where $\ell_j(c)$ is query $j$'s
+loss when its state weight is $c$.
+\item \textbf{[A3: $T\to\infty$]} \ $\E[\Gamma^{(Q)}_j\mid g_j]=\frac{\one[j\in W]}{|W|}\;c_2\,h(c_2g_j)$, where $h(c):=\E[-\partial\ell/\partial c]$ is the
+per-position $c_2$-pull of the $c_2$ balance --- \textbf{the same function for every $j$}, whatever $g_j$ is.
+\item \textbf{[leading order, A4]} \ $(\tfrac12+b_{\rm sig})\,h(c)=(1-\alpha)\alpha\,\E A\,e^{-c}(1+\varepsilon_1)-\alpha^2\E B\,e^{c-b_2}(1+\varepsilon_2)$, with
+$\varepsilon_1=O(e^{-c})$, $\varepsilon_2=O(e^{c-b_2}+e^{-b_2})$.
+\item \textbf{[the result]} For every $\Delta>0$ there is $b_0$ such that for all $b_2\ge b_0$:
+$$h(c)>0\qquad\text{for every }0\le c\le c^\ast_0(b_2)-\Delta .$$
+\item \textbf{[source's form]} Hence, if $c_2\le c^\ast_0(b_2)$, $c_2\to\infty$ and the gain is fixed with $0\le g_j<1$: $\ \E[\Gamma^{(Q)}_j\mid g_j]>0$ for
+$j\in W$, with help/harm ratio $\ge e^{2c_2(1-g_j)}(1+o(1))\to\infty$. Also when $g_j\to0$.
+\item \textbf{[sharper]} Only $c_2g_j\le c^\ast_0-\Delta$ is used: on the query side $c_2$ itself may exceed the balance.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{idea}
+A leaky position $j$ (gain $g_j<1$) uses its state cue with the \emph{weaker} weight $c_2g_j$; the state cue's help falls like $e^{-c}$ and its harm grows like
+$e^{c-b_2}$, so a weaker cue sits on the \emph{help} side of the balance --- giving $j$ more gain moves it towards the balance, which lowers the loss.
+\end{idea}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\pv(t),\ \st(t)}{last signal token strictly before $t$ / at or before $t$ (the state generating $y_t$)}
+\term{\text{post-noise query}}{$x_j$ is noise; then $\st(j)=\pv(j)$: the state cue points at the \emph{right} group}
+\term{\text{post-signal query}}{$x_j=v$ is signal; $\pv(j)=s'$ is the \emph{previous} state; the state cue points at the \emph{rival} group $s'$}
+\term{\text{group } u}{the signal keys $k$ with $\pv(k)=u$ (emitted from state $u$); their tokens are successors of $u$}
+\term{\pi_u,\ \mu_u}{stationary law of the table; $\mu_u$ = $\frac12$ on each successor of $u$}
+\term{\E A,\ \E B}{help and harm constants of the $c_2$ balance, $0.569$ and $0.203$ (\texttt{e9}; exact rationals $0.56872$, $0.20286$, $\kappa=0.5154$ in \texttt{c2\_balance\_lemma5}); table averages}
+\term{c^\ast_0(b_2)}{leading-order balance; it is \emph{defined} by $(1-\alpha)\E A=\alpha\E B\,e^{2c^\ast_0-b_2}$}
+\term{c'=c_2g_j}{the effective state weight of query $j$}
+\term{h(c)}{$\E[-\partial\ell/\partial c]$ at one scored position: $>0$ means ``more state weight would help''}
+\term{\Gamma^{(Q)}_j}{query part of $\Gamma_j=-\partial\mathcal L/\partial g_j$ (lemma 2)}
+\term{\varepsilon_1,\varepsilon_2}{relative errors of the leading forms (\texttt{c2\_balance} lemmas 3, 4)}
+\bottomrule
+\end{tabularx}}
+
+\newpage
+{\large\bfseries PROOF}
+
+\step{1 --- (a): THE GAIN ONLY RESCALES QUERY $j$'S STATE WEIGHT}
+By lemma 2(c), $\Gamma^{(Q)}_j=\frac{\one[j\in W]}{|W|}c_2\sum_{k<j}D_{jk}\,g_k\langle\tilde r_j,\tilde r_k\rangle_S$. Under A1 and A5:
+\begin{align*}
+\langle\tilde r_j,\tilde r_k\rangle_S&=\langle e_{\pv(j)},e_{\pv(k)}\rangle_S=\one[\pv(k)=\pv(j)],\qquad g_k=1\ (k\neq j).\why{A1; one-hots; A5}
+\end{align*}
+So the state part of query $j$'s score is $c_2\,g_j\,g_k\one[\pv(k)=\pv(j)]=c'\,\one[\pv(k)=\pv(j)]$ with $c'=c_2g_j$, and
+\begin{align*}
+\Gamma^{(Q)}_j&=\frac{\one[j\in W]}{|W|}\,c_2\sum_{k<j}D_{jk}\one[\pv(k)=\pv(j)]\why{substitute}\\
+&=\frac{\one[j\in W]}{|W|}\,c_2\Big(-\frac{\partial\ell_j}{\partial c}\Big)\Big|_{c=c'}\why{same chain rule as lemma 2 Step 7, with the single number $c$}
+\end{align*}
+because $\partial s_{jk}/\partial c=\one[\pv(k)=\pv(j)]$ when the state part is $c\,\one[\cdot]$. In words: \textbf{query $j$ is an ordinary query whose state weight
+is $c'=c_2g_j$ instead of $c_2$}, and $\Gamma^{(Q)}_j$ is $c_2$ times its own $c$-pull. This is exact (no expectation yet).
+
+\step{2 --- (b): CONDITIONING ON $g_j$ CHANGES NOTHING ELSE (LONG CONTEXT)}
+$\ell_j(c)$ depends on: the type of query $j$ (noise or signal: $\nu_j$), its state and target, the table, and the group sizes before $j$.
+By lemma 1(c), $g_j$ is a function of $\nu_0,\dots,\nu_{j-1}$ only. Now:
+\begin{itemize}[itemsep=1pt]
+\item $\nu_j$ is independent of $\nu_0,\dots,\nu_{j-1}$ (each step is noise with probability $1-\alpha$, independently). \hfill\textit{exact}
+\item The sequence of signal tokens is a run of the table's Markov chain, independent of the noise pattern (noise does not move the state).\hfill\textit{exact}
+\item The group fractions before $j$ tend to $\pi_u$ whatever the noise pattern (law of large numbers over $\approx\alpha j\to\infty$ signal keys).\hfill\textit{A3}
+\item The state at $j$ has law $\to\pi$ given the noise pattern (the chain has run $\approx\alpha j\to\infty$ steps; aperiodic classes mix).
+For the only periodic tables (the 3 bipartite tables $\{u,u'\}\leftrightarrow\{v,v'\}$) $\pi$ is uniform and every state has the same help and harm,
+so the state's law does not matter.\hfill\textit{A3}
+\end{itemize}
+Hence, given $g_j$, the average of $-\partial\ell_j/\partial c$ is the unconditional per-position average $h(c)$, evaluated at $c=c_2g_j$; with Step 1 this is (b).
+
+\step{3 --- (c): THE SHAPE OF $h$ (QUOTED FROM THE $c_2$ BALANCE)}
+$h(c)$ is exactly the per-position derivative studied in \texttt{c2\_balance\_lemma3..5\_proof}, with $c_2$ renamed $c$:
+\begin{itemize}[itemsep=1pt]
+\item \textbf{after noise} (weight $1-\alpha$; target signal w.p.\ $\alpha$): the cue points at the right group; $-\partial\ell/\partial c\ge0$ for \emph{every} $c$ (exact,
+\texttt{c2\_balance\_lemma3}); leading form $\frac{e^{-c}}{\frac12+b}\frac{\frac12-\pi_y}{\pi_s}(1+O(e^{-c}))$, average $\E A\,e^{-c}$;
+\item \textbf{after signal} (weight $\alpha$; target signal w.p.\ $\alpha$): the cue points at the rival group; $-\partial\ell/\partial c=-\frac{1}{\frac12+b}\frac12\frac{\pi_{s'}}{\pi_v}e^{c-b_2}(1+O(e^{c-b_2}+e^{-b_2}))$ in the
+main case, smaller otherwise (\texttt{c2\_balance\_lemma4}); average $-\E B\,e^{c-b_2}$;
+\item noise targets do not depend on $c$ (A2: $f$ has no noise mass).
+\end{itemize}
+Adding with the weights gives (c). Also used below: the \emph{exact} negative part of $h$ is at most $C\,e^{c-b_2}$ for a constant $C$ (it is the
+rival group's attention, $\le\frac{\pi_{s'}e^c}{\pi_ve^{b_2}}$, times $w\le1/b_{\rm sig}$).
+
+\newpage
+\step{4 --- REWRITE THE BALANCE AS ONE NUMBER}
+\begin{align*}
+2c^\ast_0-b_2&=\log\frac{1-\alpha}\alpha+\log\frac{\E A}{\E B}\why{definition of $c^\ast_0$, $\kappa=\frac12\log\frac{\E A}{\E B}$}\\
+e^{2c^\ast_0-b_2}&=\frac{(1-\alpha)\E A}{\alpha\E B}\why{exponentiate}\\
+(1-\alpha)\alpha\E A&=\alpha^2\E B\,e^{2c^\ast_0-b_2}.\why{multiply by $\alpha^2\E B$}
+\end{align*}
+Put this into (c): the ratio of the two leading terms at state weight $c$ is
+\begin{align*}
+\frac{\text{help}}{\text{harm}}=\frac{(1-\alpha)\alpha\E A\,e^{-c}}{\alpha^2\E B\,e^{c-b_2}}=\frac{\alpha^2\E B\,e^{2c^\ast_0-b_2}e^{-c}}{\alpha^2\E B\,e^{c-b_2}}
+=e^{2c^\ast_0-2c}=e^{2(c^\ast_0-c)}.\why{cancel $\alpha^2\E B$ and $e^{-b_2}$}
+\end{align*}
+\textbf{So the sign of $h(c)$ at leading order is the sign of $c^\ast_0-c$}, and the ratio grows exponentially with the distance below the balance.
+
+\step{5 --- (d), CASE 1: SMALL $c$ (THIS COVERS $g_j\to0$)}
+Fix any $M>0$ and take $0\le c\le M$. The help part is positive for every $c$ (Step 3, exact), continuous in $c$, and its table average is not zero
+(\texttt{c2\_balance\_lemma3}: $\E A>0$), so on the closed interval $[0,M]$ it has a minimum $h_M>0$ that does not depend on $b_2$ (the post-noise
+query does not use $b_2$). The negative part is at most $Ce^{c-b_2}\le Ce^{M-b_2}$ (Step 3). Hence
+$$h(c)\ \ge\ (1-\alpha)\alpha\,h_M-\alpha^2Ce^{M-b_2}\ >\ 0\qquad\text{as soon as }b_2>M+\log\frac{\alpha C}{(1-\alpha)h_M}.$$
+
+\step{6 --- (d), CASE 2: LARGE $c$, BELOW THE BALANCE BY $\Delta$}
+Take $M\le c\le c^\ast_0-\Delta$. Pick $\delta>0$ with $\frac{1-\delta}{1+\delta}>e^{-2\Delta}$. By (c):
+\begin{itemize}[itemsep=1pt]
+\item $|\varepsilon_1|=O(e^{-c})\le O(e^{-M})\le\delta$ once $M$ is large enough (choose $M$ now; then Case 1 fixes $b_0$);
+\item $c-b_2\le c^\ast_0-b_2=-\frac{b_2}2+O(1)\to-\infty$, so $|\varepsilon_2|\le\delta$ once $b_2$ is large enough.
+\end{itemize}
+Then
+\begin{align*}
+\frac{(1-\alpha)\alpha\E A\,e^{-c}(1+\varepsilon_1)}{\alpha^2\E B\,e^{c-b_2}(1+\varepsilon_2)}
+&=e^{2(c^\ast_0-c)}\,\frac{1+\varepsilon_1}{1+\varepsilon_2}\why{Step 4}\\
+&\ge e^{2\Delta}\,\frac{1-\delta}{1+\delta}\why{$c\le c^\ast_0-\Delta$; $|\varepsilon_i|\le\delta$}\\
+&>e^{2\Delta}e^{-2\Delta}=1.\why{choice of $\delta$}
+\end{align*}
+Help $>$ harm, so $h(c)>0$. Cases 1 and 2 cover $[0,c^\ast_0-\Delta]$: this proves (d).
+
+\step{7 --- (e) AND (f)}
+\emph{(e).} Let $c_2\le c^\ast_0$ and $g_j\le1-\eta$ for some fixed $\eta>0$. Then
+\begin{align*}
+c'=c_2g_j\le c_2(1-\eta)=c_2-\eta c_2\le c^\ast_0-\eta c_2 .\why{$c_2\le c^\ast_0$}
+\end{align*}
+With $\Delta:=\eta c_2$ (which $\to\infty$ as $c_2\to\infty$), $c'$ lies in the range of (d), so $h(c')>0$ and, by (b), $\E[\Gamma^{(Q)}_j\mid g_j]=\frac{c_2}{|W|}h(c')>0$ for $j\in W$.
+The ratio of Step 4 is $e^{2(c^\ast_0-c')}\ge e^{2c_2(1-g_j)}$: \textbf{the margin grows with $c_2(1-g_j)$ and absorbs the $\varepsilon$'s}. If $g_j\to0$ then $c'\to0$ and Case 1 applies.
+
+\emph{(f).} Steps 5--6 only used $c'=c_2g_j\le c^\ast_0-\Delta$, never $c_2\le c^\ast_0$. $\blacksquare$
+
+\newpage
+{\large\bfseries THE CHAIN OF INEQUALITIES OF THE SOURCE, LINE BY LINE}
+
+\texttt{7\_complete\_theorem} writes, for $c_2\le c^\ast$ and $g_j<1$ (leading terms, common factor $\alpha$ removed):
+\begin{align*}
+(1-\alpha)\E A\,e^{-c_2g_j}&>(1-\alpha)\E A\,e^{-c_2}\why{$c_2g_j<c_2$ and $e^{-x}$ decreases; strict since $g_j<1$, $c_2>0$}\\
+&\ge(1-\alpha)\E A\,e^{-c^\ast_0}\why{$c_2\le c^\ast_0$}\\
+&=\alpha\E B\,e^{c^\ast_0-b_2}\why{Step 4: the balance, \emph{leading order}}\\
+&\ge\alpha\E B\,e^{c_2-b_2}\why{$c_2\le c^\ast_0$, $e^x$ increases}\\
+&>\alpha\E B\,e^{c_2g_j-b_2}.\why{$c_2g_j<c_2$}
+\end{align*}
+Each line is correct for the leading terms. The two outer inequalities each gain a factor $e^{c_2(1-g_j)}$, so the first line exceeds the last by $e^{2c_2(1-g_j)}$ --- the
+margin of Step 7.
+
+{\large\bfseries WORKED EXAMPLE: HOW BIG THE MARGIN IS}
+
+$\alpha=0.6$, GD's step-1000 values $b_2=11.60$, $c_2=6.09$; $c^\ast_0=6.11$ (so GD sits $0.02$ below the leading-order balance).
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccccc}\toprule
+gain $g_j$ & $0$ & $0.25$ & $0.5$ & $0.75$ & $0.9$ & $1$\\\midrule
+$c'=c_2g_j$ & $0$ & $1.52$ & $3.05$ & $4.57$ & $5.48$ & $6.09$\\
+$2(c^\ast_0-c')$ & $12.2$ & $9.18$ & $6.13$ & $3.09$ & $1.26$ & $0.04$\\
+help/harm $=e^{2(c^\ast_0-c')}$ & $2\times10^5$ & $9.7\times10^3$ & $459$ & $21.9$ & $3.5$ & $1.04$\\\bottomrule
+\end{tabular}\end{center}
+At the typical cliff gain $g\approx\frac12$ the help beats the harm by a factor of $\approx460$; even at $g=0.9$ by $3.5$. Only $g\to1$ is undecided ---
+and there the weight $m_j(1-m_j)$ of lemma 2 also goes to $0$.
+
+\begin{numcheck}
+\textbf{Where is the balance at $T=100$?} (\texttt{veto\_persistence\_checks2.py} [6]; layer 1 exact, $a_2=-30$, GD's $b_2$, 1500 test sequences.)
+$-\partial L/\partial c_2$ changes sign at $c_2\approx5.88$ ($\alpha=0.6$, $c^\ast_0=6.11$) and $\approx6.13$ ($\alpha=0.8$, $c^\ast_0=6.11$): the leading-order balance is within
+$0.25$ logits of the finite-$T$ one.
+
+\textbf{Query side with lowered gains} (\texttt{veto\_persistence\_checks.py} [3], \texttt{veto\_persistence\_checks3.py}): 5\% of positions get gain $\gamma$, all others $1$;
+mean of $\Gamma^{(Q)}_j$ over those positions in $W$.
+Per-query mean $\pm$ standard error over $\approx7500$ test queries (3000 sequences; units: per-query derivative):
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{cc|cccc}\toprule
+ & & \multicolumn{4}{c}{$c_2-c^\ast_0=$}\\
+$\alpha$ & $\gamma$ & $-1$ & $0$ & $+1$ & $+2$\\\midrule
+0.6 & 0.5 & $+0.075\pm0.003$ & $+0.059\pm0.003$ & $+0.042\pm0.003$ & $+0.027\pm0.003$\\
+0.6 & 0.75 & $+0.024\pm0.002$ & $+0.012\pm0.002$ & $+0.005\pm0.002$ & $+0.001\pm0.002$\\
+0.8 & 0.5 & $+0.053\pm0.002$ & $+0.042\pm0.002$ & $+0.031\pm0.002$ & $+0.021\pm0.002$\\
+0.8 & 0.75 & $+0.017\pm0.001$ & $+0.009\pm0.001$ & $+0.004\pm0.001$ & $-0.000\pm0.001$\\\bottomrule
+\end{tabular}\end{center}
+$c_2\gamma-c^\ast_0$ for the four columns: $\gamma=0.5$: $-3.6,-3.1,-2.6,-2.1$; $\gamma=0.75$: $-2.3,-1.5,-0.8,-0.03$.
+Positive (at $\ge3$ standard errors) whenever $c_2\gamma\le c^\ast_0-0.78$ --- \textbf{including $c_2$ up to $2$ logits above the balance} (part (f)) ---
+and indistinguishable from $0$ when $c_2\gamma\approx c^\ast_0$, exactly as Step 4 predicts. (The first script's single negative value at
+$\alpha=0.8,\gamma=0.75,c_2=c^\ast_0+1$, $-9\times10^{-9}$, used only 1500 sequences and was within its sampling noise.)
+\end{numcheck}
+
+\begin{gap}[]
+\begin{enumerate}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Leading-order balance, margin needed.} The source's chain uses ``$=$'' at the balance (Step 4), i.e.\ the leading-order $c^\ast_0$, and
+says the margin ``absorbs the $\varepsilon$'s''. That is true only with a margin: (d) needs $c'\le c^\ast_0-\Delta$ with a fixed $\Delta>0$. For
+$c_2\le c^\ast_0$ this holds for every \emph{fixed} $g_j<1$ as $c_2\to\infty$ (Step 7). It is \textbf{not} uniform: if $g_j\to1$ with $c_2(1-g_j)$ bounded and
+$c_2$ at the balance, the leading order cannot decide the sign. (Those positions have weight $m_j(1-m_j)\to0$.) Which balance is meant does not matter here: \texttt{c2\_balance\_lemma5}(ii) shows the true stationary point satisfies $c_2^\ast(b_2)-c^\ast_0(b_2)=O(e^{-b_2/2})$, smaller than any fixed $\Delta$.
+\item \textbf{A5 is an idealisation.} The statement ``keys with $g_k=1$ dominate every group'' is used as an assumption (clean background), not proved for
+fixed parameters; it is supported by the measured rarity of cliff positions ($\le1.4\%$).
+\item \textbf{A1 and $T\to\infty$ are idealisations of GD's late state}, as in the $c_2$ balance. Layer 1's split is $\ge0.975$ on the last signal at GD's late
+$p$ (lemma 1), not exactly $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={WHAT WE PROVED}]
+$\E[\Gamma^{(Q)}_j\mid g_j]=\frac{c_2}{|W|}h(c_2g_j)$ (exact reduction to the $c_2$ pull at the effective weight $c_2g_j$, given A1, A2, A5, and A3 for the conditioning),
+and $h(c)>0$ for every $c\le c^\ast_0-\Delta$ once $b_2$ is large (leading order, A4). Hence the query side favours more gain at every fixed $g_j<1$
+when $c_2\le c^\ast_0$, $c_2\to\infty$, and more generally whenever $c_2g_j\le c^\ast_0-\Delta$.
+\textbf{Status:} (a) exact in the idealised model; (b) limit $T\to\infty$; (c)--(f) leading order as $b_2\to\infty$.
+\end{tcolorbox}
+
+\begin{where}
+\texttt{veto\_persistence\_lemma4\_proof} adds the key side and concludes $\partial L/\partial a_1>0$. \texttt{veto\_persistence\_lemma5\_proof} uses (f).
+\end{where}
+\end{document}

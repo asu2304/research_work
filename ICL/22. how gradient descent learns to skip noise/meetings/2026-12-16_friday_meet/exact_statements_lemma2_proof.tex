@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\sgn}{\operatorname{sign}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries EXACT STATEMENTS, LEMMA 2: THE ORDER OF LEARNING UNDER ADAM}\\[3pt]
+{\large\bfseries what moves at step 1, what moves at step 2 --- every step written out}\\[3pt]
+{\small companion to \texttt{proofs/1\_exact\_statements.pdf}, Corollary 1 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{plainbox}{WHERE THIS SITS}
+\textbf{Proves:} Corollary 1 (``Order of learning under Adam from zero'') of \texttt{proofs/1\_exact\_statements.pdf}.\\
+\textbf{Uses:} \texttt{exact\_statements\_lemma1\_proof} (gating: $\nabla_{(p,a_1)}L=b_2U(\theta)+c_2W(\theta)$ with explicit finite $U,W$; so it is $0$ when $b_2=c_2=0$).
+For the \emph{signs} of the first moves (not part of the exact claim) it points to \texttt{b2\_pull\_lemma1\_proof}
+(covariance law and its initial-gradient form) and \texttt{b2\_pull\_lemma4\_proof} (sign of the initial $b_2$ pull).\\
+\textbf{Used by:} the description of the training trajectory (``layer 2 moves first, then layer 1''), R1 of \texttt{paper\_theory.pdf}.
+\end{plainbox}
+
+%=====================================================================
+\section*{1. THE LEMMA, AS STATED IN THE SOURCE}
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={COROLLARY 1 --- ORDER OF LEARNING UNDER ADAM FROM ZERO (EXACT)}]
+From $\theta=0$, the first Adam step moves only $(a_2,b_2,c_2)$ (each by $\pm\eta$ in raw units,
+$\pm\eta/\sqrt{108}=\pm0.0962$ logits for $\eta=1$, by the sign of its gradient). $p$ and $a_1$
+first move at step 2. At $\alpha=1$ there are no noise tokens, so $\partial L/\partial a_1\equiv
+\partial L/\partial a_2\equiv0$ and both stay exactly $0$ for all time.\\[2pt]
+\emph{Check:} every trajectory in \texttt{runs/main} has $\theta_1=(0,0,-0.096,0.096,0.096)$ for $\alpha<1$, and
+$a_1=a_2=0$ throughout at $\alpha=1$.
+\end{tcolorbox}
+
+Two words in it are slightly too strong (``by $\pm\eta$'' and ``first move at step 2''); see the red box in Section 6.
+What is exactly true is the following.
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW]
+Adam as in PyTorch (\texttt{torch.optim.Adam}, defaults $\beta_1=0.9$, $\beta_2=0.999$, $\varepsilon=10^{-8}$, no weight decay),
+learning rate $\eta$, acting on the raw numbers $\rho=\sqrt{108}\,\theta$, started at $\rho=0$, full batch. Write
+$g_t=\partial L/\partial\rho$ at the iterate $\rho_t$ (one number per coordinate).
+\begin{enumerate}[label=(\alph*),leftmargin=1.5em,itemsep=2pt]
+\item \textbf{[exact] Step 1.} $p$ and $a_1$ do not move: $p_1=a_1=0$ exactly. Each of $a_2,b_2,c_2$ moves, in logits, by
+\[
+\Delta_1=-\frac{\eta}{\sqrt{108}}\cdot\frac{g_0}{|g_0|+\varepsilon},
+\]
+i.e.\ in the direction opposite to its gradient, by an amount strictly between $0$ and $\eta/\sqrt{108}=0.096225\,\eta$,
+equal to $0.096225\,\eta$ up to the relative factor $|g_0|/(|g_0|+\varepsilon)$. (If $g_0=0$ that number does not move.)
+\item \textbf{[exact] Step 2, layer 1.} For $\lambda\in\{p,a_1\}$, with $g_1$ its gradient at $\theta_1$:
+\[
+\Delta_2\lambda=-\frac{\eta}{\sqrt{108}}\cdot\frac{\sqrt{1+\beta_2}}{1+\beta_1}\cdot\frac{g_1}{|g_1|+\varepsilon'},\qquad
+\varepsilon'=\varepsilon\sqrt{1+\beta_2},
+\]
+so $|\Delta_2\lambda|\le0.744137\,\eta$ raw $=0.071605\,\eta$ logits, with equality up to a factor $1-O(\varepsilon/|g_1|)$.
+Hence $\lambda$ moves at step 2 \textbf{if and only if} $g_1\neq0$.
+\item \textbf{[numerical] $g_1\neq0$.} By Lemma 1, $g_1=b_2U(\theta_1)+c_2W(\theta_1)$ with $b_2,c_2\approx0.0962$; this is not
+zero in any of the 19 runs ($\alpha\in[0.2,1]$) for $p$, nor for $a_1$ when $\alpha<1$. Not proved in general.
+\item \textbf{[exact] $\alpha=1$.} $\partial L/\partial a_1=\partial L/\partial a_2=0$ at every $\theta$, and Adam keeps $a_1=a_2=0$ for every
+step $t$. (The same holds for plain gradient descent.)
+\end{enumerate}
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{symbol} & meaning\\\midrule
+\theta=(p,a_1,a_2,b_2,c_2) & the five numbers in \textbf{logits} (what is reported everywhere).\\
+\rho=\sqrt{108}\,\theta & the \textbf{raw} numbers that Adam actually updates (folder 19's convention: scores are raw$/\sqrt{108}$).\\
+g_t & the gradient $\partial L/\partial\rho$ at step $t$'s parameters, one number per coordinate. Since $\rho=\sqrt{108}\,\theta$,
+   $g_t=\frac{1}{\sqrt{108}}\,\partial L/\partial\theta$.\\
+\eta & the learning rate ($\eta=1$ in all runs).\\
+m_t,\ v_t & Adam's two running averages (``moments''): of the gradient, and of the squared gradient. Both start at $0$.\\
+\beta_1,\ \beta_2 & their forgetting factors, $0.9$ and $0.999$.\\
+\hat m_t,\ \hat v_t & bias-corrected moments $m_t/(1-\beta_1^t)$, $v_t/(1-\beta_2^t)$.\\
+\varepsilon & $10^{-8}$, added to the denominator to avoid dividing by $0$.\\
+\theta_t & the parameters after $t$ steps; $\theta_0=0$.\\
+\text{full batch} & every step uses the whole training set, so $g_t$ is a deterministic function of $\theta_t$.\\
+\sgn(g) & $+1$, $0$ or $-1$ as $g>0$, $g=0$, $g<0$.\\
+U,\ W & the two vectors of the gating identity (Lemma 1).\\
+\bottomrule
+\end{tabularx}}
+
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black]
+Adam's first step is (almost exactly) ``move every number by $\eta$ against the sign of its gradient'', so a number moves at
+step $1$ exactly when its gradient at zero is non-zero --- and by gating, layer 1's gradient at zero is exactly zero, so only
+layer 2 moves; at step 2 layer 1 sees its first non-zero gradient and makes a slightly shorter first step, $0.744\,\eta$.
+\end{tcolorbox}
+
+\newpage
+%=====================================================================
+\section*{4. THE PROOF}
+
+\subsection*{Step 1 --- Adam's update, written out}
+For one coordinate (Adam treats every coordinate separately, with no mixing), \texttt{torch.optim.Adam} does, at step
+$t=1,2,3,\dots$:
+\begin{align*}
+m_t&=\beta_1\,m_{t-1}+(1-\beta_1)\,g_{t-1}, & m_0&=0\\
+v_t&=\beta_2\,v_{t-1}+(1-\beta_2)\,g_{t-1}^2, & v_0&=0\\
+\rho_t&=\rho_{t-1}-\eta\,\frac{m_t/(1-\beta_1^t)}{\sqrt{v_t/(1-\beta_2^t)}+\varepsilon}.
+\end{align*}
+(Index convention: $g_{t-1}$ is the gradient at $\rho_{t-1}$; it produces the $t$-th step. So $g_0$ is the gradient at
+zero.) Dividing by $\sqrt{108}$ turns a raw step into a step in logits.
+
+\subsection*{Step 2 --- the gradient at zero: layer 1 gets nothing}
+At $\theta_0=0$ we have $b_2=c_2=0$. By Lemma 1 (\texttt{exact\_statements\_lemma1\_proof}),
+\begin{align*}
+\frac{\partial L}{\partial p}\Big|_{\theta_0}&=0\cdot U_p+0\cdot W_p=0,\qquad
+\frac{\partial L}{\partial a_1}\Big|_{\theta_0}=0\cdot U_{a_1}+0\cdot W_{a_1}=0\why{gating, $U,W$ finite}
+\end{align*}
+and the raw gradients are these divided by $\sqrt{108}$, also $0$. So $g_0=0$ for $p$ and for $a_1$.
+
+\subsection*{Step 3 --- Adam's first step for a coordinate with $g_0=0$}
+\begin{align*}
+m_1&=0.9\cdot0+0.1\cdot0=0,\qquad v_1=0.999\cdot0+0.001\cdot0=0\why{Step 1 with $g_0=0$}\\
+\rho_1-\rho_0&=-\eta\,\frac{0/(1-0.9)}{\sqrt{0/(1-0.999)}+\varepsilon}=-\eta\,\frac{0}{\varepsilon}=0\why{$\varepsilon>0$, so no $0/0$}
+\end{align*}
+So $p_1=a_1=0$ \textbf{exactly}. This proves the first half of (a).
+
+\subsection*{Step 4 --- Adam's first step for a coordinate with $g_0\neq0$}
+\begin{align*}
+m_1&=(1-\beta_1)\,g_0,\qquad \hat m_1=\frac{m_1}{1-\beta_1}=g_0\why{Step 1, $m_0=0$; $1-\beta_1^1=1-\beta_1$}\\
+v_1&=(1-\beta_2)\,g_0^2,\qquad \hat v_1=\frac{v_1}{1-\beta_2}=g_0^2,\qquad \sqrt{\hat v_1}=|g_0|\why{same for $v$; $\sqrt{g^2}=|g|$}\\
+\rho_1-\rho_0&=-\eta\,\frac{g_0}{|g_0|+\varepsilon}\why{Step 1}\\
+\theta_1-\theta_0&=-\frac{\eta}{\sqrt{108}}\cdot\frac{g_0}{|g_0|+\varepsilon}\why{divide by $\sqrt{108}$}
+\end{align*}
+The fraction $g_0/(|g_0|+\varepsilon)$ has the sign of $g_0$ and size $|g_0|/(|g_0|+\varepsilon)$, which lies strictly between $0$
+and $1$, and is $1-\varepsilon/(|g_0|+\varepsilon)$. So the step is $\eta/\sqrt{108}=0.096225\,\eta$ logits, shortened by the
+relative amount $\varepsilon/(|g_0|+\varepsilon)$ --- tiny unless $|g_0|$ is itself near $10^{-8}$. This proves the rest of (a).
+
+\subsection*{Step 5 --- after step 1, $b_2$ and $c_2$ are non-zero}
+In every run $g_0\neq0$ for $b_2$ and $c_2$ (measured: Section 5), so after step 1 both are $\approx\pm0.0962$ (in
+fact $+$). The gating knobs of Lemma 1 are now open; layer 1's gradient at $\theta_1$ is
+\[
+g_1=\tfrac{1}{\sqrt{108}}\big(b_2\,U(\theta_1)+c_2\,W(\theta_1)\big),
+\]
+which is generically non-zero. That it is non-zero in our runs is a \emph{measurement} (Section 5), not a theorem:
+Lemma 1 does not exclude an accidental cancellation $b_2U+c_2W=0$.
+
+\subsection*{Step 6 --- Adam's step 2 for a coordinate whose $g_0$ was $0$ (layer 1)}
+Here $m_1=v_1=0$ (Step 3), so only $g_1$ enters:
+\begin{align*}
+m_2&=\beta_1\cdot0+(1-\beta_1)g_1=0.1\,g_1\why{Step 1}\\
+\hat m_2&=\frac{m_2}{1-\beta_1^2}=\frac{0.1}{0.19}\,g_1=\frac{1}{1+\beta_1}\,g_1\why{$1-\beta_1^2=(1-\beta_1)(1+\beta_1)$}\\
+v_2&=\beta_2\cdot0+(1-\beta_2)g_1^2=0.001\,g_1^2\why{Step 1}\\
+\hat v_2&=\frac{v_2}{1-\beta_2^2}=\frac{1}{1+\beta_2}\,g_1^2,\qquad
+\sqrt{\hat v_2}=\frac{|g_1|}{\sqrt{1+\beta_2}}\why{same factorisation}\\
+\rho_2-\rho_1&=-\eta\,\frac{g_1/(1+\beta_1)}{|g_1|/\sqrt{1+\beta_2}+\varepsilon}\why{Step 1}\\
+&=-\eta\,\frac{\sqrt{1+\beta_2}}{1+\beta_1}\cdot\frac{g_1}{|g_1|+\varepsilon\sqrt{1+\beta_2}}\why{multiply top and bottom by $\sqrt{1+\beta_2}$}
+\end{align*}
+With $\beta_1=0.9$, $\beta_2=0.999$:
+\[
+\frac{\sqrt{1+\beta_2}}{1+\beta_1}=\frac{\sqrt{1.999}}{1.9}=\frac{1.413860}{1.9}=0.744137,\qquad
+\frac{0.744137}{\sqrt{108}}=0.071605 \text{ logits}.
+\]
+So (this is (b), with $\varepsilon'=\varepsilon\sqrt{1+\beta_2}$): layer 1's \emph{first} step is \textbf{shorter} than layer 2's first
+step, $0.744\,\eta$ instead of $\eta$, because Adam's two moment estimates have different bias corrections when the gradient
+history is $(0,g_1)$ rather than $(g_1)$. It is non-zero iff $g_1\neq0$.
+
+\subsection*{Step 7 --- no noise ($\alpha=1$): $a_1$ and $a_2$ never move}
+At $\alpha=1$ every token of every sequence is signal, so $\nu_t=0$ for every $t$. Then
+\begin{align*}
+s^{(1)}_{jk}&=-p\,d_{jk}+a_1\cdot0=-p\,d_{jk},\qquad s^{(2)}_{ij}=a_2\cdot0+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S\why{$\nu\equiv0$}
+\end{align*}
+Neither score contains $a_1$ or $a_2$ any more, so the loss $L$ is the same function of $(p,b_2,c_2)$ whatever $a_1,a_2$ are:
+\begin{align*}
+\frac{\partial L}{\partial a_1}=\frac{\partial L}{\partial a_2}&=0\qquad\text{at every }\theta.\why{a function that does not contain $a$ has zero $a$-derivative}
+\end{align*}
+Now induction on $t$. Claim: $m_t=v_t=0$ and $\rho_t=0$ for $a_1$ and $a_2$, for every $t$. True at $t=0$. If true at $t-1$, then
+$g_{t-1}=0$ (just shown), so $m_t=\beta_1\cdot0+(1-\beta_1)\cdot0=0$, $v_t=0$, and the step is $-\eta\cdot0/(0+\varepsilon)=0$. Hence the
+claim holds at $t$. So $a_1=a_2=0$ at every step, exactly. (For plain gradient descent the step is $-\eta\cdot0=0$; same
+conclusion.) This proves (d). \hfill$\blacksquare$
+
+\newpage
+%=====================================================================
+\section*{5. WORKED EXAMPLE: THE FIRST TWO STEPS AT $\alpha=0.2$, $0.6$, $1.0$ (FROM \texttt{runs/main})}
+
+The gradients below are the ones stored in \texttt{runs/main/traj\_x\_$\alpha$.npz} (logit units); the raw gradient is
+this divided by $\sqrt{108}=10.3923$.
+
+\textbf{Step 1.}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}\small
+\begin{tabular}{@{}ll rrrrr@{}}\toprule
+$\alpha$ & & $p$ & $a_1$ & $a_2$ & $b_2$ & $c_2$\\\midrule
+0.6 & $\partial L/\partial\theta$ at $0$ & $0$ & $0$ & $+0.14168$ & $-0.0030555$ & $-0.00032446$\\
+    & raw $g_0$ & $0$ & $0$ & $+1.363\times10^{-2}$ & $-2.940\times10^{-4}$ & $-3.122\times10^{-5}$\\
+    & predicted $\theta_1$ (Step 4) & $0$ & $0$ & $-0.096225$ & $+0.096222$ & $+0.096194$\\
+    & observed $\theta_1$ & $0$ & $0$ & $-0.096225$ & $+0.096222$ & $+0.096194$\\\midrule
+0.2 & raw $g_0$ & $0$ & $0$ & $+1.023\times10^{-2}$ & $-1.675\times10^{-5}$ & $-1.171\times10^{-6}$\\
+    & predicted $=$ observed $\theta_1$ & $0$ & $0$ & $-0.096225$ & $+0.096168$ & $+\mathbf{0.095410}$\\\midrule
+1.0 & raw $g_0$ & $0$ & $0$ & $\mathbf 0$ & $-1.010\times10^{-3}$ & $-1.286\times10^{-4}$\\
+    & predicted $=$ observed $\theta_1$ & $0$ & $0$ & $\mathbf 0$ & $+0.096224$ & $+0.096218$\\\bottomrule
+\end{tabular}
+\end{center}
+Hand check of the bold entry ($c_2$ at $\alpha=0.2$): $|g_0|/(|g_0|+\varepsilon)=1.17103\times10^{-6}/1.18103\times10^{-6}=0.99153$, and
+$0.99153\times0.096225=0.095410$. The source's ``$\pm\eta$'' would give $0.096225$: off by $0.85\%$, because this gradient is only
+about $100\,\varepsilon$.
+
+\textbf{Step 2 for layer 1} (gradient at $\theta_1$, from the same files):
+\begin{center}
+\renewcommand{\arraystretch}{1.3}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l rr rr rr@{}}\toprule
+& \multicolumn{2}{c}{$\alpha=0.2$} & \multicolumn{2}{c}{$\alpha=0.6$} & \multicolumn{2}{c}{$\alpha=1.0$}\\
+& $p$ & $a_1$ & $p$ & $a_1$ & $p$ & $a_1$\\\midrule
+raw $g_1$ & $-2.302\times10^{-5}$ & $+7.850\times10^{-7}$ & $-2.970\times10^{-4}$ & $+1.438\times10^{-5}$ & $-8.440\times10^{-4}$ & $0$\\
+predicted, logits & $+0.071561$ & $-0.070338$ & $+0.071601$ & $-0.071534$ & $+0.071603$ & $0$\\
+observed $\Delta_2$ & $+0.071561$ & $-0.070338$ & $+0.071601$ & $-0.071534$ & $+0.071603$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+Hand check ($p$, $\alpha=0.6$): $\hat m_2=-2.96993\times10^{-4}/1.9=-1.56312\times10^{-4}$;
+$\sqrt{\hat v_2}=2.96993\times10^{-4}/\sqrt{1.999}=2.10058\times10^{-4}$; step $=1.56312/2.10059=0.74410$ raw $=0.071601$ logits.
+
+\textbf{Signs (measured, not part of the exact claim).} In all 18 runs with $\alpha<1$: step 1 moves $a_2$ \emph{down},
+$b_2$ and $c_2$ \emph{up}; step 2 moves $p$ \emph{up} and $a_1$ \emph{down} (recency and noise veto: the skip starts). At $\alpha=1$:
+$b_2,c_2$ up at step 1, $p$ up at step 2, $a_1=a_2=0$ throughout. Where these signs come from: the covariance law and its
+initial-gradient form (\texttt{b2\_pull\_lemma1\_proof}); the sign of $b_2$'s pull for every table in the long-context limit
+(\texttt{b2\_pull\_lemma4\_proof}); the direction of layer 1's first move (\texttt{proofs/3\_skip\_seed.pdf}).
+
+\begin{numcheck}[NUMERICAL CHECK (\texttt{exact\_statements\_lemmas\_check.py}, all 19 runs of \texttt{runs/main})]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item Step 1, formula of (a) vs stored $\theta_1$, all five numbers, all 19 values of $\alpha\in[0.2,1]$: max difference
+$2.3\times10^{-8}$ logits (float32 training).
+\item Step 2, formula of (b) vs stored $\theta_2-\theta_1$ for $p$ and $a_1$, all 19 runs: max difference $9.6\times10^{-9}$ logits.
+\item Ratio $|\Delta_1|/(\eta/\sqrt{108})$ for $(a_2,b_2,c_2)$: between $0.99153$ ($c_2$, $\alpha=0.2$) and $1.00000$; exactly $0$ for $p,a_1$ in
+every run, and for $a_2$ at $\alpha=1$.
+\item $\alpha=1$: $\max_t|a_1|=\max_t|a_2|=0.0$ over all 1001 stored snapshots.
+\end{itemize}
+\end{numcheck}
+
+%=====================================================================
+\section*{6. WHAT IS NOT EXACT IN THE SOURCE WORDING}
+\begin{gap}
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt]
+\item \textbf{``each by $\pm\eta$''.} Adam's first step is $\eta\,g_0/(|g_0|+\varepsilon)$, not $\pm\eta$. It is $\pm\eta$ only up to the
+relative factor $\varepsilon/(|g_0|+\varepsilon)$. Usually invisible, but at $\alpha=0.2$ the $c_2$ step is $0.09541$, not $0.09622$
+(0.85\% short). And a coordinate with $g_0=0$ does not move at all ($a_2$ at $\alpha=1$).
+\item \textbf{``$p$ and $a_1$ first move at step 2''.} The exact part is: they do \emph{not} move at step 1 (gating), and at step 2 they
+move iff their gradient at $\theta_1$ is non-zero, by $0.744\,\eta$ raw $=0.0716$ logits (not $\eta$). That the gradient at $\theta_1$ is
+non-zero is \textbf{measured} in every run, not proved. At $\alpha=1$, $a_1$ never moves, so ``$a_1$ first moves at step 2'' holds
+only for $\alpha<1$.
+\item \textbf{``by the sign of its gradient''} is right; the actual signs ($a_2\downarrow$, $b_2\uparrow$, $c_2\uparrow$, then $p\uparrow$,
+$a_1\downarrow$) are measurements here; they are argued separately in the documents cited in Section 5.
+\item The source's check line ``$\theta_1=(0,0,-0.096,0.096,0.096)$ for $\alpha<1$'' is correct to the 3 digits shown.
+\end{enumerate}
+\end{gap}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{proved}[WHAT WE PROVED]
+For Adam ($\beta_1=0.9$, $\beta_2=0.999$, $\varepsilon=10^{-8}$) on the raw five numbers from zero, full batch:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{[exact]} step 1 leaves $p,a_1$ exactly at $0$ and moves each of $a_2,b_2,c_2$ by $-\frac{\eta}{\sqrt{108}}\frac{g_0}{|g_0|+\varepsilon}$ logits
+($\approx\mp0.0962\,\eta$);
+\item \textbf{[exact]} step 2 moves $p$ and $a_1$ by $-\frac{\eta}{\sqrt{108}}\frac{\sqrt{1+\beta_2}}{1+\beta_1}\frac{g_1}{|g_1|+\varepsilon\sqrt{1+\beta_2}}$ logits
+($\approx\mp0.0716\,\eta$), hence they move iff $g_1\neq0$ \textbf{[numerical: $g_1\neq0$ in all runs with noise]};
+\item \textbf{[exact]} at $\alpha=1$, $a_1=a_2=0$ at every step.
+\end{itemize}
+\end{proved}
+
+\textbf{Where it is used.} The statement ``the later layer is learned first, and then teaches the earlier one''
+(\texttt{paper\_theory.pdf}, R1$\to$R3); the reading of the first steps of every trajectory in \texttt{runs/main}.
+
+\end{document}

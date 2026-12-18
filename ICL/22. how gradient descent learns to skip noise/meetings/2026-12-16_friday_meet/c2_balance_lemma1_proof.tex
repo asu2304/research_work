@@ -1,0 +1,285 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{stmt}[1]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK #1}}
+\newtcolorbox{where}{colback=white,colframe=black!30,title={WHERE THIS SITS}}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newcommand{\head}[1]{\par\bigskip{\large\bfseries #1}\par\nopagebreak\smallskip}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries LEMMA 1 OF THE $c_2$ BALANCE:}\\[3pt]
+{\Large\bfseries THE IDEALISED LATE REGIME, AND WHAT $c_2$ COMPARES}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; \texttt{c2\_balance\_lemma1\_proof}}
+\end{center}
+
+\begin{where}
+\small Proves the set-up of the $c_2$ balance: \texttt{proofs/2\_c2\_b2\_balance.tex} \S1 (assumptions A1--A4, ``layer 2 attends to
+source-state groups''), the first sentences of part (iv) of \texttt{proofs/7\_complete\_theorem.tex}, and the lemma
+``What $c_2$ compares, once layer 1 works'' of \texttt{proofs/1\_exact\_statements.tex}. It uses no other lemma document.
+It is used by \texttt{c2\_balance\_lemma3\_proof} (after noise), \texttt{c2\_balance\_lemma4\_proof} (after signal) and
+\texttt{c2\_balance\_lemma5\_proof} (the balance). The algebra of mixtures it sets up is proved in \texttt{c2\_balance\_lemma2\_proof}.
+\end{where}
+
+\begin{stmt}{LEMMA 1 (statement, same symbols as the sources)}
+\textbf{Assumptions} (the ``idealised late regime''):
+\begin{description}[leftmargin=1.2em,itemsep=1pt]
+\item[(A1) perfect layer 1:] $r_t=e_{\pv(t)}$, the one-hot of the last signal token strictly before $t$ ($r_t=0$ if there is none).
+\item[(A2) noise vetoed:] $a_2\to-\infty$: noise keys get zero layer-2 attention (we simply delete them from layer 2's softmax).
+\item[(A3) long context:] group $u$ (the signal keys emitted from state $u$) holds a fraction $\pi_u$ of the signal keys, $\pi$ = the
+stationary law of the table's chain on its recurrent class; inside group $u$ exactly half the keys carry each successor of $u$.
+\item[(A4) regime:] $c_2\gg1$ and $b_2-c_2\gg1$. \emph{(Not used in this lemma; only for the leading forms of Lemmas 3--5.)}
+\end{description}
+\textbf{Claims.}
+\begin{enumerate}[label=(\alph*),leftmargin=1.5em,itemsep=2pt]
+\item \textbf{[exact, A1 only] What $c_2$ compares.} $\langle r_i,r_j\rangle_S=\one[\pv(j)=\pv(i)]$, and for a signal query token,
+$r_j[x_i]=\one[\pv(j)=x_i]$. Hence
+\begin{itemize}[leftmargin=1em,itemsep=0pt]
+\item at a \textbf{post-noise} query, $\pv(i)=\st(i)$: $c_2$ favours keys emitted from the \emph{current} state, whose signal tokens are
+successors of the current state --- correct answers (noise keys are also favoured, but $a_2$ vetoes them);
+\item at a \textbf{post-signal} query with token $v=x_i$, $\pv(i)=s'$ is the \emph{previous} state and $v\in\succS(s')$: $c_2$ favours keys
+emitted from $s'$, which carry $v$ or its sibling $w$; such a key is a correct answer only if its token lies in $\succS(v)$, i.e.\
+only by the coincidence $\succS(v)\cap\succS(s')\neq\emptyset$.
+\end{itemize}
+\item \textbf{[exact, given A1--A3] Layer 2 attends to groups.} At every query $i$,
+$$f_i=\sum_{u}w_u\,\mu_u,\qquad w_u=\frac{\pi_u\,e^{\mathrm{score}(u)}}{\sum_{u'}\pi_{u'}e^{\mathrm{score}(u')}},\qquad
+\mathrm{score}(u)=b_2\,\sigma_i\,\one[u=x_i]+c_2\,\one[u=\pv(i)].$$
+\item \textbf{[exact] Only signal targets feel $c_2$.} If $y_i$ is noise, $\ell_i$ does not depend on $c_2$. If $y_i=y$ is signal,
+$$-\frac{\partial\ell_i}{\partial c_2}=\frac{1}{f_i[y]+b_{\rm sig}}\cdot\frac{\partial f_i[y]}{\partial c_2}.$$
+\item \textbf{[exact, stationary chain] How often each kind of query occurs.} A query is post-noise w.p.\ $1-\alpha$, post-signal w.p.\
+$\alpha$; independently, its target is signal w.p.\ $\alpha$. At a post-noise query the state is $s\sim\pi$ and a signal target is
+$y\sim\mu_s$. At a post-signal query the previous state is $s'\sim\pi$, the token is $v\sim\mu_{s'}$, and a signal target is $y\sim\mu_v$.
+\end{enumerate}
+\end{stmt}
+
+\head{WORDS USED}
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token } x_t}{the symbol at position $t$; one of $8$: \textbf{signal} $S=\{0,1,2,3\}$ or \textbf{noise} $N=\{4,5,6,7\}$}
+\term{\nu_t,\ \sigma_t}{$\nu_t=\one[x_t\in N]$ (``is noise''), $\sigma_t=1-\nu_t$ (``is signal'')}
+\term{\text{table}}{drawn fresh for every sequence: each signal state $s$ gets two distinct \textbf{successors} $\succS(s)=\{y_1(s),y_2(s)\}\subset S$ (a state may be its own successor: a \textbf{self-loop}). $6^4=1296$ possible tables, all equally likely}
+\term{\mu_s}{the \textbf{vote} of state $s$: the distribution putting $\tfrac12$ on each successor of $s$ and $0$ elsewhere. So $\mu_s[y]\in\{0,\tfrac12\}$ always}
+\term{P}{$4\times4$ transition matrix, $P(s,y)=\mu_s[y]$}
+\term{\alpha}{signal density: each step emits w.p.\ $\alpha$ a successor of the current state (which becomes the new state), w.p.\ $1-\alpha$ a uniform noise token (state unchanged)}
+\term{\st(t)}{the \textbf{state} at $t$: last signal token at or before $t$; it generates the target}
+\term{\pv(t)}{the last signal token \emph{strictly before} $t$ (``previous''); what a perfect layer 1 outputs}
+\term{\text{query } i,\ \text{key } j}{$i$ = position making a prediction; $j<i$ = earlier position it may attend to (strictly causal)}
+\term{y=y_i}{$=x_{i+1}$, the \textbf{target} of query $i$}
+\term{\text{post-noise query}}{a query whose own token $x_i$ is noise ($\nu_i=1$)}
+\term{\text{post-signal query}}{a query whose own token $x_i$ is signal ($\sigma_i=1$)}
+\term{r_j}{layer 1's output at position $j$ (a vector of length 8)}
+\term{\langle u,v\rangle_S}{$\sum_{s\in S}u[s]v[s]$: overlap on the 4 signal slots}
+\term{a_2,b_2,c_2}{layer-2 weights: noise veto, induction weight, \textbf{state weight}}
+\term{s_{ij}}{layer-2 score: $s_{ij}=a_2\nu_j+b_2\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S$}
+\term{A_{ij}}{layer-2 attention $e^{s_{ij}}/\sum_{k<i}e^{s_{ik}}$}
+\term{f_i}{layer-2 output $f_i=\sum_{j<i}A_{ij}e_{x_j}$ (a probability vector; $e_x$ = one-hot of $x$)}
+\term{b,\ b_{\rm sig}}{fixed readout bias: $b[y]=b_{\rm sig}=0.01$ on signal $y$, $b_{\rm noise}$ on noise $y$}
+\term{q_i,\ \ell_i}{prediction $q_i=(f_i+b)/(1+\one^\top b)$; loss $\ell_i=-\log q_i[y_i]$}
+\term{\text{group } u}{the set of signal keys $j$ with $\pv(j)=u$: keys \emph{emitted from} state $u$}
+\term{\pi_u}{share of the signal keys that lie in group $u$ (long context: the stationary probability of $u$)}
+\term{\mathcal C}{the \textbf{recurrent class}: the states the chain keeps visiting; ``visited'' means $\pi_u>0$}
+\term{w_u}{total layer-2 attention on group $u$ (the \textbf{group weight}); $\sum_uw_u=1$}
+\term{L_\infty(c_2;b_2)}{the idealised loss (Lemma 1), averaged over positions, sequences and tables}
+\term{\E[\cdot]}{average over the 1296 tables and over the recurrent class a sequence ends up in}
+\bottomrule
+\end{tabularx}}
+
+
+\begin{idea}
+Once layer 1 hands every position the last real token before it, a key's layer-2 score depends only on \emph{which state emitted it}, so
+layer 2 no longer sees individual keys but four \textbf{groups}, each of which votes $\tfrac12$--$\tfrac12$ for its state's two successors;
+$c_2$ then simply turns up the group of ``my previous state'', which is the right group after noise and the wrong (rival) group after a real token.
+\end{idea}
+
+\head{A PICTURE FIRST}
+\begin{center}
+\begin{tikzpicture}[font=\small,
+  tok/.style={draw,minimum width=7mm,minimum height=6mm,inner sep=1pt},
+  sig/.style={tok,fill=blue!8},noi/.style={tok,fill=gray!25}]
+\foreach \x/\t/\k in {0/0/sig,1/1/sig,2/2/sig,3/5/noi,4/3/sig,5/0/sig,6/6/noi,7/4/noi,8/2/sig,9/0/sig}{
+  \node[\k] (n\x) at (\x*1.15,0) {$\t$};
+  \node[above=1pt of n\x,font=\scriptsize] {$t{=}\x$};}
+\foreach \x/\p in {1/0,2/1,3/2,4/2,5/3,6/0,7/0,8/0,9/2}{
+  \node[below=1pt of n\x,font=\scriptsize,text=red!70!black] {$\pv{=}\p$};}
+\node[below=1pt of n0,font=\scriptsize,text=red!70!black] {$\pv{=}-$};
+\end{tikzpicture}
+\end{center}
+Table of the running example: $0\to\{1,2\}$, $1\to\{2,3\}$, $2\to\{3,0\}$, $3\to\{0,1\}$ (blue = signal, gray = noise).
+Red: $\pv(t)$, the group of key $t$. Every transition between consecutive blue tokens is allowed by the table.
+
+\newpage
+\head{PROOF OF (a): WHAT $c_2$ COMPARES}
+Fix a sequence and assume (A1). Convention: if no signal token occurs before $t$, write $\pv(t)=\bot$ (``none''), $r_t=0$, and read
+$\one[\bot=\text{anything}]=0$.
+
+\step{a1 --- THE OVERLAP OF TWO ONE-HOTS}
+\begin{align*}
+\langle r_i,r_j\rangle_S&=\sum_{s\in S}r_i[s]\,r_j[s]\why{definition of $\langle\cdot,\cdot\rangle_S$}\\
+&=\sum_{s\in S}\one[s=\pv(i)]\,\one[s=\pv(j)]\why{(A1): $r_t[s]=\one[s=\pv(t)]$; $\pv(t)\in S$ is a signal token}\\
+&=\one[\pv(i)=\pv(j)].\why{the product is $1$ for at most one $s$, and only if both equal $s$}
+\end{align*}
+If $\pv(i)=\bot$ or $\pv(j)=\bot$ the corresponding $r$ is $0$, the sum is $0$, and the right side is $0$ by the convention. \checkmark
+
+\step{a2 --- THE INDUCTION FEATURE}
+For a signal query token $x_i\in S$: $\ r_j[x_i]=\one[x_i=\pv(j)]$ \hfill\textit{(A1), read in slot $x_i$.}
+
+\step{a3 --- POST-NOISE QUERY: $\pv(i)=\st(i)$}
+If $x_i$ is noise, the last signal token at or before $i$ is the same as the last one strictly before $i$, because position $i$ itself
+is not signal. So $\st(i)=\pv(i)$. By Step a1, $c_2$ is added exactly to the keys $j$ with $\pv(j)=\st(i)$: the keys emitted from the
+\emph{current} state. A signal key $j$ of this group was emitted from state $\pv(j)=\st(i)$, so $x_j\in\succS(\st(i))$. The target $y_i$
+is generated from $\st(i)$: if it is signal, it is also in $\succS(\st(i))$. So the favoured signal keys carry exactly the two
+tokens the target can be. Noise keys $j$ with $\pv(j)=\st(i)$ are favoured too; (A2) removes them.
+
+\step{a4 --- POST-SIGNAL QUERY: $\pv(i)$ IS THE PREVIOUS STATE}
+If $x_i=v$ is signal, then $\st(i)=v$, while $s':=\pv(i)$ is the state \emph{before} $v$ was emitted (noise does not change the state).
+So $v$ was emitted from $s'$: $v\in\succS(s')=\{v,w\}$ ($w$ = the sibling). By Step a1, $c_2$ favours keys with $\pv(j)=s'$; their
+signal tokens are in $\succS(s')=\{v,w\}$. The target, if signal, is in $\succS(v)$. A favoured key is correct iff its token
+($v$ or $w$) is in $\succS(v)$; this needs $\succS(v)\cap\succS(s')\ne\emptyset$ --- a property of the table, not something $c_2$ arranges.
+(Special case $v=s'$, a self-loop: then $c_2$ and $b_2$ favour the same group; Lemma 4 treats it.) \hfill$\square$(a)
+
+\head{PROOF OF (b): LAYER 2 ATTENDS TO GROUPS}
+\step{b1 --- EVERY KEY OF A GROUP HAS THE SAME SCORE}
+Take a signal key $j$ in group $u$ (that is, $\pv(j)=u$). Its score is
+\begin{align*}
+s_{ij}&=a_2\cdot0+b_2\,\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S\why{$\nu_j=0$: $j$ is signal}\\
+&=b_2\,\sigma_i\,\one[u=x_i]+c_2\,\one[u=\pv(i)]=:\mathrm{score}(u).\why{Steps a1, a2 with $\pv(j)=u$}
+\end{align*}
+(When $\sigma_i=0$ the $b_2$ term is $0$ whatever $r_j[x_i]$ is, so Step a2 is only needed for signal $x_i$.) The right side depends on $j$
+only through $u$.
+
+\step{b2 --- ATTENTION PER GROUP}
+By (A2) only signal keys take part. Let $n_u$ = number of signal keys in group $u$ and $n=\sum_un_u$.
+\begin{align*}
+w_u:=\sum_{j\in u}A_{ij}&=\frac{\sum_{j\in u}e^{\mathrm{score}(u)}}{\sum_{u'}\sum_{j\in u'}e^{\mathrm{score}(u')}}\why{softmax over signal keys, grouped}\\
+&=\frac{n_u\,e^{\mathrm{score}(u)}}{\sum_{u'}n_{u'}e^{\mathrm{score}(u')}}\why{Step b1: equal terms inside a group}\\
+&=\frac{(n_u/n)\,e^{\mathrm{score}(u)}}{\sum_{u'}(n_{u'}/n)\,e^{\mathrm{score}(u')}}\why{divide top and bottom by $n$}\\
+&=\frac{\pi_u\,e^{\mathrm{score}(u)}}{\sum_{u'}\pi_{u'}e^{\mathrm{score}(u')}}.\why{(A3): $n_u/n=\pi_u$}
+\end{align*}
+
+\step{b3 --- WHAT ONE GROUP COPIES}
+Inside group $u$ every key has the same attention $w_u/n_u$. So the group's contribution to $f_i$ is
+\begin{align*}
+\sum_{j\in u}A_{ij}e_{x_j}&=\frac{w_u}{n_u}\sum_{j\in u}e_{x_j}\why{equal attention inside the group}\\
+&=w_u\cdot\big(\tfrac12e_{y_1(u)}+\tfrac12e_{y_2(u)}\big)=w_u\,\mu_u.\why{(A3): half the keys carry each successor}
+\end{align*}
+
+\step{b4 --- ADD THE GROUPS}
+Every signal key is in exactly one group, and noise keys carry no attention (A2), so
+$f_i=\sum_{j}A_{ij}e_{x_j}=\sum_u\sum_{j\in u}A_{ij}e_{x_j}=\sum_uw_u\mu_u$. \hfill$\square$(b)
+
+\textbf{Consequence used later.} Since $\mu_u[y]\le\tfrac12$ for all $u,y$ and the $w_u$ add to $1$: $\ f_i[y]\le\tfrac12$ for every signal $y$,
+and $f_i[y]=0$ for every noise $y$.
+
+\head{PROOF OF (c): ONLY SIGNAL TARGETS FEEL $c_2$}
+\step{c1 --- THE NORMALISER IS CONSTANT}
+$\sum_{t=0}^7f_i[t]=\sum_uw_u\sum_t\mu_u[t]=\sum_uw_u\cdot1=1$, so $\sum_t(f_i[t]+b[t])=1+\one^\top b$, a constant. Hence
+$\ell_i=-\log(f_i[y_i]+b[y_i])+\log(1+\one^\top b)$.
+
+\step{c2 --- NOISE TARGET}
+If $y_i\in N$: $f_i[y_i]=0$ (consequence of (b)), so $\ell_i=-\log b_{\rm noise}+\log(1+\one^\top b)$: no $c_2$ in it. Its derivative is $0$.
+
+\step{c3 --- SIGNAL TARGET}
+If $y_i=y\in S$:
+\begin{align*}
+-\frac{\partial\ell_i}{\partial c_2}&=\frac{1}{f_i[y]+b_{\rm sig}}\cdot\frac{\partial f_i[y]}{\partial c_2}.\why{$(\log u)'=1/u$; the constant has derivative $0$}
+\end{align*}
+\hfill$\square$(c)
+
+\newpage
+\head{PROOF OF (d): HOW OFTEN EACH KIND OF QUERY OCCURS}
+We look at a query $i$ deep inside a long sequence, with the hidden state already in its recurrent class and in stationarity.
+
+\step{d1 --- THE STATE IS STATIONARY AT EVERY STEP}
+The hidden state moves by $Q=\alpha P+(1-\alpha)I$ (a signal step moves it by $P$; a noise step leaves it). If $\pi P=\pi$ then
+$\pi Q=\alpha\pi P+(1-\alpha)\pi=\pi$. So $\pi$ (the stationary law of $P$) is also stationary for the actual state process; it does
+\textbf{not} depend on $\alpha$. In stationarity the state just before position $i$, which is $\pv(i)$, has law $\pi$.
+
+\step{d2 --- THE TYPE OF THE QUERY}
+Token $x_i$ is noise w.p.\ $1-\alpha$, chosen by a fresh coin independent of everything before. So: post-noise w.p.\ $1-\alpha$, post-signal
+w.p.\ $\alpha$, and the type is independent of $\pv(i)$.
+
+\step{d3 --- POST-NOISE}
+$s:=\st(i)=\pv(i)\sim\pi$ (Steps a3, d1). The next token $x_{i+1}$ is signal w.p.\ $\alpha$ (fresh coin), and then it is a successor of
+$s$ chosen with probability $\tfrac12$ each: $y\sim\mu_s$.
+
+\step{d4 --- POST-SIGNAL}
+$s'=\pv(i)\sim\pi$; $x_i=v$ is a successor of $s'$ with probability $\tfrac12$ each: $v\sim\mu_{s'}$. Then $\st(i)=v$, and
+$x_{i+1}$ is signal w.p.\ $\alpha$ and then $y\sim\mu_v$. \hfill$\square$(d)
+
+So, for any function $G$ of the query's situation, the average over queries with a \textbf{signal target} is
+$$\underbrace{(1-\alpha)\,\alpha\sum_s\pi_s\sum_y\mu_s[y]\,G_{\rm noise}(s,y)}_{\text{post-noise}}\;+\;
+\underbrace{\alpha\cdot\alpha\sum_{s'}\pi_{s'}\sum_v\mu_{s'}[v]\sum_y\mu_v[y]\,G_{\rm sig}(s',v,y)}_{\text{post-signal}} .$$
+With $G=-\partial\ell/\partial c_2$ and (c), this is $-\partial_{c_2}L_\infty$ for one table; $L_\infty$ then averages over tables.
+This is the bookkeeping Lemma 5 uses.
+
+\head{WORKED EXAMPLE (CHECK BY HAND)}
+Use the picture on page 2 and treat $t=0..9$ as the context. Query $i=7$ ($x_7=4$, noise) and query $i=8$ ($x_8=2$, signal).
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c|c|c|c|c|c}
+\toprule
+key $j$ & $x_j$ & group $\pv(j)$ & score at $i=7$ & score at $i=8$ & correct for $i=8$? ($y=x_9=0$)\\\midrule
+0 & 0 & none ($\pv=\bot$) & $0$ & $0$ & yes\\
+1 & 1 & 0 & $c_2$ & $c_2$ (rival) & no\\
+2 & 2 & 1 & $0$ & $0$ & no\\
+3 & 5 & (noise) & vetoed & vetoed & ---\\
+4 & 3 & 2 & $0$ & $b_2$ (induction) & no ($y=0$; but $3\in\succS(2)$)\\
+5 & 0 & 3 & $0$ & $0$ & yes\\
+6 & 6 & (noise) & vetoed & vetoed & ---\\
+7 & 4 & (noise) & (not a key: $j<i$) & vetoed & ---\\
+\bottomrule
+\end{tabular}\end{center}
+\textbf{Query $i=7$ (post-noise).} $\pv(7)=0=\st(7)$. $c_2$ lifts key $1$ (group $0$), whose token $1\in\succS(0)=\{1,2\}$: a correct kind of answer.
+The actual target $y_7=x_8=2$ is also in $\succS(0)$. \checkmark\ (a3)\\
+\textbf{Query $i=8$ (post-signal, $v=2$).} $s'=\pv(8)=0$, and indeed $2\in\succS(0)$. $b_2$ lifts group $2$ (key 4, token $3\in\succS(2)$);
+$c_2$ lifts group $0$ (key 1, token $1$). $\succS(2)=\{3,0\}$ and $\succS(0)=\{1,2\}$ are disjoint, so here the rival's keys are \emph{never}
+correct. \checkmark\ (a4)\\
+(The 10-token context is of course far from (A3); the table only shows which key gets which bonus.)
+
+\begin{gap}
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{(A1)--(A3) are idealisations, not facts about training.} In the trained models layer 1 puts $0.95$--$0.999$ of its mass on
+the right token (not $1$), GD's $a_2$ is only about $-5$ at step 1000 (not $-\infty$), and a 100-token context is not ``long''
+(about 20 signal tokens at $\alpha=0.2$). Everything in Lemmas 2--5 is proved \emph{for the idealised loss}. Agreement with GD is an
+\emph{empirical} fact (Lemma 5's table).
+\item \textbf{The link ``$L_\infty$ = the $T\to\infty$ limit of the real loss under A1, A2'' is not written in the sources.} It is a
+standard argument which we only sketch: for fixed $(b_2,c_2)$, $-\partial\ell_i/\partial c_2$ is a continuous function of the group shares
+$n_u/n$ and of the within-group successor fractions, bounded because $f+b\ge b_{\rm sig}>0$; by the ergodic theorem these fractions
+converge almost surely to $\pi_u$ and $\tfrac12$ as $i\to\infty$; dominated convergence then passes the limit through the average.
+We use (A3) as the \emph{definition} of $L_\infty$, as the source does.
+\item The source writes ``$\sum_u\pi_u\mu_u[y]=\pi_y$ by stationarity''. This is exactly $\pi P=\pi$ (Step d1); it holds for $y$ in the
+recurrent class and also for $y$ outside it (both sides $0$).
+\end{enumerate}
+\end{gap}
+
+\begin{proved}
+(a) \textbf{[exact, A1]} $\langle r_i,r_j\rangle_S=\one[\pv(j)=\pv(i)]$: after noise $c_2$ lifts the current state's keys (correct answers),
+after a real token it lifts the previous state's keys (correct only by a coincidence of the table).\\
+(b) \textbf{[exact given A1--A3]} $f_i=\sum_uw_u\mu_u$ with $w_u\propto\pi_ue^{\mathrm{score}(u)}$,
+$\mathrm{score}(u)=b_2\sigma_i\one[u=x_i]+c_2\one[u=\pv(i)]$; hence $f_i[y]\le\tfrac12$.\\
+(c) \textbf{[exact]} noise targets do not depend on $c_2$; for a signal target $-\partial_{c_2}\ell=\partial_{c_2}f[y]/(f[y]+b_{\rm sig})$.\\
+(d) \textbf{[exact, stationarity]} post-noise $(1-\alpha)$, post-signal $\alpha$, signal target $\alpha$; $s\sim\pi$, $y\sim\mu_s$ after noise;
+$s'\sim\pi$, $v\sim\mu_{s'}$, $y\sim\mu_v$ after signal; $\pi$ does not depend on $\alpha$.
+\end{proved}
+
+\head{WHERE IT IS USED}
+(b) and (c) are the starting point of Lemma 3 (after noise) and Lemma 4 (after signal); (d) is the weighting in Lemma 5 that turns
+the two per-query results into $c_2^\ast$.
+\end{document}

@@ -1,0 +1,252 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\begin{document}\sloppy
+
+\begin{center}
+{\LARGE\bfseries EXACT STATEMENTS, LEMMA 3: THE QUERY-SIDE CHANNEL}\\[3pt]
+{\large\bfseries how a query's own state estimate $r_i$ is taught --- every step written out}\\[3pt]
+{\small companion to \texttt{proofs/1\_exact\_statements.pdf}, Proposition 2 and the Remark after it \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{plainbox}{WHERE THIS SITS}
+\textbf{Proves:} Proposition 2 (``The query-side channel'') of \texttt{proofs/1\_exact\_statements.pdf}, in a slightly stronger
+form, and corrects one sentence of the Remark that follows it.\\
+\textbf{Uses (cited):} \texttt{exact\_statements\_lemma1\_proof}, Step 4 (derivatives of one layer-2 score with respect to
+$r_i$ and $r_j$); \texttt{b2\_pull\_lemma1\_proof}, Step A7 ($\partial\ell_i/\partial s^{(2)}_{ij}=-w_iA^{(2)}_{ij}(\one[x_j=y_i]-f_i[y_i])$).\\
+\textbf{Related:} \texttt{c2\_balance\_lemma1\_proof} (``what $c_2$ compares'': with a perfect layer 1,
+$\langle r_i,r_j\rangle_S=\one[\mathrm{pv}(j)=\mathrm{pv}(i)]$, which equals the current state after noise and the previous state
+after signal). The worked examples below are exactly those two cases.
+\end{plainbox}
+
+%=====================================================================
+\section*{1. THE LEMMA, AS STATED IN THE SOURCE}
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={PROPOSITION 2 --- THE QUERY-SIDE CHANNEL (EXACT)}]
+If $x_i$ is noise then $\partial s^{(2)}_{ij}/\partial r_i = c_2\,(r_j)_S$ for every key $j$.
+Hence the loss at a post-noise query reaches that query's \emph{own} state estimate $r_i$ only through $c_2$.\\[3pt]
+\emph{Remark (source).} $r_i$ also appears as a key for later queries, through both $b_2$ and $c_2$. So layer 1
+has two teaching channels: the key side ($b_2$ and $c_2$) and, at post-noise queries, the query side ($c_2$ only).
+\end{tcolorbox}
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW (ALL EXACT, EVERY $\theta$, EVERY SEQUENCE)]
+Treat the query's vector $r_i$ and the key's vector $r_j$ in $s^{(2)}_{ij}$ as separate inputs. Write $(u)_S$ for the vector $u$
+with its four noise entries set to $0$.
+\begin{enumerate}[label=(\Alph*),leftmargin=1.5em,itemsep=2pt]
+\item For \textbf{every} query $i\ge1$ --- signal or noise --- and every key $j<i$:\quad
+$\dfrac{\partial s^{(2)}_{ij}}{\partial r_i}=c_2\,(r_j)_S$.
+\item Hence, for every query $i\ge1$, the loss $\ell_i$ depends on its own $r_i$ only through $c_2$, and
+\[
+-\frac{\partial\ell_i}{\partial r_i}\;=\;c_2\,w_i\sum_{j<i}A^{(2)}_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big)(r_j)_S
+\;=\;c_2\,w_i\,\Cov_{j\sim A^{(2)}_i}\!\big(\one[x_j=y_i],\ (r_j)_S\big).
+\]
+In words: descent pushes $r_i$ toward the state estimates of the keys that hold the answer, with strength $c_2$.
+\item \textbf{What is special after noise.} If $x_i$ is noise, then $\ell_i$ depends on layer 1 (on \emph{all} the vectors $r$,
+query and keys) only through $c_2$; in particular $\nabla_{(p,a_1)}\ell_i=c_2\times(\text{an explicit finite vector})$, which is $0$ when
+$c_2=0$, whatever $b_2$ is. After a signal token this is false: the keys' vectors $r_j$ reach $\ell_i$ through $b_2$ as well.
+\end{enumerate}
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same notation as \texttt{simplified\_proofs/0\_notation.pdf} and \texttt{exact\_statements\_lemma1\_proof}.
+
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{symbol} & meaning\\\midrule
+\text{query } i,\ \text{key } j & $i$ predicts $y_i=x_{i+1}$; it may look at keys $j<i$ (strictly causal, so never at itself when $i\ge1$).\\
+\text{post-noise query} & a query whose own token $x_i$ is noise ($\sigma_i=0$, $\nu_i=1$). \textbf{Post-signal}: $x_i$ is signal.\\
+r_t & layer 1's output at $t$: its \textbf{state estimate} (ideally the one-hot of $\mathrm{pv}(t)$, the last signal token before $t$).\\
+\text{query side / key side} & in $s^{(2)}_{ij}$, $r_i$ sits on the query side and $r_j$ on the key side.\\
+(u)_S & $u$ with entries $4..7$ replaced by $0$: $(u)_S=(u[0],u[1],u[2],u[3],0,0,0,0)$.\\
+\langle u,v\rangle_S & $\sum_{s=0}^{3}u[s]v[s]=\langle (u)_S,v\rangle$.\\
+s^{(2)}_{ij} & $a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$.\\
+A^{(2)}_{ij},\ f_i,\ w_i & layer 2's attention, output, and surprise weight $1/(f_i[y_i]+b[y_i])$.\\
+\ell_i & $-\log q_i[y_i]$, the loss of one query.\\
+\Cov_{j\sim A}(h,z) & covariance over keys, key $j$ weighted by $A_j$: $\sum_jA_j h_jz_j-(\sum_jA_jh_j)(\sum_jA_jz_j)$; for a vector $z$, entry by entry.\\
+\mathrm{st}(i),\ \mathrm{pv}(i) & last signal token at or before $i$ / strictly before $i$. Equal iff $x_i$ is noise.\\
+\bottomrule
+\end{tabularx}}
+
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black]
+In layer 2's score the query's own vector $r_i$ appears in exactly one place, $c_2\langle r_i,r_j\rangle_S$ (the induction term
+$b_2\sigma_ir_j[x_i]$ uses the query's \emph{token} $x_i$, never its vector $r_i$), so the query side is a $c_2$-only channel at every
+query; after a noise token the induction term disappears completely, so then \emph{every} route from layer 1 to that query's
+loss is a $c_2$ route.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{4. THE PROOF}
+
+\subsection*{Step 1 --- where $r_i$ appears in query $i$'s loss}
+The loss $\ell_i$ is built from query $i$'s scores $s^{(2)}_{ij}$, $j<i$ (they make $A^{(2)}_{i\cdot}$, then $f_i$, then $q_i$, then $\ell_i$).
+Because the mask is strictly causal, $j<i$, so $j\neq i$: the vector $r_i$ is never a \emph{key} of query $i$. It enters $\ell_i$ only on the
+\emph{query} side of the scores $s^{(2)}_{ij}$. (Position $0$, which attends to itself, is never scored, so it plays no role.)
+
+\subsection*{Step 2 --- differentiate one score with respect to the query's vector}
+Coordinate by coordinate (this is Step 4(b) of \texttt{exact\_statements\_lemma1\_proof}):
+\begin{align*}
+s^{(2)}_{ij}&=a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\sum_{s\in S}r_i[s]\,r_j[s]\why{definition}\\
+\frac{\partial(a_2\nu_j)}{\partial r_i[v]}&=0\why{data only}\\
+\frac{\partial(b_2\sigma_ir_j[x_i])}{\partial r_i[v]}&=0\why{contains the token $x_i$ and $r_j$, not $r_i$}\\
+\frac{\partial\big(c_2\sum_{s\in S}r_i[s]r_j[s]\big)}{\partial r_i[v]}&=c_2\,r_j[v]\,\one[v\in S]\why{only the term $s=v$}\\
+\Rightarrow\quad\frac{\partial s^{(2)}_{ij}}{\partial r_i}&=c_2\,(r_j)_S\why{collect the 8 coordinates}
+\end{align*}
+\textbf{Nothing here used that $x_i$ is noise.} This proves (A) for every query; the source's hypothesis ``$x_i$ noise'' only removes a
+term ($b_2\sigma_ir_j[x_i]$) that does not contain $r_i$ anyway.
+
+\subsection*{Step 3 --- the chain rule for the loss of query $i$}
+\begin{align*}
+\frac{\partial\ell_i}{\partial r_i}&=\sum_{j<i}\frac{\partial\ell_i}{\partial s^{(2)}_{ij}}\cdot\frac{\partial s^{(2)}_{ij}}{\partial r_i}\why{Step 1: $r_i$ enters only via these scores}\\
+&=\sum_{j<i}\Big(-w_iA^{(2)}_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big)\Big)\,c_2\,(r_j)_S\why{\texttt{b2\_pull\_lemma1\_proof} A7; Step 2}\\
+-\frac{\partial\ell_i}{\partial r_i}&=c_2\,w_i\sum_{j<i}A^{(2)}_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big)(r_j)_S\why{multiply by $-1$; pull out numbers}
+\end{align*}
+The factor $c_2$ multiplies everything: if $c_2=0$ the derivative is the zero vector. This is the first claim of (B).
+
+\subsection*{Step 4 --- the sum is a covariance}
+Write $h_j=\one[x_j=y_i]$ (does key $j$ hold the answer?), $z_j=(r_j)_S$, $A_j=A^{(2)}_{ij}$. Recall $f_i[y_i]=\sum_jA_jh_j$
+(\texttt{b2\_pull\_lemma1\_proof}, Step A3) and $\sum_jA_j=1$.
+\begin{align*}
+\sum_jA_j\big(h_j-f_i[y_i]\big)z_j&=\sum_jA_jh_jz_j-f_i[y_i]\sum_jA_jz_j\why{multiply out}\\
+&=\sum_jA_jh_jz_j-\Big(\sum_jA_jh_j\Big)\Big(\sum_jA_jz_j\Big)\why{$f_i[y_i]=\sum_jA_jh_j$}\\
+&=\Cov_{j\sim A}(h,z)\why{definition (entry by entry)}
+\end{align*}
+So $-\partial\ell_i/\partial r_i=c_2w_i\Cov_{j\sim A}(\one[x_j=y_i],(r_j)_S)$. This proves (B).
+
+\textbf{Reading.} Entry $s$ of the covariance is positive when keys whose state estimate contains $s$ hold the answer more often
+than the attention-weighted average. Gradient descent changes $r_i$ (through $p,a_1$) in the direction $-\partial\ell_i/\partial r_i$,
+so (for $c_2>0$) toward those states.
+
+\subsection*{Step 5 --- after a noise token, all routes to layer 1 are $c_2$ routes}
+Let $x_i$ be noise, so $\sigma_i=0$. Then for every key $j<i$
+\begin{align*}
+s^{(2)}_{ij}&=a_2\nu_j+b_2\cdot0\cdot r_j[x_i]+c_2\langle r_i,r_j\rangle_S=a_2\nu_j+c_2\langle r_i,r_j\rangle_S.\why{$\sigma_i=0$}
+\end{align*}
+Now $b_2$ has disappeared from query $i$'s scores, and the vectors $r$ (on both sides) appear only in the term multiplied by $c_2$.
+Repeat Lemma 1, Steps 2--6, for the single loss $\ell_i$ instead of $L$: the key-side derivative is now
+$\partial s^{(2)}_{ij}/\partial r_j=c_2(r_i)_S$ (the $b_2$ part of Lemma 1, Step 4(a), carries the factor $\sigma_i=0$). Hence, for
+$\lambda\in\{p,a_1\}$,
+\begin{align*}
+\frac{\partial\ell_i}{\partial\lambda}&=c_2\sum_{j<i}\frac{\partial\ell_i}{\partial s^{(2)}_{ij}}\Big(\big\langle\partial_\lambda r_i,r_j\big\rangle_S+\big\langle r_i,\partial_\lambda r_j\big\rangle_S\Big)
+\why{Lemma 1 Step 6 with $\sigma_i=0$}
+\end{align*}
+--- Lemma 1's identity for this one loss, with $U$-part exactly $0$. So a post-noise query teaches layer 1 \emph{only} through $c_2$; with
+$c_2=0$ it teaches nothing, however large $b_2$ is. This proves (C).
+
+\subsection*{Step 6 --- contrast: a post-signal query}
+If $x_i$ is signal, Step 2 still gives $\partial s^{(2)}_{ij}/\partial r_i=c_2(r_j)_S$ (query side: $c_2$ only), but the key side is
+$\partial s^{(2)}_{ij}/\partial r_j=b_2\,e_{x_i}+c_2(r_i)_S$, which contains $b_2$. So $\nabla_{(p,a_1)}\ell_i=b_2(\cdots)+c_2(\cdots)$, and with
+$c_2=0$, $b_2\neq0$ it is in general not $0$. \hfill$\blacksquare$
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lccc@{}}\toprule
+query type & query side ($r_i$) & key side ($r_j$, $j<i$) & all of layer 1 reaches $\ell_i$ through\\\midrule
+post-noise ($x_i$ noise) & $c_2$ & $c_2$ & $c_2$ \textbf{only}\\
+post-signal ($x_i$ signal) & $c_2$ & $b_2$ and $c_2$ & $b_2$ and $c_2$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+%=====================================================================
+\section*{5. WORKED EXAMPLES (RUNNING SEQUENCE OF 0\_NOTATION)}
+Positions $1..12$, perfect layer 1 ($r_t=e_{\mathrm{pv}(t)}$; $r_1=0$, nothing before it), and layer 2 just switched on:
+$a_2=b_2=0$ and $c_2$ tiny, so attention is uniform and we read off the direction $-\partial\ell_i/\partial r_i$ per unit of $c_2$.
+\[
+\begin{array}{l|ccccccccccc|c}
+t & 1&2&3&4&5&6&7&8&9&10&11&12\\\hline
+x_t & 2&3&1&2&0&6&2&5&3&1&2&4\\
+\mathrm{pv}(t) & -&2&3&1&2&0&0&2&2&3&1&2
+\end{array}
+\]
+
+\textbf{(a) Post-noise query $i=12$} ($x_{12}=4$ noise, true state $\mathrm{pv}(12)=\mathrm{st}(12)=2$, target $y_{12}=3$).
+Keys $j=1..11$, each with $A_j=\tfrac1{11}$; the answer $3$ sits at $j=2$ and $j=9$, so $f[3]=\tfrac2{11}$ and
+$w=1/(\tfrac2{11}+0.01)=5.21327$. Each key contributes $\tfrac1{11}(h_j-\tfrac2{11})\,e_{\mathrm{pv}(j)}$:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+signal slot $s$ & keys with $\mathrm{pv}(j)=s$ & holding $3$? & sum of $(h_j-\tfrac2{11})$ & entry $\times\tfrac1{11}$\\\midrule
+0 & 6, 7 & no, no & $-\tfrac4{11}$ & $-\tfrac4{121}$\\
+1 & 4, 11 & no, no & $-\tfrac4{11}$ & $-\tfrac4{121}$\\
+2 & 2, 5, 8, 9 & yes, no, no, yes & $\tfrac9{11}-\tfrac2{11}-\tfrac2{11}+\tfrac9{11}=\tfrac{14}{11}$ & $+\tfrac{14}{121}$\\
+3 & 3, 10 & no, no & $-\tfrac4{11}$ & $-\tfrac4{121}$\\\bottomrule
+\end{tabular}
+\end{center}
+(key $1$ has $r_1=0$ and contributes nothing.) So
+\[
+-\frac{\partial\ell_{12}}{\partial r_{12}}=c_2\,w\,\frac{(-4,\,-4,\,14,\,-4)}{121}=c_2\,(-0.1723,\,-0.1723,\,+0.6032,\,-0.1723)\quad\text{(signal slots)}.
+\]
+Descent pushes $r_{12}$ toward $e_2$ --- \textbf{the true state hidden behind the noise}. This is the useful channel: the post-noise query
+teaches layer 1 to recover the state, through $c_2$ only.
+
+\textbf{(b) Post-signal query $i=10$} ($x_{10}=1$ signal, $\mathrm{pv}(10)=3$, target $y_{10}=2$). Keys $j=1..9$, $A_j=\tfrac19$; the answer $2$
+sits at $j=1,4,7$, so $f[2]=\tfrac13$, $w=1/(\tfrac13+0.01)=2.91262$:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+signal slot $s$ & keys with $\mathrm{pv}(j)=s$ & holding $2$? & sum of $(h_j-\tfrac13)$ & entry $\times\tfrac19$\\\midrule
+0 & 6, 7 & no, yes & $-\tfrac13+\tfrac23=\tfrac13$ & $+\tfrac1{27}$\\
+1 & 4 & yes & $\tfrac23$ & $+\tfrac2{27}$\\
+2 & 2, 5, 8, 9 & no$\times4$ & $-\tfrac43$ & $-\tfrac4{27}$\\
+3 & 3 & no & $-\tfrac13$ & $-\tfrac1{27}$\\\bottomrule
+\end{tabular}
+\end{center}
+\[
+-\frac{\partial\ell_{10}}{\partial r_{10}}=c_2\,w\,\frac{(1,\,2,\,-4,\,-1)}{27}=c_2\,(+0.1079,\,+0.2157,\,-0.4315,\,-0.1079).
+\]
+The query side \emph{is} active at a signal query (against the source Remark), but it pulls $r_{10}$ toward $e_1$ --- the query's own token,
+the \emph{current} state --- and \emph{away} from $e_3=e_{\mathrm{pv}(10)}$, which is what a perfect layer 1 outputs. Layer 1 cannot see position
+$10$ itself (strict mask), so it can never satisfy this pull; it is the ``harm'' side of $c_2$ (post-signal, $c_2$ compares the
+\emph{previous} state; see \texttt{c2\_balance\_lemma1\_proof}).
+
+\begin{numcheck}[NUMERICAL CHECK (\texttt{exact\_statements\_lemmas\_check.py}, float64, CPU)]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{Formula (B) vs autograd} (query slot separated from key slot), 8 training sequences at $\alpha=0.6$, four random $\theta$,
+one scored query per sequence (32 checks): worst relative error $1.0\times10^{-12}$ at signal queries, $5.0\times10^{-15}$ at noise queries.
+\item \textbf{$c_2=0$, $b_2=6$:} $\max|\partial\ell_i/\partial r_i|$ (query slot) over 400 queries $=0.0$ exactly. Gradient on $(p,a_1)$ of the summed
+post-noise losses $=(0,0)$ exactly; of the summed post-signal losses $=(-6.56,\,1.96)$ (non-zero, through $b_2$) --- claim (C) and its contrast.
+\item \textbf{Worked examples} (autograd at $c_2=10^{-7}$, divided by $c_2$): query 12: $(-0.17234,-0.17234,0.60319,-0.17234)$; query 10:
+$(0.10787,0.21575,-0.43150,-0.10787)$ --- equal to the hand values.
+\end{itemize}
+\end{numcheck}
+
+\begin{gap}[(TWO SMALL CORRECTIONS; THE PROPOSITION ITSELF IS TRUE)]
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt]
+\item The hypothesis ``$x_i$ is noise'' is \textbf{not needed} for $\partial s^{(2)}_{ij}/\partial r_i=c_2(r_j)_S$: it holds at every query, because the
+induction term uses the query's token $x_i$, not its vector $r_i$. The proposition is true as stated, but it is a special case.
+\item The Remark's ``the query side ($c_2$ only) at post-noise queries'' should read: ``the query side ($c_2$ only) at \emph{every} query''.
+What is specific to post-noise queries is (C): there the \emph{key} side is $c_2$-only too, so the whole teaching signal of that query
+passes through $c_2$. At post-signal queries the query-side signal exists and, in the example, points away from the state a perfect
+layer 1 would write.
+\end{enumerate}
+\end{gap}
+
+%=====================================================================
+\section*{6. WHAT WE PROVED}
+\begin{proved}[WHAT WE PROVED]
+\textbf{[exact]} At every query $i\ge1$ and every key $j<i$, $\partial s^{(2)}_{ij}/\partial r_i=c_2(r_j)_S$; hence
+$-\partial\ell_i/\partial r_i=c_2w_i\Cov_{j\sim A^{(2)}_i}(\one[x_j=y_i],(r_j)_S)$, so a query's loss reaches its own state estimate only through
+$c_2$. \textbf{[exact]} If $x_i$ is noise, the query's loss reaches layer 1 only through $c_2$ (query and key sides), so
+$\nabla_{(p,a_1)}\ell_i$ is $c_2$ times an explicit finite vector; at post-signal queries the key side also carries $b_2$.
+\end{proved}
+
+\textbf{Where it is used.} The interpretation of the freeze ablations in \texttt{proofs/1\_exact\_statements.pdf} (with $c_2\equiv0$ layer 1 can
+still learn to skip, through the key side via $b_2$, but post-noise queries can no longer \emph{use} the recovered state); the $c_2$
+tug-of-war (\texttt{c2\_balance\_lemma1\_proof}, \texttt{simplified\_proofs/4\_c2\_balance.pdf}).
+
+\end{document}

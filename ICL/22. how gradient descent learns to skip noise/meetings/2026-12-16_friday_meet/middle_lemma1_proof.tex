@@ -1,0 +1,449 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}}
+\newtcolorbox{meas}[1]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newcommand{\EX}{\colorbox{green!20}{\scriptsize\bfseries EXACT}}
+\newcommand{\LIM}{\colorbox{blue!15}{\scriptsize\bfseries PROVED IN A LIMIT}}
+\newcommand{\MEAS}{\colorbox{orange!25}{\scriptsize\bfseries MEASURED}}
+\newcommand{\COMP}{\colorbox{violet!15}{\scriptsize\bfseries COMPUTED}}
+\newcommand{\sgn}{\mathrm{sign}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries MIDDLE STAGE, LEMMA 1:}\\[2pt]
+{\Large\bfseries EARLY ADAM IS SIGN DESCENT, AND THE STRAIGHT LINE IT FOLLOWS}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{proofs/5\_middle.pdf}, \S1 ``Sign descent''}
+\end{center}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}]
+Proves \S1 of \texttt{proofs/5\_middle.tex} (the path $\theta_{\rm SD}$). It uses, without re-proving:
+\textbf{R1 gating} (\texttt{simplified\_proofs/2\_gating}, \texttt{paper\_theory.pdf} p.\,3: at $\theta=0$ layer 1 gets exactly zero gradient);
+\texttt{a2\_pull.pdf} ($a_2$'s first pull is negative for every table);
+\texttt{b2\_pull\_lemma4\_proof} ($C_y\ge0$ for all tables $\Rightarrow$ $b_2$'s first pull $\ge0$, limit $T\to\infty$);
+\texttt{c2\_pull.pdf} Lemma 5 ($c_2$'s first pull $>0$ on the table average);
+\textbf{R3 skip seed} (\texttt{proofs/3\_skip\_seed.pdf}, \texttt{paper\_theory.pdf} p.\,5: layer 1's first direction is $p\uparrow$, $a_1\downarrow$, limit $T\to\infty$).
+It is used by \texttt{middle\_lemma2\_proof} (the horizon on the line), \texttt{middle\_lemma3\_proof} (the first turn) and \texttt{middle\_lemma4\_proof} (after the line).
+\textbf{This part of the theory is specific to the Adam optimiser.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={SOURCE STATEMENT (copied from \texttt{proofs/5\_middle.tex}, \S1)}]
+Adam's update is $\eta\,\hat m_k/(\sqrt{\hat v_k}+\epsilon)$; while a coordinate's gradient keeps its sign and changes slowly, this is
+$\approx\eta\,\sgn(-g)$ per step ($\eta=1$ raw $=1/\sqrt{108}=0.096$ logits). \textbf{[measured]} On GD's trajectories every coordinate moves at
+$0.77$--$1.05$ of this rate up to step $\approx15$--$20$ (\texttt{e20}; the $0.77$ at step 3 is Adam's bias-corrected warm-up).
+
+The start signs are proved: layer 2 first, with $(a_2,b_2,c_2)$ moving $(-,+,+)$ (covariance law; \texttt{4\_pull\_sign.pdf} for $b_2$), then layer 1 one
+step later with $(p,a_1)$ moving $(+,-)$ (\texttt{3\_skip\_seed.pdf}). Hence the predicted path
+\[
+\theta_{\rm SD}(k)=\eta\,\big(\,k-1,\ -(k-1),\ -k,\ k,\ k\,\big)\qquad(\alpha<1).
+\]
+(Order of coordinates: $\theta=(p,a_1,a_2,b_2,c_2)$. ``GD'' in the source means the Adam training run \texttt{runs/main}.)
+\end{tcolorbox}
+
+\newpage{\large\bfseries WHAT IS EXACT AND WHAT IS NOT --- THE WHOLE LEMMA IN ONE TABLE}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}l X >{\raggedright\arraybackslash}p{3.9cm}@{}}\toprule
+part & claim & status\\\midrule
+A & Adam's step on one coordinate does not depend on the \emph{size} of the gradient, only on its sign and on how it changes over time; while the sign is fixed the coordinate moves in one direction; explicit bounds on the step & \EX\ (any loss)\\
+B & step 1: layer 1 does not move; each layer-2 coordinate moves by $\eta\cdot|g|/(|g|+\epsilon')$, i.e.\ by $\eta$ up to $<1\%$ & \EX\ (uses R1)\\
+C & layer 1's first move (step 2) is $0.744\,\eta$, not $\eta$ (Adam's bias correction) & \EX\\
+D & \emph{exact sign descent} started at $0$ follows $\theta_{\rm SD}(k)$ \emph{exactly}, for as long as every coordinate keeps its start sign & \EX\\
+E & the start signs $(a_2,b_2,c_2)=(-,+,+)$, then $(p,a_1)=(+,-)$ & \LIM\ (Part E) and \MEAS\ (19/19 runs)\\
+F & Adam's real steps are $0.59$--$1.12\,\eta$ before the first turn, so Adam stays near the line ($0.83$--$1.03$ of it) & \MEAS\\\bottomrule
+\end{tabularx}}
+
+\begin{gap}
+Three corrections to the source text; details on the last page.
+\textbf{(1)} $\theta_{\rm SD}$ is the path of \emph{exact sign descent}, not of Adam. Adam follows it only approximately (Part F).
+\textbf{(2)} The ``$0.77$ at step 3'' is \emph{not} the warm-up. The warm-up is exactly $0.744$ and occurs at \emph{step 2 on layer 1} (Part C); the $0.77$ at step 3
+belongs to $c_2$ at $\alpha=0.2$, a coordinate with no warm-up at all, and comes from its gradient growing $7.4\times$ in one step (worked example, Part F).
+\textbf{(3)} ``The start signs are proved'' holds only in the senses of Part E (limits $T\to\infty$, a table average for $c_2$, first order in layer 2 for layer 1).
+At the exact points where training uses them they are \emph{measured} (true in all 19 runs).
+\end{gap}
+
+\newpage
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\theta=(p,a_1,a_2,b_2,c_2)}{the five numbers of the model, in \textbf{logits} (amounts added to an attention score). $p$ = layer-1 recency, $a_1$ = layer-1 noise veto, $a_2$ = layer-2 noise veto, $b_2$ = induction, $c_2$ = state weight (\texttt{paper\_theory.pdf} p.\,1)}
+\term{\text{raw value } u}{what PyTorch actually stores and Adam actually updates: $u=\sqrt{108}\,\theta$ (folder 19's convention)}
+\term{L(\theta)}{the training loss (mean cross-entropy on positions $[50,100)$ of the 25{,}000 training sequences)}
+\term{g=\nabla_\theta L}{the gradient in logit units. One entry per coordinate: $g_p,g_{a_1},\dots$}
+\term{-g}{the \textbf{descent direction}: the direction in which the loss goes down fastest. ``A coordinate is \emph{pulled up}'' means its entry of $-g$ is $>0$}
+\term{\theta^{(k)}}{the parameters after $k$ Adam steps; $\theta^{(0)}=0$ (zero initialisation)}
+\term{G_t}{the gradient that Adam uses at its step $t$ ($t=1,2,\dots$): $G_t=g(\theta^{(t-1)})$. One coordinate at a time, so $G_t$ is a number}
+\term{\beta_1,\beta_2,\epsilon}{Adam's constants, PyTorch defaults: $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$; learning rate $1$ on raw values}
+\term{m_t,\ v_t}{Adam's running averages of $G$ and of $G^2$ (defined in Step A1)}
+\term{\hat m_t,\ \hat v_t}{the same after ``bias correction'' (division by $1-\beta_1^t$, $1-\beta_2^t$)}
+\term{\eta}{$=1/\sqrt{108}=0.09623$ logits: the size of one full Adam step, measured in logits}
+\term{\epsilon'}{$=\sqrt{108}\,\epsilon=1.04\times10^{-7}$: Adam's $\epsilon$ in logit-gradient units}
+\term{\text{rate}}{the size of one actual step divided by $\eta$. Rate $1$ = a full sign step}
+\term{\sgn(z)}{$+1$ if $z>0$, $-1$ if $z<0$, $0$ if $z=0$}
+\term{s}{the \textbf{start-sign vector} $s=(+1,-1,-1,+1,+1)$ for $(p,a_1,a_2,b_2,c_2)$ when $\alpha<1$; at $\alpha=1$: $s=(+1,0,0,+1,+1)$}
+\term{\text{sign descent}}{the idealised optimiser $\theta^{\rm SD}_{k+1}=\theta^{\rm SD}_k-\eta\,\sgn\big(g(\theta^{\rm SD}_k)\big)$ (sign taken entry by entry). Every coordinate moves by exactly $\eta$ or $0$}
+\term{\theta_{\rm SD}(k)}{the line of the source: $\theta_{\rm SD}(0)=0$ and $\theta_{\rm SD}(k)=\eta\,(k-1,-(k-1),-k,k,k)$ for $k\ge1$}
+\term{\text{turn}}{a coordinate \textbf{turns} at $k$ when its entry of $-g$ at the current point has the opposite sign to its start sign}
+\term{\text{gating (R1)}}{at $\theta=0$: $\partial L/\partial p=\partial L/\partial a_1=0$ exactly, because layer 1 reaches the loss only through $b_2$ and $c_2$, which are $0$}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+Adam divides each coordinate's (averaged) gradient by the square root of its (averaged) squared gradient, so the \emph{size} of the gradient cancels and every
+coordinate moves by about the same amount $\eta$ per step in the direction of its sign; from zero, with the start signs fixed, ``same amount every step in a
+fixed direction'' is a straight line.
+\end{tcolorbox}
+
+\begin{center}
+\includegraphics[width=\linewidth]{middle_fig1_line.png}\\
+{\small \textbf{Picture.} Each coloured curve is one of the five numbers, divided by $\eta$, during real Adam training (solid) and on the sign-descent line
+(dashed). Up to the dotted line (the first turn, \texttt{middle\_lemma3\_proof}) solid and dashed are close: Adam \emph{is} nearly sign descent there.}
+\end{center}
+
+\newpage
+{\Large\bfseries PART A --- ADAM ON ONE COORDINATE \quad \EX}
+
+Adam treats each coordinate separately, so we follow one coordinate. Write $G_1,G_2,\dots$ for the gradients it sees.
+
+\step{A1 --- ADAM'S RULE, AS PYTORCH RUNS IT}
+With $m_0=v_0=0$, at step $t=1,2,\dots$ (on the raw value $u$, learning rate 1):
+\begin{align*}
+m_t&=\beta_1\,m_{t-1}+(1-\beta_1)\,\gamma_t \why{running average of the raw gradient $\gamma_t$}\\
+v_t&=\beta_2\,v_{t-1}+(1-\beta_2)\,\gamma_t^2 \why{running average of its square}\\
+\hat m_t&=m_t/(1-\beta_1^t),\qquad \hat v_t=v_t/(1-\beta_2^t)\why{bias correction}\\
+u^{(t)}&=u^{(t-1)}-\hat m_t\big/\big(\sqrt{\hat v_t}+\epsilon\big).\why{the update}
+\end{align*}
+The step counter $t$ is \textbf{shared by all five coordinates} (they are one PyTorch tensor). This matters in Part C.
+
+\step{A2 --- TRANSLATE TO LOGITS}
+\begin{align*}
+u&=\sqrt{108}\,\theta\why{definition of the raw value}\\
+\gamma_t&=\frac{\partial L}{\partial u}=\frac{\partial L}{\partial\theta}\cdot\frac{\partial\theta}{\partial u}=\frac{G_t}{\sqrt{108}}\why{chain rule, $\theta=u/\sqrt{108}$}
+\end{align*}
+Every $\gamma$ is $G/\sqrt{108}$, so $\hat m_t(\gamma)=\hat m_t(G)/\sqrt{108}$ and $\sqrt{\hat v_t(\gamma)}=\sqrt{\hat v_t(G)}/\sqrt{108}$. Then
+\begin{align*}
+\theta^{(t)}-\theta^{(t-1)}&=\frac{u^{(t)}-u^{(t-1)}}{\sqrt{108}}\why{divide the update by $\sqrt{108}$}\\
+&=-\frac1{\sqrt{108}}\cdot\frac{\hat m_t(G)/\sqrt{108}}{\sqrt{\hat v_t(G)}/\sqrt{108}+\epsilon}\why{Step A1 with the line above}\\
+&=-\eta\cdot\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon'}\,,\qquad \eta=\tfrac1{\sqrt{108}},\ \ \epsilon'=\sqrt{108}\,\epsilon .\why{multiply top and bottom by $\sqrt{108}$}
+\end{align*}
+From now on $\hat m_t,\hat v_t$ are built from the logit gradients $G_t$. We call $R_t:=\hat m_t/(\sqrt{\hat v_t}+\epsilon')$ the \textbf{signed rate}: the step is $-\eta R_t$.
+
+\step{A3 --- UNROLL THE RUNNING AVERAGE}
+\begin{align*}
+m_1&=(1-\beta_1)G_1\why{A1 with $m_0=0$}\\
+m_2&=\beta_1m_1+(1-\beta_1)G_2=(1-\beta_1)\big(\beta_1G_1+G_2\big)\why{A1, then substitute $m_1$}\\
+m_3&=\beta_1m_2+(1-\beta_1)G_3=(1-\beta_1)\big(\beta_1^2G_1+\beta_1G_2+G_3\big)\why{A1, then substitute $m_2$}\\
+m_t&=(1-\beta_1)\sum_{\tau=1}^{t}\beta_1^{\,t-\tau}\,G_\tau .\why{the same pattern at every step (induction on $t$)}
+\end{align*}
+So $\hat m_t=\sum_{\tau=1}^t w_\tau G_\tau$ with weights $w_\tau=\dfrac{(1-\beta_1)\beta_1^{t-\tau}}{1-\beta_1^t}\ge0$. In the same way
+$\hat v_t=\sum_{\tau=1}^t \omega_\tau G_\tau^2$ with $\omega_\tau=\dfrac{(1-\beta_2)\beta_2^{t-\tau}}{1-\beta_2^t}\ge0$.
+
+\step{A4 --- THE WEIGHTS ADD UP TO ONE}
+\begin{align*}
+\sum_{\tau=1}^t w_\tau&=\frac{1-\beta_1}{1-\beta_1^t}\big(1+\beta_1+\dots+\beta_1^{t-1}\big)\why{take the common factor out}\\
+&=\frac{1-\beta_1}{1-\beta_1^t}\cdot\frac{1-\beta_1^t}{1-\beta_1}=1 .\why{geometric sum}
+\end{align*}
+The same computation gives $\sum_\tau\omega_\tau=1$. So: \emph{$\hat m_t$ is a weighted average of the gradients, and $\hat v_t$ a weighted average of their squares.}
+(The two use different weights: $\beta_1=0.9$ forgets in $\sim10$ steps, $\beta_2=0.999$ in $\sim1000$.)
+
+\step{A5 --- THE SIZE OF THE GRADIENT CANCELS (``SCALE-FREE'')}
+Multiply every gradient of the coordinate by a number $c>0$: $G_\tau\to cG_\tau$.
+\begin{align*}
+\hat m_t&\to\textstyle\sum_\tau w_\tau\,cG_\tau=c\,\hat m_t\why{A3}\\
+\sqrt{\hat v_t}&\to\sqrt{\textstyle\sum_\tau\omega_\tau\,c^2G_\tau^2}=c\sqrt{\hat v_t}\why{A3; $\sqrt{c^2}=c$ as $c>0$}\\
+\frac{\hat m_t}{\sqrt{\hat v_t}}&\to\frac{c\,\hat m_t}{c\sqrt{\hat v_t}}=\frac{\hat m_t}{\sqrt{\hat v_t}} .\why{cancel $c$}
+\end{align*}
+\textbf{This is why all coordinates move by the same step:} a coordinate whose gradient is $10^{-5}$ and one whose gradient is $10^{-1}$ take steps of the
+same size, as long as their gradients have the same \emph{shape} over time. (The only exception is $\epsilon'$, which matters only when $|G|$ is close to
+$10^{-7}$; see A8.)
+
+\step{A6 --- WHILE THE SIGN IS FIXED, THE DIRECTION IS FIXED}
+Suppose $G_1,\dots,G_t$ are all $\ge0$ and not all $0$.
+\begin{align*}
+\hat m_t&=\textstyle\sum_\tau w_\tau G_\tau>0\why{every term $\ge0$; $w_\tau>0$ and some $G_\tau>0$}\\
+\sqrt{\hat v_t}+\epsilon'&>0\why{a square root plus a positive number}\\
+\theta^{(t)}-\theta^{(t-1)}&=-\eta\,\hat m_t/(\sqrt{\hat v_t}+\epsilon')<0 .\why{A2}
+\end{align*}
+So a coordinate whose gradient stays $\ge0$ moves \textbf{down} at every step; one whose gradient stays $\le0$ moves \textbf{up} at every step.
+\emph{The coordinate moves in its descent direction $-\sgn(G)$ --- the same direction as sign descent.}
+
+\textbf{Caution (momentum).} The converse is false: when $G$ changes sign, $\hat m_t$ still remembers the old gradients and can keep the old sign for
+several steps. So the \emph{motion} of a coordinate turns a few steps \emph{after} its \emph{gradient} turns. Example from \texttt{runs/main}, $\alpha=0.2$:
+$p$'s gradient turns at step 11, $p$'s motion turns at step 16 (picture on page 2).
+
+\step{A7 --- HOW BIG IS THE STEP: A TWO-SIDED BOUND}
+Suppose $0<g_{\min}\le G_\tau\le g_{\max}$ for $\tau=1,\dots,t$ (one sign, sizes in a band). Ignore $\epsilon'$ for the moment.
+\begin{align*}
+g_{\min}=\textstyle\sum_\tau w_\tau g_{\min}\le\hat m_t&\le\textstyle\sum_\tau w_\tau g_{\max}=g_{\max}\why{A3, A4: an average lies between min and max}\\
+g_{\min}^2\le\hat v_t&\le g_{\max}^2\why{same, for the squares}\\
+g_{\min}\le\sqrt{\hat v_t}&\le g_{\max}\why{square root is increasing}\\
+\frac{g_{\min}}{g_{\max}}\le\frac{\hat m_t}{\sqrt{\hat v_t}}&\le\frac{g_{\max}}{g_{\min}} .\why{smallest top over largest bottom, and vice versa}
+\end{align*}
+\textbf{In words:} if the gradient changes by at most a factor $\kappa=g_{\max}/g_{\min}$, every step is between $\eta/\kappa$ and $\eta\kappa$.
+If the gradient is \emph{constant} ($\kappa=1$), every step is \emph{exactly} $\eta$. The bound is honest but loose: our gradients grow by factors
+$5$--$40$ in the first steps, yet the measured rates stay within $0.59$--$1.12$ (Part F). Why they stay so close to $1$ is \emph{measured}, not proved.
+
+\step{A8 --- WHAT $\epsilon'$ DOES}
+\begin{align*}
+\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon'}&=\frac{\hat m_t}{\sqrt{\hat v_t}}\cdot\frac{\sqrt{\hat v_t}}{\sqrt{\hat v_t}+\epsilon'} .\why{multiply and divide by $\sqrt{\hat v_t}$}
+\end{align*}
+The second factor lies in $(0,1)$: $\epsilon'$ only \emph{shortens} steps, and only noticeably when $\sqrt{\hat v_t}$ is near $\epsilon'=1.04\times10^{-7}$.
+The smallest gradient in the 19 runs at step 1 is $|G_1|=1.22\times10^{-5}$ ($c_2$ at $\alpha=0.2$), giving the factor $1.22\times10^{-5}/(1.22\times10^{-5}+1.04\times10^{-7})=0.9915$.
+
+\newpage
+{\Large\bfseries PART B --- THE FIRST STEP OF TRAINING \quad \EX}
+
+\step{B1 --- LAYER 1 DOES NOT MOVE AT STEP 1}
+\begin{align*}
+G_1^{(p)}&=\partial L/\partial p\,(\theta^{(0)})=0,\quad G_1^{(a_1)}=0\why{R1 gating at $\theta^{(0)}=0$}\\
+m_1&=(1-\beta_1)\cdot0=0,\quad v_1=0\why{A1 with $m_0=v_0=0$}\\
+\theta^{(1)}-\theta^{(0)}&=-\eta\cdot\frac{0}{\sqrt0+\epsilon'}=0 .\why{A2; $\epsilon'>0$ so no division by zero}
+\end{align*}
+So $p^{(1)}=a_1^{(1)}=0$ exactly. (Measured: $0.000$ in all 19 runs.)
+
+\step{B2 --- EACH LAYER-2 COORDINATE MOVES BY ONE SIGN STEP}
+For $\lambda\in\{a_2,b_2,c_2\}$ with $G_1\ne0$:
+\begin{align*}
+\hat m_1&=\frac{(1-\beta_1)G_1}{1-\beta_1}=G_1,\qquad \hat v_1=\frac{(1-\beta_2)G_1^2}{1-\beta_2}=G_1^2\why{A1 at $t=1$}\\
+\lambda^{(1)}&=-\eta\,\frac{G_1}{|G_1|+\epsilon'}=\eta\cdot\sgn(-G_1)\cdot\frac{|G_1|}{|G_1|+\epsilon'} .\why{A2; $\sqrt{G_1^2}=|G_1|$}
+\end{align*}
+The last factor is between $0.9915$ and $1$ in all 19 runs (A8). So step 1 is a sign step to within $1\%$, whatever the size of $G_1$.
+
+\begin{meas}{WORKED EXAMPLE: STEP 1 AT $\alpha=0.6$ --- ADAM VERSUS PLAIN GRADIENT DESCENT}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccc@{}}\toprule
+ & $a_2$ & $b_2$ & $c_2$\\\midrule
+pull $-G_1$ at $\theta=0$ (\texttt{runs/main}) & $-0.142$ & $+0.0030$ & $+0.000324$\\
+Adam step 1 $=\eta\,\sgn(-G_1)$ (B2) & $-0.0962$ & $+0.0962$ & $+0.0962$\\
+plain GD step 1, lr 30 ($=-30\,G_1$; \texttt{runs/gd\_lr30}) & $-4.25$ & $+0.092$ & $+0.0097$\\\bottomrule
+\end{tabular}
+
+\smallskip
+The three pulls differ by a factor $440$. Plain gradient descent copies that difference into the step ($a_2$ moves $440\times$ more than $c_2$). Adam erases
+it: all three move by exactly $\eta$ (A5). \textbf{That is the whole reason the middle stage is a straight line under Adam and not under plain GD.}
+\end{meas}
+
+\step{B3 --- AT $\alpha=1$ THE VETOES NEVER MOVE}
+With $\alpha=1$ there is no noise token in any sequence, so $\nu_j=0$ for every key $j$. The vetoes enter the scores only as $a_1\nu_j$ and $a_2\nu_j$, so
+\[
+\frac{\partial s^{(1)}_{ij}}{\partial a_1}=\nu_j=0,\qquad \frac{\partial s^{(2)}_{ij}}{\partial a_2}=\nu_j=0\quad\Rightarrow\quad G_t^{(a_1)}=G_t^{(a_2)}=0\ \ \text{for every }t,
+\]
+and by B1's computation $a_1=a_2=0$ for ever. This is why $s=(+1,0,0,+1,+1)$ at $\alpha=1$.
+
+\newpage
+{\Large\bfseries PART C --- LAYER 1'S FIRST MOVE IS ONLY $0.744\,\eta$ \quad \EX}
+
+Layer 1's gradient is $0$ at Adam step $t=1$ (B1) and non-zero from $t=2$ on. But the shared step counter is already at $t=2$ when layer 1 first sees a gradient.
+
+\step{C1 --- THE FIRST NON-ZERO STEP, BY HAND}
+Let $G_1=0$ and $G_2=c\ne0$.
+\begin{align*}
+m_2&=\beta_1\cdot0+(1-\beta_1)c=0.1\,c\why{A1, $m_1=0$}\\
+\hat m_2&=\frac{0.1\,c}{1-0.9^2}=\frac{0.1\,c}{0.19}=0.52632\,c\why{bias correction with $t=2$}\\
+v_2&=(1-\beta_2)c^2=0.001\,c^2\why{A1, $v_1=0$}\\
+\hat v_2&=\frac{0.001\,c^2}{1-0.999^2}=\frac{0.001\,c^2}{0.001999}=0.50025\,c^2\why{bias correction with $t=2$}\\
+\sqrt{\hat v_2}&=0.70729\,|c|\why{square root}\\
+|R_2|&=\frac{0.52632}{0.70729}=0.74414 .\why{A2, ignoring $\epsilon'$}
+\end{align*}
+In closed form, $|R_2|=\dfrac{1-\beta_1}{1-\beta_1^2}\Big/\sqrt{\dfrac{1-\beta_2}{1-\beta_2^2}}=\dfrac{\sqrt{1+\beta_2}}{1+\beta_1}=\dfrac{\sqrt{1.999}}{1.9}=0.74414$.
+It does not depend on $c$ (scale-free, A5). \textbf{Measured:} layer 1's step 2 in \texttt{runs/main} is $0.744\,\eta$ for $p$ at all 19 values of $\alpha$
+(and $0.731$--$0.744$ for $a_1$; the smaller values are the $\epsilon'$ factor of A8, since $a_1$'s first gradient is as small as $8\times10^{-6}$).
+
+\step{C2 --- THE NEXT STEPS, IF THE GRADIENT WERE CONSTANT}
+Repeating C1 with $G_1=0$, $G_2=\dots=G_t=c$:
+\begin{align*}
+\hat m_t&=c\,\frac{1-\beta_1^{t-1}}{1-\beta_1^{t}},\qquad \hat v_t=c^2\,\frac{1-\beta_2^{t-1}}{1-\beta_2^{t}}\why{A3 with the first term missing}\\
+|R_t|&=\rho_t:=\frac{1-\beta_1^{t-1}}{1-\beta_1^{t}}\sqrt{\frac{1-\beta_2^{t}}{1-\beta_2^{t-1}}}.\why{divide}
+\end{align*}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l*{9}{c}@{}}\toprule
+step $t$ & 2 & 3 & 4 & 5 & 6 & 8 & 10 & 15 & 25\\\midrule
+$\rho_t$ & 0.744 & 0.859 & 0.910 & 0.939 & 0.957 & 0.979 & 0.991 & 1.005 & 1.012\\\bottomrule
+\end{tabular}}
+
+Summed up: after $k$ Adam steps, layer 1 (with a constant gradient) would be at $\eta\sum_{t=2}^{k}\rho_t$ instead of $\eta(k-1)$, i.e.\ \textbf{behind the line by
+$0.26$ (at $k=2$), $0.55$ ($k=5$), $0.67$ ($k=10$), $0.62$ ($k=20$) of a step}. Layer 2 ($G_1\ne0$) has no such lag: with a constant gradient
+$\hat m_t=c$, $\hat v_t=c^2$ and $|R_t|=1$ exactly (A7 with $\kappa=1$). This is one exact reason why Adam is slightly \emph{behind} the line, which
+\texttt{middle\_lemma3\_proof} uses to explain why Adam's turns come $0$--$2$ steps \emph{after} the line's, never before.
+
+\newpage
+{\Large\bfseries PART D --- EXACT SIGN DESCENT FOLLOWS THE LINE \quad \EX}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={PROPOSITION D (EXACT)}]
+Run sign descent $\theta^{\rm SD}_{k+1}=\theta^{\rm SD}_k-\eta\,\sgn(g(\theta^{\rm SD}_k))$ from $\theta^{\rm SD}_0=0$. Assume
+\begin{enumerate}[label=(\roman*),itemsep=0pt]
+\item $\sgn\big(-g(0)\big)=(0,0,s_{a_2},s_{b_2},s_{c_2})$ \quad (layer 1 exactly $0$ by R1; layer 2 has its start signs);
+\item $\sgn\big(-g(\theta_{\rm SD}(k))\big)=s$ for $k=1,\dots,K-1$ \quad (no coordinate has turned yet).
+\end{enumerate}
+Then $\theta^{\rm SD}_k=\theta_{\rm SD}(k)$ for every $k=0,1,\dots,K$. Moreover, for $k\ge1$, $\theta_{\rm SD}(k)=\eta k\,s-\eta\,(1,-1,0,0,0)$: a straight line
+in which \emph{all five coordinates move at the same speed $\eta$ per step}.
+\end{tcolorbox}
+
+\textbf{Proof} (induction on $k$; we write $s=(1,-1,-1,1,1)$, the case $\alpha<1$).
+
+\step{D1 --- $k=0$} $\theta^{\rm SD}_0=0=\theta_{\rm SD}(0)$. \hfill\textit{definitions}
+
+\step{D2 --- $k=1$}
+\begin{align*}
+\theta^{\rm SD}_1&=0-\eta\,\sgn(g(0))=\eta\,\sgn(-g(0))\why{definition; $-\sgn(z)=\sgn(-z)$}\\
+&=\eta\,(0,0,-1,1,1)\why{assumption (i)}\\
+&=\eta\,(1-1,\,-(1-1),\,-1,\,1,\,1)=\theta_{\rm SD}(1).\why{formula of $\theta_{\rm SD}$ at $k=1$}
+\end{align*}
+
+\step{D3 --- FROM $k$ TO $k+1$ (for $1\le k\le K-1$)}
+Assume $\theta^{\rm SD}_k=\theta_{\rm SD}(k)$.
+\begin{align*}
+\theta^{\rm SD}_{k+1}&=\theta_{\rm SD}(k)+\eta\,\sgn\big(-g(\theta_{\rm SD}(k))\big)\why{definition and the assumption}\\
+&=\eta\,(k-1,-(k-1),-k,k,k)+\eta\,(1,-1,-1,1,1)\why{formula; assumption (ii)}\\
+&=\eta\,(k,\,-k,\,-(k+1),\,k+1,\,k+1)=\theta_{\rm SD}(k+1).\why{add entry by entry}
+\end{align*}
+
+\step{D4 --- IT IS A STRAIGHT LINE}
+\begin{align*}
+\theta_{\rm SD}(k)&=\eta\,(k,-k,-k,k,k)-\eta\,(1,-1,0,0,0)\why{split $k-1=k-1$ in the first two entries}\\
+&=\eta k\,s-\eta\,(1,-1,0,0,0).\why{$s=(1,-1,-1,1,1)$}
+\end{align*}
+A fixed point plus $k$ times a fixed direction: a straight line in $\mathbb R^5$. Each step adds exactly $\eta s$, so every coordinate moves by exactly
+$\eta$. Layer 1 is \emph{one step behind} layer 2 only because it starts one step later (D2). \hfill$\square$
+
+\begin{meas}{THE LINE, STEP BY STEP (in units of $\eta$)}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}c|ccccc|l@{}}\toprule
+$k$ & $p$ & $a_1$ & $a_2$ & $b_2$ & $c_2$ & what happened\\\midrule
+0 & 0 & 0 & 0 & 0 & 0 & start\\
+1 & 0 & 0 & $-1$ & 1 & 1 & only layer 2 moves (R1 gating)\\
+2 & 1 & $-1$ & $-2$ & 2 & 2 & layer 1 joins with the skip-seed signs\\
+3 & 2 & $-2$ & $-3$ & 3 & 3 & every coordinate $+\eta$ in its own direction\\
+$k$ & $k-1$ & $-(k-1)$ & $-k$ & $k$ & $k$ & until the first turn (\texttt{middle\_lemma3\_proof})\\\bottomrule
+\end{tabular}
+
+At $\alpha=1$ the columns $a_1,a_2$ stay $0$ (B3) and the rest is the same.
+\end{meas}
+
+\textbf{What Proposition D does \emph{not} say.} It does not say that assumption (ii) holds, nor for how long. That is a property of the loss, checked by
+computation in \texttt{middle\_lemma3\_proof}. It also does not say that Adam equals sign descent: Part F measures how close they are.
+
+\newpage
+{\Large\bfseries PART E --- WHERE THE START SIGNS COME FROM}\\ \LIM\ + \MEAS
+
+Assumption (i) and the first instance ($k=1$) of assumption (ii) are the ``start signs''. Here is exactly what is proved about them, and where.
+
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}l c l X c@{}}\toprule
+number & sign & evaluated at & what is proved (source) & runs/main\\\midrule
+$p,a_1$ & $0$ & $\theta=0$ & \EX: gradient exactly $0$ (R1 gating) & 19/19\\
+$a_2$ & $-$ & $\theta=0$ & \EX\ at $T=100$ for every table and $\alpha\ge0.0025$ (exact formula); limit $T\to\infty$ proved by hand (\texttt{a2\_pull.pdf}) & 18/18 ($\alpha<1$)\\
+$b_2$ & $+$ & $\theta=0$ & \LIM\ $T\to\infty$: pull $\propto\sum_yC_y/(\alpha\pi_y+b_{\rm sig})\ge0$ for all 1296 tables (\texttt{b2\_pull\_lemma4\_proof}) & 19/19\\
+$c_2$ & $+$ & $\theta=0$ & \LIM\ \emph{table average only}, $b_{\rm sig}\to0$; at $T=100$ the exact table average is $>0$ on a 20-point grid of $\alpha$. Per table the sign is \emph{not} fixed (591/1296 tables negative at $\alpha=0.6$) (\texttt{c2\_pull.pdf}, Lemma 5) & 19/19\\
+$p$ & $+$ & $\theta^{(1)}$ & \LIM\ $T\to\infty$ and to \emph{first order in} $(b_2,c_2)$ near $0$ (\texttt{proofs/3\_skip\_seed}, R3) & 19/19\\
+$a_1$ & $-$ & $\theta^{(1)}$ & \LIM\ same as $p$; the leading term is $-(1-\alpha)\times$ the $b_2$ pull & 18/18 ($\alpha<1$)\\\bottomrule
+\end{tabularx}}
+
+\textbf{Two honest remarks.}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item The proved statements are about the \emph{expected} gradient (average over tables and sequences, or its $T\to\infty$ limit). Training uses the
+average over 25{,}000 sampled sequences at $T=100$. That its signs agree is \emph{measured}: the last column checks $\sgn(-G_1)$ and $\sgn(-G_2)$ in the
+saved gradients of every run in \texttt{runs/main} ($\alpha\in\{0.2,0.25,\dots,0.99,1.0\}$).
+\item Layer 1's signs are needed at $\theta^{(1)}=\eta\,(0,0,-1,1,1)$, where $b_2=c_2=0.096$. The skip-seed theorem is a first-order statement in small
+$(b_2,c_2)$; that $0.096$ is ``small enough'' is \emph{not} proved, only measured (19/19 runs).
+\end{enumerate}
+
+So the honest version of the source's sentence is: \emph{``The start signs are proved in the limits listed above and hold at $T=100$ in every run.''}
+
+\newpage
+{\Large\bfseries PART F --- HOW CLOSE IS ADAM TO SIGN DESCENT HERE? \quad \MEAS}
+
+\begin{meas}{WORKED EXAMPLE: REPRODUCING ONE ADAM STEP BY HAND ($c_2$, $\alpha=0.2$, \texttt{runs/main})}
+\small
+$c_2$'s gradients at Adam steps 1, 2, 3 are $G_1=-1.2170\times10^{-5}$, $G_2=-1.3056\times10^{-5}$, $G_3=-9.6635\times10^{-5}$ (one sign, but $G_3$ is $7.4\times$ larger).
+\begin{align*}
+\hat m_3&=\frac{0.1\,(0.81\,G_1+0.9\,G_2+G_3)}{1-0.9^3}=\frac{0.1\,(-0.986-1.175-9.664)\times10^{-5}}{0.271}=-4.363\times10^{-5}\why{A3 with $t=3$}\\
+\hat v_3&=\frac{0.001\,(0.998\,G_1^2+0.999\,G_2^2+G_3^2)}{1-0.999^3}=3.222\times10^{-9},\quad\sqrt{\hat v_3}=5.676\times10^{-5}\why{A3 with $t=3$}\\
+|R_3|&=\frac{4.363}{5.676+0.010}=0.767 .\why{A2, $\epsilon'=0.010\times10^{-5}$}
+\end{align*}
+Measured step 3 of $c_2$ in \texttt{runs/main}: $0.767\,\eta$. Steps 1 and 2 by the same formula: $0.9915$ and $0.9930$; measured $0.9915$, $0.9930$.
+\textbf{So the source's ``$0.77$ at step 3'' is this $c_2$ step}: $c_2$ has been active since step 1, so it has no warm-up; the short step comes from the
+sudden growth of the gradient: $\hat m_3$ gives the new, large gradient weight $0.1/0.271=0.37$, so $\hat m_3=0.45\,|G_3|$; $\hat v_3$ gives its
+square weight $0.33$, but that one square dominates the sum, so $\sqrt{\hat v_3}=0.59\,|G_3|$. The ratio $0.45/0.59$ is the $0.77$.
+\end{meas}
+
+\textbf{The measurement.} For each $\alpha$ let $k_1$ be the step at which Adam's own gradient first turns (see
+\texttt{middle\_lemma3\_proof}). Over Adam steps $1,\dots,k_1$ we list the smallest and largest rate (step size in the start-sign direction, divided by $\eta$), leaving out layer 1's step 2 (the exact
+$0.744$ of Part C), and how far along the line Adam is at $k_1$ (Adam's coordinate divided by the line's coordinate).
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{center}\begin{tabular}{@{}c c c c c@{}}\toprule
+$\alpha$ & $k_1$ & smallest rate (where) & largest rate (where) & Adam/line at $k_1$\\\midrule
+0.2 & 11 & 0.70 ($a_1$, step 3) & 1.03 ($b_2$, step 11) & 0.84--0.99\\
+0.4 & 16 & 0.75 ($a_1$, step 3) & 1.08 ($b_2$, step 16) & 0.91--1.01\\
+0.6 & 21 & 0.59 ($a_2$, step 21) & 1.12 ($b_2$, step 21) & 0.83--1.03\\
+0.8 & 13 & 0.77 ($a_2$, step 13) & 1.05 ($b_2$, step 13) & 0.90--0.99\\
+0.9 & 10 & 0.79 ($a_1$, step 3) & 1.01 ($c_2$, step 8) & 0.87--1.00\\
+1.0 & 8 & 0.79 ($p$, step 3) & 1.01 ($c_2$, step 6) & 0.87--0.99\\\bottomrule
+\end{tabular}\end{center}}
+
+\textbf{Reading.} Before the first turn every Adam step is between $0.59\eta$ and $1.12\eta$ (most between $0.8\eta$ and $1.05\eta$), and Adam sits at
+$83$--$103\%$ of the line in every coordinate. On the picture of page 2 the solid curves hug the dashed line up to the turn. \textbf{This closeness is a
+measurement on these runs; Part A only guarantees the much looser band of Step A7.} Note that Adam is mostly \emph{behind} the line (ratios $<1$): part of
+this lag is exact (Part C, layer 1's warm-up), the rest is measured.
+
+\newpage
+\begin{gap}
+\textbf{1. $\theta_{\rm SD}$ is sign descent, not Adam.} The source writes ``the predicted path'' as if Adam followed $\theta_{\rm SD}$. Exactly true:
+\emph{exact} sign descent follows $\theta_{\rm SD}$ until the first turn (Part D). For Adam it is an approximation: layer 1's first move is exactly
+$0.744\eta$, not $\eta$ (Part C), and the measured positions are $83$--$103\%$ of the line at the first turn (Part F).
+
+\textbf{2. The ``$0.77$ at step 3'' is not the warm-up.} The bias-corrected warm-up is the exact factor $\sqrt{1+\beta_2}/(1+\beta_1)=0.744$ on
+\emph{layer 1} at \emph{step 2}, and the source's range ``$0.77$--$1.05$'' leaves it out. The $0.767$ at step 3 is $c_2$ at $\alpha=0.2$; $c_2$ has no
+warm-up (its gradient is non-zero from step 1, so a constant gradient would give rate exactly $1$); the short step is caused by its gradient growing
+$7.4\times$ in one step (worked example, Part F).
+
+\textbf{3. The measured range.} Over the full window before the first turn the rates are $0.59$--$1.12$, not $0.77$--$1.05$ (the source's range is
+roughly right for steps $3$--$15$; the extremes $0.59$ and $1.12$ are at step 21, $\alpha=0.6$, just before that run's late first turn).
+
+\textbf{4. ``The start signs are proved.''} Only in the senses of Part E: $b_2$ and layer 1 in the limit $T\to\infty$, $c_2$ on the table average,
+layer 1 to first order in small $(b_2,c_2)$. Also, the source cites the ``covariance law'' for the signs of $(a_2,b_2,c_2)$: the covariance law gives the
+\emph{formula} of each pull; the \emph{signs} need \texttt{a2\_pull}, \texttt{b2\_pull\_lemma4\_proof} and \texttt{c2\_pull} Lemma 5.
+
+\textbf{5. ``While the gradient keeps its sign and changes slowly, the step is $\approx\eta\,\sgn(-g)$.''} The direction part is exact (A6). The
+``$\approx\eta$'' part is exact only for a constant gradient (rate exactly $1$, or $\rho_t$ for layer 1); for a slowly changing gradient the exact
+statement is the band of A7.
+\end{gap}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \EX\ Adam's step on a coordinate is $-\eta\,\hat m_t/(\sqrt{\hat v_t}+\epsilon')$ with $\eta=1/\sqrt{108}$; it does not depend on the size of the
+gradient (scale-free); while the gradient keeps one sign the coordinate moves monotonically in the descent direction; if the gradient varies within a
+factor $\kappa$, the step is in $[\eta/\kappa,\eta\kappa]$ (layer 1: times $\rho_t$).
+\item \EX\ Step 1: layer 1 stays at $0$; each layer-2 coordinate moves by $\eta\,|G_1|/(|G_1|+\epsilon')\in[0.9915\eta,\eta]$ in its start-sign direction.
+\item \EX\ Layer 1's first move is $0.744\,\eta$ (shared step counter + bias correction).
+\item \EX\ Exact sign descent from $0$ follows the straight line $\theta_{\rm SD}(k)=\eta k s-\eta(1,-1,0,0,0)$ until the first turn, all coordinates at
+speed $\eta$.
+\item \LIM\ The start signs: as in Part E. \MEAS\ They hold at $T=100$ in all 19 runs.
+\item \MEAS\ Adam's steps are $0.59$--$1.12\,\eta$ before the first turn; Adam is at $83$--$103\%$ of the line there.
+\end{enumerate}
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \texttt{middle\_lemma2\_proof}: on the line $p=|a_1|$, so the skip horizon is $2$.
+\item \texttt{middle\_lemma3\_proof}: walking the line and finding the first turn; why Adam turns 0--2 steps later (Part C, Part F).
+\item \texttt{middle\_lemma4\_proof}: after the line, $a_1$ keeps moving at full rate (A5, A6) while $p$ slows or reverses.
+\end{itemize}
+
+{\small\textbf{Numbers in this document:} \texttt{runs/main/traj\_x\_*.npz} (Adam, 19 $\alpha$, $\theta$ and gradient at every step) and
+\texttt{runs/gd\_lr30/} (plain GD), read by \texttt{middle\_lemmas\_check.py} (part A) and \texttt{middle\_figs.py} in this folder.}
+
+\end{document}

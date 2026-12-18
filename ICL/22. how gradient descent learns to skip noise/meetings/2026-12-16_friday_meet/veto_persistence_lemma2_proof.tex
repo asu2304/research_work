@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}[1][]{breakable,colback=red!5,colframe=red!70!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{numcheck}{colback=green!4,colframe=green!45!black,title={NUMERICAL CHECK}}
+\newtcolorbox{where}{colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries THE VETO KEEPS STRENGTHENING --- LEMMA 2}\\[3pt]
+{\Large\bfseries THE EXACT REDUCTION $\ \partial_{a_1}L=\sum_j m_j(1-m_j)\,\Gamma_j$}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{proofs/7\_complete\_theorem.pdf}, part (v)(a)}
+\end{center}
+
+\begin{where}
+Proves part (v)(a) of \texttt{7\_complete\_theorem} (and \S Part (v)(a) of its proofs). Uses:
+\texttt{veto\_persistence\_lemma1\_proof} (gain lemma: $(r_j)_S=g_j\tilde r_j$ with $\tilde r_j$ free of $a_1$, $\partial g_j/\partial a_1=-m_j(1-m_j)$,
+$g_j$ depends only on the noise pattern before $j$), and the one-key form of the covariance law of \texttt{b2\_pull\_lemma1\_proof}
+(re-derived here in Step 6, three lines). Used by lemmas 3, 4 and 5 of this series.
+\end{where}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- THE EXACT REDUCTION (EXACT)}]
+Fix any $\theta=(p,a_1,a_2,b_2,c_2)$. For one sequence, write its window loss $\mathcal L=\frac1{|W|}\sum_{i\in W}\ell_i$ as a function of the
+gains $g=(g_0,\dots,g_{T-1})$, with $p,a_2,b_2,c_2$ and the splits $\tilde r$ held fixed. Define
+$$\Gamma_j:=-\frac{\partial\mathcal L}{\partial g_j}\qquad\text{(loss decrease per unit gain of position $j$, one sequence).}$$
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+\item $\displaystyle \frac{\partial L}{\partial a_1}=\E\Big[\sum_{j=0}^{T-1}m_j(1-m_j)\,\Gamma_j\Big]$, where $L=\E[\mathcal L]$ (average over sequences).
+\item $\displaystyle \frac{\partial L}{\partial a_1}=\sum_{j=0}^{T-1}\E\Big[m_j(1-m_j)\;\E\big[\Gamma_j\,\big|\,g_j\big]\Big]$.
+\item $\Gamma_j=\Gamma^{(Q)}_j+\Gamma^{(K)}_j$ exactly (query role + key role), with $D_{ik}:=-\partial\ell_i/\partial s^{(2)}_{ik}=w_iA^{(2)}_{ik}\big(\one[x_k=y_i]-f_i[y_i]\big)$:
+$$\Gamma^{(Q)}_j=\frac{\one[j\in W]}{|W|}\;c_2\sum_{k<j}D_{jk}\,g_k\langle\tilde r_j,\tilde r_k\rangle_S,\qquad
+\Gamma^{(K)}_j=\frac1{|W|}\sum_{i\in W,\ i>j}D_{ij}\Big(b_2\sigma_i\tilde r_j[x_i]+c_2\,g_i\langle\tilde r_i,\tilde r_j\rangle_S\Big).$$
+\item \textbf{Consequence.} Gradient descent lowers $a_1$ (the veto strengthens) iff $\partial L/\partial a_1>0$. A sufficient condition:
+$\E[\Gamma_j\mid g_j]>0$ whenever $0<g_j<1$, at every position $j$ where $0<m_j<1$ has positive probability.
+\end{enumerate}
+\textbf{Conditions.} None for (a)--(c): every $\theta$, $T$, $\alpha$; no approximation. (d) is logic.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{m_j,\ g_j,\ \tilde r_j}{noise mass, gain $g_j=1-m_j$, split (lemma 1): $(r_j)_S=g_j\tilde r_j$}
+\term{W,\ |W|}{scored window $W=[T/2,T)$ and its size $T/2$. Only queries $i\in W$ are in the loss}
+\term{\text{query } i,\ \text{key } k}{in layer 2: $i$ predicts, $k<i$ is looked at (strictly causal; position 0 is never in $W$)}
+\term{s^{(2)}_{ik}}{layer-2 score; with lemma 1: $s^{(2)}_{ik}=a_2\nu_k+b_2\,\sigma_i\,g_k\tilde r_k[x_i]+c_2\,g_ig_k\langle\tilde r_i,\tilde r_k\rangle_S$}
+\term{A^{(2)}_{ik},\ f_i}{layer-2 attention (softmax over $k<i$) and output $f_i=\sum_kA^{(2)}_{ik}e_{x_k}$}
+\term{y_i,\ \ell_i,\ w_i}{target $x_{i+1}$; loss $-\log\frac{f_i[y_i]+b[y_i]}{1+\one^\top b}$; surprise weight $w_i=1/(f_i[y_i]+b[y_i])$}
+\term{\mathcal L,\ L}{loss of one sequence (mean over $W$), and its average over sequences}
+\term{\Gamma_j}{$-\partial\mathcal L/\partial g_j$: positive = raising position $j$'s gain lowers the loss}
+\term{\Gamma^{(Q)}_j}{the part through $j$'s role as a \textbf{query} (its own prediction, if $j\in W$)}
+\term{\Gamma^{(K)}_j}{the part through $j$'s role as a \textbf{key} for later queries $i>j$}
+\term{D_{ik}}{how much query $i$'s loss drops per unit score added to key $k$ (Step 6)}
+\term{\E[\,\cdot\mid g_j]}{average over sequences that share the same value of $g_j$}
+\term{\text{veto strengthens}}{$a_1$ moves down (more negative) in one step: $a_1\leftarrow a_1-\eta\,\partial L/\partial a_1$ with $\partial L/\partial a_1>0$}
+\bottomrule
+\end{tabularx}}
+
+\begin{idea}
+$a_1$ is a volume knob on every position's signal output (lemma 1); lowering $a_1$ turns every gain up by $m_j(1-m_j)$, so the veto
+strengthens exactly when ``turning the gains up'' lowers the loss, position by position weighted by $m_j(1-m_j)$.
+\end{idea}
+
+\newpage
+{\large\bfseries PROOF}
+
+\step{1 --- THE LOSS AS A FUNCTION OF THE GAINS}
+By lemma 1(d), $a_1$ reaches the loss only through $g_0,\dots,g_{T-1}$, and $(r_j)_S=g_j\tilde r_j$ with $\tilde r_j$ free of $a_1$. Substitute in the layer-2 score:
+\begin{align*}
+b_2\,\sigma_i\,r_k[x_i]&=b_2\,\sigma_i\,g_k\,\tilde r_k[x_i]\why{$x_i$ is a signal slot when $\sigma_i=1$; lemma 1(a)}\\
+c_2\langle r_i,r_k\rangle_S&=c_2\langle g_i\tilde r_i,g_k\tilde r_k\rangle_S=c_2\,g_ig_k\langle\tilde r_i,\tilde r_k\rangle_S\why{lemma 1(a); scalars come out of a dot product}
+\end{align*}
+So, for one sequence, $\mathcal L(\theta)=\mathcal F\big(g_0(a_1),\dots,g_{T-1}(a_1)\big)$ for a smooth function $\mathcal F$ that does not otherwise contain $a_1$.
+$\Gamma_j:=-\partial\mathcal F/\partial g_j$.
+
+\step{2 --- CHAIN RULE THROUGH THE GAINS}
+\begin{align*}
+\frac{\partial\mathcal L}{\partial a_1}&=\sum_{j=0}^{T-1}\frac{\partial\mathcal F}{\partial g_j}\cdot\frac{\partial g_j}{\partial a_1}\why{chain rule, finitely many gains}\\
+&=\sum_{j}\big(-\Gamma_j\big)\cdot\big(-m_j(1-m_j)\big)\why{definition of $\Gamma_j$; lemma 1(b)}\\
+&=\sum_{j}m_j(1-m_j)\,\Gamma_j .\why{$(-1)(-1)=1$}
+\end{align*}
+
+\step{3 --- AVERAGE OVER SEQUENCES}
+$L$ is the average of $\mathcal L$ over the sequences (a finite data set, or the expectation over the generator; every quantity is a smooth
+function of finitely many bounded numbers, so the derivative may be taken inside the average):
+\begin{align*}
+\frac{\partial L}{\partial a_1}=\E\Big[\frac{\partial\mathcal L}{\partial a_1}\Big]=\E\Big[\sum_jm_j(1-m_j)\Gamma_j\Big].\why{Step 2}
+\end{align*}
+This is (a).
+
+\step{4 --- CONDITION ON THE GAIN (TOWER RULE)}
+$m_j(1-m_j)=(1-g_j)\,g_j$ is a function of $g_j$ alone. For any random variables $U=h(g_j)$ and $\Gamma$:
+$\E[U\Gamma]=\E\big[\E[U\Gamma\mid g_j]\big]=\E\big[U\,\E[\Gamma\mid g_j]\big]$ (tower rule; $U$ is known once $g_j$ is known). Hence
+\begin{align*}
+\frac{\partial L}{\partial a_1}=\sum_j\E\big[m_j(1-m_j)\Gamma_j\big]=\sum_j\E\Big[m_j(1-m_j)\,\E[\Gamma_j\mid g_j]\Big].\why{linearity, then the tower rule}
+\end{align*}
+This is (b). It says: \textbf{what matters is the average of $\Gamma_j$ over all sequences with the same gain}, not $\Gamma_j$ in every sequence.
+
+\step{5 --- WHICH SCORES CONTAIN $g_j$}
+From Step 1, a score $s^{(2)}_{ik}$ ($i\in W$, $k<i$) contains $g_j$ in exactly two ways:
+\begin{align*}
+\frac{\partial s^{(2)}_{ik}}{\partial g_j}&=\underbrace{\one[i=j]\;c_2\,g_k\langle\tilde r_j,\tilde r_k\rangle_S}_{j\text{ is the query}}
+\;+\;\underbrace{\one[k=j]\;\big(b_2\sigma_i\tilde r_j[x_i]+c_2\,g_i\langle\tilde r_i,\tilde r_j\rangle_S\big)}_{j\text{ is the key}} .\why{differentiate Step 1}
+\end{align*}
+The two cases never happen together: $i=j=k$ would need $k=i$, but keys are strictly before the query ($k<i$). The $b_2$ term has no
+query gain $g_i$ (it reads the query's \emph{token} $x_i$, not $r_i$), so $j$'s query role acts only through $c_2$.
+
+\step{6 --- ONE KEY'S SCORE MOVES ONE QUERY'S LOSS (COVARIANCE LAW, ONE KEY)}
+Fix query $i$ and key $k$; write $A_{k'}=A^{(2)}_{ik'}$, $y=y_i$. Raise $s_{ik}$ alone:
+\begin{align*}
+\frac{\partial A_{k'}}{\partial s_{ik}}&=A_{k'}\big(\one[k'=k]-A_k\big)\why{softmax derivative}\\
+\frac{\partial f_i[y]}{\partial s_{ik}}&=\sum_{k'}\one[x_{k'}=y]A_{k'}\big(\one[k'=k]-A_k\big)=A_k\one[x_k=y]-A_kf_i[y]\why{$f_i[y]=\sum_{k'}A_{k'}\one[x_{k'}=y]$}\\
+\frac{\partial\ell_i}{\partial s_{ik}}&=-\frac{1}{f_i[y]+b[y]}\frac{\partial f_i[y]}{\partial s_{ik}}\why{$\sum_tf_i[t]=1$, so $\ell_i=-\log(f_i[y]+b[y])+$const}
+\end{align*}
+so $D_{ik}:=-\partial\ell_i/\partial s_{ik}=w_iA_k\big(\one[x_k=y]-f_i[y]\big)$. (Summing $D_{ik}\phi_k$ over $k$ gives the covariance law of \texttt{b2\_pull\_lemma1\_proof}.)
+
+\step{7 --- ASSEMBLE THE TWO ROLES}
+\begin{align*}
+\Gamma_j=-\frac{\partial\mathcal F}{\partial g_j}&=\frac1{|W|}\sum_{i\in W}\sum_{k<i}\Big(-\frac{\partial\ell_i}{\partial s_{ik}}\Big)\frac{\partial s_{ik}}{\partial g_j}\why{chain rule; $\mathcal F=\frac1{|W|}\sum_{i\in W}\ell_i$}\\
+&=\frac1{|W|}\sum_{i\in W}\sum_{k<i}D_{ik}\frac{\partial s_{ik}}{\partial g_j}\why{Step 6}\\
+&=\underbrace{\frac{\one[j\in W]}{|W|}c_2\sum_{k<j}D_{jk}\,g_k\langle\tilde r_j,\tilde r_k\rangle_S}_{\Gamma^{(Q)}_j:\ \text{terms with }i=j}
++\underbrace{\frac1{|W|}\sum_{i\in W,i>j}D_{ij}\big(b_2\sigma_i\tilde r_j[x_i]+c_2g_i\langle\tilde r_i,\tilde r_j\rangle_S\big)}_{\Gamma^{(K)}_j:\ \text{terms with }k=j}\why{Step 5}
+\end{align*}
+This is (c).
+
+\step{8 --- THE CONSEQUENCE (d)}
+One gradient step is $a_1\leftarrow a_1-\eta\,\partial L/\partial a_1$ with $\eta>0$; it lowers $a_1$ iff $\partial L/\partial a_1>0$. In (b), every weight
+$m_j(1-m_j)$ is $\ge0$, and it is $>0$ exactly when $0<m_j<1$. If $\E[\Gamma_j\mid g_j]>0$ whenever $0<g_j<1$, every term of (b) is $\ge0$, and at least one
+is $>0$ as soon as some position has $0<m_j<1$ with positive probability; then $\partial L/\partial a_1>0$. $\blacksquare$
+
+\textit{Remark (Adam).} Under Adam the step is $-\mathrm{lr}\cdot\hat m/\sqrt{\hat v}$ with $\hat m$ a running average of past gradients; the measured
+statement (lemma 5) is about the sign of the gradient $\partial L/\partial a_1$ at each step, which is what this lemma characterises.
+
+\newpage
+{\large\bfseries WORKED EXAMPLE: THE ROLES OF ONE POSITION}
+
+The running example of \texttt{simplified\_proofs/0\_notation} (positions from 1):
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l|cccccccccccc}
+$t$ & 1&2&3&4&5&6&7&8&9&10&11&12\\\hline
+$x_t$ & 2&3&1&2&0&6&2&5&3&1&2&4\\
+noise? & &&&&&N&&N&&&&N\\
+$\pv(t)$ & $-$&2&3&1&2&0&0&2&2&3&1&2
+\end{tabular}\end{center}
+Take $j=9$ ($x_9=3$, $\pv(9)=2$), with layer 1 split exact ($\tilde r_t=e_{\pv(t)}$), and queries $i\in\{10,11,12\}$.
+\begin{center}\renewcommand{\arraystretch}{1.25}\small
+\begin{tabular}{p{3.2cm}p{3.3cm}p{8.4cm}}\toprule
+role of $j=9$ & which score contains $g_9$ & meaning\\\midrule
+\textbf{query} (if $9\in W$) & $s_{9,k}$, keys $k$ with $\pv(k)=2$: $k=2,5,8$; factor $c_2g_k$ & $x_9$ is signal, so $c_2$ points query 9 at the
+\emph{previous} state's group (rival). Part of $\Gamma^{(Q)}_9$; \textbf{post-signal} type.\\[2pt]
+\textbf{key} for $i=11$ & $s_{11,9}$: $x_{11}=2=\pv(9)$, factor $b_2$ & induction: query 11 (token 2) looks for keys that came after a 2; key 9 holds $3\in\mathrm{succ}(2)$. Part of $\Gamma^{(K)}_9$.\\[2pt]
+\textbf{key} for $i=12$ & $s_{12,9}$: $\pv(12)=2=\pv(9)$, factor $c_2g_{12}$ & state: query 12 is noise; $c_2$ looks for keys emitted from its state 2; key 9 is one. Part of $\Gamma^{(K)}_9$; \textbf{post-noise} type.\\[2pt]
+not a key for $i=10$ & --- & $x_{10}=1\neq2$ and $\pv(10)=3\neq2$: $s_{10,9}$ has no $g_9$.\\\bottomrule
+\end{tabular}\end{center}
+Lemma 3 studies the first row (the query role), lemma 4 the key rows.
+
+\begin{numcheck}
+\texttt{veto\_persistence\_checks.py} [2] and \texttt{veto\_persistence\_checks2.py} [2b] (float64, 400 test sequences). $\partial L/\partial a_1$ by autograd
+on the real five-number model vs.\ $\sum_jm_j(1-m_j)\Gamma_j$ with $\Gamma_j$ by autograd on the gain form:
+\begin{center}\small\begin{tabular}{lccc}\toprule
+point $(p,a_1,a_2,b_2,c_2)$ & $\partial L/\partial a_1$ & $\sum_jm_j(1-m_j)\Gamma_j$ & rel.\ diff.\\\midrule
+GD step 1000, $\alpha=0.6$ & $+1.2906207335\times10^{-4}$ & $+1.2906207335\times10^{-4}$ & $1.3\times10^{-15}$\\
+$(3.1,-7.3,-2.2,6.5,4.4)$, $\alpha=0.4$ & $+8.0168171220\times10^{-3}$ & $+8.0168171220\times10^{-3}$ & $2.2\times10^{-16}$\\
+$(1.2,-2.5,-6.0,9.0,2.0)$, $\alpha=0.8$ & $+6.5267827149\times10^{-3}$ & $+6.5267827149\times10^{-3}$ & $1.3\times10^{-16}$\\\bottomrule
+\end{tabular}\end{center}
+The losses of the two forms agree to $0.0$. (The first script returned \texttt{nan} at the $\alpha=0.4$ point because it computed
+$\tilde r_j=(r_j)_S/g_j$ with $g_j$ underflowing to $0$; the second computes $\tilde r_j$ directly as the signal-only softmax.)
+\end{numcheck}
+
+\begin{gap}[(PRECISION, NOT AN ERROR)]
+In \texttt{7\_complete\_theorem}, part (v)(b) states ``$\Gamma_j>0$''. $\Gamma_j$ is a per-sequence quantity and is \emph{not} positive in every
+sequence (e.g.\ a post-signal query's own $\Gamma^{(Q)}_j$ is a harm). What the reduction needs, and what the proof in (v)(b) actually shows
+(it computes $\E[\Gamma^{(Q)}_j\mid g_j]$), is $\E[\Gamma_j\mid g_j]>0$ --- Step 4. Lemmas 3--4 state it that way.
+\end{gap}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={WHAT WE PROVED}]
+$\partial L/\partial a_1=\sum_j\E\big[m_j(1-m_j)\E[\Gamma_j\mid g_j]\big]$ with $\Gamma_j=\Gamma^{(Q)}_j+\Gamma^{(K)}_j$ given explicitly. Only cliff positions
+($0<m_j<1$) carry weight. \textbf{Status: exact} (every $\theta$, $T$, $\alpha$); checked to $10^{-15}$.
+\end{tcolorbox}
+
+\begin{where}
+\texttt{veto\_persistence\_lemma3\_proof}: sign of $\E[\Gamma^{(Q)}_j\mid g_j]$. \ \texttt{veto\_persistence\_lemma4\_proof}: sign and size of
+$\E[\Gamma^{(K)}_j\mid g_j]$, and the conclusion $\partial L/\partial a_1>0$.
+\end{where}
+\end{document}

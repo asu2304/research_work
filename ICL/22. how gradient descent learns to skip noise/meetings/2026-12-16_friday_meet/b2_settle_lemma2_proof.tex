@@ -1,0 +1,301 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Kc}{K_{\rm cost}}
+\newcommand{\Kg}{K_{\rm gain}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{statusbox}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries WHEN THE INDUCTION WEIGHT $b_2$ SETTLES}\\[3pt]
+{\Large\bfseries LEMMA 2: THE LARGE-$b_2$ EXPANSION}\\[3pt]
+{\small companion to \texttt{proofs/2\_c2\_b2\_balance.pdf} \S7 (Proposition ``large-$b_2$ expansion'') and
+\texttt{proofs/7\_complete\_theorem.pdf} part (vi) \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{plainbox}[WHERE THIS SITS]
+Proves the \textbf{expansion} $\partial_{b_2}\E\ell=e^{-b_2}(\Kc-\Kg)+o(e^{-b_2})$ of the source, in both cases $k>0$ and $k=0$,
+with the condition $Rg/(tn)\ll b_{\rm sig}$ made explicit. In fact we prove more: an \textbf{exact identity} and an
+\textbf{explicit error bound} $O(e^{-2b_2})$.\\
+Uses \texttt{b2\_settle\_lemma1\_proof} (one-group model): \emph{at a post-signal query with signal target,
+$f_y=\frac{tk+Rg}{tn+R}$ and $\partial\ell/\partial b_2=-\frac{tR(k-ng)}{(tn+R)^2(f_y+b_{\rm sig})}$; all other queries have $\partial\ell/\partial b_2=0$.}\\
+Used by \texttt{b2\_settle\_lemma3\_proof} (finite optimum iff $\Kc>\Kg$, and the comparison with training).
+\end{plainbox}
+
+%=====================================================================
+\section*{1. THE LEMMA}
+
+\begin{tcolorbox}[breakable,colback=gray!4,colframe=black!60,title={AS STATED IN THE SOURCE (\texttt{2\_c2\_b2\_balance} \S7; ``exact algebra'')}]
+As $t=e^{b_2}\to\infty$, $\ \partial_{b_2}\E[\ell]=\frac1t\,(\Kc-\Kg)+o(1/t)$ with
+$$\Kg=\E\Big[\one\{k>0\}\,\frac{R}{n^2}\,\frac{k-ng}{k/n+b_{\rm sig}}\Big],\qquad
+\Kc=\E\Big[\one\{k=0\}\,\frac{R\,g}{n\,b_{\rm sig}}\Big].$$
+Proof sketch in the source: for $k>0$, $f_y\to k/n$; for $k=0$, $f_y\to0$ and the formula holds ``once $Rg/(tn)\ll b$''.
+\end{tcolorbox}
+
+\begin{tcolorbox}[breakable,colback=gray!4,colframe=black!60,title={LEMMA 2 --- PRECISE VERSION PROVED HERE}]
+\textbf{Setting.} (A1) exact layer 1, (A2) noise vetoed, $c_2$ \textbf{held fixed}, context length $T$ finite. Let $Q$ be the
+set of scored post-signal positions with a signal target (over a finite set of sequences, e.g.\ the training set,
+or over all possible sequences of length $T$ weighted by their probability --- in both cases only finitely many values
+of $(n,k,R,g)$ occur). $\E$ = average over $Q$; $L_Q(b_2)=\E[\ell]$. Positions with $n=0$ contribute $0$ to every
+formula below. Write $t=e^{b_2}$, $b=b_{\rm sig}$, and for each position with $n\ge1$:
+$$\varepsilon=\frac{R}{tn},\qquad \lambda=-\frac{R\,(k-ng)}{n^2\,(k/n+b)},\qquad \rho=\frac{1}{(1+\varepsilon)\big(1+\varepsilon\,\frac{g+b}{k/n+b}\big)} .$$
+\textbf{(a) Exact identity, every $b_2$:}\quad $e^{b_2}\,\dfrac{\partial\ell}{\partial b_2}=\lambda\,\rho$, \quad with $0<\rho\le1$ and
+$1-\rho\le\varepsilon\big(1+\frac{g+b}{k/n+b}\big)$.
+
+\textbf{(b) The two cases.} $k=0$: $\lambda=\dfrac{Rg}{nb}\ge0$ (cost) and $1-\rho\le\dfrac{R}{tn}\Big(2+\dfrac{g}{b}\Big)$, i.e.\
+the leading term is accurate once \fbox{$\dfrac{R}{tn}\ll1$ and $\dfrac{Rg}{tn}\ll b$}.\\
+$k>0$: $\lambda=-\dfrac{R}{n^2}\dfrac{k-ng}{k/n+b}$ (gain) and $1-\rho\le\dfrac{R}{tn}\big(1+n(1+b)\big)$, accurate once $R/t\ll1$.
+
+\textbf{(c) Averages.} $\E[\lambda]=\Kc-\Kg$ exactly, and
+$$\Big|\,e^{b_2}\,\partial_{b_2}L_Q-(\Kc-\Kg)\,\Big|\;\le\;C_1\,e^{-b_2},\qquad C_1=\E\Big[|\lambda|\,\frac Rn\Big(1+\frac{g+b}{k/n+b}\Big)\Big].$$
+Hence $\partial_{b_2}L_Q=e^{-b_2}(\Kc-\Kg)+O(e^{-2b_2})$, which contains the source's $o(e^{-b_2})$.
+
+\textbf{(d) The training loss.} The full loss $L_T$ (all scored positions) has $\partial_{b_2}L_T=\frac{|Q|}{N}\,\partial_{b_2}L_Q$
+($N$ = number of scored positions): the same expansion times a positive constant.
+
+\textbf{(e) How $\Kc-\Kg$ depends on $c_2$ (exact).} $\Kc-\Kg=e^{c_2}D_1+D_0+e^{-c_2}D_{-1}$ with $D_1,D_0,D_{-1}$ free of $c_2$ (Step 9).
+\end{tcolorbox}
+
+\begin{statusbox}[STATUS]
+(a), (c) first half, (d), (e): \textbf{exact algebra}. (b), (c) second half: \textbf{exact inequalities}; the statement
+``$\partial_{b_2}L_Q\approx e^{-b_2}(\Kc-\Kg)$'' is \textbf{leading order}, valid when $b_2$ is large \emph{in the explicit sense
+of (b)}. The limit is taken with $T$ and $c_2$ fixed. \textbf{The numbers} $\Kc,\Kg,C_1$ \textbf{for our data are computed
+numerically} (Section 6).
+\end{statusbox}
+
+%=====================================================================
+\section*{2. WORDS USED}
+As in \texttt{b2\_settle\_lemma1\_proof}, plus:
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+Q & the scored positions ($50\le i<100$) whose own token is signal and whose target is signal: the only ones that feel $b_2$ (Lemma 1(a)).\\
+n,k & group-$v$ size and its number of target keys; $k/n$ = how often $y$ followed $v$ so far.\\
+R,g & background weight relative to group $v$, and its fraction on $y$ (Lemma 1, Step 4; includes the rival weighted $e^{c_2}$).\\
+\text{seen / unseen} & the target is \textbf{seen} if $k>0$ ($y$ already followed $v$ in this context), \textbf{unseen} if $k=0$.\\
+\varepsilon=R/(tn) & background weight divided by group-$v$ weight: how much attention leaks out of group $v$. $\varepsilon\to0$ as $b_2\to\infty$.\\
+\lambda & the \textbf{leading coefficient} of one position: its value of $e^{b_2}\partial\ell/\partial b_2$ when $b_2=\infty$.\\
+\rho & the \textbf{correction factor} (between $0$ and $1$) that turns $\lambda$ into the exact value.\\
+\Kc,\ \Kg & average of $\lambda$ over unseen positions (cost, $\ge0$), and minus its average over seen ones (gain).\\
+O(e^{-2b_2}) & a quantity bounded by a constant times $e^{-2b_2}$.\\
+\text{leading order} & keep the largest term, drop terms that are smaller by a factor that goes to $0$.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=white,colframe=black!40]
+Divide everything by group $v$'s weight $tn$: what is left depends on $b_2$ only through the small leak
+$\varepsilon=R/(tn)$, and setting $\varepsilon=0$ gives the leading term --- except that an \emph{unseen} target has
+$f_y\approx Rg/(tn)$, which must also be small \emph{compared with} $b_{\rm sig}=0.01$, the only thing keeping its loss finite.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{4. THE PROOF}
+
+\subsection*{Step 1. Start from Lemma 1.}
+Fix a position of $Q$ with $n\ge1$. By \texttt{b2\_settle\_lemma1\_proof}, part (c):
+\begin{align*}
+\frac{\partial\ell}{\partial b_2}=-\frac{t\,R\,(k-ng)}{(tn+R)^2\,(f_y+b)} .
+\end{align*}
+
+\subsection*{Step 2. Pull $tn$ out of the bracket.}
+\begin{align*}
+tn+R&=tn\Big(1+\frac{R}{tn}\Big)=tn\,(1+\varepsilon)\why{definition of $\varepsilon$}\\
+(tn+R)^2&=t^2n^2(1+\varepsilon)^2\why{square both sides}\\
+\frac{\partial\ell}{\partial b_2}&=-\frac{t\,R\,(k-ng)}{t^2n^2(1+\varepsilon)^2(f_y+b)}
+=-\frac{1}{t}\cdot\frac{R\,(k-ng)}{n^2(1+\varepsilon)^2(f_y+b)}\why{cancel one $t$}\\
+t\,\frac{\partial\ell}{\partial b_2}&=-\frac{R\,(k-ng)}{n^2\,(1+\varepsilon)^2\,(f_y+b)} .\why{multiply by $t=e^{b_2}$}
+\end{align*}
+
+\subsection*{Step 3. Simplify $(1+\varepsilon)(f_y+b)$.}
+From Lemma 1, Step 5: $f_y=\dfrac{k/n+\varepsilon g}{1+\varepsilon}$. So
+\begin{align*}
+(1+\varepsilon)\,f_y&=\frac kn+\varepsilon g\why{multiply by $1+\varepsilon$}\\
+(1+\varepsilon)\,(f_y+b)&=\frac kn+\varepsilon g+b+\varepsilon b\why{add $(1+\varepsilon)b$}\\
+&=\Big(\frac kn+b\Big)+\varepsilon\,(g+b)\why{regroup}\\
+&=\Big(\frac kn+b\Big)\Big(1+\varepsilon\,\frac{g+b}{k/n+b}\Big).\why{factor out $k/n+b>0$}
+\end{align*}
+
+\subsection*{Step 4. The exact identity (part (a)).}
+Put Step 3 into Step 2 (one factor $(1+\varepsilon)$ is used up by Step 3, one remains):
+\begin{align*}
+t\,\frac{\partial\ell}{\partial b_2}
+&=-\frac{R(k-ng)}{n^2(1+\varepsilon)\cdot(k/n+b)\big(1+\varepsilon\frac{g+b}{k/n+b}\big)}\why{substitute}\\
+&=\underbrace{-\frac{R(k-ng)}{n^2(k/n+b)}}_{\lambda}\cdot\underbrace{\frac{1}{(1+\varepsilon)\big(1+\varepsilon\frac{g+b}{k/n+b}\big)}}_{\rho}.\why{definitions of $\lambda,\rho$}
+\end{align*}
+No approximation has been made. Note $\rho>0$, so \textbf{$\lambda$ already has the exact sign} of $\partial\ell/\partial b_2$, at every $b_2$.
+
+\subsection*{Step 5. How close $\rho$ is to $1$.}
+Write $u=\varepsilon\ge0$ and $w=\varepsilon\frac{g+b}{k/n+b}\ge0$, so $\rho=\frac{1}{(1+u)(1+w)}$.
+\begin{align*}
+(1+u)(1+w)&\ge1 \why{both factors $\ge1$}\quad\Rightarrow\quad 0<\rho\le1\\
+1-\rho&=\frac{(1+u)(1+w)-1}{(1+u)(1+w)}=\frac{u+w+uw}{(1+u)(1+w)}\why{common denominator}\\
+u+w+uw&\le(u+w)(1+u)(1+w)\why{see the line below}\\
+1-\rho&\le u+w=\varepsilon\Big(1+\frac{g+b}{k/n+b}\Big).\why{divide by $(1+u)(1+w)>0$}
+\end{align*}
+(Why the middle inequality: the right side is $(u+w)(1+u+w+uw)=u+w+(u+w)(u+w+uw)$, and $(u+w)(u+w+uw)\ge(u+w)^2\ge uw$ because $(u+w)^2=u^2+2uw+w^2\ge uw$.)
+
+\subsection*{Step 6. The two cases (part (b)).}
+\textbf{Unseen target, $k=0$.} Then $k-ng=-ng$ and $k/n+b=b$:
+\begin{align*}
+\lambda&=-\frac{R\cdot(-ng)}{n^2\,b}=\frac{R\,g}{n\,b}\ \ge0, \why{a \textbf{cost}: pushes $b_2$ down}\\
+1-\rho&\le\varepsilon\Big(1+\frac{g+b}{b}\Big)=\frac{R}{tn}\Big(2+\frac gb\Big)=\frac{2R}{tn}+\frac{1}{b}\cdot\frac{Rg}{tn}.\why{Step 5 with $k=0$}
+\end{align*}
+So the correction is small exactly when \textbf{both} $R/(tn)\ll1$ and $Rg/(tn)\ll b$. The second is the source's condition.
+It is the strong one: $b=0.01$, so it asks the leak onto $y$, $Rg/(tn)\approx f_y$, to be $\ll1\%$. In words: \emph{the formula
+for an unseen target is only right once the model already gives $y$ much less probability than the floor $b_{\rm sig}$.}
+
+\textbf{Seen target, $k\ge1$.} Then $k/n\ge1/n$, so $\frac{g+b}{k/n+b}\le\frac{1+b}{1/n}=n(1+b)$ (using $g\le1$):
+\begin{align*}
+\lambda=-\frac{R}{n^2}\,\frac{k-ng}{k/n+b},\qquad 1-\rho\le\frac{R}{tn}\big(1+n(1+b)\big)\le\frac{R}{t}\Big(\frac1n+1.01\Big).\why{Step 5}
+\end{align*}
+$\lambda<0$ (a \textbf{gain}, pushes $b_2$ up) whenever $k/n>g$; it can be positive when $k/n<g$ (rare: the target is
+\emph{under}-represented after $v$ compared with the background). The condition is only $R/t\ll1$: no $1/b$.
+
+\subsection*{Step 7. Average over positions: $\E[\lambda]=\Kc-\Kg$.}
+Split $\E[\lambda]=\E[\one\{k=0\}\lambda]+\E[\one\{k>0\}\lambda]$ (every position has $k=0$ or $k>0$). By Step 6:
+\begin{align*}
+\E[\one\{k=0\}\lambda]&=\E\Big[\one\{k=0\}\frac{Rg}{nb}\Big]=\Kc,\\
+\E[\one\{k>0\}\lambda]&=-\E\Big[\one\{k>0\}\frac{R}{n^2}\frac{k-ng}{k/n+b}\Big]=-\Kg .\why{definitions}
+\end{align*}
+Positions with $n=0$ have $\partial\ell/\partial b_2=0$ (Lemma 1(d)) and are given $\lambda=0$; they appear in neither $K$.
+
+\subsection*{Step 8. The error bound (part (c)).}
+$L_Q$ is an average of finitely many terms, so derivative and average commute:
+\begin{align*}
+e^{b_2}\partial_{b_2}L_Q&=\E\big[t\,\partial_{b_2}\ell\big]=\E[\lambda\rho]\why{Step 4}\\
+e^{b_2}\partial_{b_2}L_Q-(\Kc-\Kg)&=\E[\lambda\rho]-\E[\lambda]=-\E[\lambda(1-\rho)]\why{Step 7}\\
+\big|e^{b_2}\partial_{b_2}L_Q-(\Kc-\Kg)\big|&\le\E\big[|\lambda|\,(1-\rho)\big]\why{$|\E X|\le\E|X|$, $1-\rho\ge0$}\\
+&\le\E\Big[|\lambda|\,\frac{R}{tn}\Big(1+\frac{g+b}{k/n+b}\Big)\Big]=\frac{C_1}{t}.\why{Step 5; $1/t$ is common}
+\end{align*}
+Multiply by $e^{-b_2}=1/t$: $\ \partial_{b_2}L_Q=e^{-b_2}(\Kc-\Kg)+r$, $|r|\le C_1e^{-2b_2}$. Since $C_1$ is a fixed finite number
+(finitely many configurations), $r=O(e^{-2b_2})$, in particular $o(e^{-b_2})$. \textbf{Part (d)}: $L_T=\frac1N\sum_{\text{all}}\ell_i$ and
+only $Q$ contributes to $\partial_{b_2}$, so $\partial_{b_2}L_T=\frac{|Q|}{N}\partial_{b_2}L_Q$.
+
+\subsection*{Step 9. Part (e): the exact $c_2$-dependence.}
+The denominator $n^2(k/n+b)$ of $\lambda$ has no $c_2$. The numerator: with the table of Lemma 1, Step 4,
+\begin{align*}
+\text{Case A ($s'\ne v$):}\quad R(k-ng)&=kR-n(Rg)=k(e^{c_2}n'+m)-n(e^{c_2}k'+m_y)\\
+&=e^{c_2}(kn'-nk')+(km-nm_y),\\
+\text{Case B ($s'=v$):}\quad R(k-ng)&=e^{-c_2}(km-nm_y).
+\end{align*}
+Average and collect powers of $e^{c_2}$: $\Kc-\Kg=e^{c_2}D_1+D_0+e^{-c_2}D_{-1}$ with
+$D_1=-\E\big[\one_A\frac{kn'-nk'}{n^2(k/n+b)}\big]$ (rival group), $D_0=-\E\big[\one_A\frac{km-nm_y}{n^2(k/n+b)}\big]$ (rest),
+$D_{-1}=-\E\big[\one_B\frac{km-nm_y}{n^2(k/n+b)}\big]$ (self-loops). $\square$
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE: THE TWO QUERIES OF LEMMA 1}
+From \texttt{b2\_settle\_lemma1\_proof}, Section 5, with $c_2=1$ ($R=7.71828$ for both).
+Query $i=9$: unseen ($n=1,k=0,g=0.25913$), $\lambda=Rg/(nb)=2/0.01=\mathbf{200}$.
+Query $i=10$: seen ($n=2,k=1,g=0.12956$), $\lambda=-\frac{7.71828\times0.74088}{4\times0.51}=\mathbf{-2.80308}$.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\linewidth}{!}{\begin{tabular}{r|rrrr|rrrr}
+\toprule
+ & \multicolumn{4}{c|}{$i=9$, unseen ($\lambda=200$)} & \multicolumn{4}{c}{$i=10$, seen ($\lambda=-2.80308$)}\\
+$b_2$ & $\varepsilon$ & $\rho$ & $t\,\partial\ell/\partial b_2$ & bound on $1-\rho$ & $\varepsilon$ & $\rho$ & $t\,\partial\ell/\partial b_2$ & bound on $1-\rho$\\\midrule
+0  & 7.72 & 0.00055 & 0.110 & 215 & 3.86 & 0.1001 & $-0.281$ & 4.9\\
+2  & 1.04 & 0.0168 & 3.360 & 29.2 & 0.522 & 0.5748 & $-1.611$ & 0.67\\
+5  & 0.052 & 0.3961 & 79.23 & 1.45 & 0.026 & 0.9678 & $-2.713$ & 0.033\\
+8  & 0.0026 & 0.9324 & 186.49 & 0.072 & 0.0013 & 0.9984 & $-2.798$ & 0.0016\\
+12 & $4.7\times10^{-5}$ & 0.9987 & 199.74 & 0.0013 & $2.4\times10^{-5}$ & 1.0000 & $-2.803$ & $3\times10^{-5}$\\
+20 & $1.6\times10^{-8}$ & 1.0000 & 200.00 & $4\times10^{-7}$ & $8\times10^{-9}$ & 1.0000 & $-2.803$ & $10^{-8}$\\\bottomrule
+\end{tabular}}
+\end{center}
+Read the table: the seen query reaches its limit by $b_2\approx5$; the unseen query needs $b_2\approx10$, because its
+correction carries the extra factor $g/b=26$. And the cost per unseen position ($200$) dwarfs the gain per seen one
+($2.8$): \textbf{one unseen target outweighs $\sim70$ seen ones}. Check one entry by hand: $b_2=2$, $i=10$: $\varepsilon=7.71828/(2\times7.38906)=0.52227$,
+$\rho=1/\big(1.52227\times(1+0.52227\times0.52855)\big)=0.57476$, $\lambda\rho=-1.61111$, and $-1.61111/7.38906=-0.21804$ = Lemma 1's value. \checkmark
+
+%=====================================================================
+\section*{6. THE NUMBERS ON THE REAL DATA (NUMERICAL)}
+$5000$ training sequences per $\alpha$, $c_2$ = Adam's value at step $1000$ (as in \texttt{e12b}).
+$\Kc,\Kg$ are averages over $Q$ with the normalisation of this document ($n=0$ positions count as $0$); the ratio is
+the quantity the source quotes.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\linewidth}{!}{\begin{tabular}{l|rrrrrrrrr}
+\toprule
+$\alpha$ & 0.2 & 0.3 & 0.4 & 0.5 & 0.6 & 0.7 & 0.8 & 0.9 & 0.99\\\midrule
+share unseen ($k=0,n\ge1$) & .099 & .046 & .025 & .013 & .0076 & .0043 & .0026 & .0020 & .0013\\
+share self-loop & .314 & .315 & .311 & .311 & .307 & .310 & .303 & .310 & .311\\
+$\Kg$ & 7.29 & 17.9 & 37.4 & 74.3 & 157.5 & 200.0 & 174.8 & 99.5 & 10.2\\
+$\Kc$ & 92.2 & 105.4 & 155.6 & 172.6 & 195.5 & 155.9 & 89.4 & 29.3 & 2.65\\
+$\Kc/\Kg$ (all positions) & 12.65 & 5.885 & 4.160 & 2.322 & 1.242 & 0.780 & 0.512 & 0.295 & 0.259\\
+$\Kc/\Kg$ (no self-loops, \texttt{e12b}) & 12.65 & 5.885 & 4.160 & 2.322 & 1.242 & 0.780 & 0.512 & 0.295 & 0.259\\\midrule
+$\Kc-\Kg$ & 84.9 & 87.5 & 118.2 & 98.3 & 38.1 & $-44.0$ & $-85.4$ & $-70.2$ & $-7.59$\\
+exact $e^{b_2}\partial L_Q$ at $b_2=8$ & 40.5 & 15.7 & $-12.4$ & $-56.2$ & $-129.5$ & $-162.3$ & $-145.9$ & $-88.4$ & $-9.08$\\
+\phantom{exact $e^{b_2}\partial L_Q$} at $b_2=12$ & 82.9 & 81.9 & 98.3 & 61.7 & $-26.1$ & $-105.8$ & $-119.7$ & $-77.2$ & $-7.70$\\
+\phantom{exact $e^{b_2}\partial L_Q$} at $b_2=20$ & 84.92 & 87.45 & 118.17 & 98.24 & 38.05 & $-44.06$ & $-85.40$ & $-70.18$ & $-7.59$\\\midrule
+$C_1$ & $3.4\!\times\!10^5$ & $9.9\!\times\!10^5$ & $4.1\!\times\!10^6$ & $8.8\!\times\!10^6$ & $1.9\!\times\!10^7$ & $2.1\!\times\!10^7$ & $1.2\!\times\!10^7$ & $2.0\!\times\!10^6$ & $2.2\!\times\!10^4$\\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.9\linewidth]{b2_settle_fig1_derivative.png}\\
+{\small The exact $e^{b_2}\partial_{b_2}L_Q$ divided by $|\Kc-\Kg|$: it tends to $+1$ (cost wins) or $-1$ (gain wins), as Lemma 2 says.
+Dotted: $B_0=\log(C_1/|\Kc-\Kg|)$, beyond which part (c) \emph{certifies} the sign (used in Lemma 3).}
+\end{center}
+
+\begin{numcheck}[NUMERICAL CHECKS (\texttt{b2\_settle\_lemmas\_check.py})]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item The exact identity (a), averaged, equals the directly computed $e^{b_2}\partial L_Q$ to relative error $\le5\times10^{-16}$
+at $b_2\in\{4,8,12,20\}$, every $\alpha$.
+\item $e^{b_2}\partial L_Q\to\Kc-\Kg$: agreement within $0.1\%$ by $b_2=20$ (every $\alpha$), to all printed digits by $b_2=25$ (log).
+\item Part (e): $e^{c_2}D_1+D_0+e^{-c_2}D_{-1}$ reproduces $\Kc-\Kg$ to $\le6\times10^{-14}$.
+\item Ratios agree with the source table ($12.65,5.88,4.16,2.32,1.24,0.78,0.51,0.29,0.26$) to all its digits.
+\end{itemize}
+\end{numcheck}
+
+\begin{gap}[1: THE LEADING ORDER IS NOT ACCURATE WHERE TRAINING SITS]
+The expansion is correct as a statement about $b_2\to\infty$. But at the $b_2$ values gradient descent actually reaches
+($4.8$--$12.6$) it is \textbf{not} a good approximation of the derivative: in the table above the exact $e^{b_2}\partial L_Q$ at
+$b_2=8$ and $12$ often has the \emph{opposite sign} to $\Kc-\Kg$ (e.g.\ $\alpha=0.4$ at $b_2=8$: $-12.4$ vs $+118.2$; $\alpha=0.6$ at $12$:
+$-26.1$ vs $+38.1$). The reason is exactly the condition of part (b): at Adam's step-1000 $b_2$, between $35\%$ and $67\%$ of
+the unseen positions violate $Rg/(tn)<b_{\rm sig}/10$ ($67\%$ at $\alpha=0.2$, $44\%$ at $\alpha=0.6$, $37\%$ at $\alpha=0.99$); at $b_2=20$ none do.
+\textbf{Consequence:} $\Kc-\Kg$ tells \emph{whether} the loss eventually rises or falls in $b_2$; it does \emph{not} locate the
+optimum. The optimum's location must come from the exact one-group loss (Lemma 1), minimised numerically --- which is
+what the source's ``best $b_2$ (exact count model)'' row does. Lemma 3 keeps the two apart.
+\end{gap}
+
+\begin{gap}[2: SELF-LOOPS AND $c_2$ HELD FIXED]
+(i) About $31\%$ of positions in $Q$ are self-loops ($s'=v$). The source's formula covers them only through Lemma 1's
+Case B; \texttt{e12b} dropped them from $\Kc,\Kg$. Including them changes the ratio by $<10^{-3}$ (table: identical rows),
+because their $R$ is smaller by $e^{c_2}\approx20$--$550$. Harmless, but the statement should say so.\\
+(ii) The limit is taken with $c_2$ \textbf{fixed}. In training $c_2$ grows with $b_2$ (balance law $c_2^\ast\approx b_2/2+\dots$), and then
+by part (e) $\Kc-\Kg$ is not a constant: for large $c_2$ it is dominated by $e^{c_2}D_1$, the \textbf{rival-group} term. On our data
+$D_1>0$ for $\alpha\le0.6$ and $D_1<0$ for $\alpha\ge0.7$ ($D_1=+0.084$ at $0.6$, $-0.081$ at $0.7$), the same switch as the ratio
+at GD's $c_2$. So the settle/drift verdict is \emph{consistent} with $c_2$ moving, but the expansion itself is not a theorem
+about the joint $(b_2,c_2)$ dynamics.
+\end{gap}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{tcolorbox}[breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+Under (A1), (A2), finite $T$, $c_2$ fixed, at every $b_2$ (exact):
+$$e^{b_2}\frac{\partial L_Q}{\partial b_2}=\E[\lambda\rho],\qquad \lambda=-\frac{R(k-ng)}{n^2(k/n+b_{\rm sig})},\quad
+0<\rho\le1,\quad 1-\rho\le\frac{R}{tn}\Big(1+\frac{g+b_{\rm sig}}{k/n+b_{\rm sig}}\Big),$$
+$\E[\lambda]=\Kc-\Kg$, and $\big|e^{b_2}\partial_{b_2}L_Q-(\Kc-\Kg)\big|\le C_1e^{-b_2}$. So
+$\partial_{b_2}L_Q=e^{-b_2}(\Kc-\Kg)+O(e^{-2b_2})$ [leading order]. Unseen targets ($k=0$) contribute the cost $Rg/(nb_{\rm sig})$, and
+their correction is small only once $R/(tn)\ll1$ \textbf{and} $Rg/(tn)\ll b_{\rm sig}$; seen targets need only $R/t\ll1$.
+\end{tcolorbox}
+\textbf{WHERE IT IS USED.} \texttt{b2\_settle\_lemma3\_proof}: the sign of $\Kc-\Kg$ decides settle vs drift; $B_0=\log(C_1/|\Kc-\Kg|)$
+makes ``eventually'' concrete.
+\end{document}

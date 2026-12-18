@@ -1,0 +1,298 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{\tag*{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stepbox}[1][]{breakable,colback=gray!3,colframe=black!50,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries SKIP SEED, LEMMA 1: LAYER 1'S EXACT FIRST GRADIENT}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/3\_skip\_seed} (theorem) and \texttt{proofs/7\_complete\_theorem}, part (i) and (iii)
+\;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{tcolorbox}[colback=yellow!6,colframe=black!50,title={WHERE THIS SITS}]
+Proves the \textbf{exact} theorem of \texttt{proofs/3\_skip\_seed.tex} (``$-U_0^{(a_1)}=\dots$, $-U_0^{(p)}=\dots$''), the gating
+identity of part (i), and the exact formulas for all four channels of layer 1's first gradient (the $c_2$ channel $W_0$ is only
+written in \texttt{experiments/e25}; it is proved here). Uses one earlier document:
+\texttt{b2\_pull\_lemma1\_proof} (covariance law: $\partial\ell_i/\partial s_{ij}=-w_iA_{ij}(\one[x_j=y_i]-f_i[y_i])$ at every $\theta$).
+The next two documents use the result: \texttt{skip\_seed\_lemma2\_proof} (veto $\to-(1-\alpha)\times$pull) and
+\texttt{skip\_seed\_lemma3\_proof} (recency $\to\frac{\alpha^3}2\E[S]$).
+\end{tcolorbox}
+
+%=====================================================================
+\section*{1. THE LEMMA (EXACT: EVERY SEQUENCE, EVERY $\theta$ STATED)}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- LAYER 1'S DERIVATIVES AND ITS FIRST GRADIENT (EXACT)}]
+\textbf{(a) How layer 1's output moves} (any $\theta$, any sequence, any position $j\ge1$; $m_j$ = layer-1 noise mass at $j$):
+$$\frac{\partial r_j[v]}{\partial a_1}=-m_j\,r_j[v]\ \ (v\text{ signal}),\qquad
+\frac{\partial r_j[z]}{\partial a_1}=(1-m_j)\,r_j[z]\ \ (z\text{ noise}),$$
+$$\frac{\partial r_j[v]}{\partial p}=-\Cov_{k\sim A^{(1)}_j}\big(j-k,\ \one[x_k=v]\big)\quad(\text{every slot }v).$$
+While layer 1 is still at its start ($p=a_1=0$, whatever $a_2,b_2,c_2$ are) these become
+$$\boxed{\ \partial_{a_1}r_j[v]=-\bar\nu_j\,h_j[v],\qquad \partial_{a_1}r_j[z]=(1-\bar\nu_j)\,h_j[z],\qquad \partial_pr_j[v]=\mathrm{rec}_j(v)\ }$$
+with $\mathrm{rec}_j(v)=\frac1j\sum_{k<j}\big(\bar d_j-(j-k)\big)\one[x_k=v]$, $\bar d_j=\frac{j+1}2$. At $j=0$ all derivatives are $0$.
+
+\textbf{(b) Gating} (every $\theta$): \ $\nabla_{(p,a_1)}L=b_2\,U(\theta)+c_2\,W(\theta)$.
+
+\textbf{(c) Exact first gradient.} At every $\theta=(0,0,a_2,b_2,c_2)$ (layer 1 not yet moved), with $A_{ij}$ = layer 2's attention,
+$v=x_i$, $\mathrm{hit}_{ij}=\one[x_j=y_i]$:
+\begin{align*}
+-\frac{\partial L}{\partial a_1}&=\E\frac2T\!\sum_{i=T/2}^{T-1}\!w_i\Big[\,b_2\,\sigma_i\Cov_{j\sim A_i}\!\big(\mathrm{hit}_{ij},-\bar\nu_jh_j[v]\big)
++c_2\Cov_{j\sim A_i}\!\big(\mathrm{hit}_{ij},-(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S\big)\Big]\\
+-\frac{\partial L}{\partial p}&=\E\frac2T\!\sum_{i=T/2}^{T-1}\!w_i\Big[\,b_2\,\sigma_i\Cov_{j\sim A_i}\!\big(\mathrm{hit}_{ij},\mathrm{rec}_j(v)\big)
++c_2\Cov_{j\sim A_i}\!\big(\mathrm{hit}_{ij},\langle\mathrm{rec}_i,h_j\rangle_S+\langle h_i,\mathrm{rec}_j\rangle_S\big)\Big]
+\end{align*}
+\textbf{(d) At $\theta=0$} ($A_{ij}=\frac1i$, $f_i=h_i$): $U_0=U(0)=\partial_{b_2}\nabla_{(p,a_1)}L|_0$, $W_0=\partial_{c_2}\nabla_{(p,a_1)}L|_0$, and
+$$-U_0^{(a_1)}=-\E\tfrac2T\textstyle\sum_iw_i\sigma_i\Cov_j\big(\mathrm{hit}_{ij},\bar\nu_jh_j[v]\big),\qquad
+-U_0^{(p)}=\E\tfrac2T\sum_iw_i\sigma_i\Cov_j\big(\mathrm{hit}_{ij},\mathrm{rec}_j(v)\big)$$
+($\Cov_j$ = uniform over keys $j<i$); $W_0$ is (c)'s $c_2$ bracket with uniform keys. Near $\theta=0$:
+$\nabla_{(p,a_1)}L=b_2U_0+c_2W_0+O(|\theta|^2)$.
+\end{tcolorbox}
+
+\textbf{Status: exact} (an identity between numbers for every sequence; no limit, no approximation). Checked against autograd
+to $10^{-8}$ (Section 6).
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{symbol / word} & meaning\\\midrule
+x_t,\ y_t=x_{t+1} & token at position $t$; the target (next token). Signal $0$--$3$, noise $4$--$7$.\\
+\nu_t,\ \sigma_t & $\nu_t=1$ if $x_t$ is noise, else $0$; $\sigma_t=1-\nu_t$.\\
+\text{query } i,\ \text{key } j & layer 2: position $i$ predicts, keys $j<i$. Layer 1: position $j$ (the ``query'' of layer 1) looks at keys $k<j$.\\
+\theta=(p,a_1,a_2,b_2,c_2) & the five numbers; layer 1 has $p$ (recency) and $a_1$ (noise veto).\\
+s^{(1)}_{jk} & layer-1 score $=-p\,(j-k)+a_1\nu_k$. \quad $j-k$ = \textbf{distance} from $j$ back to key $k$.\\
+A^{(1)}_{jk} & layer-1 attention $=\mathrm{softmax}_{k<j}(s^{(1)}_{jk})$. Position $0$ has no earlier key and attends to itself: $A^{(1)}_{00}=1$.\\
+r_j & layer-1 output $=\sum_kA^{(1)}_{jk}e_{x_k}$ (a probability vector over the 8 tokens); $r_0=e_{x_0}$.\\
+m_j & layer-1 \textbf{noise mass}: $m_j=\sum_{k<j}A^{(1)}_{jk}\nu_k$ (how much of $r_j$ is noise).\\
+h_j & the \textbf{share vector} (prefix histogram): $h_j[v]=\frac1j\sum_{k<j}\one[x_k=v]$, $j\ge1$; $h_0=e_{x_0}$. It is $r_j$ when $p=a_1=0$.\\
+\bar\nu_j & \textbf{noise fraction} of the prefix: $\bar\nu_j=\frac1j\sum_{k<j}\nu_k$ ($j\ge1$); convention $\bar\nu_0=0$.\\
+\bar d_j & average distance over the prefix: $\frac1j\sum_{k<j}(j-k)=\frac{1+2+\dots+j}{j}=\frac{j+1}2$.\\
+\mathrm{rec}_j(v) & \textbf{recency of $v$} before $j$: $\frac1j\sum_{k<j}(\bar d_j-(j-k))\one[x_k=v]$. Positive if $v$ sits closer than average. $\mathrm{rec}_0=0$.\\
+s_{ij}=s^{(2)}_{ij} & layer-2 score $=a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$.\\
+A_{ij}=A^{(2)}_{ij},\ f_i & layer-2 attention and output $f_i=\sum_jA_{ij}e_{x_j}$.\\
+\langle u,u'\rangle_S & $\sum_{s=0}^{3}u[s]u'[s]$: overlap on the \textbf{signal} slots only.\\
+w_i & surprise $1/(f_i[y_i]+b[y_i])>0$.\\
+\mathrm{hit}_{ij} & $\one[x_j=y_i]$: key $j$ holds the right answer.\\
+\Cov_{k\sim A},\ \Cov_{j\sim A_i} & covariance over the keys of \textbf{one} sequence, key weighted by its attention:
+$\Cov(g,g')=\sum A\,g\,g'-(\sum Ag)(\sum Ag')$.\\
+L & $\E\frac2T\sum_{i=T/2}^{T-1}\ell_i$, \ $\ell_i=-\log q_i[y_i]$; \ $\E$ = average over tables and sequences.\\
+U(\theta),W(\theta) & the two 2-vectors (components $p$, $a_1$) defined in Step 6.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[{IDEA}]
+Layer 1 is a softmax, so nudging a score feature moves its attention by ``feature minus its average''; layer 1 reaches the loss
+only through layer 2's scores, where its output is \emph{multiplied by} $b_2$ or $c_2$ --- so the covariance law of layer 2 applies
+with the feature replaced by ``how the layer-1 nudge changes $b_2$'s or $c_2$'s feature''.
+\end{plainbox}
+
+\newpage
+%=====================================================================
+\section*{4. PROOF OF (a): HOW $r_j$ MOVES}
+
+\subsection*{Step 1 --- the softmax rule (one line, reused from \texttt{b2\_pull\_lemma1}, Step A2)}
+Fix $j\ge1$ and a layer-1 number $\lambda\in\{p,a_1\}$. Write $\varphi_k=\partial s^{(1)}_{jk}/\partial\lambda$ (the \textbf{feature} of key $k$)
+and $\bar\varphi=\sum_{m<j}A^{(1)}_{jm}\varphi_m$ (its attention-weighted average). From
+$\partial A_k/\partial s_m=A_k(\one[k=m]-A_m)$ and the chain rule:
+\begin{align*}
+\frac{\partial A^{(1)}_{jk}}{\partial\lambda}&=\sum_{m<j}A^{(1)}_{jk}\big(\one[k=m]-A^{(1)}_{jm}\big)\varphi_m \why{chain rule over all scores $s^{(1)}_{jm}$}\\
+&=A^{(1)}_{jk}\varphi_k-A^{(1)}_{jk}\sum_mA^{(1)}_{jm}\varphi_m \why{multiply out}\\
+&=A^{(1)}_{jk}\big(\varphi_k-\bar\varphi\big) \why{definition of $\bar\varphi$}
+\end{align*}
+Since $r_j[u]=\sum_kA^{(1)}_{jk}\one[x_k=u]$ and the tokens do not move:
+\begin{align*}
+\frac{\partial r_j[u]}{\partial\lambda}&=\sum_{k<j}A^{(1)}_{jk}(\varphi_k-\bar\varphi)\one[x_k=u] \why{differentiate term by term}\\
+&=\Cov_{k\sim A^{(1)}_j}\big(\varphi_k,\ \one[x_k=u]\big) \why{$\sum_kA(\varphi-\bar\varphi)g=\E[\varphi g]-\E\varphi\,\E g$}
+\end{align*}
+
+\subsection*{Step 2 --- the veto $a_1$}
+The score contains $a_1\nu_k$, so $\varphi_k=\nu_k$ and $\bar\varphi=\sum_kA^{(1)}_{jk}\nu_k=m_j$.
+
+\emph{Signal slot $v$:} every key with $x_k=v$ is a signal key, so $\nu_k=0$ there.
+\begin{align*}
+\frac{\partial r_j[v]}{\partial a_1}&=\sum_{k<j}A^{(1)}_{jk}(\nu_k-m_j)\one[x_k=v] \why{Step 1}\\
+&=\sum_{k<j}A^{(1)}_{jk}(0-m_j)\one[x_k=v] \why{$\nu_k=0$ whenever $x_k=v$}\\
+&=-m_j\,r_j[v] \why{definition of $r_j[v]$}
+\end{align*}
+\emph{Noise slot $z$:} every key with $x_k=z$ has $\nu_k=1$:
+\begin{align*}
+\frac{\partial r_j[z]}{\partial a_1}&=\sum_{k<j}A^{(1)}_{jk}(1-m_j)\one[x_k=z]=(1-m_j)\,r_j[z] .\why{same steps}
+\end{align*}
+\textbf{Check: the slots still add to 1.} $\sum_v r_j[v]=1-m_j$ (signal part), $\sum_zr_j[z]=m_j$ (noise part), so
+$\sum_{\text{all slots}}\partial_{a_1}r_j=-m_j(1-m_j)+(1-m_j)m_j=0$ \checkmark. Raising $a_1$ moves mass from the signal slots to the noise slots,
+\textbf{each signal slot losing the same fraction $m_j$}.
+
+\subsection*{Step 3 --- the recency $p$}
+The score contains $-p\,(j-k)$, so $\varphi_k=-(j-k)$ and Step 1 gives directly
+\begin{align*}
+\frac{\partial r_j[v]}{\partial p}&=\Cov_{k\sim A^{(1)}_j}\big(-(j-k),\one[x_k=v]\big)=-\Cov_{k\sim A^{(1)}_j}\big(j-k,\one[x_k=v]\big).
+\end{align*}
+In words: raising $p$ raises $r_j[v]$ when $v$ sits at \emph{shorter-than-average distance} (negative covariance with distance).
+
+\subsection*{Step 4 --- at the start of layer 1 ($p=a_1=0$)}
+Every layer-1 score is $0$, so $A^{(1)}_{jk}=\frac1j$ for $k<j$ (uniform). Then
+\begin{align*}
+r_j&=\tfrac1j\textstyle\sum_{k<j}e_{x_k}=h_j,\qquad m_j=\tfrac1j\sum_{k<j}\nu_k=\bar\nu_j \why{uniform weights}\\
+\partial_{a_1}r_j[v]&=-\bar\nu_j\,h_j[v],\qquad \partial_{a_1}r_j[z]=(1-\bar\nu_j)\,h_j[z] \why{Step 2}\\
+\partial_pr_j[v]&=-\tfrac1j\textstyle\sum_{k<j}\big((j-k)-\bar d_j\big)\one[x_k=v] \why{Step 3, uniform covariance}\\
+&=\tfrac1j\textstyle\sum_{k<j}\big(\bar d_j-(j-k)\big)\one[x_k=v]=\mathrm{rec}_j(v) \why{definition}
+\end{align*}
+These formulas do \textbf{not} depend on $a_2,b_2,c_2$ (layer 1 does not see them). That is why (c) holds at every
+$\theta=(0,0,a_2,b_2,c_2)$, not only at $\theta=0$.
+
+\subsection*{Step 5 --- the first two positions}
+$j=0$: one key (itself), $A^{(1)}_{00}=1$ for every $\theta$, so $r_0=e_{x_0}$ never moves: all derivatives $0$. The code's
+conventions $\bar\nu_0=0$, $\mathrm{rec}_0=0$ make the boxed formulas give $0$ too. \ $j=1$: one key $k=0$, again $A^{(1)}_{10}=1$, derivatives $0$;
+the formulas agree: $\mathrm{rec}_1=\frac11(1-1)\one[x_0=v]=0$, and $-\bar\nu_1h_1[v]=-\nu_0\one[x_0=v]=0$ (if $x_0=v$ is signal then $\nu_0=0$).
+
+\newpage
+%=====================================================================
+\section*{5. PROOF OF (b), (c), (d): FROM $r$ TO THE LOSS}
+
+\subsection*{Step 6 --- gating: layer 1 reaches the loss only through $b_2$ and $c_2$}
+The loss $\ell_i$ depends on $\theta$ through $f_i$, which depends on layer-2 scores $s_{ij}$ only (tokens are fixed, $W_{ov}=I$). $p,a_1$
+enter $s_{ij}$ only through $r$:
+\begin{align*}
+\frac{\partial s_{ij}}{\partial\lambda}&=b_2\,\sigma_i\,\frac{\partial r_j[x_i]}{\partial\lambda}+c_2\,\frac{\partial\langle r_i,r_j\rangle_S}{\partial\lambda} \why{$a_2\nu_j$ has no $r$}\\
+\frac{\partial\ell_i}{\partial\lambda}&=\sum_{j<i}\frac{\partial\ell_i}{\partial s_{ij}}\frac{\partial s_{ij}}{\partial\lambda} \why{chain rule}\\
+&=b_2\underbrace{\sum_j\frac{\partial\ell_i}{\partial s_{ij}}\sigma_i\frac{\partial r_j[x_i]}{\partial\lambda}}_{=:U_i^{(\lambda)}(\theta)}
++c_2\underbrace{\sum_j\frac{\partial\ell_i}{\partial s_{ij}}\frac{\partial\langle r_i,r_j\rangle_S}{\partial\lambda}}_{=:W_i^{(\lambda)}(\theta)} \why{split the bracket}
+\end{align*}
+Average over $i$ in the window and over sequences: $\nabla_{(p,a_1)}L=b_2U(\theta)+c_2W(\theta)$ with $U=\E\frac2T\sum_iU_i$, $W$ likewise.
+This is (b). If $b_2=c_2=0$ layer 1 gets \textbf{exactly zero} gradient, whatever $U,W$ are.
+
+Only \textbf{signal} slots of $r$ enter: $\sigma_ir_j[x_i]$ is nonzero only for signal $x_i$, and $\langle\cdot,\cdot\rangle_S$ uses slots
+$0$--$3$. So the noise-slot derivative $(1-\bar\nu_j)h_j[z]$ of Step 2 is real but \textbf{never reaches the loss}.
+
+\subsection*{Step 7 --- the covariance law for a layer-1 number}
+\texttt{b2\_pull\_lemma1\_proof}, Steps A1--A7, show (for every $\theta$; the proof never uses which weight is moved):
+$\ \partial\ell_i/\partial s_{ij}=-w_iA_{ij}\big(\mathrm{hit}_{ij}-f_i[y_i]\big)$, and $f_i[y_i]=\sum_jA_{ij}\mathrm{hit}_{ij}$. For any key feature $\phi_j$:
+\begin{align*}
+-\sum_j\frac{\partial\ell_i}{\partial s_{ij}}\phi_j&=w_i\sum_jA_{ij}(\mathrm{hit}_{ij}-f_i[y_i])\phi_j \why{substitute}\\
+&=w_i\Cov_{j\sim A_i}(\mathrm{hit}_{ij},\phi_j) \why{Step A9 of \texttt{b2\_pull\_lemma1}}
+\end{align*}
+So $-U_i^{(\lambda)}=w_i\sigma_i\Cov_{j\sim A_i}(\mathrm{hit}_{ij},\partial_\lambda r_j[x_i])$ \ ($\sigma_i$ is the same for every key, so it comes out),
+and $-W_i^{(\lambda)}=w_i\Cov_{j\sim A_i}(\mathrm{hit}_{ij},\partial_\lambda\langle r_i,r_j\rangle_S)$.
+
+\subsection*{Step 8 --- the four features at $p=a_1=0$}
+Product rule on $\langle r_i,r_j\rangle_S=\sum_{s\in S}r_i[s]r_j[s]$, then Step 4:
+\begin{align*}
+\partial_{a_1}\langle r_i,r_j\rangle_S&=\textstyle\sum_s\big(\partial_{a_1}r_i[s]\,r_j[s]+r_i[s]\,\partial_{a_1}r_j[s]\big) \why{product rule}\\
+&=\textstyle\sum_s\big(-\bar\nu_ih_i[s]h_j[s]-\bar\nu_jh_i[s]h_j[s]\big)=-(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S \why{Step 4}\\
+\partial_p\langle r_i,r_j\rangle_S&=\textstyle\sum_s\big(\mathrm{rec}_i(s)h_j[s]+h_i[s]\mathrm{rec}_j(s)\big)=\langle\mathrm{rec}_i,h_j\rangle_S+\langle h_i,\mathrm{rec}_j\rangle_S \why{Step 4}
+\end{align*}
+and for $b_2$: $\partial_{a_1}r_j[x_i]=-\bar\nu_jh_j[x_i]$, $\partial_pr_j[x_i]=\mathrm{rec}_j(x_i)$ ($x_i$ signal because of the factor $\sigma_i$).
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{l|l|l}\toprule
+ & through $b_2$ (channel $U$) & through $c_2$ (channel $W$)\\\midrule
+$a_1$ & $-\bar\nu_j\,h_j[x_i]$ & $-(\bar\nu_i+\bar\nu_j)\langle h_i,h_j\rangle_S$\\
+$p$ & $\mathrm{rec}_j(x_i)$ & $\langle\mathrm{rec}_i,h_j\rangle_S+\langle h_i,\mathrm{rec}_j\rangle_S$\\\bottomrule
+\end{tabular}\end{center}
+Put the table into Steps 6--7 and average: this is (c). \hfill$\square$(c)
+
+\subsection*{Step 9 --- at $\theta=0$, and the mixed derivative}
+At $\theta=0$ layer 2 is also uniform: $A_{ij}=\frac1i$, $f_i=h_i$ (\texttt{b2\_pull\_lemma1}, Step A$'$1). Then $U(0)$ is (c)'s $b_2$ bracket
+with uniform covariance, which is (d). Why $U(0)$ is the mixed second derivative:
+\begin{align*}
+\partial_{b_2}\nabla_{(p,a_1)}L&=\partial_{b_2}\big(b_2U(\theta)+c_2W(\theta)\big)=U(\theta)+b_2\partial_{b_2}U+c_2\partial_{b_2}W \why{(b), product rule}\\
+\partial_{b_2}\nabla_{(p,a_1)}L\big|_{\theta=0}&=U(0) \why{$b_2=c_2=0$ kills the last two terms}
+\end{align*}
+$U,W$ are smooth in $\theta$ (finite sums of exponentials and of $1/(f+b)$ with $f+b\ge b>0$), so $U(\theta)=U_0+O(|\theta|)$ and
+$\nabla_{(p,a_1)}L=b_2U_0+c_2W_0+O(|\theta|\,|(b_2,c_2)|)$. \hfill$\square$
+
+\begin{plainbox}[{WHY (c) MATTERS: ADAM'S FIRST LAYER-1 STEP IS AT $\theta_1$, NOT AT $0$}]
+Adam's step 1 moves only layer 2: $\theta_1=(0,\,0,\,-0.0962,\,+0.0962,\,+0.0962)$ (\texttt{runs/main}, $\alpha=0.6$). Layer 1 first receives a
+gradient at $\theta_1$, where $p=a_1=0$ but layer 2 is no longer uniform. Part (c) gives that gradient \textbf{exactly}; part (d) is its
+first-order version ($\eta=0.0962$): $-\nabla_{(p,a_1)}L(\theta_1)=\eta\,(-U_0-W_0)+O(\eta^2)$.
+\end{plainbox}
+
+\newpage
+%=====================================================================
+\section*{6. WORKED EXAMPLE (CHECK BY HAND)}
+Table $0\to\{1,2\}$, $1\to\{0,3\}$, $2\to\{2,3\}$, $3\to\{0,1\}$; $\alpha=0.6$ ($b_{\rm sig}=0.01$). Seven tokens:
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{r|ccccc|c|c}
+position & 0&1&2&3&4& 5 (query $i$) & 6\\\hline
+token & 3 & \textcolor{gray}{5} & 0 & 1 & \textcolor{gray}{6} & \textbf{0} & \textbf{1}
+\end{tabular}\end{center}
+Chain check: $3$, noise, $3\to0$, $0\to1$, noise, $1\to0$, $0\to1$. Query $i=5$: $v=x_5=0$, target $y=x_6=1$. Keys $j=0..4$, each with
+layer-2 weight $\frac15$ at $\theta=0$. Only key $3$ is a hit ($x_3=1$), so $f=\frac15$, $w=1/0.21=\frac{100}{21}$.
+
+\textbf{Layer 1 at each key} (prefix = tokens before $j$; $\bar d_j=\frac{j+1}2$):
+\begin{center}\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{c|c|c|c|c|c|c}\toprule
+key $j$ & prefix & $h_j[0]$ & $\bar\nu_j$ & $\partial_{a_1}r_j[0]=-\bar\nu_jh_j[0]$ & where is the $0$? & $\mathrm{rec}_j(0)$\\\midrule
+0 & (itself) & 0 & 0 & 0 & --- & 0\\
+1 & 3 & 0 & 0 & 0 & --- & 0\\
+2 & 3,\,5 & 0 & $\frac12$ & 0 & --- & 0\\
+3 & 3,\,5,\,0 & $\frac13$ & $\frac13$ & $-\frac19$ & distance 1, $\bar d=2$ & $\frac13(2-1)=\frac13$\\
+4 & 3,\,5,\,0,\,1 & $\frac14$ & $\frac14$ & $-\frac1{16}$ & distance 2, $\bar d=\frac52$ & $\frac14(\frac52-2)=\frac18$\\\bottomrule
+\end{tabular}\end{center}
+Noise slot at key 2 (prefix $3,5$): $\partial_{a_1}r_2[5]=(1-\frac12)\cdot\frac12=+\frac14$ and $\partial_{a_1}r_2[3]=-\frac12\cdot\frac12=-\frac14$: mass moves from
+the signal token to the noise token, total change $0$.
+
+\textbf{The three per-query pushes per unit $b_2$} ($\Cov$ = uniform over the 5 keys; hit vector $(0,0,0,1,0)$):
+\begin{align*}
+\text{veto: }\Cov(\mathrm{hit},-\bar\nu h[0])&=\tfrac15\big(-\tfrac19\big)-\tfrac15\cdot\tfrac15\big(-\tfrac19-\tfrac1{16}\big)=-\tfrac1{45}+\tfrac1{144}=-\tfrac{11}{720}\\
+\text{recency: }\Cov(\mathrm{hit},\mathrm{rec}(0))&=\tfrac15\cdot\tfrac13-\tfrac1{25}\big(\tfrac13+\tfrac18\big)=\tfrac1{15}-\tfrac{11}{600}=\tfrac{29}{600}\\
+\text{(induction, for comparison) }\Cov(\mathrm{hit},h[0])&=\tfrac15\cdot\tfrac13-\tfrac1{25}\big(\tfrac13+\tfrac14\big)=\tfrac{13}{300}\\
+\text{times }w=\tfrac{100}{21}:&\quad -\tfrac{55}{756}=-0.07275,\quad +\tfrac{29}{126}=+0.23016,\quad +\tfrac{13}{63}=+0.20635 .
+\end{align*}
+Reading: the hit (key 3) has a \textbf{recent} $0$ just before it (rec $=\frac13$, the largest) $\Rightarrow$ $p$ is pushed up; its prefix contains
+noise that dilutes its $h[0]$ $\Rightarrow$ $a_1$ is pushed down (veto). Both start from $b_2$: with $b_2=0$ all of this is multiplied by $0$.
+
+\begin{numcheck}[{NUMERICAL CHECKS (\texttt{skip\_seed\_lemmas\_check.py}, log in the same folder)}]
+\textbf{Example} (autograd of \texttt{src/five.py}, float32): $-\partial^2\ell_5/\partial b_2\partial p=0.2301587$ (hand $0.2301587$);
+$-\partial^2\ell_5/\partial b_2\partial a_1=-0.0727513$ (hand $-0.0727513$); $-\partial\ell_5/\partial b_2=0.2063492$ (hand $0.2063492$);
+$\partial r_2/\partial a_1=(0,0,0,-0.25,0,+0.25,0,0)$ (hand: $-\frac14$ at slot 3, $+\frac14$ at slot 5).\\[3pt]
+\textbf{Part (c) at Adam's $\theta_1$} ($\alpha=0.6$, 2000 training sequences, non-uniform layer 2):\\
+$-\partial L/\partial p$: formula $+3.1522606\times10^{-3}$, autograd $+3.1522608\times10^{-3}$;\quad
+$-\partial L/\partial a_1$: formula $-1.4296131\times10^{-4}$, autograd $-1.4296132\times10^{-4}$.\\[3pt]
+\textbf{Part (d), all four channels} (\texttt{e25} part A, 8000 sequences, autograd mixed derivatives from \texttt{e16}):
+relative differences $\le4\times10^{-7}$ at $\alpha=0.2,0.4,0.6,0.8,0.99$; e.g.\ $\alpha=0.6$: $-U_0^{(p)}=2.7221474\times10^{-2}$ vs $2.7221473\times10^{-2}$,
+$-U_0^{(a_1)}=-1.1703406\times10^{-3}$ vs $-1.1703406\times10^{-3}$, $-W_0^{(p)}=4.73663\times10^{-3}$ vs $4.73663\times10^{-3}$,
+$-W_0^{(a_1)}=-3.89363\times10^{-4}$ vs $-3.89363\times10^{-4}$.
+\end{numcheck}
+
+%=====================================================================
+\section*{7. NOTES ON THE SOURCE}
+\begin{gap}[{(small): what the source states and what it leaves out}]
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \texttt{proofs/3\_skip\_seed} writes $\mathrm{rec}_j(v)=-\frac1j\sum_k((j-k)-\bar d_j)\one[x_k=v]$; this is the same function as here. Its proof
+says ``$\partial_{b_2}\partial_s\ell$ multiplies $\partial_{(p,a_1)}s^{(2)}=0$'': correct, and Step 9 is that argument written out.
+\item The source treats only the $b_2$ channel $U_0$. The $c_2$ channel $W_0$ (proved in (c)/(d) above) is \textbf{not small}: at $T=100$
+$|W_0|/|U_0|$ is $0.17$ ($p$) and $0.33$ ($a_1$) at $\alpha=0.6$, and Adam's first step has $b_2=c_2$, so both channels act with equal weight.
+Their signs agree at every tested $\alpha$ except $W_0^{(a_1)}$ at $\alpha=0.2$ ($+1.1\times10^{-5}$ against $-8.9\times10^{-5}$), and the sum keeps
+the signs. The limit theorems of Lemmas 2--3 are about $U_0$ only.
+\item Noise slots: $\partial_{a_1}r_j[z]=(1-\bar\nu_j)h_j[z]\ne0$, but they never enter the gradient (Step 6).
+\end{itemize}
+\end{gap}
+
+%=====================================================================
+\section*{8. WHAT WE PROVED}
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large Exactly, for every sequence: layer 1 moves only through $b_2$ and $c_2$; while layer 1 is still at its start, raising $a_1$
+shrinks every signal slot of $r_j$ by the noise fraction $\bar\nu_j$, raising $p$ adds $\mathrm{rec}_j$; and layer 1's gradient is the covariance law
+with the four features of the table in Step 8 --- at $\theta=0$ (giving $U_0,W_0$) and at every $\theta=(0,0,a_2,b_2,c_2)$, including Adam's
+first layer-1 step.
+\end{tcolorbox}
+\textbf{WHERE IT IS USED.} \texttt{skip\_seed\_lemma2\_proof} takes the veto formula of (d) and compares it with the $b_2$ pull;
+\texttt{skip\_seed\_lemma3\_proof} takes the recency formula of (d) and finds its long-context limit.
+\end{document}

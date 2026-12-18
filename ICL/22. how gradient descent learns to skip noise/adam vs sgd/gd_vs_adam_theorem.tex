@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,graphicx,xcolor,tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}\newtheorem{proposition}{Proposition}\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\1}{\mathbf 1}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\sgn}{sign}\DeclareMathOperator{\tr}{tr}
+\newcommand{\EX}{\textcolor{green!45!black}{\textsf{[exact]}}}
+\newcommand{\LO}{\textcolor{blue!70!black}{\textsf{[leading order]}}}
+\newcommand{\ME}{\textcolor{orange!80!black}{\textsf{[measured]}}}
+\newcommand{\PR}{\textcolor{green!45!black}{\textsf{[proved, given Thm.\,0]}}}
+\title{Why gradient descent builds the noise-skipping circuit late and Adam does not:\\ a five-number theory}
+\author{}\date{2026-12-18}
+\begin{document}\maketitle
+\vspace{-1.5em}
+
+\begin{tcolorbox}[colback=gray!5,colframe=black!50,title=Summary]
+Train the two-layer attention model on noisy in-context Markov data from zero.
+In the full model (93{,}312 free entries), \textbf{gradient descent forms layer~1 (the noise-skipping
+state recovery) 5--7$\times$ later than Adam} and ends 0.025--0.2 nats worse after 3000 steps.
+In the five-number model with one learning rate the two optimisers behave identically.
+We show this is not a contradiction, and explain the gap with three facts:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item \textbf{Rates (Theorem~1).} Full-model GD, read in the five numbers, is GD with a \emph{separate rate per number},
+$\dot\theta_k=-\tfrac{1}{N_k}\partial_kL$. The rate is fixed by how many entries carry the number:
+$N_{b_2}=N_{c_2}=3$, $N_{a_2}\!\approx\!5$--$8$, $N_{a_1}\!\approx\!11$--$15$, but $N_p=\Omega(T^2)$ ($\approx3.6\,T^2\approx3.6\cdot10^4$ at $T=100$).
+\item \textbf{GD waits (Proposition~1).} Layer~1 has no gradient until layer~2 moves (gating), and layer~2's
+induction pull is tiny ($P_b\sim\log T/T$). Under GD, $b_2$ grows linearly at rate $P_b/N_{b_2}$, so $p$ grows
+\emph{quadratically} at a rate divided again by $N_p$:
+\[
+t_{\mathrm{GD}}(\varepsilon)\;\approx\;\frac1\eta\sqrt{\frac{2\varepsilon\,N_{b_2}N_p}{\kappa_b\,P_b}} .
+\]
+\item \textbf{Adam does not wait (Proposition~2).} Sign descent (Adam's early-step limit) ignores both magnitudes and
+every $N_k$: $p$ moves at full speed from step 2, $t_{\mathrm{SD}}(\varepsilon)=1+\lceil\varepsilon/\eta_s\rceil$.
+\end{enumerate}
+Prediction (Cor.~1): $t_{\rm GD}/t_{\rm SD}\propto\sqrt{N_{b_2}N_p/(\kappa_bP_b)}$, growing like $T^{3/2}/\sqrt{\log T}$ in the context length.
+Checked: onset times predicted to within 1--3\% at $\alpha\in\{0.6,0.8\}$; the $\sqrt{N_p}$ law over three decades.
+\end{tcolorbox}
+
+\noindent Labels: \EX\ holds for every weight, data set and step; \LO\ is a leading-order statement as $\theta\to0$;
+\ME\ is a numerical fact, not proved. Full proofs and all checks are in\\ \texttt{theory/rates/rates\_lemma.pdf} and \texttt{theory/delay/delay\_proposition.pdf};
+experiments in this folder's \texttt{README.md}.
+
+%==========================================================================================
+\section{Setting}
+\textbf{Data.} $V=8$ tokens: signal $S=\{0,..,3\}$, noise $\{4,..,7\}$. Each sequence draws its own table (two successors per
+state, $\tfrac12$ each). Next token: successor of the current state w.p.\ $\alpha$, otherwise uniform noise (state kept).
+Length $T=100$, loss on positions $[50,100)$.
+
+\textbf{Full model.} Two attention layers, strict causal mask, $W_{ov}=I$ frozen, readout $q_i=(f_i+b)/\1^\top(f_i+b)$.
+Every entry of $W^{(1)}_{qk}\in\mathbb R^{108\times108}$ and $W^{(2)}_{qk}\in\mathbb R^{216\times216}$ is trainable.
+
+\textbf{Five-number model.} $\theta=(p,a_1,a_2,b_2,c_2)$ with scores
+\[
+s^{(1)}_{ij}=-p\,(i-j)+a_1\nu_j,\qquad s^{(2)}_{ij}=a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\ip{r_i}{r_j}_S ,
+\]
+($\nu_j$: key $j$ is noise; $\sigma_i$: query $i$ is signal; $r_j$: layer-1 output). Each number is a fixed \emph{pattern}
+$E_k$ in the full matrices: $W=\sum_k\theta_kE_k$ (e.g.\ $E_{b_2}=I$ on the $4\times4$ token$\times r$ signal block).
+
+\textbf{Read-off.} For a full $W$, $\hat\theta=R(W)$ are gauge-invariant block contrasts (mean diag $-$ mean off-diag for
+$b_2,c_2$; noise-minus-signal key contrast for $a_1,a_2$; near-field position slope for $p$), and $R(\sum_k\theta_kE_k)=\theta$ exactly.
+
+\textbf{Optimisers.} GD: $W\leftarrow W-\eta\nabla_WL$. Adam, idealised as \emph{sign descent} (SD): $\theta\leftarrow\theta-\eta_s\sgn\nabla L$.
+(At step 1 Adam moves every coordinate by exactly its learning rate, \ME.)
+
+\paragraph{Theorem 0 (existing; \texttt{proofs/7\_complete\_theorem}).} Used as given:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+\item \textbf{Gating} \EX: $\nabla_{(p,a_1)}L=b_2\,U(\theta)+c_2\,W(\theta)$ for all $\theta$; layer 1 has zero gradient while $b_2=c_2=0$.
+\item \textbf{Induction pull}: $P_b:=-\partial_{b_2}L|_0>0$ for every table, and $\frac{T}{\log T}P_b\to2\ln2\,\alpha^3\E[S]$.
+\item \textbf{Skip seed}: $\kappa_b:=-U^{(p)}(0)\to\tfrac{\alpha^3}2\E[S]\ge0$; the first layer-1 move is towards recency.
+\end{enumerate}
+Write $P_c:=-\partial_{c_2}L|_0$, $\kappa_c:=-W^{(p)}(0)$ (both $>0$, \ME), and
+$\displaystyle K:=\frac{\kappa_bP_b}{N_{b_2}}+\frac{\kappa_cP_c}{N_{c_2}}$ (the rate at which layer~2 feeds layer~1).
+
+%==========================================================================================
+\section{Rates: how full-model GD moves the five numbers}
+\begin{definition}[effective group size]
+Let $G=\nabla_WL$ and $g_k:=\ip{G}{E_k}$ (on $W=\sum\theta_kE_k$ this is $\partial L/\partial\theta_k$ by the chain rule). Since $R$ is linear,
+a GD step moves the read-off by $-\eta R_k(G)$. Define $N_k:=g_k/R_k(G)$, so that
+\[
+\boxed{\ \hat\theta_k\ \leftarrow\ \hat\theta_k-\frac{\eta}{N_k}\,\frac{\partial L}{\partial\theta_k}\ }
+\]
+\end{definition}
+\noindent\emph{Why a rate appears at all.} If $\theta_k$ is written into $n$ entries with gradients $h$ each, then
+$\partial L/\partial\theta_k=nh$ (chain rule: one knob moves $n$ entries), but GD moves each entry, hence the pattern, by $\eta h$:
+the five-number step is $n$ times too large. Tying multiplies a number's learning rate by its group size; the full model does not.
+
+\begin{lemma}[the gradient annihilates the gauge]\label{lem:gauge}\EX\
+Call a set $K$ of key coordinates \emph{complete} if $\sum_{c\in K}u_j[c]=1$ for every key feature vector $u_j$. Then every
+query row of $G$ sums to zero over $K$. Complete sets: the 8 token columns, the $T$ position columns, the 8 $r$-columns
+($\1^\top r_j=1$ as $W_{ov}=I$). At $\alpha=1$ the 4 signal $r$-columns alone are complete.
+\end{lemma}
+\begin{proof}
+$G=\sum_{i,j}\delta_{ij}u_iu_j^\top$ with $\delta_{ij}=\partial L/\partial s_{ij}=A_{ij}(\gamma_{ij}-\sum_kA_{ik}\gamma_{ik})$, so $\sum_j\delta_{ij}=0$.
+Hence $\sum_{c\in K}G[x,c]=\sum_{i,j}\delta_{ij}u_i[x]\sum_{c\in K}u_j[c]=\sum_iu_i[x]\sum_j\delta_{ij}=0$.
+\end{proof}
+
+\begin{theorem}[the rates]\label{thm:rates}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \textbf{$b_2$ and $c_2$.} \EX\ With $\rho:=\1^\top G_{SN}\1/\tr G_{SS}$ (signal-row gradient on noise $r$-slots over the trace),
+\[
+N_{b_2}=\frac{3}{1+\rho/4},
+\]
+and the same for $c_2$. At $\alpha=1$, $\rho\equiv0$ and $N_{b_2}=N_{c_2}=3$ \emph{at every weight, data set and step}.
+\ME\ For $\alpha<1$, $N\in[2.98,3.15]$ while $b_2,c_2$ are being pulled.
+\item \textbf{$a_2$ and $a_1$.} \EX\ $N_{a_2}=2/(\sum_t\pi_t\kappa_t+\frac1{|I|}+\frac14\mu_S)$ and $N_{a_1}=2/(\sum_t\pi_t\kappa^{(1)}_t+\varphi/|I|)$,
+where $\kappa,\mu,\varphi$ are the shares of the noise-key push carried by token, $r$ and position rows ($|I|=50$ scored queries).
+Decorrelated approximation: $N_{a_2}\approx2/(\|\pi\|^2+\tfrac1{50}+\tfrac{m_S}4)$, $\|\pi\|^2=\tfrac14(\alpha^2+(1-\alpha)^2)$, giving
+$N_{a_2}\approx8.0,6.7,5.1$ at the start ($\alpha=0.4,0.6,0.8$; measured $8.2,6.8,5.3$) and $N_{a_1}\approx11$--$15$.
+\item \textbf{$p$.} \PR\ At uniform layer-1 attention (where layer 1 must start), $|g_p|=\Theta(1)$ and $|R_p(G)|=O(T^{-2})$, so
+\[
+N_p=\Omega(T^2).
+\]
+\ME\ $N_p=c(\alpha)\,T^2$, $c=5.2,3.6,3.0,2.8$ for $\alpha=0.4,0.6,0.8,1.0$ ($T^2R_p$ constant to $\pm3\%$ over $T\in[40,100]$);
+$N_p\approx3.6\cdot10^4$ at $\alpha=0.6$, $T=100$ (full GD, steps 1--10: $3.5$--$5.8\cdot10^4$). It drops 3--5$\times$ once layer 1 localises.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof of (a)]
+The read-off is $b_2=\tfrac14\tr W_{SS}-\tfrac1{12}(\1^\top W_{SS}\1-\tr W_{SS})=\tfrac13\big(\tr W_{SS}-\tfrac14\1^\top W_{SS}\1\big)$.
+So $R_{b_2}(G)=\tfrac13(\tr G_{SS}-\tfrac14\1^\top G_{SS}\1)$, while $g_{b_2}=\ip{G}{E_{b_2}}=\tr G_{SS}$.
+By Lemma~\ref{lem:gauge} each signal query row sums to zero over all 8 $r$-columns, so $\1^\top G_{SS}\1=-\1^\top G_{SN}\1=-\rho\tr G_{SS}$.
+Therefore $R_{b_2}=\tfrac13\tr G_{SS}(1+\rho/4)$ and $N_{b_2}=g/R=3/(1+\rho/4)$. At $\alpha=1$ no noise token occurs, $r_j[s]=0$ on
+noise slots, so $G_{SN}=0$. Identical for $c_2$.
+In words: 4 tied entries minus the one gauge direction that cannot change the model.
+\end{proof}
+\noindent\emph{Proofs of (b), (c):} \texttt{theory/rates/rates\_lemma.pdf}, Prop.~1--2. (b) is the same row-sum bookkeeping
+with the noise-key push split across the row types; (c) uses Theorem~0(iii) for $g_p=\Theta(1)$ and the fact that at uniform
+attention the near-field slope of the position gradient is $O(T^{-2})$.
+
+\begin{remark}[which read-off of $p$]
+The projection onto $E_p$ gives the exact constant $N_p=\|\bar E_p\|^2=(T-2)(T-1)T(T+1)/48\approx2\cdot10^6$ (Lemma~2 of the
+rates note), but it is the wrong coordinate: GD does not build a global ramp, it builds the near-field recency that
+actually carries attention. The near-field read-off is the functional one; its $N_p$ is not constant but its scale is.
+\end{remark}
+
+%==========================================================================================
+\section{The delay: gradient descent waits, sign descent does not}
+Use the rates as a diagonal preconditioner $D=\operatorname{diag}(N_k)$: \quad (GD) $\theta_{t+1}=\theta_t-\eta D^{-1}\nabla L(\theta_t)$,
+\quad (SD) $\theta_{t+1}=\theta_t-\eta_s\sgn\nabla L(\theta_t)$, both from $\theta_0=0$.
+
+\begin{proposition}[GD: layer 2 linear, layer 1 quadratic]\label{prop:gd}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \LO\ As $\tau=\eta t\to0$: $\ b_2=\frac{P_b}{N_{b_2}}\tau+O(\tau^2)$, $\ c_2=\frac{P_c}{N_{c_2}}\tau+O(\tau^2)$,
+$\ \displaystyle p=\frac{K}{2N_p}\,\eta^2t(t-1)\,\big(1+O(\tau)\big)$, with $p_1=0$ exactly.
+\item \EX\ (sandwich) On any region containing the path where $P_b^-\le-\partial_{b_2}L\le P_b^+$ and likewise for $P_c,\kappa_b,\kappa_c$
+(all bounds $\ge0$): $\ \frac{\eta^2K^-}{2N_p}t(t-1)\le p_t\le\frac{\eta^2K^+}{2N_p}t(t-1)$.
+\item \LO\ (onset) $t_{\rm GD}(\varepsilon):=\min\{t:p_t\ge\varepsilon\}$ satisfies
+\[
+\boxed{\ t_{\rm GD}(\varepsilon)=\sqrt{\frac{2\varepsilon N_p}{\eta^2K}}\,\big(1+O(\sqrt{\varepsilon N_p})\big)\ \approx\ \frac1\eta\sqrt{\frac{2\varepsilon\,N_{b_2}N_p}{\kappa_bP_b}}\ }
+\]
+(the $c_2$ channel is $<2\%$ of $K$, \ME).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+By gating, $-\partial_pL(\theta_s)=b_{2,s}\kappa_b(\theta_s)+c_{2,s}\kappa_c(\theta_s)$ exactly, so
+$p_t=\frac{\eta}{N_p}\sum_{s<t}\big(b_{2,s}\kappa_b(\theta_s)+c_{2,s}\kappa_c(\theta_s)\big)$. Layer 2 starts with nonzero gradient, so
+$b_{2,s}=\eta sP_b/N_{b_2}+O(\eta^2s^2)$ and $c_{2,s}$ likewise. Substituting, $\sum_{s<t}s=t(t-1)/2$ gives (a); bounding each factor by its
+range gives (b); solving $p_t=\varepsilon$ gives (c). Since $p$ is smaller by $1/N_p$ than everything else, its feedback on the other
+coordinates is $O(1/N_p)$, which is why the $O(\tau)$ constant does not depend on $N_p$.
+\end{proof}
+
+\begin{proposition}[sign descent: layer 1 at full speed from step 2]\label{prop:sd}\EX\
+Let $\delta^\ast>0$ be such that on $\{\|\theta\|_\infty\le\delta^\ast\}$: $-\partial_{b_2}L>0$, $-\partial_{c_2}L>0$, $\kappa_b+\kappa_c>0$
+(exists by continuity, since $P_b,P_c,\kappa_b+\kappa_c>0$). Then for $1\le t\le\delta^\ast/\eta_s$:
+\[
+b_2=c_2=\eta_st,\qquad p_t=\eta_s(t-1),\qquad \boxed{\ t_{\rm SD}(\varepsilon)=1+\lceil\varepsilon/\eta_s\rceil\ }
+\]
+Neither $P_b$, $\kappa_b$ nor any $N_k$ appears. Sign descent is invariant under every positive diagonal $D$: $\sgn(D^{-1}g)=\sgn g$.
+\end{proposition}
+\begin{proof}
+Step 1: $\nabla_{(p,a_1)}L(0)=0$ (gating) and $\sgn0=0$, so $p_1=0$; $b_2,c_2$ have positive pull and move by $+\eta_s$.
+From step 2 on, $-\partial_pL=b_2\kappa_b+c_2\kappa_c=\eta_st(\kappa_b+\kappa_c)>0$, so $p$ moves by $+\eta_s$ per step, as do $b_2,c_2$, as long as the
+path stays in the cube. The magnitude of the gradient never enters.
+\end{proof}
+
+\begin{corollary}[the delay ratio and its scaling]\label{cor:ratio}\LO\
+\[
+\frac{t_{\rm GD}(\varepsilon)}{t_{\rm SD}(\varepsilon)}\ \propto\ \sqrt{\frac{N_{b_2}N_p}{\kappa_bP_b}} .
+\]
+With Theorem~0(ii),(iii) ($\kappa_bP_b\simeq\ln2\,\alpha^6\E[S]^2\log T/T$) and Theorem~\ref{thm:rates}(c) ($N_p\simeq c(\alpha)T^2$):
+\[
+t_{\rm GD}(\varepsilon)\ \simeq\ \frac{T}{\eta\,\alpha^3\E[S]}\sqrt{\frac{2\varepsilon\,N_{b_2}\,c(\alpha)\,T}{\ln2\,\log T}}\ \propto\ \frac{T^{3/2}}{\sqrt{\log T}},
+\qquad t_{\rm SD}(\varepsilon)=O(1).
+\]
+GD's delay grows with the number of position entries ($N_p$), with the dilution of the induction pull over the context ($1/P_b$),
+and steeply with noise ($1/\sqrt{\kappa_bP_b}=293,109,56,34$ at $\alpha=0.4,0.6,0.8,1$, \ME). Sign descent's delay depends on none of them.
+\end{corollary}
+
+\begin{corollary}[speed limit; all times]\label{cor:speed}\EX\
+Along GD, $|p_t|\le\frac{\eta}{N_p}\sum_{s<t}|\partial_pL(\theta_s)|$, hence $t_{\rm GD}(\varepsilon)\ge\varepsilon N_p/(\eta\,\bar g_p)$ with
+$\bar g_p=\max_{s<t}|\partial_pL|$. No small-$\theta$ assumption.
+\end{corollary}
+
+\begin{remark}[why a larger GD step does not help]
+GD's step is capped by the stiffest direction ($a_2$, rate $1/N_{a_2}$, the largest gradient), while $p$ moves at rate $1/N_p$:
+the ratio $N_p/N_{a_2}\approx3$--$6\cdot10^3$ acts as a condition number. Our learning-rate probe agrees: on the full model
+$\eta=50$ already spikes and $\eta\ge100$ oscillates (\ME; an argument, not a theorem).
+\end{remark}
+
+%==========================================================================================
+\section{Evidence}
+\begin{center}\includegraphics[width=\linewidth]{theory/delay/fig_delay.png}\end{center}
+\noindent\textbf{Figure.} Five-number GD with $D=(N_p,14.65,5.78,3,2.86)$ at $\alpha=0.6$. \textbf{A}: $p(t)$, solid measured, dashed
+Prop.~\ref{prop:gd}(a); orange: Adam (Prop.~\ref{prop:sd}). \textbf{B}: onset vs $N_p$, dashed $\propto\sqrt{N_p}$; dotted: Adam.
+\textbf{C}: $N_pp/\eta$ collapses onto one curve while $p$ is small.
+
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+onset $t(\varepsilon)$, measured / predicted & $\varepsilon=0.01$ & $\varepsilon=0.03$ & $\varepsilon=0.1$\\\midrule
+five-number GD (rates of the full model), $\alpha=0.6$ & 99 / 101 & 173 / 175 & 320 / 318\\
+five-number GD (rates of the full model), $\alpha=0.8$ & 39 / 39 & 66 / 68 & 120 / 124\\
+five-number GD (rates of the full model), $\alpha=0.4$ & 275 / 322 & 433 / 557 & 682 / 1016\\
+full-model GD, $\alpha=0.6$ ($N$ from steps 1--50) & 145 / 163 & 283 / 281 & 667 / 513\\
+Adam, five-number (all $\alpha$) / full model & 2 / 2--3 & 2 / 3--6 & 3 / 6--12\\\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\begin{tabular}{lccccc}\toprule
+$N_p$ & $10^2$ & $10^3$ & $10^4$ & $10^5$ & $10^6$\\\midrule
+$t(0.01)$ measured / predicted & 9 / 9.4 & 27 / 28.5 & 84 / 89 & 299 / 280 & 1690 / 885\\\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\begin{tabular}{lcccc}\toprule
+train CE after 3000 steps & full GD & 5-num.\ GD, measured $N$ & 5-num.\ GD, one rate & full Adam\\\midrule
+$\alpha=0.4$ & 1.8771 & 1.8737 & 1.8409 & 1.8338\\
+$\alpha=0.6$ & 1.7204 & 1.7391 & 1.6967 & 1.6890\\
+$\alpha=0.8$ & 1.4014 & 1.4151 & 1.3847 & 1.3763\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent Reading: the $\sqrt{N_p}$ law holds (log--log slope 0.48--0.55) while $b_2$ is small at onset, and steepens towards the
+linear speed limit (Cor.~\ref{cor:speed}) at $N_p=10^6$. With the full model's rates the five-number model reproduces the full model's
+slow GD; with one rate it is as fast as Adam. At $\alpha=0.4$ the constants grow as $a_2$ moves, so the prediction is late by 15--33\%.
+
+%==========================================================================================
+\section{Scope and what is not proved}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \textbf{Small-$\theta$ regime.} Prop.~\ref{prop:gd}(a,c) hold while $b_2\lesssim2$--$3$ logits; the later saturation phase is
+covered only by the speed limit (Cor.~\ref{cor:speed}).
+\item \textbf{Adam $\approx$ sign descent} only until the first sign change (steps $\sim$10--20); Adam's measured $p$ is $0.74$--$0.82\times$
+the SD value at steps 2--5.
+\item \textbf{$N_p$ is not constant:} its scale $\Theta(T^2)$ is right at the start, but it falls 3--5$\times$ as layer~1 localises, so a
+constant-$N$ five-number model matches full GD in scale, not curve for curve.
+\item \textbf{Measured, not proved:} $c(\alpha)$; $P_c,\kappa_c>0$; $P_b>0$ at finite $T=100$ (proved only as $T\to\infty$).
+\item \textbf{Untested:} the $T^{3/2}/\sqrt{\log T}$ scaling (needs runs at other $T$; Theorem~0's limits are 20--25\% off at $T=100$).
+\item \textbf{$\alpha=1$:} full-model GD at $\eta=30$ is unstable and outside this analysis.
+\item Single seed per run; GD learning rate tuned at $\alpha=0.6$ only.
+\end{itemize}
+
+\paragraph{One-line takeaway.}
+\emph{Layer~1 can only start once layer~2 pulls it (gating), layer~2's pull is weak ($\log T/T$), and full-model GD hands
+layer~1's recency a rate $\sim1/T^2$. Gradient descent multiplies these small numbers; Adam's sign step discards them.}
+\end{document}

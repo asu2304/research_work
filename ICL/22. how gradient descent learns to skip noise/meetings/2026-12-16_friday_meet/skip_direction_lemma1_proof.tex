@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\sgn}{\mathrm{sign}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stmt}[1][]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{where}{colback=white,colframe=black!40,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 1 OF THE SKIP DIRECTION: STEP 1, EXACTLY}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/8\_skip\_seed\_direction.pdf}, Section 2 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{where}
+Proves Section 2 (``Step 1, exactly'') of \texttt{8\_skip\_seed\_direction.pdf}: where Adam's first step puts the five numbers.
+Uses: the gating identity (\texttt{simplified\_proofs/2\_gating.pdf}, result R1 of \texttt{paper\_theory.pdf}: \emph{layer 1's gradient
+is $b_2U+c_2W$, hence exactly $0$ at $\theta=0$}); for the \emph{signs} of the three layer-2 gradients it quotes
+\texttt{a2\_pull\_lemma3\_proof} (\emph{$a_2$ is pushed down}), \texttt{b2\_pull\_lemma3/4\_proof} (\emph{$b_2$ is pushed up}) and
+\texttt{c2\_pull\_lemma5\_proof} (\emph{$c_2$ is pushed up, table average}). Used by: \texttt{skip\_direction\_lemma2..6\_proof}.
+\end{where}
+
+%=====================================================================
+\section*{1. THE STATEMENT, AS IN THE SOURCE}
+\begin{stmt}[SOURCE (Section 2 of \texttt{8\_skip\_seed\_direction.pdf})]
+Adam's first update is $-\mathrm{lr}\,g/(|g|+\epsilon)$ per coordinate. At $\theta_0$ the layer-1 gradient is exactly $0$ (gating),
+so after step 1
+\[
+\theta_1=(0,\,0,\,-\eta_a,\,+\eta_b,\,+\eta_c),\qquad \eta_a,\eta_b,\eta_c\approx\eta=\mathrm{lr}=0.0962\text{ logits}.
+\]
+(Measured: $\eta_b=0.0962$ at every $\alpha$; $\eta_c=0.0954$ at $\alpha=0.2$ and $0.0962$ otherwise, the difference being Adam's
+$\epsilon$; $\eta_a=0$ at $\alpha=1$.)
+\end{stmt}
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW]
+\textbf{Setting.} The five numbers $\theta=(p,a_1,a_2,b_2,c_2)$ are measured in logits. The optimiser works on the
+\emph{raw} numbers $\rho=Q\,\theta$ with $Q=\sqrt{108}$, using PyTorch's Adam with $\mathrm{lr}=1$, $\beta_1=0.9$, $\beta_2=0.999$,
+$\epsilon=10^{-8}$, full batch, starting from $\theta_0=0$. Write $g=\partial L/\partial\theta$ (logit units) and put
+\[
+\eta:=\frac{\mathrm{lr}}{Q}=\frac1{\sqrt{108}}=0.0962250\ \text{logits}.
+\]
+\textbf{Claim (exact, no approximation).} For every coordinate $x$ of $\theta$,
+\[
+x_1=-\eta\,\frac{g_x}{|g_x|+Q\epsilon}\qquad(g_x\text{ the gradient at }\theta_0),
+\]
+so $|x_1|=\eta_x:=\eta\,\frac{|g_x|}{|g_x|+Q\epsilon}<\eta$, $x_1$ has the sign of $-g_x$, and $x_1=0$ exactly when $g_x=0$.
+In particular $p_1=a_{1,1}=0$ exactly (gating), and at $\alpha=1$ also $a_{2,1}=0$ exactly.
+
+\textbf{The signs} $a_{2,1}<0$, $b_{2,1}>0$, $c_{2,1}>0$ are the signs of three layer-2 pulls. They are \emph{not} proved here; their
+status is quoted in Section 6 (each is proved in the limit $T\to\infty$, and read off exactly from the training run at $T=100$).
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+\theta=(p,a_1,a_2,b_2,c_2) & the five learned numbers, in \textbf{logits} (amounts added to an attention score). $p,a_1$: layer 1 (recency, noise veto); $a_2,b_2,c_2$: layer 2 (noise veto, induction, state).\\
+\theta_t & the five numbers after $t$ training steps; $\theta_0=0$.\\
+Q=\sqrt{108} & the score scale of folder 19. The code stores \textbf{raw} numbers $\rho=Q\theta$ and gives them to Adam.\\
+L & the training loss: average of $\ell_i=-\log q_i[y_i]$ over the 50 scored queries $i\in[50,100)$ and over the 25{,}000 training sequences (full batch).\\
+g=\partial L/\partial\theta & gradient in logit units (a 5-vector). $g^{\rm raw}=\partial L/\partial\rho$ is the gradient Adam sees.\\
+\mathrm{lr},\beta_1,\beta_2,\epsilon & Adam's settings: $1,\ 0.9,\ 0.999,\ 10^{-8}$ (PyTorch defaults except $\mathrm{lr}$).\\
+m_t,\ v_t & Adam's running averages of the gradient and of the squared gradient (one pair per coordinate), $m_0=v_0=0$.\\
+\hat m_t,\ \hat v_t & the bias-corrected averages: $\hat m_t=m_t/(1-\beta_1^t)$, $\hat v_t=v_t/(1-\beta_2^t)$.\\
+\eta=\mathrm{lr}/Q & the \textbf{size of one sign step in logits}: $0.0962250$.\\
+\eta_a,\eta_b,\eta_c & the actual sizes $|a_{2,1}|,|b_{2,1}|,|c_{2,1}|$ of the first moves of $a_2,b_2,c_2$.\\
+P_a,P_b,P_c & the initial pulls $-\partial L/\partial a_2$, $-\partial L/\partial b_2$, $-\partial L/\partial c_2$ at $\theta_0$.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[]
+At step 1 Adam divides the gradient by its own size, so every coordinate moves by (almost exactly) the same amount $\eta$ in the
+direction opposite to its gradient --- and a coordinate whose gradient is exactly zero (layer 1, by gating) does not move at all.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. PROOF}
+
+\subsection*{Step 1 --- Adam's rule for one coordinate}
+For one coordinate with raw value $\rho$ and raw gradient $g^{\rm raw}_t$ at step $t$, PyTorch's Adam does
+\begin{align*}
+m_t&=\beta_1m_{t-1}+(1-\beta_1)\,g^{\rm raw}_t \why{running mean of gradients}\\
+v_t&=\beta_2v_{t-1}+(1-\beta_2)\,(g^{\rm raw}_t)^2 \why{running mean of squared gradients}\\
+\rho_t&=\rho_{t-1}-\mathrm{lr}\,\frac{m_t/(1-\beta_1^t)}{\sqrt{v_t/(1-\beta_2^t)}+\epsilon}=\rho_{t-1}-\mathrm{lr}\,\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}
+\why{PyTorch's update}
+\end{align*}
+with $m_0=v_0=0$ (no weight decay, no AMSGrad). (PyTorch writes it as step size $\mathrm{lr}/(1-\beta_1^t)$ times $m_t$, divided by
+$\sqrt{v_t}/\sqrt{1-\beta_2^t}+\epsilon$; this is the same number.)
+
+\subsection*{Step 2 --- the averages after one step}
+Put $t=1$, $m_0=v_0=0$, $g:=g^{\rm raw}_1$:
+\begin{align*}
+m_1&=\beta_1\cdot0+(1-\beta_1)g=(1-\beta_1)g \why{Step 1 with $m_0=0$}\\
+\hat m_1&=\frac{(1-\beta_1)g}{1-\beta_1^1}=g \why{bias correction at $t=1$ cancels exactly}\\
+v_1&=(1-\beta_2)g^2,\qquad \hat v_1=\frac{(1-\beta_2)g^2}{1-\beta_2}=g^2 \why{same two lines for $v$}\\
+\sqrt{\hat v_1}&=|g| \why{square root of a square}
+\end{align*}
+
+\subsection*{Step 3 --- the raw move}
+\begin{align*}
+\rho_1-\rho_0&=-\mathrm{lr}\,\frac{\hat m_1}{\sqrt{\hat v_1}+\epsilon} \why{Step 1}\\
+&=-\mathrm{lr}\,\frac{g}{|g|+\epsilon} \why{Step 2}
+\end{align*}
+If $g=0$ this is $-\mathrm{lr}\cdot0/(0+\epsilon)=0$: \textbf{a coordinate with zero gradient does not move} (the $\epsilon$ keeps the
+fraction defined).
+
+\subsection*{Step 4 --- from raw to logits}
+\begin{align*}
+\theta&=\rho/Q \why{definition of the raw number}\\
+g^{\rm raw}&=\frac{\partial L}{\partial\rho}=\frac{\partial L}{\partial\theta}\cdot\frac{\partial\theta}{\partial\rho}=\frac{g_x}{Q} \why{chain rule; $g_x$ = logit gradient}\\
+x_1-x_0&=\frac{\rho_1-\rho_0}{Q}=-\frac{\mathrm{lr}}{Q}\cdot\frac{g_x/Q}{|g_x|/Q+\epsilon} \why{Step 3 divided by $Q$}\\
+&=-\eta\,\frac{g_x}{|g_x|+Q\epsilon} \why{multiply top and bottom by $Q$; $\eta=\mathrm{lr}/Q$}
+\end{align*}
+Since $x_0=0$, this is the claimed formula for $x_1$.
+
+\subsection*{Step 5 --- size and sign}
+\begin{align*}
+|x_1|&=\eta\,\frac{|g_x|}{|g_x|+Q\epsilon}=:\eta_x \why{absolute value of Step 4}\\
+\eta-\eta_x&=\eta\,\frac{Q\epsilon}{|g_x|+Q\epsilon}\ <\ \eta\,\frac{Q\epsilon}{|g_x|} \why{subtract; drop $Q\epsilon$ from the denominator}\\
+\sgn(x_1)&=-\sgn(g_x) \why{$\eta$ and the denominator are positive}
+\end{align*}
+So every coordinate with $|g_x|\gg Q\epsilon=1.04\times10^{-7}$ moves by $\eta=0.0962$ to 4 digits; the shortfall is the relative
+amount $Q\epsilon/|g_x|$.
+
+\subsection*{Step 6 --- layer 1 does not move (gating)}
+\begin{align*}
+\frac{\partial L}{\partial(p,a_1)}\Big|_{\theta}&=b_2\,U(\theta)+c_2\,W(\theta)\quad\text{for every }\theta \why{gating identity, \texttt{simplified\_proofs/2}}\\
+\frac{\partial L}{\partial(p,a_1)}\Big|_{\theta_0}&=0\cdot U(\theta_0)+0\cdot W(\theta_0)=0 \why{$b_2=c_2=0$ at $\theta_0$}\\
+p_1&=a_{1,1}=0 \why{Step 3: zero gradient, zero move}
+\end{align*}
+This is exact for the \emph{empirical} training loss as well: the gating identity holds sequence by sequence.
+
+\subsection*{Step 7 --- at $\alpha=1$, $a_2$ does not move either}
+\begin{align*}
+\nu_j&=0\ \text{for every position }j \why{$\alpha=1$: no noise token is ever emitted}\\
+s^{(2)}_{ij}&=a_2\cdot0+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S \why{layer-2 score}\\
+\frac{\partial L}{\partial a_2}&=0 \why{$a_2$ does not appear in any score}\\
+a_{2,1}&=0 \why{Step 3}
+\end{align*}
+\hfill$\square$
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE (THE SMALLEST $\eta_c$)}
+At $\alpha=0.2$ the recorded initial gradient of $c_2$ is $g_{c_2}=-1.216973\times10^{-5}$ (logits).
+\begin{align*}
+Q\epsilon&=10.392305\times10^{-8}=1.0392\times10^{-7} \why{$Q=\sqrt{108}=10.392305$}\\
+|g_{c_2}|+Q\epsilon&=1.216973\times10^{-5}+0.010392\times10^{-5}=1.227365\times10^{-5} \why{add}\\
+\frac{|g_{c_2}|}{|g_{c_2}|+Q\epsilon}&=0.991533 \why{divide}\\
+\eta_c&=0.0962250\times0.991533=0.095410 \why{Step 5}
+\end{align*}
+The run records $c_{2,1}=+0.095410$. The $0.9\%$ shortfall is exactly $Q\epsilon/|g_{c_2}|$: at $\alpha=0.2$ the $c_2$ pull is small
+($P_c\approx10^{-5}$) and Adam's $\epsilon$ becomes visible. For $b_2$ at the same $\alpha$, $|g|=1.74\times10^{-4}$ is 14 times larger
+and the shortfall is $0.06\%$.
+
+%=====================================================================
+\section*{6. THE SIGNS: WHAT IS KNOWN}
+Step 5 says $x_1$ has the sign of $-g_x$. So ``$a_2\downarrow$, $b_2\uparrow$, $c_2\uparrow$ at step 1'' is the statement
+$P_a<0$, $P_b>0$, $P_c>0$ at $\theta_0$:
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}\toprule
+pull & proved & where\\\midrule
+$P_b>0$ & limit $T\to\infty$, every table ($S\ge0$, $>0$ for the 1083 informative tables) & \texttt{b2\_pull\_lemma3/4\_proof}\\
+ & $T=100$, every $\alpha\in(0,1]$, table average: certified computation & \texttt{e28}--\texttt{e32}\\
+$P_c>0$ & table average, leading $1/T$ coefficient, $b_{\rm sig}\to0$; per table the sign is \emph{not} fixed & \texttt{c2\_pull\_lemma5\_proof}\\
+ & $T=100$: exact recursion, 20 values $\alpha\in[0.05,1]$ (numerical) & \texttt{c2\_pull.pdf}\\
+$P_a<0$ & limit $T\to\infty$, every table, every $\alpha\in(0,1)$ & \texttt{a2\_pull\_lemma3\_proof}\\\bottomrule
+\end{tabularx}\end{center}
+For the training run itself the signs need no theory: they are read off the recorded gradient (table below).
+
+\begin{numcheck}[NUMERICAL CHECK: THE FORMULA OF STEP 4 AGAINST THE TRAINING RUN (\texttt{runs/main/traj\_x\_*.npz})]
+Recorded gradient at $\theta_0$ (logits) and the recorded $\theta_1$. The last column is the largest difference between the
+recorded $\theta_1$ and Step 4 applied to the recorded gradient (all five coordinates; float32 storage).
+\begin{center}\small\setlength{\tabcolsep}{4pt}\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccc|ccc|c@{}}\toprule
+$\alpha$ & $g_{a_2}$ & $g_{b_2}$ & $g_{c_2}$ & $a_{2,1}$ & $b_{2,1}$ & $c_{2,1}$ & max diff\\\midrule
+0.2 & $+1.0635e{-}01$ & $-1.7411e{-}04$ & $-1.2170e{-}05$ & $-0.096225$ & $+0.096168$ & $+0.095410$ & 1e-08\\
+0.3 & $+1.3881e{-}01$ & $-5.1435e{-}04$ & $-3.3903e{-}05$ & $-0.096225$ & $+0.096206$ & $+0.095931$ & 9e-09\\
+0.4 & $+1.5338e{-}01$ & $-1.0785e{-}03$ & $-9.1366e{-}05$ & $-0.096225$ & $+0.096216$ & $+0.096116$ & 4e-09\\
+0.5 & $+1.5407e{-}01$ & $-1.9329e{-}03$ & $-2.0172e{-}04$ & $-0.096225$ & $+0.096220$ & $+0.096175$ & 2e-08\\
+0.6 & $+1.4168e{-}01$ & $-3.0555e{-}03$ & $-3.2446e{-}04$ & $-0.096225$ & $+0.096222$ & $+0.096194$ & 1e-08\\
+0.7 & $+1.1977e{-}01$ & $-4.4084e{-}03$ & $-4.6778e{-}04$ & $-0.096225$ & $+0.096223$ & $+0.096204$ & 1e-08\\
+0.8 & $+8.8828e{-}02$ & $-6.1218e{-}03$ & $-7.2683e{-}04$ & $-0.096225$ & $+0.096223$ & $+0.096211$ & 3e-09\\
+0.9 & $+5.1276e{-}02$ & $-8.1213e{-}03$ & $-9.8047e{-}04$ & $-0.096225$ & $+0.096224$ & $+0.096215$ & 5e-09\\
+0.95 & $+2.9646e{-}02$ & $-9.2588e{-}03$ & $-1.1578e{-}03$ & $-0.096225$ & $+0.096224$ & $+0.096216$ & 7e-09\\
+0.99 & $+8.2104e{-}03$ & $-1.0203e{-}02$ & $-1.2897e{-}03$ & $-0.096224$ & $+0.096224$ & $+0.096217$ & 2e-08\\
+1.0 & $0$ (exact) & $-1.0499e{-}02$ & $-1.3364e{-}03$ & $0$ (exact) & $+0.096224$ & $+0.096218$ & 5e-09\\\bottomrule
+\end{tabular}}\end{center}
+$g_p=g_{a_1}=0.0$ exactly and $p_1=a_{1,1}=0.0$ exactly at every $\alpha$. Signs: $g_{a_2}>0$, $g_{b_2}<0$, $g_{c_2}<0$ at every
+$\alpha<1$. Also checked: $-g_{b_2}$ and $-g_{c_2}$ equal the closed-form pulls $P_b,P_c$ of the covariance law (computed in float64
+on the same 25{,}000 sequences) to 7 digits (script \texttt{skip\_direction\_lemmas\_check.py}).
+\end{numcheck}
+
+\begin{gap}[{(small): what ``$\eta_a,\eta_b,\eta_c\approx\eta$'' means}]
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+\item The source calls the step size ``$\eta=\mathrm{lr}=0.0962$ logits''. Precisely, $\mathrm{lr}=1$ acts on the raw numbers; in logits the
+step is $\eta=\mathrm{lr}/\sqrt{108}=0.0962250$.
+\item The $\epsilon$-shortfall is not limited to $c_2$ at $\alpha=0.2$: it is $0.1$--$0.9\%$ for $c_2$ at every $\alpha\le0.4$ and $0.06\%$ for $b_2$ at
+$\alpha=0.2$ (table). It is exact and harmless: Step 5 gives it in closed form.
+\item The source says ``$c_2\uparrow$ is measured''. Since then $P_c>0$ has been proved for the table average in the limit
+(\texttt{c2\_pull\_lemma5\_proof}, with the conditions stated there); per table it is not proved, and at $T=100$ it is numerical.
+\end{itemize}
+\end{gap}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{proved}[]
+Exactly, for Adam ($\mathrm{lr}=1$ on raw $=\sqrt{108}\times$ logit, $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$) from $\theta_0=0$:
+\[
+\theta_1=\Big(0,\ 0,\ -\eta\tfrac{g_{a_2}}{|g_{a_2}|+Q\epsilon},\ -\eta\tfrac{g_{b_2}}{|g_{b_2}|+Q\epsilon},\ -\eta\tfrac{g_{c_2}}{|g_{c_2}|+Q\epsilon}\Big),\qquad \eta=\tfrac1{\sqrt{108}}=0.0962250 .
+\]
+Layer 1 stays exactly at $0$ (gating). Each layer-2 number moves by $\eta_x=\eta|g_x|/(|g_x|+Q\epsilon)\in(0,\eta)$, against its gradient;
+at $\alpha=1$, $a_2$ stays exactly at $0$. With the signs of the three pulls ($P_a<0<P_b,P_c$): $\theta_1=(0,0,-\eta_a,+\eta_b,+\eta_c)$.
+\end{proved}
+
+\textbf{Where it is used.} \texttt{skip\_direction\_lemma2\_proof} (``a coordinate first touched at step 2'' means exactly $p$ and $a_1$);
+\texttt{skip\_direction\_lemma3\_proof} (layer 1's gradient at $\theta_1$ is $\eta_bU+\eta_cW$ because $b_2=\eta_b$, $c_2=\eta_c$ there).
+
+\end{document}

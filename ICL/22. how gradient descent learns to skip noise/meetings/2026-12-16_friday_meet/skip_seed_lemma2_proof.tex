@@ -1,0 +1,337 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\sloppy
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{\tag*{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stepbox}[1][]{breakable,colback=gray!3,colframe=black!50,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries SKIP SEED, LEMMA 2: VETO PUSH $=-(1-\alpha)\times$ INDUCTION PULL}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/7\_complete\_theorem}, part (iii) (first limit), and the corollary of \texttt{proofs/3\_skip\_seed}
+\;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{tcolorbox}[colback=yellow!6,colframe=black!50,title={WHERE THIS SITS}]
+Proves $\lim_{T\to\infty}(-U_0^{(a_1)})/(-\partial_{b_2}L_T|_0)=-(1-\alpha)$ of part (iii). Uses:
+\texttt{skip\_seed\_lemma1\_proof} ($-U_0^{(a_1)}=-\E\frac2T\sum_iw_i\sigma_i\Cov_j(\mathrm{hit}_{ij},\bar\nu_jh_j[x_i])$, exact);
+\texttt{b2\_pull\_lemma1\_proof} (the $b_2$ vote $\sigma_iw_iX_i$, exact);
+\texttt{b2\_pull\_lemma3\_proof} ($P_b=2\ln2\frac{\ln T}{T}\alpha^3\E[S]+O(\frac1T)$; its tools M0--M4, hypothesis (H) and Supplement A);
+\texttt{b2\_pull\_lemma4\_proof} ($S\ge0$ for every table, so $\E[S]>0$).
+\end{tcolorbox}
+
+%=====================================================================
+\section*{1. THE LEMMA}
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- THE VETO IS SEEDED IN PROPORTION TO THE NOISE}]
+Let $P_b(T)=-\partial_{b_2}L_T|_{\theta=0}$ (the induction pull) and $V(T)=-U_0^{(a_1)}$ (the veto push per unit $b_2$). Let
+$\delta_j=\bar\nu_j-(1-\alpha)$ (how far key $j$'s prefix noise fraction is from its average), with $\delta_0=-(1-\alpha)$.
+
+\textbf{(A) Exact split} (every $T$, every $\alpha$):
+$$V(T)=-(1-\alpha)\,P_b(T)\;-\;R_T,\qquad R_T:=\E\,\frac2T\sum_{i=T/2}^{T-1}\sigma_i\,w_i\,\Cov_{j}\big(\mathrm{hit}_{ij},\ \delta_j\,h_j[x_i]\big)$$
+($\Cov_j$ uniform over keys $j<i$, as at $\theta=0$).
+
+\textbf{(B) The fluctuation is lower order.} For every table and $0<\alpha<1$ there is a constant $c$ (depending on the table and $\alpha$)
+with $|R_T|\le c/T$ for all even $T$.
+
+\textbf{(C) The limit.} Averaging over tables ($\E[S]>0$):
+$$\frac{V(T)}{P_b(T)}=-(1-\alpha)+O\Big(\frac1{\ln T}\Big)\ \xrightarrow{T\to\infty}\ -(1-\alpha).$$
+At $\alpha=1$: $V(T)=0$ exactly (no noise, $\bar\nu_j\equiv0$).
+\end{tcolorbox}
+\textbf{Status.} (A) \textbf{exact}. (B) \textbf{rigorous}; the constant is not computed (it is of the same crude kind as in
+\texttt{b2\_pull\_lemma3}). (C) \textbf{rigorous limit}, given (B) and \texttt{b2\_pull\_lemma3}. The convergence is only
+\textbf{logarithmic}: this is why $T=100$ is far from the limit when noise is dense (Section 8). Not proved: any finite-$T$ statement.
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same as \texttt{skip\_seed\_lemma1\_proof}, plus:
+
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright$}p{3.3cm}<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\bar\nu_j,\ \delta_j & prefix noise fraction $\frac1j\sum_{k<j}\nu_k$ ($j\ge1$; $\bar\nu_0=0$); its deviation $\delta_j=\bar\nu_j-(1-\alpha)$.\\
+v,\ y & a fixed query token $v\in\{0,..,3\}$ and a fixed target $y\in\{0,..,7\}$; $E=\{x_i=v,\ x_{i+1}=y\}$, $p_i=\Pr(E)$.\\
+a_j,\ b_k,\ g_j & $a_j=\one[x_j=y]$ (hit), $b_k=\one[x_k=v]$, $g_j=h_j[v]$ (label of key $j$).\\
+f,\ \mu_z & $f=\frac1i\sum_ja_j$; $\mu_z$ = long-run share of token $z$: $\alpha\pi_z$ (signal), $\frac{1-\alpha}4$ (noise).\\
+w,\ \bar w_y & $w=1/(f+b_y)$; $\bar w_y=1/(\mu_y+b_y)$.\\
+D=D_i(v,y) & $\Cov_j(a_j,\delta_jg_j)=\frac1i\sum_j(a_j-f)\delta_jg_j$ (the fluctuation part of one query).\\
+\text{state } s_t,\ Q,\ \bar d(n) & as in \texttt{b2\_pull\_lemma3}: hidden state chain on $\{\varnothing,0,1,2,3\}$, its matrix $Q$, and the mixing distance $\bar d(n)$.\\
+\text{(H)} & $\bar d(n)\le C\rho^n$ with $C\ge1$, $\rho<1$. True for every table at $0<\alpha<1$ except the 3 two-class tables (Section 7). $K=\frac C{1-\rho}\ge\sum_n\bar d(n)$.\\
+\text{stationary law} & the same generator started from the long-run state law; $\E_{\rm st}$, $\Cov_{\rm st}$. The data use the \textbf{real} law (start at $\varnothing$).\\
+\kappa_n(\cdot) & the joint \textbf{cumulant} of $n$ random numbers (Tool T1).\\
+\text{gap} & for numbers attached to sorted positions, the largest distance between two neighbouring positions.\\
+\bottomrule
+\end{tabularx}}
+
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[{IDEA}]
+The veto feature is the induction feature multiplied by the prefix noise fraction $\bar\nu_j$; replacing $\bar\nu_j$ by its mean $1-\alpha$
+gives \emph{exactly} $-(1-\alpha)\times$ the pull, and the leftover $\delta_j$ is a fair coin average that is independent of the signal
+chain, so it can only act through \textbf{third-order} correlations --- worth $O(1/i)$ per query, against $\ln i/i$ for the pull.
+\end{plainbox}
+
+\newpage
+%=====================================================================
+\section*{4. PROOF OF (A): THE EXACT SPLIT}
+Fix a sequence and a query $i$ with signal token $v=x_i$. Write the veto feature as a sum:
+\begin{align*}
+\bar\nu_j\,h_j[v]&=\big((1-\alpha)+\delta_j\big)h_j[v] \why{definition of $\delta_j$}\\
+&=(1-\alpha)\,h_j[v]+\delta_j\,h_j[v] \why{multiply out}\\
+\Cov_j\big(\mathrm{hit}_{ij},\bar\nu_jh_j[v]\big)&=(1-\alpha)\Cov_j\big(\mathrm{hit}_{ij},h_j[v]\big)+\Cov_j\big(\mathrm{hit}_{ij},\delta_jh_j[v]\big) \why{a covariance is linear in each slot}\\
+&=(1-\alpha)\,X_i+D_i \why{$X_i$ = the $b_2$ covariance of \texttt{b2\_pull}}
+\end{align*}
+Multiply by $-\sigma_iw_i$, average over $i$ and sequences, and use Lemma 1(d) and \texttt{b2\_pull\_lemma1} ($P_b=\E\frac2T\sum\sigma_iw_iX_i$):
+$$V(T)=-\E\tfrac2T\textstyle\sum_i\sigma_iw_i\big((1-\alpha)X_i+D_i\big)=-(1-\alpha)P_b(T)-R_T .\qquad\square$$
+\textbf{Corollary (the source's).} If every key had the same noise fraction ($\delta_j\equiv$ const $=c-(1-\alpha)$) then $D_i=0$ and
+$V=-c\,P_b$ exactly. In the data $\bar\nu_j$ is a coin average, so the whole question is how big $R_T$ is.
+
+\begin{stepbox}[{WORKED EXAMPLE (same 7 tokens as Lemma 1: $3,\textcolor{gray}{5},0,1,\textcolor{gray}{6}\,|\,0\to1$, query $i=5$, $\alpha=0.6$)}]
+\renewcommand{\arraystretch}{1.3}\small
+\begin{tabular}{c|ccccc}
+key $j$ & 0&1&2&3&4\\\hline
+$h_j[0]$ & 0&0&0&$\frac13$&$\frac14$\\
+$\bar\nu_j$ & 0&0&$\frac12$&$\frac13$&$\frac14$\\
+$\delta_j=\bar\nu_j-0.4$ & $-0.4$&$-0.4$&$0.1$&$-\frac1{15}$&$-\frac3{20}$\\
+hit & 0&0&0&1&0
+\end{tabular}
+\vspace{-4pt}
+\begin{align*}
+\Cov(\mathrm{hit},\bar\nu h)&=\tfrac15\cdot\tfrac19-\tfrac1{25}\big(\tfrac19+\tfrac1{16}\big)=\tfrac{11}{720}=0.015278\\
+(1-\alpha)\Cov(\mathrm{hit},h)&=0.4\cdot\tfrac{13}{300}=\tfrac{13}{750}=0.017333\\
+\Cov(\mathrm{hit},\delta h)&=\tfrac15\big(-\tfrac1{45}\big)-\tfrac1{25}\big(-\tfrac1{45}-\tfrac3{80}\big)=-\tfrac{37}{18000}=-0.002056
+\end{align*}
+and indeed $0.017333-0.002056=0.015278$. Here the hit key's prefix is \emph{less} noisy than $0.4$ ($\delta_3<0$), so the veto push of this
+query is a bit smaller than $(1-\alpha)\times$ its pull. Over many sequences such deviations average out --- that is (B).
+\end{stepbox}
+
+%=====================================================================
+\section*{5. THE TOOLS FOR (B)}
+
+\begin{stepbox}[{T0. The noise coins are separate from the chain}]
+The generator can be run like this: draw i.i.d.\ coins $\nu_0,\nu_1,\dots$ (noise w.p.\ $1-\alpha$), i.i.d.\ uniform noise labels, and,
+\emph{independently}, the sequence of signal tokens $Z_1,Z_2,\dots$ (a Markov chain with table $P$). Position $t$ shows noise if $\nu_t=1$,
+otherwise the next unused $Z$. Hence $\E[\delta_j]=0$ and $\E[\delta_j^2]=\frac{\alpha(1-\alpha)}j$ \textbf{exactly} ($j\ge1$; average of $j$ coins),
+for the real law. Under the stationary law ($Z_1\sim\pi$, so every $Z_m\sim\pi$ and $(Z_m,Z_{m+1})\sim\pi_uP(u,w)$):
+\begin{enumerate}[leftmargin=2em,itemsep=0pt]
+\item[(Z1)] $\Cov_{\rm st}(a_j,\nu_k)=0$ for $k\ne j$: given all coins, $\Pr(x_j=y)=\sigma_j\pi_y$ (signal $y$) or $\nu_j/4$ (noise $y$) --- it
+uses the coins only through $\nu_j$.
+\item[(Z2)] $\Cov_{\rm st}(\one_E,\nu_k)=0$ for $k<i$: given the coins, $\Pr(E)$ is $\sigma_i\sigma_{i+1}\pi_vP(v,y)$ or $\sigma_i\nu_{i+1}\pi_v/4$.
+\item[(Z3)] $\Cov_{\rm st}(\nu_k,b_{k'})=0$ for $k\ne k'$ (same reason); for $k=k'$ it is $-\alpha(1-\alpha)\pi_v$ (a token cannot be noise and $v$).
+\end{enumerate}
+\textbf{Real law.} By M2 of \texttt{b2\_pull\_lemma3} (the law of anything from position $k$ on differs from the stationary one by at most
+$\bar d(k)$) these become $|\Cov(a_j,\nu_k)|\le2\bar d(k)$, $|\Cov(\one_E,\nu_k)|\le2\bar d(k)$, $|\Cov(\nu_k,b_{k'})|\le2\bar d(k)$ for $k<k'$, and
+$\Cov(\nu_k,b_{k'})=0$ for $k>k'$ (the coin $\nu_k$ is drawn after $x_{k'}$). Also, by M3 (past/future decoupling):
+$|\Cov(a_j,\nu_k)|\le\bar d(j-1-k)$, $|\Cov(\one_E,\nu_k)|\le\bar d(i-1-k)$, $|\Cov(\one_E,a_j)|\le\bar d(i-1-j)$, $|\Cov(a_j,b_{k'})|\le\bar d(j-1-k')$.
+\end{stepbox}
+
+\begin{stepbox}[{T1. Cumulants: what they are and the two facts we need}]
+For random numbers $A,B,C,D$ (bounded):
+\begin{align*}
+\kappa_2(A,B)&=\E[AB]-\E A\,\E B=\Cov(A,B)\\
+\kappa_3(A,B,C)&=\E[ABC]-\E A\,\E[BC]-\E B\,\E[AC]-\E C\,\E[AB]+2\,\E A\,\E B\,\E C\\
+\kappa_4(A,B,C,D)&=\E[ABCD]-\textstyle\sum_{4}\E A\,\E[BCD]-\sum_{3}\E[AB]\,\E[CD]\\&\quad+2\textstyle\sum_{6}\E A\,\E B\,\E[CD]-6\,\E A\,\E B\,\E C\,\E D
+\end{align*}
+($\sum_4$: the 4 ways to pick a single; $\sum_3$: the 3 ways to pair; $\sum_6$: the 6 ways to pick two singles.) In general
+$\kappa_n=\sum_{\text{partitions }\pi}(-1)^{|\pi|-1}(|\pi|-1)!\prod_{B\in\pi}\E\big[\prod_{m\in B}Y_m\big]$ (the coefficient of $s_1\cdots s_n$ in $\log\E e^{\sum s_mY_m}$).
+
+\textbf{Fact 1 (mean-zero expansions).} If $\E Y=\E Z=\E W=0$ (and $X$ arbitrary), the formulas above rearrange to
+\begin{align*}
+\E[XYZ]&=\kappa_3(X,Y,Z)+\E X\,\kappa_2(Y,Z) \why{all other terms contain $\E Y$ or $\E Z$}\\
+\E[XYZW]&=\kappa_4+\E X\,\kappa_3(Y,Z,W)+\kappa_2(X,Y)\kappa_2(Z,W)+\kappa_2(X,Z)\kappa_2(Y,W)+\kappa_2(X,W)\kappa_2(Y,Z)
+\end{align*}
+(for the second: in $\kappa_4$ every term with a single $\E Y,\E Z,\E W$ is $0$; what is left is $\E[XYZW]-\E X\E[YZW]-\sum_3\E[\cdot\cdot]\E[\cdot\cdot]$, and
+$\E[YZW]=\kappa_3(Y,Z,W)$, $\E[XY]=\kappa_2(X,Y)$ etc.\ because the means vanish).
+
+\textbf{Fact 2 (independent groups give $0$).} If $(A)$ is independent of $(B,C)$:\ $\E[ABC]=\E A\E[BC]$, $\E[AB]=\E A\E B$, $\E[AC]=\E A\E C$, so
+\begin{align*}
+\kappa_3&=\E A\E[BC]-\E A\E[BC]-\E B\,\E A\E C-\E C\,\E A\E B+2\E A\E B\E C=0 .
+\end{align*}
+If $(A,B)$ is independent of $C$: $\kappa_3=\E[AB]\E C-\E A\E B\E C-\E B\E A\E C-\E C\E[AB]+2\E A\E B\E C=0$. In general, independence splits the log into a sum,
+so every mixed coefficient is $0$.
+\end{stepbox}
+
+\begin{stepbox}[{T2. Cumulants decay with the largest gap: $|\kappa_n|\le 2\gamma_n\,\bar d(G-1)$, $\gamma_3=13$, $\gamma_4=75$}]
+Let $Y_1,\dots,Y_n$ ($|Y_m|\le1$) be functions of the tokens at sorted positions (a variable may use two neighbouring positions, like
+$\one_E$), and $G\ge1$ the largest gap. Cut at that gap: a ``past'' group $\mathcal P$ (last position $n_0$) and a ``future'' group
+$\mathcal F$ (first position $n_0+G$).
+
+\emph{Step 1.} For a subset $B$ of the variables let $m(B)=\E\prod_BY$ and $m'(B)=m(B\cap\mathcal P)\,m(B\cap\mathcal F)$. Then
+$|m(B)-m'(B)|\le2\bar d(G-1)$: this is M3 of \texttt{b2\_pull\_lemma3} with $\varphi=\prod_{B\cap\mathcal P}Y$ ($|\varphi|\le1$) and
+$F=\prod_{B\cap\mathcal F}Y\in[-1,1]$ (write $F=2F'-1$ with $F'\in[0,1]$; the factor 2 comes from there).
+
+\emph{Step 2.} The $m'$ are the moments of an \emph{independent} copy of the past group and the future group, so plugging $m'$ into the
+cumulant formula gives $0$ (Fact 2).
+
+\emph{Step 3.} Plug $m$ instead: each product $\prod_{B\in\pi}m(B)$ differs from $\prod_{B\in\pi}m'(B)$ by at most $|\pi|\cdot2\bar d(G-1)$ (change one factor at a time;
+all factors have size $\le1$). Summing $(|\pi|-1)!\,|\pi|$ over the partitions: $n=3$: $1+3\cdot2+6=13$; $n=4$: $1+7\cdot2+6\cdot6+24=75$.
+\quad Under (H): $|\kappa_n|\le2\gamma_nC\rho^{G-1}$; for $G=0$ the trivial bound $|\kappa_n|\le\gamma_n$ is also of this form.
+\end{stepbox}
+
+\begin{stepbox}[{T3. Two counting sums (under (H))}]
+(i) For fixed $i$, $\sum_{k<j<i}\rho^{\max(i-j,\,j-k)-1}\le L_1:=\rho^{-1}\sum_{a\ge1}\big(a+1+\tfrac1{1-\rho}\big)\rho^{a}<\infty$.\\
+(ii) For fixed $j$, $\sum_{k,k'<j}\rho^{G(k,k',j)-1}\le L_2:=2\rho^{-1}\sum_{n\ge0}(2n+1)\rho^n<\infty$, where $G$ is the largest gap of $\{k,k',j\}$.\\
+\emph{Proof.} (i) With $a=i-j$: $\sum_k\rho^{\max(a,j-k)}\le(a+1)\rho^a+\sum_{u>a}\rho^u$. (ii) With $u=j-\max(k,k')\ge1$, $t=|k-k'|$: $G\ge\max(u,t)$,
+at most 2 pairs per $(u,t)$, and at most $2n+1$ pairs $(u,t)$ have $\max=n$.
+\end{stepbox}
+
+\newpage
+%=====================================================================
+\section*{6. PROOF OF (B): ONE QUERY CONTRIBUTES $O(1/i)$}
+Assume (H). As in \texttt{b2\_pull\_lemma3} (A3), $\sigma_iw_iD_i=\sum_{v\in S}\sum_y\one_E\,w\,D(v,y)$, so it suffices to show, for
+fixed $(v,y)$: \ $\big|\E[\one_E\,w\,D]\big|\le c'/i$. \ Write $X=\one_E$ from now on.
+
+\subsection*{Step B1 --- the size of $D$}
+\begin{align*}
+|D|&\le\tfrac1i\textstyle\sum_{j<i}|a_j-f|\,|\delta_j|\,g_j\le\tfrac1i\sum_{j<i}|\delta_j| \why{$|a_j-f|\le1$, $0\le g_j\le1$}\\
+\|D\|_2&\le\tfrac1i\Big(1+\textstyle\sum_{j=1}^{i-1}\sqrt{\tfrac{\alpha(1-\alpha)}j}\Big)\le\tfrac{1+\sqrt i}{i} \why{T0; $\alpha(1-\alpha)\le\frac14$; $\sum_{j\le n}j^{-1/2}\le2\sqrt n$}
+\end{align*}
+The same bound holds for $G_i:=\frac1i\sum_j\delta_jg_j$.
+
+\subsection*{Step B2 --- replace the random weight $w$ by the constant $\bar w_y$}
+\begin{align*}
+|w-\bar w_y|&=\frac{|\mu_y-f|}{(f+b_y)(\mu_y+b_y)}\le\frac{|f-\mu_y|}{b_y^2} \why{both denominators $\ge b_y$}\\
+\big|\E[X(w-\bar w_y)D]\big|&\le\frac1{b_y^2}\|f-\mu_y\|_2\,\|D\|_2\le\frac{1+K}{b_y^2\sqrt i}\cdot\frac{1+\sqrt i}{i}\le\frac{2(1+K)}{b_y^2\,i} \why{Cauchy--Schwarz; M4; B1}
+\end{align*}
+So we need $\E[XD]=O(1/i)$.
+
+\subsection*{Step B3 --- remove the key average $f$}
+\begin{align*}
+D&=\tfrac1i\textstyle\sum_j(a_j-\mu_y)\delta_jg_j-(f-\mu_y)G_i \why{add and subtract $\mu_y$}\\
+|\E[X(f-\mu_y)G_i]|&\le\|f-\mu_y\|_2\|G_i\|_2\le\tfrac{2(1+K)}{i} \why{as in B2}
+\end{align*}
+So we need: \ $\Sigma:=\sum_{j<i}e_j=O(1)$, \ with $e_j:=\E[X(a_j-\mu_y)\delta_jg_j]$. \ The key $j=0$ gives $|e_0|\le1$; from now on $j\ge1$.
+
+\subsection*{Step B4 --- centre the hit and the label exactly}
+Let $Y_j=a_j-\E a_j$, $Z_k=\nu_k-(1-\alpha)$, $W_{k'}=b_{k'}-\E b_{k'}$: all have mean \textbf{exactly} $0$. Then $\delta_j=\frac1j\sum_{k<j}Z_k$,
+$g_j=\bar m_j+\frac1j\sum_{k'<j}W_{k'}$ with $\bar m_j=\E g_j\in[0,1]$, and $|\E a_j-\mu_y|\le\bar d(j)$ (M2). So
+\begin{align*}
+e_j&=\underbrace{(\E a_j-\mu_y)\E[X\delta_jg_j]}_{|\cdot|\le\bar d(j)}+\underbrace{\bar m_j\tfrac1j\textstyle\sum_{k<j}\E[XY_jZ_k]}_{\text{3 variables}}
++\underbrace{\tfrac1{j^2}\textstyle\sum_{k,k'<j}\E[XY_jZ_kW_{k'}]}_{\text{4 variables}} .
+\end{align*}
+The first parts add up to at most $\sum_j\bar d(j)\le K$.
+
+\subsection*{Step B5 --- the three-variable part}
+By Fact 1: $\E[XY_jZ_k]=\kappa_3(X,Y_j,Z_k)+\E X\cdot\Cov(a_j,\nu_k)$.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item $\kappa_3$: positions $k<j<i$, largest gap $\ge\max(i-j,j-k)$; by T2 and T3(i):
+$\sum_{j}\frac1j\sum_{k<j}|\kappa_3|\le26\,C\,L_1$.
+\item $\Cov(a_j,\nu_k)$: by T0 it is $\le2\bar d(k)$ \emph{and} $\le\bar d(j-1-k)$, so $\le2C\rho^{\max(k,\,j-1-k)}\le2C\rho^{(j-1)/2}$. Hence
+$\sum_j\frac1j\sum_{k<j}|\cdot|\le\sum_j2C\rho^{(j-1)/2}<\infty$.
+\end{itemize}
+\textbf{This is where the stationary zero (Z1) is essential:} without it, $\frac1j\sum_k\Cov(a_j,\nu_k)$ would be a nonzero $O(1)$ number per key and
+the sum over keys would grow like $\ln i$ --- the same order as the pull.
+
+\subsection*{Step B6 --- the four-variable part (the third-order cumulant step)}
+By Fact 1 ($Y,Z,W$ mean $0$), $\E[XY_jZ_kW_{k'}]$ is the sum of five pieces. We bound $\sum_j\frac1{j^2}\sum_{k,k'<j}|\cdot|$ for each:
+\begin{center}\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{p{4.6cm}p{6.6cm}p{4.2cm}}\toprule
+piece & bound used & sum over $j$\\\midrule
+(a) $\kappa_4(X,Y_j,Z_k,W_{k'})$ & largest gap $\ge i-j$: $|\kappa_4|\le150\,C\rho^{i-j-1}$; at most $j^2$ pairs $(k,k')$ & $\le150\,C\sum_a\rho^{a-1}$\\
+(b) $\E X\cdot\kappa_3(Y_j,Z_k,W_{k'})$ & T2 + T3(ii): $\sum_{k,k'}|\kappa_3|\le26\,C\,L_2$ (\textbf{bounded in $j$}) & $\le26CL_2\sum_j\frac1{j^2}$\\
+(c) $\Cov(X,a_j)\Cov(\nu_k,b_{k'})$ & $|\Cov(X,a_j)|\le\bar d(i-1-j)$; $\sum_{k,k'}|\Cov(\nu_k,b_{k'})|\le j(1+K)$ (T0) & $\le(1+K)K$\\
+(d) $\Cov(X,\nu_k)\Cov(a_j,b_{k'})$ & $\sum_k|\Cov(X,\nu_k)|\le\sum_k2C\rho^{\max(k,i-1-k)}\le2Ci\rho^{(i-1)/2}$; $\sum_{k'}|\Cov(a_j,b_{k'})|\le K$ & $\le2CKi\rho^{(i-1)/2}\frac{\pi^2}6$\\
+(e) $\Cov(X,b_{k'})\Cov(a_j,\nu_k)$ & $|\Cov(X,b_{k'})|\le1$; $\sum_k|\Cov(a_j,\nu_k)|\le2Cj\rho^{(j-1)/2}$ (as in B5) & $\le\sum_j2C\rho^{(j-1)/2}$\\\bottomrule
+\end{tabular}\end{center}
+Every column is a finite constant (for (d): $i\rho^{(i-1)/2}$ is bounded). Pieces (d) and (e) are small \textbf{only because of the
+stationary zeros (Z2), (Z1)}; piece (c) is where the identity $\nu_kb_k\equiv0$ (Z3, $k=k'$) shows up, and it is harmless because it is multiplied
+by the hit--query covariance, which lives only near $j\approx i$.
+
+\textbf{Piece (b) is the ``third-order cumulant step'' of the source}, now made precise: the noise deviation can interact with a hit and
+an earlier $v$ only through the joint cumulant $\kappa_3(\one[x_j=y],\nu_k,\one[x_{k'}=v])$, which is summable over $(k,k')$ (T3(ii)); divided by
+the $j^2$ that comes from the two prefix averages, it is $O(1/j^2)$ per key.
+
+\subsection*{Step B7 --- collect}
+$|\Sigma|\le1+K+(\text{B5})+(\text{B6})=:c''<\infty$, so $|\E[XD]|\le\frac{2(1+K)+c''}{i}$ and, with B2,
+$|\E[\one_EwD]|\le c'/i$. Summing over the $32$ pairs $(v,y)$ and averaging over the window,
+$$|R_T|\le\frac2T\sum_{i=T/2}^{T-1}\frac{32c'}{i}\le\frac{2\cdot32c'}{T}\Big(\ln2+\frac2T\Big)\le\frac{c}{T}.\qquad\square$$
+
+\newpage
+%=====================================================================
+\section*{7. PROOF OF (C), AND THE TABLES WHERE (H) FAILS}
+\textbf{Two-class tables.} For the 3 tables with two closed classes (H) fails. As in Supplement A of \texttt{b2\_pull\_lemma3}: condition on
+the class $\mathcal K$ that the first signal token falls in. This event is a property of the signal tokens only, so the coins stay
+i.i.d.\ and independent (T0 still holds, with the stationary law of $\mathcal K$), and the conditioned chain satisfies (H). Steps B1--B7 apply
+verbatim to each class; average the two.
+
+\textbf{The limit.} Every table and $0<\alpha<1$: $|R_T|\le c/T$. There are finitely many tables, so the table average also has
+$|R_T|\le\bar c/T$. From \texttt{b2\_pull\_lemma3}: $P_b(T)=2\ln2\frac{\ln T}T\alpha^3\E[S]+O(\frac1T)$, and $\E[S]>0$
+(\texttt{b2\_pull\_lemma4}: $S\ge0$, $>0$ for the informative tables; $\E[S]=0.18$--$0.75$). So for large $T$, $P_b(T)\ge\ln2\,\alpha^3\E[S]\,\frac{\ln T}{T}$, and
+\begin{align*}
+\frac{V(T)}{P_b(T)}&=-(1-\alpha)-\frac{R_T}{P_b(T)} \why{(A)}\\
+\Big|\frac{R_T}{P_b(T)}\Big|&\le\frac{\bar c/T}{\ln2\,\alpha^3\E[S]\,\ln T/T}=\frac{\bar c}{\ln2\,\alpha^3\E[S]}\cdot\frac1{\ln T}\ \longrightarrow\ 0 .\qquad\square
+\end{align*}
+\textbf{Per table:} the same holds for every table with $S>0$. For an uninformative table ($S=0$) both $V$ and $P_b$ are $O(1/T)$ and their
+ratio has no reason to approach $-(1-\alpha)$; the statement is about the table average (as in the source).
+
+%=====================================================================
+\section*{8. NUMBERS}
+\begin{numcheck}[{$T=100$: VETO / PULL VERSUS THE LIMIT $-(1-\alpha)$ (\texttt{e17}, 8000 training sequences, exact formulas = autograd)}]
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lcccccccccc}\toprule
+$\alpha$ & 0.2 & 0.3 & 0.4 & 0.5 & 0.6 & 0.7 & 0.8 & 0.9 & 0.95 & 0.99\\\midrule
+veto push $V$ ($\times10^{-4}$) & $-0.886$ & $-2.88$ & $-5.83$ & $-9.26$ & $-11.70$ & $-13.25$ & $-12.63$ & $-8.81$ & $-5.24$ & $-1.22$\\
+pull $P_b$ ($\times10^{-3}$) & 0.166 & 0.511 & 1.083 & 1.978 & 3.015 & 4.417 & 6.114 & 8.038 & 9.240 & 10.30\\
+$V/P_b$ & $-0.533$ & $-0.563$ & $-0.539$ & $-0.468$ & $-0.388$ & $-0.300$ & $-0.207$ & $-0.110$ & $-0.057$ & $-0.012$\\
+limit $-(1-\alpha)$ & $-0.80$ & $-0.70$ & $-0.60$ & $-0.50$ & $-0.40$ & $-0.30$ & $-0.20$ & $-0.10$ & $-0.05$ & $-0.01$\\\bottomrule
+\end{tabular}\end{center}
+At $\alpha=1$: $V=0$ exactly. The sign (veto pushed down) holds at every $\alpha<1$. The limit is accurate (within $7\%$) for
+$0.5\le\alpha\le0.8$; relative to the limit it is off by $33\%$ at $\alpha=0.2$, $20\%$ at $\alpha=0.3$, $10\%$ at $\alpha=0.4$, and by $10$--$18\%$ for $\alpha\ge0.9$ (where $V$ itself is tiny).
+\end{numcheck}
+
+\begin{numcheck}[{(B) IN NUMBERS: $T\cdot R_T$ IS FLAT IN $T$, WHILE $V/P_b$ CREEPS TOWARDS $-(1-\alpha)$ (\texttt{e25}, fresh samples)}]
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c|cccc|cccc}\toprule
+ & \multicolumn{4}{c|}{$V/P_b$} & \multicolumn{4}{c}{$T\cdot R_T$ ($\times10^{-3}$; s.e.\ $\le$ value in brackets)}\\
+$\alpha$ & $T=100$ & 200 & 400 & 800 & 100 & 200 & 400 & 800\\\midrule
+0.2 & $-0.542$ & $-0.618$ & $-0.642$ & $-0.681$ & $-4.5\,(0.6)$ & $-4.3\,(0.5)$ & $-4.7\,(0.6)$ & $-4.2\,(0.7)$\\
+0.4 & $-0.521$ & $-0.545$ & $-0.542$ & $-0.567$ & $-9.0\,(1.0)$ & $-7.6\,(1.0)$ & $-9.7\,(1.3)$ & $-6.2\,(1.9)$\\
+0.6 & $-0.387$ & $-0.392$ & $-0.390$ & $-0.389$ & $-3.9\,(1.3)$ & $-2.8\,(1.3)$ & $-4.4\,(1.8)$ & $-5.3\,(2.8)$\\
+0.8 & $-0.207$ & $-0.203$ & $-0.204$ & $-0.206$ & $+4.0\,(1.2)$ & $+2.6\,(1.3)$ & $+3.3\,(1.7)$ & $+5.3\,(2.7)$\\\bottomrule
+\end{tabular}\end{center}
+$R_T=-V-(1-\alpha)P_b$ computed from \texttt{e25}'s means (\texttt{skip\_seed\_lemmas\_check.log}); the bracket is a conservative s.e.\ (the two
+estimates are positively correlated). $T\cdot R_T$ stays constant within noise from $T=100$ to $800$: \textbf{$R_T\sim c/T$, the rate proved in (B)}.
+Since $P_b\sim\ln T/T$, the gap $V/P_b+(1-\alpha)=-R_T/P_b$ shrinks only like $1/\ln T$ --- visible at $\alpha=0.2$: $0.26,0.18,0.16,0.12$.
+\end{numcheck}
+
+%=====================================================================
+\section*{9. GAPS AND CORRECTIONS}
+\begin{gap}[{(1): the source's argument covers one key at stationarity only}]
+\texttt{proofs/7\_complete\_theorem}, part (iii), bounds $\Cov(\one[x_j=y],\delta_jh_j[v])$ --- one key's \emph{ensemble} covariance under the
+stationary law --- by third-order cumulants. That step is correct (it is piece (b) of B6). But the actual push also contains the random weight
+$w_i$ (B2), the key average $f$ (B3), the dependence on the query event $E$ (pieces (a), (c), (d) of B6, and B5) and the non-stationary start (B4,
+the real-law bounds of T0). Each is bounded above; the conclusion of the source is unchanged.
+\end{gap}
+\begin{gap}[{(2): the error of the corollary is misquoted}]
+\texttt{proofs/3\_skip\_seed} and \texttt{simplified\_proofs/3} say ``the $(1-\alpha)$ rule is within 2--15\% for $\alpha\ge0.3$ (33\% at $\alpha=0.2$)''.
+From \texttt{e17}'s own numbers ($-\bar\nu\times$pull vs.\ $V$): $50\%$ at $\alpha=0.2$, $\mathbf{24\%}$ at $\alpha=0.3$, $11\%$ at $0.4$, $7\%$ at $0.5$, $3\%$ at $0.6$,
+$0.03\%$ at $0.7$, $3.5\%$ at $0.8$, $8$--$15\%$ for $0.9$--$0.99$. So: within $15\%$ for $\alpha\ge0.4$, not $\alpha\ge0.3$.
+\end{gap}
+\begin{gap}[{(3): rate and scope}]
+The limit is approached like $1/\ln T$ (proved upper rate; the numbers above show it is real), so ``$\approx-(1-\alpha)$ at $T=100$'' is a
+statement about $\alpha\gtrsim0.5$ only. The lemma concerns the $b_2$ channel $U_0$; the $c_2$ channel $W_0$ (same weight in Adam's first step)
+is not covered (\texttt{skip\_seed\_lemma1\_proof}, Section 7). No finite-$T$ certificate of the sign of $V$ is given here; at $T=100$ the
+sign is the measured one (every $\alpha<1$ in the table).
+\end{gap}
+
+%=====================================================================
+\section*{10. WHAT WE PROVED}
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large Exactly: veto push $=-(1-\alpha)\times$ induction pull $-\,R_T$, where $R_T$ comes only from the coin-to-coin fluctuation of the prefix
+noise fraction. Rigorously: $R_T=O(1/T)$ for every table and $0<\alpha<1$, because the fluctuation is independent of the signal chain and can
+act only through third- and fourth-order cumulants. Hence veto/pull $\to-(1-\alpha)$, with error $O(1/\ln T)$.
+\end{tcolorbox}
+\textbf{WHERE IT IS USED.} Part (iii) of the theorem (``the veto in proportion to the noise''), \texttt{paper\_theory.pdf} R3.
+The tools T0--T3 are reused in \texttt{skip\_seed\_lemma3\_proof}.
+\end{document}

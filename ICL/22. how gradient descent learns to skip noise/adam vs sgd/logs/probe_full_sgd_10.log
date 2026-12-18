@@ -1,0 +1,5 @@
+  full_sgd_lr10 alpha=0.6 step     0 train 2.04070 five [-0.  0.  0.  0.  0.] (3s)
+  full_sgd_lr10 alpha=0.6 step     1 train 2.01501 five [-0.     0.    -0.21   0.01   0.001] (4s)
+  full_sgd_lr10 alpha=0.6 step    10 train 1.94870 five [ 0.    -0.011 -1.154  0.104  0.012] (9s)
+  full_sgd_lr10 alpha=0.6 step   250 train 1.90673 five [ 3.000e-03 -4.060e-01 -3.245e+00  2.961e+00  2.890e-01] (125s)
+[done] full_sgd_lr10 alpha=0.6 train 1.89959 five [ 0.004 -0.546 -3.357  3.715  0.343] ideal 1.64342 (2.4 min) -> runs_probe/full_sgd_lr10/traj_x_0.6.npz

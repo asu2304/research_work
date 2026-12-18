@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{stmt}[1]{colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{words}{colback=blue!3,colframe=blue!50!black,title={IN WORDS}}
+\newtcolorbox{why}{colback=gray!4,colframe=black!60,title={WHY IT IS TRUE}}
+\newtcolorbox{agree}{colback=orange!4,colframe=orange!60!black,title={DOES TRAINING AGREE?}}
+\newtcolorbox{scope}{colback=red!3,colframe=red!50!black,title={HONEST SCOPE}}
+\begin{document}
+
+%================================================================ PAGE 1
+\begin{center}
+{\LARGE\bfseries THE THEORY OF THE PAPER}\\[3pt]
+{\large one tool, four results --- everything else is appendix}\\[2pt]
+{\small 2026-12-18 \;$\cdot$\; summarises \texttt{proofs/7\_complete\_theorem.pdf} and \texttt{simplified\_proofs/}}
+\end{center}
+
+{\large\bfseries THE MODEL (FIVE NUMBERS)}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black]
+\begin{align*}
+\text{layer 1:}\quad r_j&=\textstyle\sum_{k<j}\mathrm{softmax}_k\big(-p\,(j-k)+a_1\nu_k\big)\,e_{x_k}
+&&\text{(ideally: the state)}\\
+\text{layer 2:}\quad f_i&=\textstyle\sum_{j<i}\mathrm{softmax}_j\big(a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S\big)\,e_{x_j}
+&&\text{(copy)}\\
+\text{readout:}\quad q_i&=(f_i+b)/(1+\one^\top b),\qquad \text{loss } \ell_i=-\log q_i[y_i]
+\end{align*}
+\small $\nu_k=1$ if token $k$ is noise, $\sigma_i=1-\nu_i$. Noise appears with probability $1-\alpha$. Training starts at all five numbers $=0$.
+\end{tcolorbox}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\bfseries}l l@{}}\toprule
+number & job\\\midrule
+$p$ & layer 1 prefers recent tokens\\
+$a_1$ & layer 1 vetoes noise tokens (negative $=$ veto) \quad --- $p$ and $a_1$ together = \textbf{skip the noise}\\
+$b_2$ & \textbf{induction}: look at keys whose recovered state equals the current token\\
+$c_2$ & \textbf{use the recovered state} when the current token is noise\\
+$a_2$ & layer 2 stops copying noise tokens (separable; not part of the story)\\\bottomrule
+\end{tabular}
+\end{center}
+
+{\large\bfseries THE STORY IN FIVE BOXES}
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X l l@{}}\toprule
+ & statement in words & type & full proof\\\midrule
+TOOL & a number is pushed up when it raises attention on keys that hold the right answer & exact & \texttt{simplified\_proofs/1}\\
+R1 & layer 1 cannot move until layer 2 has moved & exact & \texttt{simplified\_proofs/2}\\
+R2 & the induction weight $b_2$ is pushed up, for every transition table & limit $T\!\to\!\infty$ & \texttt{proofs/4}, \texttt{7}(ii)\\
+R3 & induction teaches layer 1 to skip: veto push $=(1-\alpha)\times$ induction pull & limit $T\!\to\!\infty$ & \texttt{simplified\_proofs/3}\\
+R4 & training settles at a compromise $c_2^\star$, not at the hand construction & limit (late regime) & \texttt{simplified\_proofs/4}\\\bottomrule
+\end{tabularx}
+\end{center}
+\small R1 $\to$ R2 $\to$ R3 is the order in which the circuit forms: \textbf{the later layer is learned first, and then teaches the earlier one}. R4 says where it ends.
+The many other lemmas (the exact formulas at every $T$ in \texttt{a2/b2/c2\_pull}, the gradient field in \texttt{five\_gradients}) are \textbf{appendix material}: they make the results exact at finite $T$, but none is needed to understand the story.
+
+\newpage
+%================================================================ PAGE 2: TOOL
+{\Large\bfseries TOOL --- THE COVARIANCE LAW}
+
+\begin{stmt}{STATEMENT (EXACT: EVERY $\theta$, EVERY SEQUENCE)}
+For any number $\lambda$ that enters through the layer-2 scores $s_{ij}$, with $w_i=1/(f_i[y_i]+b[y_i])>0$:
+\[
+-\frac{\partial \ell_i}{\partial\lambda}\;=\;w_i\;\mathrm{Cov}_{\,j\sim A_i}\!\Big(\one[x_j=y_i]\,,\;\frac{\partial s_{ij}}{\partial\lambda}\Big),
+\]
+where $j\sim A_i$ means ``pick key $j$ with layer 2's attention weight''.
+\end{stmt}
+
+\begin{words}
+Raising $\lambda$ raises some keys' scores. If the keys it raises tend to be the keys that hold the correct next token, the loss goes down, so gradient descent raises $\lambda$. That is all a covariance measures here: \emph{do the keys this number favours hold the answer?}
+\end{words}
+
+\begin{why}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item The prediction for the target is $f_i[y_i]=\sum_j A_{ij}\one[x_j=y_i]$: the attention mass on keys holding $y_i$.
+\item The readout's denominator $1+\one^\top b$ is a constant (layer 2's output always sums to 1), so $-\partial\ell_i/\partial f_i[y_i]=w_i$.
+\item Softmax rule: raising score $s_{ij}$ by $\delta$ moves weight $A_{ij}\delta\,(\one[x_j=y_i]-f_i[y_i])$ onto the target.
+\item Add over $j$: $\sum_jA_{ij}(\one[x_j=y_i]-f_i[y_i])\,\partial s_{ij}/\partial\lambda$, which is the covariance above. \hfill$\square$
+\end{enumerate}
+\end{why}
+
+\begin{agree}
+Matches PyTorch autograd to $10^{-7}$ (float32) on every query tested (\texttt{e5}; \texttt{b2\_pull\_lemma1\_proof}).
+\end{agree}
+
+{\large\bfseries HOW THE RESULTS USE IT}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l l l@{}}\toprule
+number & feature $\partial s_{ij}/\partial\lambda$ at $\theta=0$ & the question the covariance asks\\\midrule
+$b_2$ & $\sigma_i\,h_j[x_i]$ & do keys whose past contains the current token hold the answer?\\
+$a_1$ (through $r$) & $-\bar\nu_j\,h_j[x_i]$ & same, but weighted by the noise fraction $\bar\nu_j$ before key $j$\\
+$c_2$ & $\langle h_i,h_j\rangle$ & do keys whose past looks like the query's past hold the answer?\\\bottomrule
+\end{tabular}
+\end{center}
+\small $h_j=$ the histogram of tokens before $j$, which is what layer 1 outputs at $\theta=0$ (uniform attention).
+
+\newpage
+%================================================================ PAGE 3: R1
+{\Large\bfseries RESULT 1 --- LAYER 1 CANNOT MOVE UNTIL LAYER 2 HAS MOVED}
+
+\begin{stmt}{STATEMENT (EXACT: EVERY $\theta$, EVERY $T$)}
+\[
+\nabla_{(p,\,a_1)}L \;=\; b_2\,U(\theta)\;+\;c_2\,W(\theta).
+\]
+In particular, at zero initialisation ($b_2=c_2=0$) layer 1 receives \textbf{exactly zero} gradient.
+\end{stmt}
+
+\begin{words}
+Layer 1's output $r$ reaches the loss only through layer 2's scores, and there it is always multiplied by $b_2$ or $c_2$. If layer 2 ignores $r$ (both are $0$), nothing layer 1 does can change the loss, so it gets no signal. Layer 2 must move first.
+\end{words}
+
+\begin{why}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item $p$ and $a_1$ appear only inside layer 1, so they affect the loss only through $r$.
+\item $r$ appears only in layer 2's score: $b_2\,\sigma_i r_j[x_i]+c_2\langle r_i,r_j\rangle_S$.
+\item So $\partial s_{ij}/\partial r = b_2\cdot(\dots)+c_2\cdot(\dots)$.
+\item Chain rule: $\partial L/\partial p=\sum \partial L/\partial s\cdot\partial s/\partial r\cdot\partial r/\partial p$, and the same for $a_1$. Every term carries a factor $b_2$ or $c_2$. \hfill$\square$
+\end{enumerate}
+\end{why}
+
+\begin{agree}
+Measured: $\|\partial L/\partial(p,a_1)\|=0.000$ exactly at step 0; layer 1 is still exactly $0$ after step 1. Same in the 10{,}060-entry model (folder 18).
+\end{agree}
+
+\begin{scope}
+``Exactly zero'' needs $b_2=c_2=0$, i.e.\ zero initialisation. With a small random start the gradient is small (proportional to the initial $b_2,c_2$), not zero. Write ``zero or small initialisation'' in the paper.
+\end{scope}
+
+\newpage
+%================================================================ PAGE 4: R2
+{\Large\bfseries RESULT 2 --- THE INDUCTION HEAD ALWAYS SWITCHES ON}
+
+\begin{stmt}{STATEMENT (LIMIT $T\to\infty$; SIGN BY EXACT ENUMERATION OF ALL 1296 TABLES)}
+At $\theta=0$, for $0<\alpha<1$,
+\[
+\lim_{T\to\infty}\frac{T}{\log T}\Big(-\frac{\partial L_T}{\partial b_2}\Big)\;=\;2\ln2\;\alpha^3\,\E\big[S(\alpha)\big],\qquad
+S(\alpha)=\sum_{y}\frac{C_y}{\alpha\pi_y+b_{\rm sig}},\quad C_y=\sum_v\pi_v^2P(v,y)D(v,y).
+\]
+$C_y\ge0$ for every table, so $S\ge0$: $b_2$ is pushed \textbf{up}. $S=0$ only for tables where all states share one successor pair (context is then useless).
+\end{stmt}
+
+\begin{words}
+At the start, layer 1 outputs the histogram of the past. A key whose past contains many copies of the current token $v$ is a key that ``has seen $v$ recently'', so it is more likely to be followed by a successor of $v$, which is exactly what we need to predict. Favouring such keys (raising $b_2$) helps. The size of the help is a number computed from the table alone: $\pi$ (how often each state occurs) and $D$ (how much a state raises the chance of $y$ later on).
+\end{words}
+
+\begin{why}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item Tool with feature $\sigma_ih_j[x_i]$: the pull on $b_2$ is $w_i\sigma_i\,\mathrm{Cov}_j(\one[x_j=y],\,h_j[v])$.
+\item Noise targets give nothing: whether a key is a given noise token is independent of its past.
+\item For a signal target, $h_j[v]$ averages $j$ earlier indicators $\one[x_k=v]$, so the covariance is $\frac1j\sum_{k<j}\mathrm{Cov}(\one[x_j=y],\one[x_k=v])$.
+\item \textbf{Lag lemma (the noise cancels):} summed over all gaps, $\sum_{\ell\ge1}\mathrm{Cov}(\one[x_t=y],\one[x_{t-\ell}=v])=\alpha\pi_vD(v,y)$. Noise only delays the chain; it does not change the total.
+\item So each key contributes $\alpha\pi_vD(v,y)/j$; averaging $1/j$ over keys gives $\log i/i$, hence the $\log T/T$ rate.
+\item Weight by how often (current $v$, target $y$) occurs, $\alpha\pi_v\cdot\alpha P(v,y)$, and by $w\to1/(\alpha\pi_y+b_{\rm sig})$. This gives $\alpha^3 S$.
+\item Sign: $C_y\ge0$ for all $1296$ tables, by exact rational arithmetic (also a by-hand proof by cases, \texttt{e27}). \hfill$\square$
+\end{enumerate}
+\end{why}
+
+\begin{scope}
+The rate $\log T/T$ is a limit; at $T=100$ the constant is off by up to $2\times$ under dense noise ($\alpha\le0.4$). The exact value at every $T$ is in \texttt{b2\_pull.pdf} (appendix). At $\alpha=1$ the lag sum fails for 3 period-2 tables; the theorem assumes $\alpha<1$.
+\end{scope}
+
+\newpage
+%================================================================ PAGE 5: R3
+{\Large\bfseries RESULT 3 --- INDUCTION TEACHES LAYER 1 TO SKIP NOISE}
+
+\begin{stmt}{STATEMENT (LIMITS $T\to\infty$)}
+Just after layer 2 has moved, layer 1 descends along $-(b_2U_0+c_2W_0)$, and
+\[
+\frac{\text{push on the veto } a_1}{\text{pull on } b_2}\;\longrightarrow\;-(1-\alpha),
+\qquad
+\text{push on recency } p\;\longrightarrow\;\tfrac{\alpha^3}{2}\,\E[S(\alpha)]\;\ge0 .
+\]
+Layer 1's first move is toward \textbf{recency} and toward \textbf{vetoing noise}, the veto in proportion to how often noise occurs.
+\end{stmt}
+
+\begin{words}
+Once layer 2 does induction, it wants layer 1's output to be ``the current state''. Two cheap ways to get closer: look at more recent tokens ($p\uparrow$), and look away from noise tokens ($a_1\downarrow$). The veto helps only as much as there is noise to remove, hence the factor $(1-\alpha)$. The skip is not discovered by layer 1 on its own: \textbf{it is taught by the induction head}.
+\end{words}
+
+\begin{why}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item By Result 1, layer 1's gradient is $b_2U+c_2W$; early on $b_2$ dominates, so look at $U$.
+\item At $\theta=0$, raising $a_1$ moves layer-1 attention onto noise: $\partial_{a_1}r_j[v]=-\bar\nu_j\,h_j[v]$, where $\bar\nu_j$ is the noise fraction before $j$.
+\item So the veto's covariance is the induction covariance of Result 2 with $h_j[v]$ multiplied by $-\bar\nu_j$.
+\item Write $\bar\nu_j=(1-\alpha)+(\bar\nu_j-(1-\alpha))$. The first part gives exactly $-(1-\alpha)\times$ Result 2.
+\item The second part is a fluctuation; noise is independent of the signal chain, so it only enters through third-order terms, of size $O(1/i)$, smaller than the main $\log i/i$.
+\item Recency: $\partial_p r_j$ shifts weight from old to recent keys; the same lag lemma gives $\frac12\alpha\pi_vD(v,y)$ per key, and the sign again comes from $C_y\ge0$. \hfill$\square$
+\end{enumerate}
+\end{why}
+
+\begin{agree}
+\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+$\alpha$ & 0.3 & 0.5 & 0.6 & 0.7 & 0.8 & 0.9 & 0.99\\\midrule
+veto/pull at $T=100$ & $-0.56$ & $-0.47$ & $-0.39$ & $-0.30$ & $-0.21$ & $-0.11$ & $-0.012$\\
+limit $-(1-\alpha)$ & $-0.70$ & $-0.50$ & $-0.40$ & $-0.30$ & $-0.20$ & $-0.10$ & $-0.010$\\\bottomrule
+\end{tabular}
+
+Accurate for $\alpha\ge0.5$; drifts under dense noise, where 100 tokens hold few signal tokens.
+\end{agree}
+
+\newpage
+%================================================================ PAGE 6: R4
+{\Large\bfseries RESULT 4 --- TRAINING SETTLES AT A COMPROMISE, NOT AT THE HAND CONSTRUCTION}
+
+\begin{stmt}{STATEMENT (LIMIT $T\to\infty$, LATE REGIME: LAYER 1 EXACT, NOISE VETOED, $b_2$ LARGE)}
+The state weight $c_2$ has, for large $b_2$, exactly one balance point in the window $|c_2-b_2/2|\le K$ (uniqueness over all $c_2$: checked numerically), with
+\[
+c_2^\star\;=\;\frac{b_2}{2}\;+\;\frac12\log\frac{1-\alpha}{\alpha}\;+\;\kappa,\qquad
+\kappa=\tfrac12\log\frac{\E[A]}{\E[B]}=0.5154,
+\]
+where $A,B$ depend only on the table distribution (not on $\alpha$).
+\end{stmt}
+
+\begin{words}
+$c_2$ is pulled two ways. \textbf{After a noise token}, the recovered state is the only clue, so queries want $c_2$ larger (help $\propto(1-\alpha)\,e^{-c_2}$). \textbf{After a signal token}, induction on the current token already works, and a large $c_2$ drags attention to the \emph{previous} state's successors, which is wrong (harm $\propto\alpha\,e^{c_2-b_2}$). Gradient descent stops where help equals harm. So the trained model \textbf{deliberately under-uses the recovered state}, by an amount set by the noise odds $\frac{1-\alpha}{\alpha}$. The hand construction does not do this.
+\end{words}
+
+\begin{why}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item With layer 1 exact and noise vetoed, layer 2 attends to groups of keys by their state; each group predicts its state's two successors.
+\item After noise: only the true state's group is boosted by $c_2$; its prediction is the best one, so $-\partial_{c_2}\ell\propto e^{-c_2}\ge0$.
+\item After signal: the current token's group has weight $e^{b_2}$, the previous state's group $e^{c_2}$; the rival group is wrong on average, so $\partial_{c_2}\ell\propto e^{c_2-b_2}$.
+\item Weight the two by their frequencies $(1-\alpha)$ and $\alpha$: $(1-\alpha)\E A\,e^{-c_2}=\alpha\E B\,e^{c_2-b_2}$.
+\item Take logs: $2c_2-b_2=\log\frac{1-\alpha}{\alpha}+\log\frac{\E A}{\E B}$, with $\E A=0.56872$, $\E B=0.20286$ (exact rationals over all tables). \hfill$\square$
+\end{enumerate}
+\end{why}
+
+\begin{agree}
+\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.7 & 0.8 & 0.9 & 0.99\\\midrule
+GD's $c_2$ (trained) & 3.02 & 4.67 & 6.09 & 6.31 & 6.15 & 5.58 & 3.26\\
+formula $c_2^\star$ & 3.63 & 4.91 & 6.11 & 6.30 & 6.11 & 5.52 & 3.24\\\bottomrule
+\end{tabular}
+
+Within $0.07$ for $\alpha\in[0.6,0.99]$; off under dense noise. The same tug-of-war appears in the 10{,}060-entry model (figure f8).
+\end{agree}
+
+\begin{center}
+\includegraphics[width=0.82\linewidth]{../../figures/f4_c2_tug_of_war.png}
+\end{center}
+
+\newpage
+%================================================================ PAGE 7: SCOPE
+{\Large\bfseries WHAT THE THEORY DOES NOT COVER, AND WHERE THE REST GOES}
+
+\begin{scope}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{The middle of training} (how the skip grows from the seed to the end state) is not proved; under Adam it follows sign steps (\texttt{proofs/5\_middle}), which is optimiser-specific.
+\item \textbf{The five-number model is a reduction.} Relabelling symmetry exactly justifies part of the tying (token blocks: 160 cells $\to$ 16 numbers); the copy readout ($W_{ov}=I$), the straight position ramp and the single shared veto, and zeroing the remaining symmetric entries are assumptions, supported by the projection test (loss change $0.0013$ nats) and the folder-18 transfer.
+\item \textbf{Limits, not finite-$T$ bounds.} R2--R4 are limits; at $T=100$ they are accurate for $\alpha\gtrsim0.6$ and drift under dense noise.
+\item \textbf{One table family} (4 signal tokens, 2 equally likely successors); the sign in R2 is an enumeration of this family.
+\item \textbf{Zero (or small) initialisation} only.
+\end{itemize}
+\end{scope}
+
+{\large\bfseries SUPPORTING RESULTS (APPENDIX, ONE PARAGRAPH EACH)}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{The veto keeps strengthening} while $c_2\le c_2^\star$ (proof 7, part v; leading order). Caution: training sits above $c_2^\star$ at most steps, where the theorem does not apply; the strengthening there (all 44{,}946 steps) is measured, not proved.
+\item \textbf{When $b_2$ stops growing}: iff the cost of not-yet-seen successors beats the gain (proof 7, part vi).
+\item \textbf{Exact first-step formulas at every $T$} for $a_2,b_2,c_2$ (\texttt{a2/b2/c2\_pull} and their lemma proofs).
+\item \textbf{The expected gradient at any $\theta$} in the long-context limit (\texttt{five\_gradients}).
+\end{itemize}
+
+{\large\bfseries WHAT YOU NEED TO KNOW FOR THE PAPER}
+
+The tool and R1--R4 on pages 2--6. Each proof is 4--7 short steps, and only two ideas do real work:
+\textbf{(1) the covariance law} (a number grows if the keys it favours hold the answer) and
+\textbf{(2) the lag lemma} (noise only delays the Markov chain, so its total effect cancels).
+Everything else is bookkeeping.
+
+\end{document}

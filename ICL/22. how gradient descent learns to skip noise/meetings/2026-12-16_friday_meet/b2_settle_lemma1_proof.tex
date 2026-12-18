@@ -1,0 +1,292 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{statusbox}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries WHEN THE INDUCTION WEIGHT $b_2$ SETTLES}\\[3pt]
+{\Large\bfseries LEMMA 1: THE ONE-GROUP MODEL AND ITS EXACT DERIVATIVE}\\[3pt]
+{\small companion to \texttt{proofs/2\_c2\_b2\_balance.pdf} \S7 and \texttt{proofs/7\_complete\_theorem.pdf} part (vi)
+\;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{plainbox}[WHERE THIS SITS]
+This document proves the \textbf{first formula} of the source (\texttt{2\_c2\_b2\_balance} \S7, \texttt{7\_complete\_theorem}
+part (vi)): the prediction $f_y=\frac{tk+Rg}{tn+R}$ and its derivative $\partial_tf_y=\frac{R(k-ng)}{(tn+R)^2}$.
+It uses \textbf{no other lemma document}. (A cross-check in Step 9 uses \texttt{b2\_pull\_lemma1\_proof}, the
+covariance law: $-\partial\ell/\partial\kappa=w\,\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j)$.)
+It is used by \texttt{b2\_settle\_lemma2\_proof} (the large-$b_2$ expansion) and, through it,
+\texttt{b2\_settle\_lemma3\_proof} (when $b_2$ settles).
+\end{plainbox}
+
+%=====================================================================
+\section*{1. THE LEMMA}
+
+\begin{tcolorbox}[breakable,colback=gray!4,colframe=black!60,title={LEMMA 1 --- ONE-GROUP MODEL (EXACT ALGEBRA, UNDER TWO IDEALISATIONS)}]
+\textbf{Assume} (A1) layer 1 is exact: $r_j=e_{\mathrm{pv}(j)}$ for every position $j$ (the zero vector if no signal token
+precedes $j$); (A2) noise keys are vetoed in layer 2 ($a_2=-\infty$: they get attention exactly $0$).
+Fix the sequence, the weights $b_2,c_2$, and a scored query $i$. Write $t=e^{b_2}$.
+
+\textbf{(a) Only one kind of query feels $b_2$.} If $x_i$ is noise (a \emph{post-noise} query) or the target $y=y_i$ is
+noise, then $\partial\ell_i/\partial b_2=0$ exactly.
+
+\textbf{(b) The one-group formula.} Let $x_i=v$ be signal and $y$ signal. Let $n$ = number of signal keys $j<i$ with
+$\mathrm{pv}(j)=v$ (``group $v$''), $k$ = how many of them have $x_j=y$. Let $R\ge0$ be the total weight of all other
+signal keys \emph{measured relative to group $v$'s per-key weight}, and $g\in[0,1]$ the fraction of that weight sitting
+on keys with $x_j=y$ (formulas in Step 4). Then
+$$f_i[y]\;=\;f_y(t)\;=\;\frac{t\,k+R\,g}{t\,n+R}.$$
+\textbf{(c) The exact derivative.} For every $t>0$ (with $tn+R>0$):
+$$\frac{\partial f_y}{\partial t}=\frac{R\,(k-n\,g)}{(t\,n+R)^2},\qquad
+\frac{\partial \ell_i}{\partial b_2}=-\,\frac{t\,R\,(k-n\,g)}{(t\,n+R)^2\,\big(f_y+b_{\rm sig}\big)} .$$
+\textbf{(d) The sign, for every $b_2$.} $\partial\ell_i/\partial b_2$ has the sign of $\;g-\frac kn\;$ (and is $0$ when $n=0$
+or $R=0$). In particular a query whose target has \textbf{never been seen after $v$} ($k=0$, $n\ge1$, $g>0$) \textbf{always}
+pushes $b_2$ \textbf{down}.
+\end{tcolorbox}
+
+\begin{statusbox}[STATUS]
+\textbf{Exact algebra.} No limit, no approximation: every $b_2$, every $c_2$, every sequence, every $T$. The only
+assumptions are the two idealisations (A1), (A2) of the source (``keep layer 1 perfect and noise vetoed'').
+Checked numerically against the actual model code \texttt{src/five.py} in Section 5.
+\end{statusbox}
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same notation as \texttt{simplified\_proofs/0\_notation.pdf}.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+\text{token } x_t & the symbol at position $t=0,1,\dots,99$; one of $0,\dots,7$. Signal $=\{0,1,2,3\}$, noise $=\{4,5,6,7\}$.\\
+\text{state} & the last signal token so far. A noise token does not change it.\\
+\mathrm{pv}(t) & the last signal token \textbf{strictly before} $t$ (``previous''). It is the state that \emph{emitted} $x_t$ when $x_t$ is signal.\\
+\text{query } i,\ \text{key } j & $i$ is the position predicting; keys are the earlier positions $j<i$ (strictly causal).\\
+v=x_i,\ y=y_i=x_{i+1} & the query's own token and the correct next token (the target).\\
+\text{post-signal query} & a query whose own token $x_i$ is signal. Then $v=x_i$ is the current state.\\
+s'=\mathrm{pv}(i) & the state \textbf{before} $v$: the state that emitted $v$. Called the \textbf{rival}.\\
+r_j & layer 1's output at $j$. Under (A1) it is the one-hot $e_{\mathrm{pv}(j)}$.\\
+s_j & layer 2's score of key $j$: $s_j=a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\,\langle r_i,r_j\rangle_S$.\\
+A_j & layer 2's attention on key $j$: $A_j=e^{s_j}/\sum_{j'<i}e^{s_{j'}}$.\\
+f_i=\sum_jA_je_{x_j} & layer 2's output (copy readout); $f_i[y]$ is its mass on the target.\\
+b_{\rm sig}=0.01,\ b & fixed readout bias; $q_i=(f_i+b)/(1+\one^\top b)$; loss $\ell_i=-\log q_i[y]$.\\
+t=e^{b_2} & the induction weight, exponentiated. $b_2\to\infty$ is the same as $t\to\infty$.\\
+\text{group } v & the signal keys $j<i$ with $\mathrm{pv}(j)=v$: tokens \textbf{emitted by state $v$}, i.e.\ earlier examples of ``what came after $v$''.\\
+n,\ k & size of group $v$; how many of its keys are the target $y$. So $k/n$ = empirical frequency of $y$ after $v$.\\
+\text{background} & all other signal keys (the rival group and the rest).\\
+R,\ g & background weight (relative to group $v$'s), and the fraction of it on $y$. Step 4 gives them exactly.\\
+n',\ k' & size of the rival group ($\mathrm{pv}(j)=s'$, when $s'\ne v$) and how many of its keys are $y$.\\
+m,\ m_y & number of remaining signal keys (neither group), and how many are $y$.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=white,colframe=black!40]
+Under (A1)--(A2) every signal key has one of only \textbf{three weights} ($t$, $e^{c_2}$ or $1$), so the attention
+average $f_y$ is a \textbf{ratio of two straight lines in $t$}, and differentiating a ratio of straight lines is one line
+of algebra.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{4. THE PROOF}
+
+\subsection*{Picture of a post-signal query}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,box/.style={draw,rounded corners,minimum width=4.6cm,minimum height=1.3cm,align=center}]
+\node[box,fill=blue!8] (G) at (0,0) {\textbf{group $v$}\\ $n$ keys, $k$ of them $=y$\\ weight $t=e^{b_2}$ each};
+\node[box,fill=orange!10] (Rv) at (5.2,0) {\textbf{rival group $s'$}\\ $n'$ keys, $k'$ of them $=y$\\ weight $e^{c_2}$ each};
+\node[box,fill=gray!10] (Re) at (10.4,0) {\textbf{rest}\\ $m$ keys, $m_y$ of them $=y$\\ weight $1$ each};
+\node[draw,rounded corners,fill=green!10,align=center,inner sep=5pt] (Q) at (5.2,2.2) {\textbf{query $i$}: own token $v$ (signal), previous state $s'$, target $y$};
+\node[draw,rounded corners,fill=red!6,align=center] (N) at (1.0,-2.3) {noise keys: weight $e^{a_2}=0$ \ (A2)};
+\draw[->,thick] (Q) -- (G); \draw[->,thick] (Q) -- (Rv); \draw[->,thick] (Q) -- (Re);
+\draw [decorate,decoration={brace,amplitude=6pt,mirror}] (2.8,-0.8) -- (12.7,-0.8) node[midway,below=8pt] {\textbf{background}: total weight $R$, fraction $g$ on $y$};
+\end{tikzpicture}
+\end{center}
+(The picture is the case $s'\ne v$. When $s'=v$, a \emph{self-loop}, the rival group \emph{is} group $v$; Step 4 treats it.)
+
+\subsection*{Step 1. The score of each key, for a post-signal query.}
+Let $x_i=v$ be signal, so $\sigma_i=1$, and by (A1) $r_i=e_{s'}$ with $s'=\mathrm{pv}(i)$. For a key $j<i$:
+\begin{align*}
+s_j&=a_2\nu_j+b_2\,r_j[v]+c_2\,\langle r_i,r_j\rangle_S \why{definition of the layer-2 score, $\sigma_i=1$}\\
+r_j[v]&=\one[\mathrm{pv}(j)=v] \why{(A1): $r_j=e_{\mathrm{pv}(j)}$; entry $v$ of a one-hot}\\
+\langle r_i,r_j\rangle_S&=\langle e_{s'},e_{\mathrm{pv}(j)}\rangle_S=\one[\mathrm{pv}(j)=s'] \why{(A1) twice; dot product of one-hots}\\
+s_j&=a_2\nu_j+b_2\,\one[\mathrm{pv}(j)=v]+c_2\,\one[\mathrm{pv}(j)=s'] \why{substitute the two lines above}
+\end{align*}
+(If no signal token precedes $j$, $r_j=0$ and both indicators are $0$; such a key belongs to ``rest''.)
+
+\subsection*{Step 2. Noise keys drop out.}
+For a noise key, $\nu_j=1$ and $s_j=a_2+(\dots)$. With $a_2=-\infty$ (A2), $e^{s_j}=0$, so $A_j=0$. Only signal keys
+remain. (A post-signal query always has at least one signal key unless all of $x_0,\dots,x_{i-1}$ are noise; in that
+case $n=0$, no key's score contains $b_2$, and part (d) below gives $0$. This case is rare ($\le(1-\alpha)^{50}$ in the scored window); we exclude it
+from formulas by the convention $tn+R>0$.)
+
+\subsection*{Step 3. The weight of each signal key.}
+The unnormalised weight is $e^{s_j}$. With $\nu_j=0$:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+key $j$ (signal) & score $s_j$ & weight $e^{s_j}$\\\midrule
+$\mathrm{pv}(j)=v$, $v\ne s'$ (group $v$) & $b_2$ & $t$\\
+$\mathrm{pv}(j)=s'$, $s'\ne v$ (rival) & $c_2$ & $e^{c_2}$\\
+$\mathrm{pv}(j)=v=s'$ (self-loop: both at once) & $b_2+c_2$ & $t\,e^{c_2}$\\
+anything else (rest) & $0$ & $1$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Step 4. Sum the weights and the weights on $y$.}
+$f_i[y]=\sum_jA_j\one[x_j=y]=\dfrac{\sum_je^{s_j}\one[x_j=y]}{\sum_je^{s_j}}$ (definition of $A_j$ and of the copy readout).
+Let $w_v$ be group $v$'s extra factor: $w_v=1$ if $s'\ne v$, $w_v=e^{c_2}$ if $s'=v$. Then group $v$ contributes
+$t\,w_v\,n$ to the denominator and $t\,w_v\,k$ to the numerator. The background contributes:
+
+\textbf{Case A ($s'\ne v$):}\quad denominator $e^{c_2}n'+m$, \quad numerator $e^{c_2}k'+m_y$.\\
+\textbf{Case B ($s'=v$, self-loop):}\quad there is no separate rival group; denominator $m$, numerator $m_y$.
+
+So in both cases
+$$f_i[y]=\frac{t\,w_v\,k+(\text{background on }y)}{t\,w_v\,n+(\text{background total})}.$$
+Divide numerator and denominator by $w_v$ (this changes nothing) and \textbf{define}
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lll}
+\toprule
+ & $R$ (background weight, relative) & $Rg$ (its part on $y$)\\\midrule
+Case A, $s'\ne v$ & $e^{c_2}n'+m$ & $e^{c_2}k'+m_y$\\
+Case B, $s'=v$ & $e^{-c_2}\,m$ & $e^{-c_2}\,m_y$\\\bottomrule
+\end{tabular}
+\end{center}
+and $g:=Rg/R$ (put $g=0$ if $R=0$). Since $0\le(\text{part on }y)\le(\text{total})$, $0\le g\le1$. Then
+\begin{align*}
+f_y(t)=\frac{t\,k+R\,g}{t\,n+R}. \why{this is part (b)}
+\end{align*}
+
+\begin{gap}[(precision, not an error)]
+The source says ``the background \dots\ with the rival group $s'$ weighted by $e^{c_2}$''. That is Case A only. In a
+\textbf{self-loop} ($s'=v$, i.e.\ the transition $v\to v$; about $31\%$ of post-signal positions on our data, Section 5)
+the rival weight lands \emph{on group $v$ itself}; the formula still holds with Case B's $R$, which is smaller by a factor
+$e^{c_2}$. The experiment \texttt{e12b} simply left these positions out of $K_{\rm cost},K_{\rm gain}$. Including them
+changes $K_{\rm cost}/K_{\rm gain}$ only in the 4th decimal (\texttt{b2\_settle\_lemma2\_proof}, Section 6).
+\end{gap}
+
+\subsection*{Step 5. Read the formula: $f_y$ slides from $g$ to $k/n$.}
+Divide top and bottom by $tn$ (for $n\ge1$) and write $\varepsilon:=R/(tn)$:
+\begin{align*}
+f_y=\frac{k/n+\varepsilon\,g}{1+\varepsilon}=\frac{1}{1+\varepsilon}\cdot\frac kn+\frac{\varepsilon}{1+\varepsilon}\cdot g .
+\why{divide by $tn$}
+\end{align*}
+So $f_y$ is a \textbf{weighted average} of two numbers: the in-context frequency $k/n$ of $y$ after $v$, and the
+background frequency $g$. At $t=0$ ($b_2=-\infty$, $\varepsilon=\infty$) it equals $g$; as $t\to\infty$ ($\varepsilon\to0$) it tends to
+$k/n$. Raising $b_2$ = trusting the examples after $v$ more.
+
+\subsection*{Step 6. Differentiate $f_y$ in $t$ (quotient rule).}
+Numerator $N(t)=tk+Rg$, so $N'(t)=k$. Denominator $D(t)=tn+R$, so $D'(t)=n$.
+\begin{align*}
+\frac{\partial f_y}{\partial t}&=\frac{N'D-ND'}{D^2} \why{quotient rule}\\
+&=\frac{k\,(tn+R)-n\,(tk+Rg)}{(tn+R)^2}\why{substitute $N,D,N',D'$}\\
+&=\frac{tkn+kR-ntk-nRg}{(tn+R)^2}\why{multiply out}\\
+&=\frac{kR-nRg}{(tn+R)^2}\why{$tkn-ntk=0$}\\
+&=\frac{R\,(k-ng)}{(tn+R)^2}.\why{factor $R$; first half of part (c)}
+\end{align*}
+
+\subsection*{Step 7. From $f_y$ to the loss.}
+\begin{align*}
+\ell_i&=-\log\frac{f_y+b_{\rm sig}}{1+\one^\top b}\why{definition, target $y$ is signal}\\
+&=-\log(f_y+b_{\rm sig})+\log(1+\one^\top b)\why{log of a ratio}\\
+\frac{\partial\ell_i}{\partial f_y}&=-\frac{1}{f_y+b_{\rm sig}}\why{$b$ is fixed, so the second term is a constant}\\
+\frac{\partial t}{\partial b_2}&=e^{b_2}=t\why{$t=e^{b_2}$}\\
+\frac{\partial\ell_i}{\partial b_2}&=\frac{\partial\ell_i}{\partial f_y}\cdot\frac{\partial f_y}{\partial t}\cdot\frac{\partial t}{\partial b_2}\why{chain rule; $b_2$ enters only through $t$}\\
+&=-\frac{1}{f_y+b_{\rm sig}}\cdot\frac{R(k-ng)}{(tn+R)^2}\cdot t
+=-\frac{t\,R\,(k-ng)}{(tn+R)^2\,(f_y+b_{\rm sig})}.\why{second half of part (c)}
+\end{align*}
+Why does $b_2$ enter only through $t$? Because $R$ and $g$ (Step 4) contain $c_2,n',k',m,m_y$ but not $b_2$.
+
+\subsection*{Step 8. Part (a): post-noise queries and noise targets.}
+\emph{Post-noise query} ($x_i$ noise): $\sigma_i=0$, so the score $s_j=a_2\nu_j+c_2\langle r_i,r_j\rangle_S$ contains no $b_2$;
+then nothing in $\ell_i$ depends on $b_2$ and $\partial\ell_i/\partial b_2=0$.\\
+\emph{Noise target} ($y$ noise): by Step 2 only signal keys get attention, so $f_i[y]=0$ for every $b_2$ and
+$\ell_i=-\log\big(b[y]/(1+\one^\top b)\big)$, a constant. Hence $\partial\ell_i/\partial b_2=0$.
+
+\subsection*{Step 9. Part (d): the sign, and a cross-check with the covariance law.}
+In $-\frac{tR(k-ng)}{(tn+R)^2(f_y+b_{\rm sig})}$ the factors $t$, $(tn+R)^2$, $f_y+b_{\rm sig}$ are $>0$ and $R\ge0$. So the
+sign of $\partial\ell_i/\partial b_2$ is the sign of $-(k-ng)=n\,(g-k/n)$, i.e.\ of $g-k/n$ when $n\ge1$; it is $0$ if
+$R=0$, and $0$ if $n=0$ (then $k=0$ too and $f_y=g$ does not depend on $t$).\\
+If $k=0$, $n\ge1$, $g>0$: $g-k/n=g>0$, so $\partial\ell_i/\partial b_2>0$: gradient descent ($b_2\leftarrow b_2-\eta\,\partial\ell/\partial b_2$)
+lowers $b_2$. This holds at \textbf{every} $b_2$.
+
+\emph{Cross-check} (\texttt{b2\_pull\_lemma1\_proof}: $-\partial\ell/\partial b_2=w\,\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j)$ with
+$w=1/(f_y+b_{\rm sig})$ and feature $\phi_j=\partial s_j/\partial b_2=\one[\mathrm{pv}(j)=v]$). Write $A_v=\frac{tn}{tn+R}$ for the total attention
+on group $v$. Then $\E_A[\one\{x=y\}\phi]=A_v\frac kn$, $\E_A[\phi]=A_v$, $\E_A[\one\{x=y\}]=f_y$, so
+$$\mathrm{Cov}=A_v\Big(\frac kn-f_y\Big)=\frac{tn}{tn+R}\cdot\frac{(k-ng)R}{n(tn+R)}=\frac{tR(k-ng)}{(tn+R)^2},$$
+using $\frac kn-f_y=\frac{k(tn+R)-n(tk+Rg)}{n(tn+R)}=\frac{R(k-ng)}{n(tn+R)}$. Times $w$, this is exactly
+$-\partial\ell_i/\partial b_2$ of Step 7. \checkmark
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE (CHECK IT BY HAND)}
+One sequence of length 12 (positions from $0$). Table: $\mathrm{succ}(0)=\{1,2\}$, $\mathrm{succ}(1)=\{3,0\}$, $\mathrm{succ}(2)=\{0,3\}$,
+$\mathrm{succ}(3)=\{2,1\}$.
+\[
+\begin{array}{l|cccccccccccc}
+t & 0&1&2&3&4&5&6&7&8&9&10&11\\\hline
+x_t & 0&1&\mathbf 5&3&2&0&\mathbf 6&2&3&1&0&1\\
+\mathrm{pv}(t) & -&0&1&1&3&2&0&0&2&3&1&0
+\end{array}
+\]
+(bold = noise; it does not change the state, so e.g.\ $\mathrm{pv}(3)=1$ and $\mathrm{pv}(7)=0$.) Take $b_2=2$, $c_2=1$, so $t=e^2=7.38906$,
+$e^{c_2}=2.71828$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{3.0cm}p{6.1cm}p{6.1cm}}
+\toprule
+ & query $i=10$ ($v=0$, $s'=1$, $y=1$) & query $i=9$ ($v=1$, $s'=3$, $y=0$)\\\midrule
+group $v$ & keys $j=1$ ($x=1$), $j=7$ ($x=2$): $n=2$, $k=1$ & key $j=3$ ($x=3$): $n=1$, $k=0$ \ (\textbf{unseen})\\
+rival $s'$ & key $j=3$ ($x=3$): $n'=1$, $k'=0$ & key $j=4$ ($x=2$): $n'=1$, $k'=0$\\
+rest & $j=0,4,5,8,9$: $m=5$, $m_y=1$ ($j=9$) & $j=0,1,5,7,8$: $m=5$, $m_y=2$ ($j=0,5$)\\
+$R=e^{c_2}n'+m$ & $7.71828$ & $7.71828$\\
+$Rg=e^{c_2}k'+m_y$ & $1$ \;($g=0.12956$) & $2$ \;($g=0.25913$)\\
+$f_y=\frac{tk+Rg}{tn+R}$ & $\frac{7.38906+1}{14.77811+7.71828}=0.372907$ & $\frac{0+2}{7.38906+7.71828}=0.132386$\\
+$\partial_tf_y=\frac{R(k-ng)}{(tn+R)^2}$ & $\frac{7.71828\times0.74088}{22.49639^2}=0.0112990$ & $\frac{7.71828\times(-0.25913)}{15.10734^2}=-0.0087630$\\
+$\partial\ell/\partial b_2=-\frac{t\,\partial_tf_y}{f_y+0.01}$ & $-0.218040$ \;(push $b_2$ \textbf{up}) & $+0.454753$ \;(push $b_2$ \textbf{down})\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{numcheck}[NUMERICAL CHECK (\texttt{b2\_settle\_lemmas\_check.py}, log in \texttt{b2\_settle\_lemmas\_check.log})]
+\textbf{Toy sequence vs the real model code.} \texttt{five.forward} with $r$ replaced by the exact layer 1 and $a_2=-10^4$,
+loss differentiated by autograd (float32), at $(b_2,c_2)\in\{(0,0),(2,1),(5,2),(12,3)\}$, both queries:
+$f_y$ agrees to $\le4\times10^{-8}$ and $\partial\ell/\partial b_2$ to $\le2\times10^{-7}$ absolute (e.g.\ $(2,1)$: formula $-0.2180398$ vs
+autograd $-0.2180398$; $+0.4547532$ vs $+0.4547532$).
+
+\textbf{Real data.} On $200$ training sequences at $\alpha=0.4$ ($1608$ post-signal positions with signal target) and
+$\alpha=0.8$ ($6407$ positions), $b_2=7$, $c_2$ = Adam's step-1000 value: the per-position loss from the one-group formula
+(Cases A and B) equals the model's loss to $\le6.3\times10^{-7}$ (float32 round-off).
+\end{numcheck}
+
+%=====================================================================
+\section*{6. WHAT WE PROVED}
+\begin{tcolorbox}[breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED (EXACT, UNDER (A1) EXACT LAYER 1 AND (A2) NOISE VETOED)}]
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item Only post-signal queries with a signal target depend on $b_2$.
+\item At such a query, $f_y=\dfrac{tk+Rg}{tn+R}=\dfrac{1}{1+\varepsilon}\dfrac kn+\dfrac{\varepsilon}{1+\varepsilon}g$, \ $\varepsilon=\dfrac{R}{tn}$, \ $t=e^{b_2}$,
+with $R,g$ from the table of Step 4 (Case A no self-loop, Case B self-loop).
+\item $\partial_tf_y=\dfrac{R(k-ng)}{(tn+R)^2}$ and $\dfrac{\partial\ell}{\partial b_2}=-\dfrac{tR(k-ng)}{(tn+R)^2(f_y+b_{\rm sig})}$, for every $b_2$.
+\item Its sign is that of $g-k/n$: a target already more frequent after $v$ than in the background pulls $b_2$ up; a
+target \textbf{never yet seen after $v$} pushes $b_2$ down, at every $b_2$.
+\end{enumerate}
+\end{tcolorbox}
+
+\textbf{WHERE IT IS USED.} \texttt{b2\_settle\_lemma2\_proof} rewrites (3) exactly as $e^{-b_2}\times(\dots)$ and lets $b_2\to\infty$.
+\end{document}

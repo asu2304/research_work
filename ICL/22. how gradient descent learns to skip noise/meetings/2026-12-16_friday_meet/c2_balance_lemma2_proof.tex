@@ -1,0 +1,186 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{stmt}[1]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK #1}}
+\newtcolorbox{where}{colback=white,colframe=black!30,title={WHERE THIS SITS}}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newcommand{\head}[1]{\par\bigskip{\large\bfseries #1}\par\nopagebreak\smallskip}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries LEMMA 2 OF THE $c_2$ BALANCE: THE MIXTURES LEMMA}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; \texttt{c2\_balance\_lemma2\_proof}}
+\end{center}
+
+\begin{where}
+\small Proves Lemma ``mixtures; exact'' of \texttt{proofs/7\_complete\_theorem.tex} (\S3), which the source uses in part (iv) and
+part (v). It also supplies the formula ``$\partial_{c_2}f[y]=w_{s'}(\mu_{s'}[y]-f[y])$'' used in \S2--3 of
+\texttt{proofs/2\_c2\_b2\_balance.tex}. Uses \texttt{c2\_balance\_lemma1\_proof} (Lemma 1(b): under A1--A3, $f=\sum_uw_u\mu_u$ with
+$w_u\propto\pi_ue^{\mathrm{score}(u)}$). Used by Lemmas 3 and 4.
+\end{where}
+
+\begin{stmt}{LEMMA 2 --- MIXTURES (EXACT) \quad (statement as in \texttt{7\_complete\_theorem}, made precise)}
+\textbf{Source wording.} If $f=\sum_uw_u\mu_u$ with $\mu_u[y]\le\mu_s[y]$ for all $u$, then raising $w_s$ (renormalising) weakly raises $f[y]$.
+
+\textbf{Precise form.} Let $\lambda_u>0$ ($u$ in a finite set $U$ with at least two elements) and let $\mu_u$ be probability vectors.
+For a real number $t$ and a ``feature'' $\phi_u$ define
+$$w_u(t)=\frac{\lambda_u\,e^{t\phi_u}}{\sum_{u'}\lambda_{u'}e^{t\phi_{u'}}},\qquad f(t)=\sum_uw_u(t)\,\mu_u .$$
+\begin{enumerate}[label=(\roman*),leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Covariance form.} $\dfrac{d f[y]}{dt}=\sum_uw_u\phi_u\mu_u[y]-\Big(\sum_uw_u\phi_u\Big)f[y]=\mathrm{Cov}_{u\sim w}\big(\mu_u[y],\phi_u\big)$.
+\item \textbf{One group boosted} ($\phi_u=\one[u=s]$). With $m_s:=\dfrac{\sum_{u\ne s}w_u\mu_u[y]}{1-w_s}$ (the other groups' average vote for $y$):
+$$f[y]=m_s+w_s\big(\mu_s[y]-m_s\big),\qquad \frac{dw_s}{dt}=w_s(1-w_s),$$
+$$\frac{df[y]}{dt}=w_s\big(\mu_s[y]-f[y]\big)=w_s(1-w_s)\big(\mu_s[y]-m_s\big).$$
+$m_s$ does not depend on $t$.
+\item \textbf{Sign.} If $\mu_u[y]\le\mu_s[y]$ for every $u$, then $\frac{df[y]}{dt}\ge0$ for every $t$, with equality iff $\mu_u[y]=\mu_s[y]$
+for every $u\neq s$. If instead $\mu_u[y]\ge\mu_s[y]$ for every $u$, then $\frac{df[y]}{dt}\le0$. In particular, if $\mu_s[y]=0$ then
+$\frac{df[y]}{dt}=-w_sf[y]\le0$.
+\end{enumerate}
+\end{stmt}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{u\in U}{a \textbf{group} (in our use: a signal state; the keys emitted from it)}
+\term{\mu_u}{the group's \textbf{vote}: a probability vector over tokens (in our use $\tfrac12$ on each successor of $u$)}
+\term{\lambda_u}{the group's \textbf{unnormalised weight} before the boost (in our use $\pi_ue^{\text{(other score terms)}}$)}
+\term{t,\ \phi_u}{the knob being turned (in our use $t=c_2$) and how much group $u$'s log-weight moves per unit of $t$}
+\term{w_u(t)}{normalised \textbf{group weight}; $w_u>0$, $\sum_uw_u=1$ (``renormalising'')}
+\term{f=\sum_uw_u\mu_u}{the \textbf{mixture}: the model's prediction (Lemma 1(b))}
+\term{m_s}{average vote for $y$ of the groups other than $s$, weighted by their share of the remaining weight}
+\term{\mathrm{Cov}_{u\sim w}(a_u,b_u)}{$\sum_uw_ua_ub_u-(\sum_uw_ua_u)(\sum_uw_ub_u)$: ``mean of product minus product of means''}
+\bottomrule
+\end{tabularx}}
+
+\begin{idea}
+A mixture is a weighted average of votes; turning up the weight of one group moves the average \emph{towards that group's vote}, so if that
+group's vote for $y$ is the largest, the average for $y$ can only go up.
+\end{idea}
+
+\head{A PICTURE}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\draw[-{Stealth}] (0,0) -- (11,0) node[right] {vote for $y$};
+\fill (1.5,0) circle (2pt) node[below=3pt] {$m_s$};
+\fill (9.5,0) circle (2pt) node[below=3pt] {$\mu_s[y]$};
+\fill[red] (6.5,0) circle (2.5pt) node[above=4pt,red] {$f[y]=m_s+w_s(\mu_s[y]-m_s)$};
+\draw[-{Stealth},red,thick] (6.7,-0.35) -- (8.6,-0.35) node[midway,below] {raise $w_s$};
+\node[below=18pt] at (1.5,0) {\scriptsize the rest};
+\node[below=18pt] at (9.5,0) {\scriptsize the boosted group};
+\end{tikzpicture}
+\end{center}
+$f[y]$ sits on the segment between $m_s$ and $\mu_s[y]$, a fraction $w_s$ of the way. Raising $w_s$ slides it towards $\mu_s[y]$.
+
+\newpage
+\head{PROOF}
+\step{1 --- DERIVATIVE OF ONE WEIGHT}
+Write $E(t)=\sum_{u'}\lambda_{u'}e^{t\phi_{u'}}$, so $w_u=\lambda_ue^{t\phi_u}/E$.
+\begin{align*}
+\frac{d}{dt}\big(\lambda_ue^{t\phi_u}\big)&=\lambda_ue^{t\phi_u}\,\phi_u\why{chain rule, $(e^{at})'=ae^{at}$}\\
+\frac{dE}{dt}&=\sum_{u'}\lambda_{u'}e^{t\phi_{u'}}\phi_{u'}\why{derivative of a finite sum}\\
+\frac{dw_u}{dt}&=\frac{\lambda_ue^{t\phi_u}\phi_u\cdot E-\lambda_ue^{t\phi_u}\cdot\frac{dE}{dt}}{E^2}\why{quotient rule}\\
+&=w_u\phi_u-w_u\sum_{u'}\frac{\lambda_{u'}e^{t\phi_{u'}}}{E}\phi_{u'}\why{split the fraction}\\
+&=w_u\big(\phi_u-\bar\phi\big),\qquad\bar\phi:=\sum_{u'}w_{u'}\phi_{u'} .\why{definition of $w_{u'}$}
+\end{align*}
+
+\step{2 --- DERIVATIVE OF THE MIXTURE: PART (i)}
+\begin{align*}
+\frac{df[y]}{dt}&=\sum_u\frac{dw_u}{dt}\,\mu_u[y]\why{the votes $\mu_u$ do not depend on $t$}\\
+&=\sum_uw_u(\phi_u-\bar\phi)\mu_u[y]\why{Step 1}\\
+&=\sum_uw_u\phi_u\mu_u[y]-\bar\phi\sum_uw_u\mu_u[y]\why{expand}\\
+&=\sum_uw_u\phi_u\mu_u[y]-\Big(\sum_uw_u\phi_u\Big)f[y]\why{$f[y]=\sum_uw_u\mu_u[y]$; definition of $\bar\phi$}\\
+&=\mathrm{Cov}_{u\sim w}\big(\mu_u[y],\phi_u\big).\why{definition of covariance; $\sum_uw_u=1$}
+\end{align*}
+(This is the covariance law of \texttt{b2\_pull\_lemma1\_proof}, written for groups instead of single keys.)
+
+\step{3 --- ONE GROUP BOOSTED: PART (ii)}
+Put $\phi_u=\one[u=s]$. Then $\sum_uw_u\phi_u=w_s$ and $\sum_uw_u\phi_u\mu_u[y]=w_s\mu_s[y]$, so by Step 2
+\begin{align*}
+\frac{df[y]}{dt}&=w_s\mu_s[y]-w_sf[y]=w_s\big(\mu_s[y]-f[y]\big).\why{Step 2 with this $\phi$}
+\end{align*}
+Also, from Step 1 with $u=s$: $\frac{dw_s}{dt}=w_s(1-w_s)$ (because $\phi_s-\bar\phi=1-w_s$).
+
+Now split $f[y]$ into ``group $s$'' and ``the rest'' (here $0<w_s<1$ because all $\lambda_u>0$ and there are $\ge2$ groups):
+\begin{align*}
+f[y]&=w_s\mu_s[y]+\sum_{u\ne s}w_u\mu_u[y]\why{separate the term $u=s$}\\
+&=w_s\mu_s[y]+(1-w_s)\,m_s\why{definition of $m_s$}\\
+&=m_s+w_s\big(\mu_s[y]-m_s\big).\why{rearrange}
+\end{align*}
+\textbf{$m_s$ does not depend on $t$:} for $u\neq s$, $\frac{w_u}{1-w_s}=\frac{\lambda_u}{\sum_{u'\ne s}\lambda_{u'}}$ (the factor $e^{t\phi}$ is $1$ for
+all of them and $E$ cancels), which is free of $t$. Therefore
+\begin{align*}
+\mu_s[y]-f[y]&=\mu_s[y]-m_s-w_s(\mu_s[y]-m_s)=(1-w_s)\big(\mu_s[y]-m_s\big)\why{previous display}\\
+\frac{df[y]}{dt}&=w_s(1-w_s)\big(\mu_s[y]-m_s\big).\why{insert into the first line of this step}
+\end{align*}
+
+\step{4 --- THE SIGN: PART (iii)}
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item $m_s$ is a weighted average (weights $w_u/(1-w_s)\ge0$, adding to $1$) of the numbers $\mu_u[y]$, $u\ne s$.
+\item If every $\mu_u[y]\le\mu_s[y]$, then their average is also $\le\mu_s[y]$: $\ \mu_s[y]-m_s\ge0$.
+\item $w_s(1-w_s)>0$. So $\frac{df[y]}{dt}\ge0$. \hfill\textit{(Step 3)}
+\item Equality: $w_s(1-w_s)\neq0$, so $\frac{df[y]}{dt}=0$ iff $m_s=\mu_s[y]$. An average of numbers that are all $\le\mu_s[y]$ equals $\mu_s[y]$
+iff each of them (all have positive weight) equals $\mu_s[y]$.
+\item Reversed inequality ($\mu_u[y]\ge\mu_s[y]$ for all $u$): the same lines with $\ge$ give $\frac{df[y]}{dt}\le0$.
+\item If $\mu_s[y]=0$: Step 3's first line gives $\frac{df[y]}{dt}=w_s(0-f[y])=-w_sf[y]\le0$. \hfill$\square$
+\end{itemize}
+
+\textbf{How the source's phrase maps onto this.} ``$\partial f[y]/\partial\log w_s$'' in \texttt{7\_complete\_theorem} means exactly the derivative
+along $t$ when only group $s$'s log-weight is raised by $t$ and all weights are renormalised: that is part (ii).
+
+\head{HOW WE WILL APPLY IT}
+In our model (Lemma 1(b)) $w_u\propto\pi_ue^{\mathrm{score}(u)}$ and $c_2$ enters $\mathrm{score}(u)$ only as $c_2\one[u=\pv(i)]$. So
+$t=c_2$, $\phi_u=\one[u=\pv(i)]$, and $\lambda_u=\pi_u e^{b_2\sigma_i\one[u=x_i]}$ (everything that does not involve $c_2$).
+The groups are the visited states ($\pi_u>0$, so $\lambda_u>0$). Every vote has $\mu_u[y]\in\{0,\tfrac12\}$, so:
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{3.6cm}p{5.6cm}p{6.2cm}}
+\toprule
+boosted group's vote $\mu_s[y]$ & conclusion from (iii) & where\\\midrule
+$\tfrac12$ (the largest possible) & raising $c_2$ \textbf{helps} $y$ (never hurts) & after noise (Lemma 3); after signal, cases (b),(c) (Lemma 4)\\
+$0$ (the smallest possible) & raising $c_2$ \textbf{hurts} $y$: $\frac{df[y]}{dc_2}=-w_sf[y]$ & after signal, case (a) (Lemma 4)\\
+\bottomrule
+\end{tabular}\end{center}
+
+\head{WORKED EXAMPLE (CHECK BY HAND)}
+Table $0\to\{1,2\}$, $1\to\{2,3\}$, $2\to\{3,0\}$, $3\to\{0,1\}$ (all four states visited, $\pi_u=\tfrac14$). Boost group $s=0$ by
+$t=c_2=2$; target $y=1$. Votes for $y=1$: $\mu_0[1]=\tfrac12$, $\mu_1[1]=0$, $\mu_2[1]=0$, $\mu_3[1]=\tfrac12$ --- all $\le\mu_0[1]$.
+\begin{align*}
+w_0&=\frac{\tfrac14e^2}{\tfrac14e^2+\tfrac34}=\frac{e^2}{e^2+3}=\frac{7.389056}{10.389056}=0.711235,\qquad w_1=w_2=w_3=\frac{1-w_0}{3}=0.096255\\
+m_0&=\frac{0.096255\cdot(0+0+\tfrac12)}{0.288765}=\frac16,\qquad f[1]=\tfrac16+0.711235\big(\tfrac12-\tfrac16\big)=0.403745\\
+\frac{df[1]}{dc_2}&=w_0\big(\tfrac12-f[1]\big)=0.711235\times0.096255=0.068460\\
+&=w_0(1-w_0)\big(\tfrac12-m_0\big)=0.711235\times0.288765\times\tfrac13=0.068460\ \checkmark
+\end{align*}
+\begin{numcheck}
+Central finite difference of $f[1]$ in $c_2$ (step $10^{-6}$, \texttt{float64}) on this example: $0.068460$. Over all $1299$ (table, class)
+pairs and every query configuration, with $c_2\in[-10,30]$, $b_2\in[-5,40]$, the sign predicted by (iii) held every time (smallest
+``should be $\ge0$'' value: $-4\times10^{-16}$, i.e.\ rounding).
+\end{numcheck}
+
+\begin{proved}
+For any positive base weights and any votes: (i) $\frac{df[y]}{dt}=\mathrm{Cov}_{u\sim w}(\mu_u[y],\phi_u)$; (ii) boosting one group $s$:
+$\frac{df[y]}{dt}=w_s(\mu_s[y]-f[y])=w_s(1-w_s)(\mu_s[y]-m_s)$ with $m_s$ independent of $t$; (iii) if the boosted group's vote for $y$ is the
+largest, $f[y]$ weakly increases (strictly unless all other groups vote the same), and if it is $0$, $\frac{df[y]}{dt}=-w_sf[y]\le0$.
+\textbf{Exact; no assumption on the size of $t$.}
+\end{proved}
+
+\head{WHERE IT IS USED}
+Lemma 3 (after noise: boosted group votes $\tfrac12$ $\Rightarrow$ help); Lemma 4 (after signal: case (a) votes $0$ $\Rightarrow$ harm; cases (b), (c)
+vote $\tfrac12$ $\Rightarrow$ help). \texttt{7\_complete\_theorem} part (v)(K) uses it the same way.
+\end{document}

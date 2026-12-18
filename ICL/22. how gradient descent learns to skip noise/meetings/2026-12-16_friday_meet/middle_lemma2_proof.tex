@@ -1,0 +1,299 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newtcolorbox{gap}{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}}
+\newtcolorbox{meas}[1]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newcommand{\EX}{\colorbox{green!20}{\scriptsize\bfseries EXACT}}
+\newcommand{\LIM}{\colorbox{blue!15}{\scriptsize\bfseries PROVED IN A LIMIT}}
+\newcommand{\MEAS}{\colorbox{orange!25}{\scriptsize\bfseries MEASURED}}
+\newcommand{\sgn}{\mathrm{sign}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries MIDDLE STAGE, LEMMA 2:}\\[2pt]
+{\Large\bfseries EXACT ALONG THE LINE --- THE SKIP HORIZON IS $H=2$}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{proofs/5\_middle.pdf}, \S1 ``Proposition (exact along the line)''}
+\end{center}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHERE THIS SITS}]
+Proves the Proposition of \S1 of \texttt{proofs/5\_middle.tex}. It uses \texttt{middle\_lemma1\_proof} (Proposition D: \emph{exact sign descent from
+$0$ follows the line $\theta_{\rm SD}(k)=\eta\,(k-1,-(k-1),-k,k,k)$ until the first turn}, $\eta=1/\sqrt{108}$, coordinates $(p,a_1,a_2,b_2,c_2)$).
+Only layer 1 matters here. Used by \texttt{middle\_lemma3\_proof} (why $p$ turns under dense noise) and \texttt{middle\_lemma4\_proof} (how $H$ grows after the line).
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={SOURCE STATEMENT (copied from \texttt{proofs/5\_middle.tex})}]
+\textbf{Proposition (exact along the line).} On $\theta_{\rm SD}$, $p=|a_1|$, so the skip horizon $H=1+|a_1|/p=2$: a signal key at distance $d$
+beats a noise key at distance 1 iff $d<2$. Layer 1 can skip exactly one noise token.
+
+\textbf{[measured]} GD's horizon is $1.90$--$2.00$ for every $\alpha$ until step $\approx15$--$20$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT EXACTLY IS PROVED BELOW (conditions explicit)}]
+Let $0\le\alpha<1$ and $k\ge2$ (at $k=1$, $p=a_1=0$ and $H$ is undefined; at $\alpha=1$, $a_1\equiv0$ and there is no noise to skip).
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item \EX\ On $\theta_{\rm SD}(k)$: $p=|a_1|=\eta(k-1)>0$, hence $H=2$, for every $k\ge2$.
+\item \EX\ (any $p>0$, any $a_1\le0$.) A signal key at distance $d$ and a noise key at distance $m$ receive layer-1 weights in the ratio
+$\exp\!\big(p\,(m+H-1-d)\big)$. With $m=1$: the signal key has \emph{more} weight iff $d<H$, \emph{equal} weight iff $d=H$, \emph{less} iff $d>H$.
+\item \EX\ On the line ($H=2$), if $n\ge1$ noise tokens separate the query from its state, the state key \emph{ties} with the oldest noise key of the run
+and has less weight than each of the other $n-1$.
+\item \LIM\ ($k\to\infty$ along the line.) Layer 1's weight on the state tends to $1$ if $n=0$, to $\tfrac12$ if $n=1$, and to $0$ if $n\ge2$.
+\item \EX\ Under the data model, a scored position has $n\ge m$ with probability exactly $(1-\alpha)^m$.
+\end{enumerate}
+\MEAS\ At finite $k$ on the line, and on Adam's real trajectory: the state weights by $n$ (Part E) and $H\in[1.895,\,2.00]$ until steps $13$--$18$ ($\alpha\le0.9$).
+\end{tcolorbox}
+
+\begin{gap}
+\textbf{``Layer 1 can skip exactly one noise token'' is too strong.} By (b)--(d), with one noise token between the query and its state ($d=2=H$) the
+state and the noise token get \emph{exactly equal} scores: it is a \emph{tie}, not a skip. As $k$ grows the state's share at such positions tends to
+$\frac12$ (measured $0.44$--$0.50$ for $k=10$--$20$). The correct reading is: \emph{on the line, layer 1 sits exactly at the edge of skipping one noise
+token; runs of two or more noise tokens are not skipped.} Also, ``beats \dots\ iff $d<2$'' means $d=1$, which is the case with no noise at all.
+The algebra of the source ($p=|a_1|$, $H=2$) is exact.
+\end{gap}
+
+\newpage
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{x_t}{the token at position $t$; signal $\{0,1,2,3\}$ or noise $\{4,5,6,7\}$}
+\term{\nu_t}{$1$ if $x_t$ is noise, $0$ if signal}
+\term{\text{query } i}{the position that is predicting; it looks at earlier positions only}
+\term{\text{key } j}{an earlier position $j<i$ (strictly causal: a position never sees itself)}
+\term{d=i-j}{the \textbf{distance} of key $j$ from query $i$; $d\ge1$. ``Distance 1'' = the token just before the query}
+\term{s^{(1)}_{ij}}{layer-1 score: $s^{(1)}_{ij}=-p\,(i-j)+a_1\nu_j=-p\,d+a_1\nu_j$}
+\term{A^{(1)}_{ij}}{layer-1 attention weight: $e^{s^{(1)}_{ij}}\big/\sum_{k<i}e^{s^{(1)}_{ik}}$; $\ge0$ and adds to $1$ over $j$}
+\term{r_i}{layer 1's output: $r_i=\sum_{j<i}A^{(1)}_{ij}e_{x_j}$; $r_i[v]$ = total weight on keys holding token $v$}
+\term{\text{state of } i}{$\mathrm{pv}(i)$, the last signal token strictly before $i$. Layer 1's job is $r_i\approx e_{\mathrm{pv}(i)}$}
+\term{\text{state key}}{the position $j^\star$ of that last signal token; its distance is $d^\star=i-j^\star$}
+\term{n}{number of noise tokens between the state key and the query: $n=d^\star-1$. $n=0$: the previous token is signal}
+\term{\text{state weight}}{$r_i[\mathrm{pv}(i)]$, the quantity plotted as ``state mass'' in \texttt{e20}/\texttt{e2}}
+\term{p,\ a_1}{recency slope and noise veto; on the path $p\ge0$, $a_1\le0$; we write $|a_1|=-a_1$}
+\term{H}{the \textbf{skip horizon}: $H=1+|a_1|/p$ (defined when $p>0$; README E13--E14)}
+\term{\theta_{\rm SD}(k)}{the sign-descent line, $\eta\,(k-1,-(k-1),-k,k,k)$, $\eta=1/\sqrt{108}=0.0962$ (\texttt{middle\_lemma1\_proof})}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+Every step back in time costs a key $p$ points of score, and being noise costs it $|a_1|$ points; on the line these two prices are equal, so being noise
+costs exactly as much as being one step further away --- which places the break-even point at distance $H=2$.
+\end{tcolorbox}
+
+\begin{center}
+\begin{tabular}{@{}c@{}}
+\small\textbf{Picture: scores on the line, in units of $p$, for a query after one noise token}\\[3pt]
+\begin{tabular}{@{}r|ccccc|c@{}}
+key position & $i-5$ & $i-4$ & $i-3$ & $i-2$ & $i-1$ & query $i$\\
+token & signal & noise & signal & \textbf{signal (state)} & noise & ?\\\hline
+distance $d$ & 5 & 4 & 3 & 2 & 1 & \\
+recency part $-pd$ & $-5$ & $-4$ & $-3$ & $-2$ & $-1$ & \\
+veto part $a_1\nu=-p\,\nu$ & 0 & $-1$ & 0 & 0 & $-1$ & \\\hline
+score $/p$ & $-5$ & $-5$ & $-3$ & $\mathbf{-2}$ & $\mathbf{-2}$ & \\
+\end{tabular}
+\end{tabular}
+
+{\small The state key and the noise key in front of it have the same score: \textbf{a tie}. Every other key is at least $p$ lower.}
+\end{center}
+
+\newpage
+{\large\bfseries PROOF}
+
+\step{1 --- PART (a): $p=|a_1|$ AND $H=2$ ON THE LINE}
+\begin{align*}
+\theta_{\rm SD}(k)&=\big(p,\,a_1,\,a_2,\,b_2,\,c_2\big)=\eta\,\big(k-1,\,-(k-1),\,-k,\,k,\,k\big)\why{definition of the line}\\
+p&=\eta(k-1)\why{first entry}\\
+a_1&=-\eta(k-1)\why{second entry}\\
+|a_1|&=\eta(k-1)=p\why{$\eta>0$, $k-1\ge1$}\\
+p&>0\why{$k\ge2$}\\
+H&=1+\frac{|a_1|}{p}=1+\frac{\eta(k-1)}{\eta(k-1)}=1+1=2 .\why{definition of $H$; cancel}
+\end{align*}
+$H$ does not depend on $k$: it is the same at every point of the line. The reason is only that $p$ and $a_1$ start at the same step (step 2) and then move by
+the same amount $\eta$ per step in opposite directions (\texttt{middle\_lemma1\_proof}, Prop.\ D). \hfill$\square$(a)
+
+\step{2 --- THE SCORE OF A SIGNAL KEY AND OF A NOISE KEY}
+Fix a query $i$. Take $p>0$ and $a_1\le0$ (any values, not only on the line).
+\begin{align*}
+\text{signal key at distance } d:\quad s^{(1)}&=-p\,d+a_1\cdot0=-p\,d\why{$\nu=0$ for a signal token}\\
+\text{noise key at distance } m:\quad s^{(1)}&=-p\,m+a_1\cdot1=-p\,m-|a_1|\why{$\nu=1$; $a_1=-|a_1|$}
+\end{align*}
+
+\step{3 --- PART (b): THE RATIO OF THEIR WEIGHTS}
+Both weights have the same denominator $\sum_{k<i}e^{s^{(1)}_{ik}}$ (same query), so it cancels in the ratio:
+\begin{align*}
+\frac{A^{(1)}_{\text{signal}}}{A^{(1)}_{\text{noise}}}&=\frac{e^{-pd}}{e^{-pm-|a_1|}}\why{softmax: common denominator cancels}\\
+&=e^{-pd+pm+|a_1|}\why{$e^u/e^v=e^{u-v}$}\\
+&=e^{\,p\,(m-d+|a_1|/p)}\why{take $p$ out; $p>0$}\\
+&=e^{\,p\,(m+H-1-d)} .\why{$|a_1|/p=H-1$ by definition of $H$}
+\end{align*}
+Now take the \textbf{nearest} noise key, $m=1$: the ratio is $e^{p(H-d)}$. Since $p>0$, the exponential function is increasing, so
+\begin{align*}
+d<H&\iff p(H-d)>0\iff\text{ratio}>1\iff\text{signal key has more weight,}\\
+d=H&\iff\text{ratio}=e^0=1\iff\text{equal weight,}\\
+d>H&\iff\text{ratio}<1\iff\text{signal key has less weight.}
+\end{align*}
+\textbf{This is the meaning of the horizon:} $H$ is the distance at which a signal key is worth exactly as much as the noise token right in front of the
+query. \hfill$\square$(b)
+
+\step{4 --- PART (c): ON THE LINE, WHO WINS INSIDE A NOISE RUN}
+Let the state key be at distance $d^\star=n+1$, with $n\ge1$ noise tokens at distances $m=1,\dots,n$ between it and the query. On the line $H=2$, so by Step 3
+\begin{align*}
+\frac{A^{(1)}_{\text{state}}}{A^{(1)}_{\text{noise at }m}}&=e^{\,p\,(m+2-1-(n+1))}=e^{\,p\,(m-n)} .\why{Step 3 with $H=2$, $d=n+1$}
+\end{align*}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item $m=n$ (the oldest noise token of the run, right after the state): ratio $e^0=1$ --- a \textbf{tie}.
+\item $m<n$ (any nearer noise token): $m-n<0$, ratio $<1$ --- the state has \textbf{less} weight.
+\end{itemize}
+So with one noise token ($n=1$) the state ties with it; with two ($n=2$) it ties with the older one and loses to the nearer one; and so on. \hfill$\square$(c)
+
+\newpage
+\step{5 --- PART (d): THE LIMIT $k\to\infty$ ALONG THE LINE}
+On the line $p=|a_1|$, so every score is $p$ times a fixed number: $s^{(1)}_{ij}=p\,\sigma_{ij}$ with $\sigma_{ij}:=-d-\nu_j$ (the ``score$/p$'' row of
+the picture). As $k\to\infty$, $p=\eta(k-1)\to\infty$.
+
+\emph{A fact about softmax.} If the largest of the numbers $\sigma_{ij}$ (over $j<i$) is reached by exactly $M$ keys, then as $p\to\infty$ each of those
+$M$ keys gets weight $\to1/M$ and every other key gets weight $\to0$. Proof: let $\sigma^{\max}$ be the largest value; then
+\begin{align*}
+A^{(1)}_{ij}&=\frac{e^{p\sigma_{ij}}}{\sum_ke^{p\sigma_{ik}}}=\frac{e^{p(\sigma_{ij}-\sigma^{\max})}}{\sum_ke^{p(\sigma_{ik}-\sigma^{\max})}}\why{divide top and bottom by $e^{p\sigma^{\max}}$}
+\end{align*}
+Each exponent $p(\sigma-\sigma^{\max})$ is $0$ for the $M$ top keys and tends to $-\infty$ for the others ($\sigma-\sigma^{\max}<0$, $p\to\infty$). So the
+bottom tends to $M\cdot e^0=M$ and the top to $1$ (top key) or $0$ (other key).
+
+Now list the top scores $\sigma$ for the three kinds of query:
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}l l X c@{}}\toprule
+case & key at distance 1 & best other keys & limit\\\midrule
+$n=0$ & state: $\sigma=-1$ & any other key: $\sigma\le-2$ & $1$\\
+$n=1$ & noise: $\sigma=-1-1=-2$ & state at $d=2$: $\sigma=-2$; all others $\le-3$ & $\tfrac12$\\
+$n\ge2$ & noise: $\sigma=-2$ & noise at $d=2$: $-3$; state at $d=n+1$: $-(n+1)\le-3$ & $0$\\\bottomrule
+\end{tabularx}\end{center}
+Justifications, row by row: every key at distance $d\ge2$ has $\sigma\le-d\le-2$ (row 1); the only keys with $\sigma=-2$ are a signal key at $d=2$ or a
+noise key at $d=1$ (row 2: both present, so $M=2$); in row 3 the key at $d=2$ is noise, so the unique top key is the noise at $d=1$.
+The state weight $r_i[\mathrm{pv}(i)]$ also counts earlier keys holding the same token, but those are not top keys, so their weight $\to0$. \hfill$\square$(d)
+
+\step{6 --- PART (e): HOW OFTEN EACH CASE OCCURS}
+In the data, each token is noise with probability $1-\alpha$, independently of all other positions (the coin is drawn fresh at every step; the Markov
+chain only decides \emph{which} signal token). For a scored query $i\ge50$:
+\begin{align*}
+\Pr(n\ge m)&=\Pr(x_{i-1},\dots,x_{i-m}\text{ all noise})\why{$n\ge m$ means the last $m$ tokens are noise}\\
+&=(1-\alpha)^m .\why{independent coins}
+\end{align*}
+So on the line: \textbf{won} ($n=0$) with probability $\alpha$; \textbf{tied} ($n=1$) with probability $\alpha(1-\alpha)$; \textbf{lost} ($n\ge2$) with
+probability $(1-\alpha)^2$.
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}\toprule
+$\alpha$ & 0.2 & 0.4 & 0.6 & 0.8 & 0.9 & 0.99\\\midrule
+lost on the line, $(1-\alpha)^2$ & 0.64 & 0.36 & 0.16 & 0.04 & 0.01 & 0.0001\\
+measured share of scored positions with $n\ge2$ & 0.638 & -- & 0.160 & -- & 0.010 & --\\\bottomrule
+\end{tabular}\end{center}
+This number is what decides, in \texttt{middle\_lemma3\_proof}, whether the first turn is $p$ (dense noise: most positions lost) or $c_2$ (sparse noise).
+\hfill$\square$(e)
+
+\newpage
+\begin{meas}{WORKED EXAMPLE --- SEVEN TOKENS, $p=|a_1|=1$ (that is $k-1=1/\eta\approx10.4$ steps along the line)}
+\small
+Sequence (positions $0$--$6$): \quad $x=(\,2,\ 1,\ 5,\ 3,\ 6,\ 7,\ 0\,)$, \quad noise $=\{5,6,7\}$ at positions $2,4,5$.
+
+\renewcommand{\arraystretch}{1.25}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}c|l|l|l|c@{}}\toprule
+$i$ & scores $s^{(1)}_{i0},\dots,s^{(1)}_{i,i-1}$ & weights $A^{(1)}_{i0},\dots$ & state, $n$ & state wt.\\\midrule
+3 & $-3,\ -2,\ -1-1=-2$ & $0.155,\ \mathbf{0.422},\ 0.422$ & tok.\ 1 (pos 1), $n=1$ & $0.422$ (tie)\\
+4 & $-4,\ -3,\ -2-1=-3,\ -1$ & $0.038,\ 0.103,\ 0.103,\ \mathbf{0.757}$ & tok.\ 3 (pos 3), $n=0$ & $0.757$\\
+5 & $-5,\ -4,\ -4,\ -2,\ -2$ & $0.022,\ 0.058,\ 0.058,\ \mathbf{0.431},\ 0.431$ & tok.\ 3 (pos 3), $n=1$ & $0.431$ (tie)\\
+6 & $-6,\ -5,\ -5,\ -3,\ -3,\ -2$ & $0.010,\ 0.027,\ 0.027,\ \mathbf{0.199},\ 0.199,\ 0.540$ & tok.\ 3 (pos 3), $n=2$ & $0.199$ (loses)\\\bottomrule
+\end{tabular}
+
+\smallskip
+\textbf{Query 4 by hand} (keys $0,1,2,3$ = tokens $2,1,5,3$; distances $4,3,2,1$; only key 2 is noise):
+\begin{align*}
+s^{(1)}&=(-4,\ -3,\ -2-1,\ -1)=(-4,-3,-3,-1)\why{$-d$, minus $1$ for the noise key}\\
+\textstyle\sum e^{s}&=e^{-4}+2e^{-3}+e^{-1}=0.01832+0.09957+0.36788=0.48577\why{add}\\
+A^{(1)}_{4,3}&=e^{-1}/0.48577=0.757\why{softmax}
+\end{align*}
+\textbf{Query 3 by hand} (keys tokens $2,1,5$; distances $3,2,1$):
+$s^{(1)}=(-3,-2,-2)$, so $A^{(1)}_{3,1}=e^{-2}/(e^{-3}+2e^{-2})=1/(e^{-1}+2)=1/2.3679=0.422$, the same as the noise key: the tie of Step 4.
+
+\textbf{Query 6:} the state (token 3, distance 3) scores $-3$, the same as the older noise token (6, distance 2, score $-2-1$), and less than the nearer
+noise token (7, distance 1, score $-1-1=-2$), exactly as Step 4 says for $n=2$.
+(Numbers computed by \texttt{middle\_lemma2\_check.py}.)
+\end{meas}
+
+{\large\bfseries PART E --- FINITE $k$ AND ADAM'S REAL TRAJECTORY \quad \MEAS}
+
+\textbf{(i) Layer 1's state weight, split by $n$.} Average of $r_i[\mathrm{pv}(i)]$ over scored positions of 3000 training sequences
+(\texttt{middle\_lemma2\_check.py}). ``Line'' = at $\theta_{\rm SD}(k)$; ``Adam'' = at Adam's $\theta^{(k)}$ from \texttt{runs/main}.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cc|cccc|cccc@{}}\toprule
+ & & \multicolumn{4}{c|}{line $\theta_{\rm SD}(k)$} & \multicolumn{4}{c}{Adam $\theta^{(k)}$}\\
+$\alpha$ & $k$ & $n=0$ & $n=1$ & $n=2$ & $n\ge3$ & $n=0$ & $n=1$ & $n=2$ & $n\ge3$\\\midrule
+0.2 & 10 & 0.755 & 0.438 & 0.220 & 0.031 & 0.701 & 0.411 & 0.217 & 0.035\\
+0.2 & 20 & 0.954 & 0.491 & 0.122 & 0.005 & 0.835 & 0.633 & 0.410 & 0.075\\
+0.6 & 10 & 0.735 & 0.447 & 0.232 & 0.078 & 0.700 & 0.430 & 0.233 & 0.086\\
+0.6 & 20 & 0.921 & 0.487 & 0.124 & 0.014 & 0.908 & 0.498 & 0.145 & 0.019\\
+0.9 & 10 & 0.724 & 0.453 & 0.238 & 0.108 & 0.697 & 0.442 & 0.244 & 0.120\\
+0.9 & 20 & 0.899 & 0.485 & 0.125 & 0.021 & 0.888 & 0.488 & 0.137 & 0.025\\
+any & 40 & $\approx0.99$ & 0.499 & 0.022 & 0.000 & \multicolumn{4}{c}{(Adam has left the line)}\\\bottomrule
+\end{tabular}\end{center}
+On the line the pattern $(1,\tfrac12,0,0)$ of Part (d) is approached as $k$ grows. Adam matches the line while it is on it (all $\alpha$ at $k=10$;
+$\alpha=0.6,0.9$ at $k=20$). At $\alpha=0.2$, $k=20$ Adam is already past its first turn (step 11) and skips better than the line ($0.633$ at $n=1$,
+$0.410$ at $n=2$): that is the horizon growing (\texttt{middle\_lemma4\_proof}).
+
+\textbf{(ii) Adam's horizon.} $H=1+|a_1|/p$ from \texttt{runs/main}:
+\begin{center}\footnotesize\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccccccccc@{}}\toprule
+$\alpha$ & 0.2 & 0.25 & 0.3 & 0.4 & 0.5 & 0.6 & 0.7 & 0.8 & 0.9\\\midrule
+$H$ after step 2 & 1.983 & 1.992 & 1.996 & 1.998 & 1.999 & 1.999 & 1.999 & 1.999 & 1.999\\
+min $H$ (step) & 1.895 (6) & 1.904 (7) & 1.911 (7) & 1.922 (8) & 1.932 (8) & 1.939 (9) & 1.947 (9) & 1.954 (9) & 1.960 (9)\\
+first $H>2$ & 13 & 14 & 15 & 17 & 18 & 18 & 18 & 18 & 18\\
+first $H>2.1$ & 15 & 16 & 17 & 20 & 22 & 24 & 25 & 28 & 32\\\bottomrule
+\end{tabular}\end{center}
+At $\alpha=0.95$ and $0.99$, $H$ is $1.991$--$1.998$ after step 2, slightly \emph{above} $2$ from step 3, and below $2.1$ until steps 33--34.
+\textbf{So the source's ``$1.90$--$2.00$ until step $\approx15$--$20$'' is confirmed} (precisely: $1.895$--$2.000$ until step 13--18 for $\alpha\le0.9$).
+
+\textbf{Why Adam's $H$ is so close to $2$ --- what is exact and what is not.}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \EX\ After step 2, $p$ and $|a_1|$ have each made exactly one Adam move of the same warm-up size $0.744\eta$ (up to the $\epsilon'$ factor of
+\texttt{middle\_lemma1\_proof}, A8); so $H=2$ up to that factor ($1.983$--$1.999$ above).
+\item \EX\ (scale-free, \texttt{middle\_lemma1\_proof} A5.) If $p$'s gradients were a fixed negative multiple of $a_1$'s at every step,
+$G^{(p)}_t=-c\,G^{(a_1)}_t$ with $c>0$, Adam would move $p$ and $|a_1|$ by identical amounts forever (ignoring $\epsilon'$), and $H=2$ exactly.
+\item \MEAS\ The two gradients are \emph{not} proportional (their ratio changes over time), so $H$ drifts to $1.90$--$1.96$; how far is measured, not proved.
+\end{itemize}
+
+\newpage
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+For $0\le\alpha<1$ and every $k\ge2$:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item \EX\ on the sign-descent line, $p=|a_1|=\eta(k-1)$ and the skip horizon is $H=2$;
+\item \EX\ for any $p>0$, $a_1\le0$: a signal key at distance $d$ has more / equal / less weight than the nearest noise key iff $d<H$ / $d=H$ / $d>H$;
+\item \EX\ on the line, the state ties with the oldest noise token of the run in front of it and loses to the nearer ones;
+\item \LIM\ as $k\to\infty$ along the line, the state's weight tends to $1$, $\tfrac12$, $0$ for $n=0$, $n=1$, $n\ge2$ noise tokens;
+\item \EX\ a scored position is won / tied / lost on the line with probability $\alpha$ / $\alpha(1-\alpha)$ / $(1-\alpha)^2$.
+\end{enumerate}
+\MEAS\ Adam's $H$ is $1.895$--$2.000$ until step $13$--$18$ ($\alpha\le0.9$); at finite $k$ the state weights follow the table of Part E.
+\end{tcolorbox}
+
+\begin{gap}
+\textbf{Correction of the source's last sentence.} ``Layer 1 can skip exactly one noise token'' should read: \emph{``On the line, one intervening noise
+token is a tie (the state and the noise token get equal weight, share $\to\frac12$ each), and two or more are not skipped.''} The exact statement
+``a signal key at distance $d$ beats a noise key at distance 1 iff $d<2$'' is correct, but $d<2$ means $d=1$, i.e.\ no noise token at all.
+\textbf{Conditions the source leaves implicit:} $k\ge2$ (at $k=1$, $p=0$) and $\alpha<1$. \textbf{Scope:} exact on the \emph{sign-descent line};
+for Adam, $H\approx2$ is measured (Part E).
+\end{gap}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \texttt{middle\_lemma3\_proof}: with $H$ stuck at $2$, a fraction $(1-\alpha)^2$ of positions lose their state; under dense noise that is most
+positions, which is the explanation offered for why $p$ is the first number to turn there.
+\item \texttt{middle\_lemma4\_proof}: after the line, $H$ grows; the meaning of a larger $H$ is Step 3 (a run of $n$ noise tokens is skipped iff $n+1<H$).
+\end{itemize}
+
+\end{document}

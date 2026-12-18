@@ -1,0 +1,211 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\sgn}{\mathrm{sign}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stmt}[1][]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\newtcolorbox{where}{colback=white,colframe=black!40,title={WHERE THIS SITS}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 2 OF THE SKIP DIRECTION:\\[2pt] ADAM'S STEP 2 FOR A COORDINATE FIRST TOUCHED AT STEP 2}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{proofs/8\_skip\_seed\_direction.pdf}, Proposition 1 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{where}
+Proves Proposition 1 (``Adam's step 2 for a coordinate first touched at step 2'') of \texttt{8\_skip\_seed\_direction.pdf}.
+Uses \texttt{skip\_direction\_lemma1\_proof} (\emph{after step 1, $p=a_1=0$ exactly, because their gradient at $\theta_0$ is exactly $0$}),
+which is what makes $p$ and $a_1$ ``first touched at step 2''. Used by \texttt{skip\_direction\_lemma5\_proof} and
+\texttt{skip\_direction\_lemma6\_proof}: it turns ``which way does layer 1 move?'' into ``what is the sign of its gradient at $\theta_1$?''.
+\end{where}
+
+%=====================================================================
+\section*{1. THE STATEMENT, AS IN THE SOURCE}
+\begin{stmt}[PROPOSITION 1 (Adam's step 2 for a coordinate first touched at step 2)]
+If a coordinate had gradient $0$ at step 1 and $g$ at step 2, Adam moves it by
+\[
+\Delta=-\mathrm{lr}\,\frac{g}{(1+\beta_1)\big(|g|/\sqrt{1+\beta_2}+\epsilon\big)} .
+\]
+In particular $\mathrm{sign}(\Delta)=-\mathrm{sign}(g)$, and $|\Delta|\to\mathrm{lr}\sqrt{1+\beta_2}/(1+\beta_1)=0.744\,\mathrm{lr}$ when $|g|\gg\epsilon$.
+\end{stmt}
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW]
+\textbf{Exact, no condition} beyond the setting of \texttt{skip\_direction\_lemma1\_proof} (PyTorch Adam, $m_0=v_0=0$, no weight decay).
+In the formula, $g$ and $\Delta$ are in the units Adam sees (raw numbers). In logits ($\theta=\rho/Q$, $Q=\sqrt{108}$, $\eta=\mathrm{lr}/Q$) the
+same statement reads
+\[
+\Delta\theta=-\,\eta\,\kappa\,\frac{g_\theta}{|g_\theta|+\sqrt{1+\beta_2}\,Q\epsilon},\qquad
+\kappa:=\frac{\sqrt{1+\beta_2}}{1+\beta_1}=0.744137,\qquad \eta\kappa=0.0716046\ \text{logits},
+\]
+with $g_\theta$ the logit gradient at step 2. Consequences, all exact: (a) $\sgn(\Delta\theta)=-\sgn(g_\theta)$, and $\Delta\theta=0$ iff $g_\theta=0$;
+(b) $|\Delta\theta|$ is an increasing function of $|g_\theta|$ only, always $<\eta\kappa$, and equal to $\eta\kappa$ up to the relative amount
+$\sqrt{1+\beta_2}\,Q\epsilon/|g_\theta|=1.47\times10^{-7}/|g_\theta|$. \textbf{So for $p$ and $a_1$ at step 2 the only open question is the sign of
+their gradient at $\theta_1$.}
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+\text{coordinate} & one of the five numbers; Adam treats each coordinate separately.\\
+\text{first touched at step 2} & its gradient at step 1 was exactly $0$, its gradient at step 2 is $g$. For us: $p$ and $a_1$ (\texttt{skip\_direction\_lemma1\_proof}).\\
+g_1,\ g_2 & the coordinate's gradient at steps 1 and 2 (raw units); here $g_1=0$, $g_2=g$.\\
+m_t,\ v_t & Adam's running mean of the gradient and of its square; $m_0=v_0=0$.\\
+\hat m_t,\ \hat v_t & bias-corrected: $\hat m_t=m_t/(1-\beta_1^t)$, $\hat v_t=v_t/(1-\beta_2^t)$.\\
+\Delta & the move of the coordinate at step 2: $\Delta=-\mathrm{lr}\,\hat m_2/(\sqrt{\hat v_2}+\epsilon)$.\\
+\mathrm{lr},\beta_1,\beta_2,\epsilon & $1,\ 0.9,\ 0.999,\ 10^{-8}$.\\
+Q,\ \eta & $Q=\sqrt{108}$ (raw $=Q\times$logit); $\eta=\mathrm{lr}/Q=0.0962250$ (one sign step in logits).\\
+\kappa & the \textbf{step-2 factor} $\sqrt{1+\beta_2}/(1+\beta_1)=0.744137$.\\
+\theta_1,\ \theta_2 & the five numbers after steps 1 and 2.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[]
+After one zero gradient and one gradient $g$, Adam's mean holds $(1-\beta_1)g$ and its squared mean $(1-\beta_2)g^2$; the bias
+corrections turn these into $g/(1+\beta_1)$ and $g^2/(1+\beta_2)$, so the step is a sign step shrunk by the fixed factor
+$\sqrt{1+\beta_2}/(1+\beta_1)\approx0.744$.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. PROOF}
+
+\subsection*{Step 1 --- the two averages after step 1}
+\begin{align*}
+m_1&=\beta_1m_0+(1-\beta_1)g_1=\beta_1\cdot0+(1-\beta_1)\cdot0=0 \why{Adam's rule; $m_0=0$, $g_1=0$}\\
+v_1&=\beta_2v_0+(1-\beta_2)g_1^2=0 \why{same, with squares}
+\end{align*}
+(And the move at step 1 was $-\mathrm{lr}\cdot0/(0+\epsilon)=0$: the coordinate is still at its start value.)
+
+\subsection*{Step 2 --- the two averages after step 2}
+\begin{align*}
+m_2&=\beta_1m_1+(1-\beta_1)g=(1-\beta_1)\,g \why{Adam's rule; $m_1=0$}\\
+v_2&=\beta_2v_1+(1-\beta_2)g^2=(1-\beta_2)\,g^2 \why{Adam's rule; $v_1=0$}
+\end{align*}
+
+\subsection*{Step 3 --- the bias corrections at $t=2$}
+Use $1-c^2=(1-c)(1+c)$ for any number $c$.
+\begin{align*}
+\hat m_2&=\frac{m_2}{1-\beta_1^2}=\frac{(1-\beta_1)\,g}{(1-\beta_1)(1+\beta_1)} \why{definition; factor $1-\beta_1^2$}\\
+&=\frac{g}{1+\beta_1} \why{cancel $1-\beta_1\neq0$}\\
+\hat v_2&=\frac{v_2}{1-\beta_2^2}=\frac{(1-\beta_2)\,g^2}{(1-\beta_2)(1+\beta_2)}=\frac{g^2}{1+\beta_2} \why{same two moves}\\
+\sqrt{\hat v_2}&=\frac{|g|}{\sqrt{1+\beta_2}} \why{square root of $g^2$ is $|g|$}
+\end{align*}
+
+\subsection*{Step 4 --- the move}
+\begin{align*}
+\Delta&=-\mathrm{lr}\,\frac{\hat m_2}{\sqrt{\hat v_2}+\epsilon} \why{Adam's update}\\
+&=-\mathrm{lr}\,\frac{g/(1+\beta_1)}{|g|/\sqrt{1+\beta_2}+\epsilon} \why{Step 3}\\
+&=-\mathrm{lr}\,\frac{g}{(1+\beta_1)\big(|g|/\sqrt{1+\beta_2}+\epsilon\big)} \why{move $1+\beta_1$ to the denominator}
+\end{align*}
+This is the formula of Proposition 1.
+
+\subsection*{Step 5 --- a cleaner form}
+Multiply top and bottom by $\sqrt{1+\beta_2}$:
+\begin{align*}
+\Delta&=-\mathrm{lr}\,\frac{\sqrt{1+\beta_2}\;g}{(1+\beta_1)\big(|g|+\sqrt{1+\beta_2}\,\epsilon\big)} \why{same fraction}\\
+&=-\mathrm{lr}\,\kappa\,\frac{g}{|g|+\sqrt{1+\beta_2}\,\epsilon} \why{$\kappa=\sqrt{1+\beta_2}/(1+\beta_1)$}
+\end{align*}
+
+\subsection*{Step 6 --- sign and size}
+\begin{align*}
+\sgn(\Delta)&=-\sgn(g) \why{$\mathrm{lr},\kappa$ and the denominator are positive}\\
+|\Delta|&=\mathrm{lr}\,\kappa\,\frac{|g|}{|g|+\sqrt{1+\beta_2}\,\epsilon} \why{absolute value of Step 5}
+\end{align*}
+The function $u\mapsto u/(u+c)$ ($c>0$) has derivative $c/(u+c)^2>0$, so $|\Delta|$ grows with $|g|$; it is $0$ at $g=0$ and tends to
+$\mathrm{lr}\,\kappa$ as $|g|/\epsilon\to\infty$. Its shortfall from $\mathrm{lr}\,\kappa$ is
+\begin{align*}
+\mathrm{lr}\,\kappa-|\Delta|&=\mathrm{lr}\,\kappa\,\frac{\sqrt{1+\beta_2}\,\epsilon}{|g|+\sqrt{1+\beta_2}\,\epsilon}<\mathrm{lr}\,\kappa\,\frac{\sqrt{1+\beta_2}\,\epsilon}{|g|} \why{subtract; drop a term}
+\end{align*}
+
+\subsection*{Step 7 --- the number $0.744$}
+\begin{align*}
+\sqrt{1+\beta_2}&=\sqrt{1.999}=1.4138599 \why{arithmetic}\\
+\kappa&=\frac{1.4138599}{1.9}=0.7441368 \why{$1+\beta_1=1.9$}
+\end{align*}
+
+\subsection*{Step 8 --- in logits}
+As in Step 4 of \texttt{skip\_direction\_lemma1\_proof}: raw gradient $=g_\theta/Q$ and logit move $=$ raw move$/Q$. Put these into Step 5:
+\begin{align*}
+\Delta\theta&=\frac1Q\Big(-\mathrm{lr}\,\kappa\,\frac{g_\theta/Q}{|g_\theta|/Q+\sqrt{1+\beta_2}\,\epsilon}\Big) \why{Step 5 in raw units, divided by $Q$}\\
+&=-\eta\,\kappa\,\frac{g_\theta}{|g_\theta|+\sqrt{1+\beta_2}\,Q\epsilon} \why{multiply top and bottom by $Q$; $\eta=\mathrm{lr}/Q$}\\
+\eta\kappa&=0.0962250\times0.7441368=0.0716046 \why{arithmetic}
+\end{align*}
+and $\sqrt{1+\beta_2}\,Q\epsilon=1.4138599\times10.392305\times10^{-8}=1.4694\times10^{-7}$. \hfill$\square$
+
+\begin{plainbox}[WHY ``FIRST TOUCHED'' MATTERS]
+For $b_2$ or $c_2$ (moved at step 1) the step-2 mean is $m_2=\beta_1(1-\beta_1)g_1+(1-\beta_1)g_2$: it remembers step 1, and the move is no
+longer a function of $g_2$ alone. For $p$ and $a_1$ the memory is empty ($g_1=0$), and the step is the clean formula above.
+\end{plainbox}
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE (THE SMALLEST LAYER-1 GRADIENT)}
+At $\alpha=0.2$ the recorded gradient of $a_1$ at $\theta_1$ is $g_\theta=+8.157918\times10^{-6}$ (logits).
+\begin{align*}
+|g_\theta|+\sqrt{1+\beta_2}\,Q\epsilon&=(8.157918+0.146934)\times10^{-6}=8.304852\times10^{-6} \why{add}\\
+\frac{|g_\theta|}{|g_\theta|+\sqrt{1+\beta_2}\,Q\epsilon}&=0.982307 \why{divide}\\
+|\Delta a_1|&=0.0716046\times0.982307=0.0703377 \why{Step 8}\\
+\Delta a_1&=-0.070338 \why{$g_\theta>0$: $a_1$ goes \emph{down}}
+\end{align*}
+The run records $a_1=-0.070338$ after step 2. The $1.8\%$ shortfall from $0.0716$ is Adam's $\epsilon$, visible because this gradient is small.
+
+\begin{numcheck}[NUMERICAL CHECK: STEP 8 AGAINST THE TRAINING RUN]
+Recorded logit gradients of $p,a_1$ at $\theta_1$ (step 2), the move predicted by Step 8, and the recorded $p,a_1$ after step 2
+(\texttt{runs/main/traj\_x\_*.npz}, 25{,}000 sequences, full batch).
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc|cc|cc@{}}\toprule
+$\alpha$ & $g_p(\theta_1)$ & $g_{a_1}(\theta_1)$ & $\Delta p$ Step 8 & $p_2$ recorded & $\Delta a_1$ Step 8 & $a_{1,2}$ recorded\\\midrule
+0.2 & $-2.3926e{-}04$ & $+8.1579e{-}06$ & $+0.071561$ & $+0.071561$ & $-0.070338$ & $-0.070338$\\
+0.3 & $-6.4314e{-}04$ & $+3.1239e{-}05$ & $+0.071588$ & $+0.071588$ & $-0.071269$ & $-0.071269$\\
+0.4 & $-1.2790e{-}03$ & $+6.8949e{-}05$ & $+0.071596$ & $+0.071596$ & $-0.071452$ & $-0.071452$\\
+0.5 & $-2.0903e{-}03$ & $+1.1344e{-}04$ & $+0.071600$ & $+0.071600$ & $-0.071512$ & $-0.071512$\\
+0.6 & $-3.0864e{-}03$ & $+1.4944e{-}04$ & $+0.071601$ & $+0.071601$ & $-0.071534$ & $-0.071534$\\
+0.7 & $-4.2261e{-}03$ & $+1.6866e{-}04$ & $+0.071602$ & $+0.071602$ & $-0.071542$ & $-0.071542$\\
+0.8 & $-5.5410e{-}03$ & $+1.6408e{-}04$ & $+0.071603$ & $+0.071603$ & $-0.071541$ & $-0.071541$\\
+0.9 & $-7.1190e{-}03$ & $+1.1408e{-}04$ & $+0.071603$ & $+0.071603$ & $-0.071512$ & $-0.071512$\\
+0.95 & $-7.9165e{-}03$ & $+6.8340e{-}05$ & $+0.071603$ & $+0.071603$ & $-0.071451$ & $-0.071451$\\
+0.99 & $-8.6055e{-}03$ & $+1.6449e{-}05$ & $+0.071603$ & $+0.071603$ & $-0.070971$ & $-0.070971$\\
+1.0 & $-8.7712e{-}03$ & $0$ (exact) & $+0.071603$ & $+0.071603$ & $0$ & $0$\\\bottomrule
+\end{tabular}\end{center}
+Agreement to all 6 printed digits, at every $\alpha$. The recorded signs are $g_p<0$ and $g_{a_1}>0$ for every $\alpha<1$: in the actual run
+\textbf{$p$ went up and $a_1$ went down at step 2}. Lemmas 5 and 6 explain these two signs.
+\end{numcheck}
+
+\begin{gap}[{(small): units}]
+The source's $|\Delta|\to0.744\,\mathrm{lr}$ is in raw units. In logits the step is $0.744\,\mathrm{lr}/\sqrt{108}=0.0716$ (the number
+quoted in the source's table), and ``$|g|\gg\epsilon$'' means $|g_\theta|\gg1.47\times10^{-7}$ for the logit gradient. Nothing else changes.
+\end{gap}
+
+%=====================================================================
+\section*{6. WHAT WE PROVED}
+\begin{proved}[]
+For any coordinate whose gradient was exactly $0$ at step 1 and is $g_\theta$ (logits) at step 2, Adam's step 2 is, exactly,
+\[
+\Delta\theta=-0.0716046\cdot\frac{g_\theta}{|g_\theta|+1.4694\times10^{-7}} .
+\]
+It points against the gradient, its size depends only on $|g_\theta|$, and it is $0.0716$ logits to within $1.47\times10^{-7}/|g_\theta|$
+(relative). Applied to $p$ and $a_1$: \textbf{$p$ rises at step 2 iff $g_p(\theta_1)<0$, and $a_1$ falls at step 2 iff $g_{a_1}(\theta_1)>0$.}
+\end{proved}
+
+\textbf{Where it is used.} \texttt{skip\_direction\_lemma5\_proof} ($p$ goes up) and \texttt{skip\_direction\_lemma6\_proof} (the veto),
+together with \texttt{skip\_direction\_lemma3\_proof}, which gives $g(\theta_1)$.
+
+\end{document}

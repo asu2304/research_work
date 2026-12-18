@@ -1,0 +1,409 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{proved}[1][]{breakable,colback=green!3,colframe=green!40!black,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries EXACT STATEMENTS, LEMMA 1: GATING}\\[3pt]
+{\large\bfseries layer 1 is taught only through $b_2$ and $c_2$ --- every step written out}\\[3pt]
+{\small companion to \texttt{proofs/1\_exact\_statements.pdf}, Proposition 1 \;$\cdot$\; 2026-12-18}
+\end{center}
+
+\begin{plainbox}{WHERE THIS SITS}
+\textbf{Proves:} Proposition 1 (``Gating'') of \texttt{proofs/1\_exact\_statements.pdf}; the same fact is part (i) of
+\texttt{proofs/7\_complete\_theorem.pdf}, result R1 of \texttt{paper\_theory.pdf}, and \texttt{simplified\_proofs/2\_gating.pdf}.\\
+\textbf{Uses (cited, not re-proved):} \texttt{b2\_pull\_lemma1\_proof}, Step A2 (softmax rule:
+$\partial A_k/\partial s_j=A_k(\one[k=j]-A_j)$) and Step A7 (one query's loss moves with its layer-2 score as
+$\partial\ell_i/\partial s^{(2)}_{ij}=-w_iA^{(2)}_{ij}(\one[x_j=y_i]-f_i[y_i])$). Nothing else.\\
+\textbf{Used by:} \texttt{exact\_statements\_lemma2\_proof} (order of learning under Adam) and
+\texttt{exact\_statements\_lemma3\_proof} (query-side channel).
+\end{plainbox}
+
+%=====================================================================
+\section*{1. THE LEMMA, AS STATED IN THE SOURCE}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={PROPOSITION 1 --- GATING (EXACT)}]
+For every $\theta$ and every data set,
+\[
+\nabla_{(p,a_1)} L \;=\; b_2\, U(\theta) + c_2\, W(\theta)
+\]
+for some $U,W$. In particular $\nabla_{(p,a_1)}L=0$ whenever $b_2=c_2=0$, e.g.\ at $\theta=0$.
+\end{tcolorbox}
+
+``For some $U,W$'' alone says little (if $b_2\neq0$ one could always take $U=\nabla L/b_2$). The content is that
+$U$ and $W$ are \textbf{ordinary finite numbers given by an explicit formula}. So we prove the following, which
+contains the source statement.
+
+\begin{proved}[WHAT EXACTLY IS PROVED BELOW (EXACT, NO CONDITIONS)]
+Fix any $\theta=(p,a_1,a_2,b_2,c_2)\in\mathbb R^5$ and any finite set of sequences (or the population law: the
+proof is the same, it only changes what ``average over sequences'' means). Let
+\[
+G_{ij}\;:=\;\frac{\partial L}{\partial s^{(2)}_{ij}}\;=\;-\frac1N\,\one[i\text{ scored}]\;w_i\,A^{(2)}_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big),
+\]
+\[
+\dot r_j^{\,p}:=\frac{\partial r_j}{\partial p}=-\sum_{k}A^{(1)}_{jk}\big(d_{jk}-\bar d_j\big)e_{x_k},\qquad
+\dot r_j^{\,a}:=\frac{\partial r_j}{\partial a_1}=\sum_{k}A^{(1)}_{jk}\big(\nu_k-m_j\big)e_{x_k},
+\]
+with $d_{jk}=j-k$, $\bar d_j=\sum_kA^{(1)}_{jk}d_{jk}$, $m_j=\sum_kA^{(1)}_{jk}\nu_k$. For $\lambda\in\{p,a_1\}$ put
+\[
+U_\lambda:=\sum_{\text{seq}}\sum_{i,j}G_{ij}\;\sigma_i\;\dot r_j^{\,\lambda}[x_i],\qquad
+W_\lambda:=\sum_{\text{seq}}\sum_{i,j}G_{ij}\Big(\big\langle \dot r_i^{\,\lambda},r_j\big\rangle_S+\big\langle r_i,\dot r_j^{\,\lambda}\big\rangle_S\Big).
+\]
+Then, exactly,
+\[
+\frac{\partial L}{\partial p}=b_2\,U_p+c_2\,W_p,\qquad \frac{\partial L}{\partial a_1}=b_2\,U_{a_1}+c_2\,W_{a_1}.
+\]
+$U=(U_p,U_{a_1})$ and $W=(W_p,W_{a_1})$ are finite and depend smoothly on all five numbers.
+Consequently $\nabla_{(p,a_1)}L=0$ whenever $b_2=c_2=0$, whatever $p,a_1,a_2$ are.
+\end{proved}
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same notation as \texttt{simplified\_proofs/0\_notation.pdf}.
+
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{symbol} & meaning\\\midrule
+x_t,\ y_t=x_{t+1} & token at position $t$ (one of $0,\dots,7$), and the target that position $t$ must predict.\\
+S=\{0,1,2,3\},\ N=\{4,..,7\} & signal tokens, noise tokens.\\
+\sigma_t,\ \nu_t & $\sigma_t=1$ if $x_t$ is signal (else $0$); $\nu_t=1-\sigma_t$.\\
+\text{query } i,\ \text{key } j & position $i$ is predicting; it may look at keys $j<i$ (position $0$ looks at itself).\\
+\theta=(p,a_1,a_2,b_2,c_2) & the five numbers. $p,a_1$ = \textbf{layer 1}; $a_2,b_2,c_2$ = \textbf{layer 2}.\\
+s^{(1)}_{jk}=-p\,d_{jk}+a_1\nu_k & layer 1's score that position $j$ gives to an earlier key $k$. $d_{jk}=j-k$ is the distance.\\
+A^{(1)}_{jk} & layer 1's attention $=e^{s^{(1)}_{jk}}/\sum_{k'}e^{s^{(1)}_{jk'}}$ (softmax over $k<j$).\\
+r_j=\sum_kA^{(1)}_{jk}e_{x_k} & layer 1's \textbf{output} at $j$: a probability vector over the 8 tokens.\\
+r_j[v],\ \langle u,v\rangle_S & entry $v$ of $r_j$; \ $\langle u,v\rangle_S=\sum_{s\in S}u[s]v[s]$ (signal slots only).\\
+s^{(2)}_{ij} & layer 2's score: $a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$.\\
+A^{(2)}_{ij},\ f_i & layer 2's attention (softmax over $j<i$) and output $f_i=\sum_jA^{(2)}_{ij}e_{x_j}$.\\
+b,\ q_i,\ \ell_i & fixed readout bias, prediction $q_i=(f_i+b)/(1+\one^\top b)$, loss $\ell_i=-\log q_i[y_i]$.\\
+L & $\frac1N\sum\ell_i$ over all scored queries ($i\in[50,100)$) of all sequences; $N$ = their number.\\
+w_i & surprise weight $1/(f_i[y_i]+b[y_i])>0$.\\
+G_{ij} & $\partial L/\partial s^{(2)}_{ij}$: how much the loss moves when one layer-2 score moves (formula in the box).\\
+\dot r^{\,\lambda}_j & $\partial r_j/\partial\lambda$ for $\lambda=p$ or $a_1$: how layer 1's output at $j$ moves with that number.\\
+\bar d_j,\ m_j & the attention-weighted mean distance and the attention mass on noise, both for layer 1 at $j$.\\
+U,\ W & the two vectors of the identity: layer 1's gradient ``per unit of $b_2$'' and ``per unit of $c_2$''.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black]
+Layer 1's numbers can only change the vectors $r$, and the vectors $r$ enter the loss only inside layer 2's score,
+where every appearance of $r$ is multiplied by $b_2$ or by $c_2$; so every path from $(p,a_1)$ to the loss passes
+through a ``volume knob'' $b_2$ or $c_2$, and with both knobs at zero no path carries anything.
+\end{tcolorbox}
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 9mm, every node/.style={font=\small},
+  box/.style={draw,rounded corners,minimum height=7mm,inner sep=3pt,fill=blue!4},
+  knob/.style={draw,circle,fill=orange!25,inner sep=1.5pt,font=\small\bfseries}]
+\node[box] (L1) {$p,\ a_1$};
+\node[box,right=of L1] (s1) {$s^{(1)}$};
+\node[box,right=of s1] (A1) {$A^{(1)}$};
+\node[box,right=of A1] (r) {$r$};
+\node[knob,above right=4mm and 9mm of r] (b) {$\times b_2$};
+\node[knob,below right=4mm and 9mm of r] (c) {$\times c_2$};
+\node[box,right=24mm of r] (s2) {$s^{(2)}$};
+\node[box,right=of s2] (A2) {$A^{(2)}$};
+\node[box,right=of A2] (f) {$f$};
+\node[box,right=of f] (l) {$\ell$};
+\node[box,above=9mm of s2] (a2) {$a_2\nu_j$ (no $r$)};
+\node[box,below=9mm of f] (x) {token one-hots $e_{x_j}$ (no $r$)};
+\draw[-{Latex}] (L1)--(s1); \draw[-{Latex}] (s1)--(A1); \draw[-{Latex}] (A1)--(r);
+\draw[-{Latex}] (r)--(b); \draw[-{Latex}] (r)--(c); \draw[-{Latex}] (b)--(s2); \draw[-{Latex}] (c)--(s2);
+\draw[-{Latex}] (a2)--(s2); \draw[-{Latex}] (s2)--(A2); \draw[-{Latex}] (A2)--(f); \draw[-{Latex}] (f)--(l);
+\draw[-{Latex}] (x)--(f);
+\end{tikzpicture}
+
+{\small Every arrow out of layer 1 passes through one of the two orange knobs. The other inputs of layer 2
+($a_2\nu_j$, and the copied tokens $e_{x_j}$) never contain $r$.}
+\end{center}
+
+\newpage
+%=====================================================================
+\section*{4. THE PROOF}
+
+Throughout, fix $\theta$ and the data. We first handle \textbf{one sequence}; the loss $L$ is a sum over sequences
+(divided by the total $N$), and derivatives of a sum are sums of derivatives, so the per-sequence result adds up
+(Step 10).
+
+\subsection*{Step 1 --- what every quantity depends on}
+Read the definitions one at a time and write, for each quantity, which earlier quantities appear in its formula.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}\toprule
+quantity & its formula & contains\\\midrule
+$s^{(1)}_{jk}$ & $-p\,d_{jk}+a_1\nu_k$ & $p,\ a_1$, data\\
+$A^{(1)}_{jk}$ & softmax of $s^{(1)}_{j\cdot}$ & $s^{(1)}$\\
+$r_j$ & $\sum_kA^{(1)}_{jk}e_{x_k}$ & $A^{(1)}$, data\\
+$s^{(2)}_{ij}$ & $a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$ & $a_2,b_2,c_2$, $r$, data\\
+$A^{(2)}_{ij}$ & softmax of $s^{(2)}_{i\cdot}$ & $s^{(2)}$\\
+$f_i$ & $\sum_jA^{(2)}_{ij}e_{x_j}$ & $A^{(2)}$, data (\textbf{not} $r$: layer 2 copies the token $e_{x_j}$)\\
+$q_i,\ \ell_i$ & $(f_i+b)/(1+\one^\top b)$, \ $-\log q_i[y_i]$ & $f$, fixed $b$, data\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Step 2 --- $p$ and $a_1$ reach the loss only through the vectors $r$}
+From the table: $p$ and $a_1$ appear in the formula of $s^{(1)}$ and nowhere else. $s^{(1)}$ appears only in $A^{(1)}$,
+and $A^{(1)}$ appears only in $r$. Hence, if we write the loss as a function of the five numbers \emph{and} of the
+vectors $r_0,r_1,\dots$ treated as separate inputs,
+\[
+L=\mathcal L\big(a_2,b_2,c_2;\ r_0,r_1,\dots,r_{T-1}\big),\qquad r_t=r_t(p,a_1),
+\]
+then $p,a_1$ enter only through the $r_t$'s. The chain rule for this composition gives, for $\lambda\in\{p,a_1\}$,
+\begin{align*}
+\frac{\partial L}{\partial\lambda}&=\sum_{t}\sum_{v=0}^{7}\frac{\partial\mathcal L}{\partial r_t[v]}\cdot\frac{\partial r_t[v]}{\partial\lambda}
+\why{chain rule through every coordinate of every $r_t$}
+\end{align*}
+
+\subsection*{Step 3 --- the vectors $r$ reach the loss only through the layer-2 scores}
+From the table: $r$ appears in $s^{(2)}$ and nowhere else (in particular not in $f$, which copies $e_{x_j}$). So
+$\mathcal L$ depends on the $r$'s only through the numbers $s^{(2)}_{ij}$, and
+\begin{align*}
+\frac{\partial\mathcal L}{\partial r_t[v]}&=\sum_{i,j}\frac{\partial L}{\partial s^{(2)}_{ij}}\cdot\frac{\partial s^{(2)}_{ij}}{\partial r_t[v]}
+=\sum_{i,j}G_{ij}\,\frac{\partial s^{(2)}_{ij}}{\partial r_t[v]}
+\why{chain rule; definition of $G_{ij}$}
+\end{align*}
+The sum is over all pairs (query $i$, key $j$) that occur, i.e.\ $j<i$, plus $(0,0)$.
+
+\subsection*{Step 4 --- differentiate one layer-2 score with respect to one coordinate of $r$}
+Write the score with its coordinates visible:
+\begin{align*}
+s^{(2)}_{ij}&=a_2\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\sum_{s\in S}r_i[s]\,r_j[s]
+\why{definition; $\langle u,v\rangle_S=\sum_{s\in S}u[s]v[s]$}
+\end{align*}
+A score $s^{(2)}_{ij}$ contains only two of the vectors: $r_i$ (the query's) and $r_j$ (the key's). Take a key $j<i$
+(so $i\neq j$) and differentiate term by term.
+
+\emph{(a) With respect to the key's vector, coordinate $v$:}
+\begin{align*}
+\frac{\partial (a_2\nu_j)}{\partial r_j[v]}&=0 \why{no $r$ in it}\\
+\frac{\partial\,(b_2\sigma_ir_j[x_i])}{\partial r_j[v]}&=b_2\,\sigma_i\,\one[v=x_i] \why{$r_j[x_i]$ is the coordinate $v=x_i$}\\
+\frac{\partial\,(c_2\sum_{s\in S}r_i[s]r_j[s])}{\partial r_j[v]}&=c_2\,r_i[v]\,\one[v\in S] \why{only the term $s=v$ contains $r_j[v]$}
+\end{align*}
+\emph{(b) With respect to the query's vector, coordinate $v$:}
+\begin{align*}
+\frac{\partial (a_2\nu_j)}{\partial r_i[v]}&=0,\qquad
+\frac{\partial\,(b_2\sigma_ir_j[x_i])}{\partial r_i[v]}=0 \why{neither contains $r_i$ ($x_i$ is a fixed token)}\\
+\frac{\partial\,(c_2\sum_{s\in S}r_i[s]r_j[s])}{\partial r_i[v]}&=c_2\,r_j[v]\,\one[v\in S] \why{only the term $s=v$ contains $r_i[v]$}
+\end{align*}
+\emph{(c) With respect to any other vector $r_t$, $t\notin\{i,j\}$:} the derivative is $0$ (it does not appear).
+
+\textbf{Look at (a), (b): every non-zero piece carries a factor $b_2$ or $c_2$.} That is the whole lemma; the rest
+is bookkeeping. (The pair $(0,0)$, where query and key are the same position, is never scored --- the scored
+queries are $i\ge50$ --- so its $G_{00}=0$ and it drops out.)
+
+\subsection*{Step 5 --- put Steps 2--4 together for one pair $(i,j)$}
+Insert Step 3 into Step 2 and swap the order of the finite sums:
+\begin{align*}
+\frac{\partial L}{\partial\lambda}
+&=\sum_{i,j}G_{ij}\sum_t\sum_v\frac{\partial s^{(2)}_{ij}}{\partial r_t[v]}\frac{\partial r_t[v]}{\partial\lambda}
+\why{Steps 2 and 3; finite sums commute}\\
+&=\sum_{i,j}G_{ij}\Big(\sum_v\frac{\partial s^{(2)}_{ij}}{\partial r_j[v]}\dot r^{\,\lambda}_j[v]
++\sum_v\frac{\partial s^{(2)}_{ij}}{\partial r_i[v]}\dot r^{\,\lambda}_i[v]\Big)
+\why{Step 4(c): only $t=j$ and $t=i$ survive}
+\end{align*}
+Now insert Step 4(a) and 4(b):
+\begin{align*}
+\sum_v\frac{\partial s^{(2)}_{ij}}{\partial r_j[v]}\dot r^{\,\lambda}_j[v]
+&=\sum_v\big(b_2\sigma_i\one[v=x_i]+c_2r_i[v]\one[v\in S]\big)\dot r^{\,\lambda}_j[v]\why{Step 4(a)}\\
+&=b_2\,\sigma_i\,\dot r^{\,\lambda}_j[x_i]+c_2\sum_{v\in S}r_i[v]\,\dot r^{\,\lambda}_j[v]\why{$\one[v=x_i]$ keeps $v=x_i$}\\
+&=b_2\,\sigma_i\,\dot r^{\,\lambda}_j[x_i]+c_2\,\big\langle r_i,\dot r^{\,\lambda}_j\big\rangle_S\why{definition of $\langle\cdot,\cdot\rangle_S$}\\[3pt]
+\sum_v\frac{\partial s^{(2)}_{ij}}{\partial r_i[v]}\dot r^{\,\lambda}_i[v]
+&=c_2\sum_{v\in S}r_j[v]\,\dot r^{\,\lambda}_i[v]=c_2\,\big\langle\dot r^{\,\lambda}_i,r_j\big\rangle_S\why{Step 4(b)}
+\end{align*}
+
+\subsection*{Step 6 --- collect the $b_2$ terms and the $c_2$ terms}
+\begin{align*}
+\frac{\partial L}{\partial\lambda}
+&=\sum_{i,j}G_{ij}\Big(b_2\,\sigma_i\,\dot r^{\,\lambda}_j[x_i]+c_2\big\langle r_i,\dot r^{\,\lambda}_j\big\rangle_S+c_2\big\langle\dot r^{\,\lambda}_i,r_j\big\rangle_S\Big)
+\why{Step 5}\\
+&=b_2\underbrace{\sum_{i,j}G_{ij}\,\sigma_i\,\dot r^{\,\lambda}_j[x_i]}_{U_\lambda}
+\;+\;c_2\underbrace{\sum_{i,j}G_{ij}\Big(\big\langle\dot r^{\,\lambda}_i,r_j\big\rangle_S+\big\langle r_i,\dot r^{\,\lambda}_j\big\rangle_S\Big)}_{W_\lambda}
+\why{$b_2,c_2$ are numbers: pull them out of the sum}
+\end{align*}
+This is the identity, for $\lambda=p$ and for $\lambda=a_1$. It remains to see that $G$ and $\dot r$ are the explicit
+finite quantities of the box (Steps 7--9).
+
+\subsection*{Step 7 --- the factor $G_{ij}$}
+Only $\ell_i$ contains $s^{(2)}_{ij}$ (the score of query $i$ is used only in query $i$'s softmax), and
+$L=\frac1N\sum_{\text{scored }i}\ell_i$. Hence
+\begin{align*}
+G_{ij}=\frac{\partial L}{\partial s^{(2)}_{ij}}&=\frac1N\,\one[i\text{ scored}]\,\frac{\partial\ell_i}{\partial s^{(2)}_{ij}}\why{only one term of the average contains $s^{(2)}_{ij}$}\\
+&=-\frac1N\,\one[i\text{ scored}]\,w_i\,A^{(2)}_{ij}\big(\one[x_j=y_i]-f_i[y_i]\big)\why{\texttt{b2\_pull\_lemma1\_proof}, Step A7}
+\end{align*}
+It is finite: $w_i\le1/b[y_i]\le 1/0.01=100$ and $|A^{(2)}_{ij}(\cdots)|\le1$.
+
+\subsection*{Step 8 --- how $r_j$ moves with $p$}
+For a fixed position $j$ write $A_k=A^{(1)}_{jk}$, $s_k=s^{(1)}_{jk}$, $d_k=d_{jk}=j-k$. Then $\partial s_k/\partial p=-d_k$.
+\begin{align*}
+\frac{\partial A_k}{\partial p}&=\sum_m\frac{\partial A_k}{\partial s_m}\frac{\partial s_m}{\partial p}\why{chain rule through all scores of row $j$}\\
+&=\sum_mA_k\big(\one[k=m]-A_m\big)(-d_m)\why{softmax rule, \texttt{b2\_pull\_lemma1\_proof} Step A2}\\
+&=A_k\Big(-d_k+\sum_mA_md_m\Big)\why{$\one[k=m]$ keeps $m=k$ in the first part}\\
+&=-A_k\big(d_k-\bar d_j\big)\why{$\bar d_j:=\sum_mA_md_m$}\\
+\dot r_j^{\,p}=\frac{\partial r_j}{\partial p}&=\sum_k\frac{\partial A_k}{\partial p}\,e_{x_k}=-\sum_kA_k\big(d_k-\bar d_j\big)e_{x_k}\why{$r_j=\sum_kA_ke_{x_k}$; $e_{x_k}$ is fixed}
+\end{align*}
+In words: raising $p$ moves layer 1's attention from keys farther than average to keys nearer than average.
+
+\subsection*{Step 9 --- how $r_j$ moves with $a_1$}
+Same steps with $\partial s_k/\partial a_1=\nu_k$:
+\begin{align*}
+\frac{\partial A_k}{\partial a_1}&=\sum_mA_k\big(\one[k=m]-A_m\big)\nu_m\why{chain rule + softmax rule}\\
+&=A_k\Big(\nu_k-\sum_mA_m\nu_m\Big)=A_k\big(\nu_k-m_j\big)\why{$m_j:=\sum_mA_m\nu_m$, the noise mass}\\
+\dot r_j^{\,a}=\frac{\partial r_j}{\partial a_1}&=\sum_kA_k\big(\nu_k-m_j\big)e_{x_k}\why{as in Step 8}
+\end{align*}
+In words: raising $a_1$ moves attention onto noise keys (and lowering it, a veto, moves it off them).
+
+\textbf{Two edge cases.} Position $0$ attends only to itself and position $1$ only to position $0$: a softmax over a
+single key is $1$ whatever the score, so $\dot r_0=\dot r_1=0$. The formulas give the same ($d_k=\bar d_j$ and
+$\nu_k=m_j$ when there is one key).
+
+\subsection*{Step 10 --- many sequences, and the case $b_2=c_2=0$}
+For several sequences, $L$ is the average over all their scored queries, so $G_{ij}$ of Step 7 already contains the
+global $1/N$, and $\partial L/\partial\lambda$ is the sum of Step 6 over sequences: this is the ``$\sum_{\text{seq}}$'' in the
+box. Every ingredient ($G$, $\dot r$, $r$, $\sigma$) is a finite sum of products of attentions, distances, and $0/1$
+indicators, hence finite and a smooth function of $\theta$. Finally, if $b_2=c_2=0$:
+\begin{align*}
+\nabla_{(p,a_1)}L&=0\cdot U+0\cdot W=0 \why{Step 6; $U,W$ finite}
+\end{align*}
+for \emph{every} value of $p,a_1,a_2$, every data set. At zero initialisation $b_2=c_2=0$, so layer 1 receives exactly
+zero gradient. \hfill$\blacksquare$
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!50,title={A WARNING ABOUT READING THE IDENTITY}]
+$U$ and $W$ are \textbf{not constants}: they change with all five numbers, including $b_2$ and $c_2$ themselves.
+So the layer-1 gradient is not a linear function of $(b_2,c_2)$. What the identity does say: (i) it is
+\emph{exactly} $0$ at $b_2=c_2=0$; (ii) near that point it is small, of size $|b_2|\,|U|+|c_2|\,|W|$. With a small
+\emph{random} start the layer-1 gradient is small, not zero.
+\end{tcolorbox}
+
+\newpage
+%=====================================================================
+\section*{5. A WORKED EXAMPLE BY HAND (ONE SEQUENCE, ONE QUERY)}
+
+Take the six tokens (positions $0$ to $5$)
+\[
+\begin{array}{c|cccccc}
+t & 0&1&2&3&4&5\\\hline
+x_t & 2&5&3&1&2&3\\
+\text{signal/noise} & S&N&S&S&S&S
+\end{array}
+\]
+and score only the query $i=4$ ($x_4=2$, a signal token; target $y_4=x_5=3$), so $L=\ell_4$ and $N=1$. We compute $U$
+and $W$ at $\theta=0$, i.e.\ the layer-1 gradient ``per unit of $b_2$'' and ``per unit of $c_2$'' at the very start.
+
+\textbf{Layer 2 at $\theta=0$.} All scores are $0$, so $A^{(2)}_{4j}=\tfrac14$ for $j=0,1,2,3$ (tokens $2,5,3,1$). Only key $2$
+holds the target $3$, so $f_4[3]=\tfrac14$, and $w=1/(0.25+0.01)=1/0.26=3.84615$. Step 7:
+\[
+G_{4j}=-w\cdot\tfrac14\big(\one[x_j=3]-\tfrac14\big):\qquad
+G_{40}=\tfrac{w}{16},\quad G_{41}=\tfrac{w}{16},\quad G_{42}=-\tfrac{3w}{16},\quad G_{43}=\tfrac{w}{16}.
+\]
+(Negative $G$ = raising that score lowers the loss: key $2$ is the one to favour.)
+
+\textbf{Layer 1 at $\theta=0$} (uniform attention over earlier keys):
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cllll@{}}\toprule
+$j$ & keys (token, distance) & $r_j$ & $\dot r^{\,p}_j$ (Step 8) & $\dot r^{\,a}_j$ (Step 9)\\\midrule
+0 & itself & $e_2$ & $0$ & $0$\\
+1 & $(2,1)$ & $e_2$ & $0$ & $0$\\
+2 & $(2,2),(5,1)$; $\bar d=\tfrac32$, $m=\tfrac12$ & $\tfrac12(e_2+e_5)$ & $-\tfrac14e_2+\tfrac14e_5$ & $-\tfrac14e_2+\tfrac14e_5$\\
+3 & $(2,3),(5,2),(3,1)$; $\bar d=2,m=\tfrac13$ & $\tfrac13(e_2+e_5+e_3)$ & $-\tfrac13e_2+\tfrac13e_3$ & $-\tfrac19e_2+\tfrac29e_5-\tfrac19e_3$\\
+4 & $(2,4),(5,3),(3,2),(1,1)$; $\bar d=\tfrac52,m=\tfrac14$ & $\tfrac14(e_2+e_5+e_3+e_1)$ & $\tfrac38e_1-\tfrac38e_2+\tfrac18e_3-\tfrac18e_5$ & $-\tfrac1{16}(e_1+e_2+e_3)+\tfrac3{16}e_5$\\\bottomrule
+\end{tabular}
+\end{center}
+Example of one entry, $\dot r^{\,p}_2=-\big[\tfrac12(2-1.5)e_2+\tfrac12(1-1.5)e_5\big]=-\tfrac14e_2+\tfrac14e_5$: raising $p$ moves
+$r_2$ toward its nearer key, which is the noise token $5$.
+
+\textbf{$U$ (the $b_2$ channel).} The query token is $x_4=2$, so we need $\dot r^{\,\lambda}_j[2]$:
+\begin{align*}
+U_p&=G_{42}\,\dot r^{\,p}_2[2]+G_{43}\,\dot r^{\,p}_3[2]=\big(-\tfrac{3w}{16}\big)\big(-\tfrac14\big)+\tfrac{w}{16}\big(-\tfrac13\big)=\tfrac{9w-4w}{192}=\tfrac{5w}{192}=0.10016\\
+U_{a_1}&=G_{42}\,\dot r^{\,a}_2[2]+G_{43}\,\dot r^{\,a}_3[2]=\big(-\tfrac{3w}{16}\big)\big(-\tfrac14\big)+\tfrac{w}{16}\big(-\tfrac19\big)=\tfrac{27w-4w}{576}=\tfrac{23w}{576}=0.15358
+\end{align*}
+($j=0,1$ drop out because $\dot r_0=\dot r_1=0$.)
+
+\textbf{$W$ (the $c_2$ channel).} For each key add $\langle\dot r^{\,\lambda}_4,r_j\rangle_S+\langle r_4,\dot r^{\,\lambda}_j\rangle_S$
+(signal slots only):
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ccc@{}}\toprule
+$j$ & bracket for $\lambda=p$ & bracket for $\lambda=a_1$\\\midrule
+0 & $-\tfrac38+0$ & $-\tfrac1{16}+0$\\
+1 & $-\tfrac38+0$ & $-\tfrac1{16}+0$\\
+2 & $-\tfrac3{16}-\tfrac1{16}=-\tfrac14$ & $-\tfrac1{32}-\tfrac1{16}=-\tfrac3{32}$\\
+3 & $-\tfrac1{12}+0$ & $-\tfrac1{24}-\tfrac1{18}=-\tfrac7{72}$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{align*}
+W_p&=\tfrac{w}{16}\big(-\tfrac38-\tfrac38+3\cdot\tfrac14-\tfrac1{12}\big)=\tfrac{w}{16}\cdot\big(-\tfrac1{12}\big)=-\tfrac{w}{192}=-0.02003\\
+W_{a_1}&=\tfrac{w}{16}\big(-\tfrac1{16}-\tfrac1{16}+3\cdot\tfrac3{32}-\tfrac7{72}\big)=\tfrac{w}{16}\cdot\tfrac{17}{288}=\tfrac{17w}{4608}=0.01419
+\end{align*}
+(the $G_{42}=-3w/16$ multiplies the $j=2$ bracket, giving $+3\times$; the other three have $G=+w/16$.)
+
+\textbf{Reading.} At $\theta=0$ the layer-1 gradient is $0\cdot U+0\cdot W=0$, although $U,W\neq0$. After the first step
+($b_2\approx c_2\approx0.096$) the gradient on $a_1$ is $\approx0.096\,(0.154+0.014)>0$, so descent \emph{lowers} $a_1$: the
+noise veto starts. The reason is visible in the table: key $2$ (holding the answer) has the noise token $5$ in its
+past; vetoing noise makes $r_2$ point at $e_2$, the query's own token, which is what $b_2$ rewards.
+
+\begin{numcheck}[NUMERICAL CHECK (\texttt{exact\_statements\_lemmas\_check.py}, float64, CPU)]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{The hand example.} The explicit formulas of the box, and autograd (the derivative of
+$\nabla_{(p,a_1)}L$ with respect to $b_2$ and to $c_2$ at $\theta=0$), both give
+$U_p=0.100160$, $U_{a_1}=0.153579$, $W_p=-0.020032$, $W_{a_1}=0.014189$ --- equal to the fractions above.
+\item \textbf{Real data, arbitrary $\theta$.} 64 training sequences at $\alpha=0.6$, six random $\theta$ (with $b_2,c_2$ up to
+$\pm7.5$): autograd's $\nabla_{(p,a_1)}L$ and $b_2U+c_2W$ from the box agree to relative error $\le1.3\times10^{-15}$
+(i.e.\ to the last digit of float64).
+\item \textbf{The zero case.} Three random $(p,a_1,a_2)$ with $b_2=c_2=0$: autograd returns $\nabla_{(p,a_1)}L=(0,0)$ exactly.
+\end{itemize}
+\end{numcheck}
+
+%=====================================================================
+\section*{6. THE SAME PROOF IN THE BIGGER (UNTIED) MODEL}
+In folder 18's model the layer-2 score contains layer 1's output only through the two $4\times4$ blocks
+$B$ (query token $\times$ key's $r$) and $C$ ($r\times r$): $s^{(2)}_{ij}=W_A[x_i,x_j]+\sum_{u,v\in S}\one[x_i=u]B_{uv}r_j[v]+\sum_{u,v\in S}r_i[u]C_{uv}r_j[v]$.
+Steps 1--10 go through word for word, with $b_2$ replaced by the sixteen numbers $B_{uv}$ and $c_2$ by the sixteen
+$C_{uv}$: the layer-1 gradient is $\sum_{uv}B_{uv}U^{uv}+\sum_{uv}C_{uv}W^{uv}$. At zero initialisation $B=C=0$, so
+the layer-1 gradient is exactly zero there too --- as measured (folder 18: every entry exactly $0.0$ at step 0).
+
+\begin{gap}[(PRECISION ONLY; THE STATEMENT IS TRUE)]
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item ``For some $U,W$'' must be read as ``for the explicit finite $U,W$ of the box''; otherwise it is empty
+whenever $b_2\neq0$. With that reading the proposition is exact, at every $\theta$, for any data set and for the
+population loss.
+\item ``Exactly zero'' requires $b_2=c_2=0$ \emph{exactly}. From a small random start the layer-1 gradient is small, not
+zero. (Same caveat as the ``honest scope'' box of R1 in \texttt{paper\_theory.pdf}.)
+\end{itemize}
+\end{gap}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{proved}[WHAT WE PROVED]
+For every $\theta$ and every data set, $\nabla_{(p,a_1)}L=b_2\,U(\theta)+c_2\,W(\theta)$ with the explicit, finite
+$U_\lambda=\sum G_{ij}\sigma_i\,\partial_\lambda r_j[x_i]$ and
+$W_\lambda=\sum G_{ij}\big(\langle\partial_\lambda r_i,r_j\rangle_S+\langle r_i,\partial_\lambda r_j\rangle_S\big)$, where
+$G_{ij}=\partial L/\partial s^{(2)}_{ij}$, $\partial_pr_j=-\sum_kA^{(1)}_{jk}(d_{jk}-\bar d_j)e_{x_k}$ and
+$\partial_{a_1}r_j=\sum_kA^{(1)}_{jk}(\nu_k-m_j)e_{x_k}$. In particular layer 1's gradient is exactly zero whenever
+$b_2=c_2=0$. \textbf{Status: exact.}
+\end{proved}
+
+\textbf{Where it is used.} \texttt{exact\_statements\_lemma2\_proof} (layer 1 cannot move at Adam's first step);
+\texttt{exact\_statements\_lemma3\_proof} (which of the two terms reaches a query's own $r_i$); the skip-seed result
+(\texttt{proofs/3\_skip\_seed.pdf}, \texttt{simplified\_proofs/3\_skip\_seed.pdf}), which studies the direction of $U$ at $\theta=0$.
+
+\end{document}

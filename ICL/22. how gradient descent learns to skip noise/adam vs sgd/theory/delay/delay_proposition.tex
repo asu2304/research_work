@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,enumitem,graphicx,xcolor}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}\newtheorem{assumption}{Assumption}\newtheorem{definition}{Definition}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\EX}{\textcolor{teal}{\textsf{[exact]}}}
+\newcommand{\LO}{\textcolor{blue!70!black}{\textsf{[leading order]}}}
+\newcommand{\ME}{\textcolor{orange!80!black}{\textsf{[measured]}}}
+\title{Why gradient descent builds layer 1 late and Adam does not:\\ the delay proposition}
+\author{Folder 22 / \texttt{adam vs sgd/theory/delay} --- 2026-12-18}
+\date{}
+\begin{document}\maketitle
+
+\paragraph{In one sentence.} Layer 1 has \emph{zero} gradient until layer 2 moves (gating), so its
+gradient grows only as fast as the induction weight $b_2$; under gradient descent (GD) $b_2$ grows at
+the rate of its small pull $P_b\sim\log T/T$ and layer 1 then moves at a further rate $1/N_p$, which
+makes the layer-1 onset time $\propto\sqrt{N_pN_{b_2}/(\kappa_bP_b)}$; sign descent (Adam's
+idealisation) discards both magnitudes, so layer 1 moves at full speed from step~2.
+
+\paragraph{Labels.} \EX: holds for every parameter value, every step size and the finite data set.
+\LO: exact limit as the stated small quantity $\to0$. \ME: numerical, $T=100$, the 25{,}000 training
+sequences.
+
+\section{Setting}
+$\theta=(p,a_1,a_2,b_2,c_2)$ and $L$ are those of \texttt{proofs/7\_complete\_theorem} (``Theorem~1'');
+$L$ is $C^\infty$ in $\theta$. Two optimisers, both started at $\theta_0=0$:
+\begin{align*}
+\text{(GD)}\quad&\theta_{t+1}=\theta_t-\eta\,D^{-1}\nabla L(\theta_t),\qquad D=\mathrm{diag}(N_p,N_{a_1},N_{a_2},N_{b},N_{c}),\ N_k>0;\\
+\text{(SD)}\quad&\theta_{t+1}=\theta_t-\eta_s\,\sgn\nabla L(\theta_t),\qquad \sgn(0)=0 .
+\end{align*}
+(GD) is full-model gradient descent seen through the five numbers, with the effective group sizes
+$N_k$ treated as given constants (\ME: $N_p\sim10^4$, $N_{a_1}\approx14$, $N_{a_2}\approx6$, $N_b\approx N_c\approx3$;
+\texttt{adam vs sgd/README.md}). Its $\eta\to0$ limit is the preconditioned flow
+$\dot\theta=-D^{-1}\nabla L$ in time $\tau=\eta t$. (SD) is the standard idealisation of Adam's early
+steps: Adam's first step is exactly $\mathrm{lr}\,g/(|g|+\epsilon)$, i.e.\ a sign step (\ME: every number
+moved by $0.0962=\eta_s$ logits, \texttt{summary.json}); afterwards, while a coordinate's gradient keeps its
+sign, the step stays $c\,\eta_s$ with $c\in[0.74,1]$ (\texttt{proofs/8}, Prop.~1; \ME\ $c=0.74,0.79,0.85,0.89,\dots$ for $p$).
+
+\paragraph{What we use from Theorem~1.}
+(i) \emph{Gating} \EX: $\nabla_{(p,a_1)}L(\theta)=b_2\,U(\theta)+c_2\,W(\theta)$ for all $\theta$. We write
+$\kappa_b(\theta):=-U^{(p)}(\theta)$, $\kappa_c(\theta):=-W^{(p)}(\theta)$, so that, exactly,
+\begin{equation}\label{eq:gate}
+-\partial_pL(\theta)=b_2\,\kappa_b(\theta)+c_2\,\kappa_c(\theta).
+\end{equation}
+(ii) The induction pull $P_b:=-\partial_{b_2}L(0)$ satisfies $P_b\sim2\ln2\,\alpha^3\E[S]\,\log T/T$, $P_b\ge0$.
+(iii) $\kappa_b:=\kappa_b(0)=-U_0^{(p)}\to\tfrac{\alpha^3}{2}\E[S]\ge0$.
+We also write $P_c:=-\partial_{c_2}L(0)$, $\kappa_c:=\kappa_c(0)$ and
+\begin{equation}\label{eq:K}
+K:=\frac{\kappa_bP_b}{N_b}+\frac{\kappa_cP_c}{N_c}\qquad(\text{the rate at which layer 2 feeds layer 1}).
+\end{equation}
+
+\paragraph{Constants} (\ME, autograd at $\theta=0$, \texttt{constants.json}). All four are positive.
+\begin{center}\small\begin{tabular}{lcccccc}\toprule
+$\alpha$ & $P_b$ & $P_c$ & $\kappa_b$ & $\kappa_c$ & $\kappa_b/P_b$ & $c_2$-channel share of $K$ ($N_b{=}N_c$)\\\midrule
+0.4 & $1.079\times10^{-3}$ & $9.14\times10^{-5}$ & $1.079\times10^{-2}$ & $2.45\times10^{-3}$ & 10.0 & 1.9\%\\
+0.6 & $3.055\times10^{-3}$ & $3.25\times10^{-4}$ & $2.737\times10^{-2}$ & $4.75\times10^{-3}$ & 8.96 & 1.8\%\\
+0.8 & $6.122\times10^{-3}$ & $7.27\times10^{-4}$ & $5.134\times10^{-2}$ & $6.58\times10^{-3}$ & 8.39 & 1.5\%\\
+1.0 & $1.050\times10^{-2}$ & $1.34\times10^{-3}$ & $8.370\times10^{-2}$ & $8.27\times10^{-3}$ & 7.97 & 1.3\%\\\bottomrule
+\end{tabular}\end{center}
+$\kappa_b/P_b$ reproduces Theorem~1's finite-$T$ table (10.0, 9.0, 8.4, 8.0). Along the $a_2$ axis
+($\theta=(0,0,a_2,0,0)$, $a_2\in[-5,0]$, the range GD visits) $P_b$ and $\kappa_b$ change by at most
+$+16\%,+8\%$ ($\alpha=0.4$), $+7\%,+3\%$ ($0.6$), $+3\%,+1\%$ ($0.8$), $0$ ($\alpha=1$). The $c_2$ channel is a
+$<2\%$ correction; the delay is set by the induction channel.
+
+\section{Results}
+\begin{proposition}[gradient descent: layer 2 linear, layer 1 quadratic]\label{prop:gd}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item \LO\ (flow, $\tau=\eta t\to0$). For $\dot\theta=-D^{-1}\nabla L$, $\theta(0)=0$:
+\[
+b_2(\tau)=\frac{P_b}{N_b}\tau+O(\tau^2),\qquad c_2(\tau)=\frac{P_c}{N_c}\tau+O(\tau^2),\qquad
+p(\tau)=\frac{K}{2N_p}\,\tau^2\big(1+O(\tau)\big),
+\]
+where the $O(\tau)$ constant is independent of $N_p\ge\min_kN_k$. For discrete (GD) the same holds with
+$\tau^2$ replaced by $\eta^2t(t-1)$; in particular $p_1=0$ exactly.
+\item \EX\ (discrete sandwich). Let $R$ be any set containing the path $\theta_0,\dots,\theta_{t-1}$ on which
+$P_b^-\le-\partial_{b_2}L\le P_b^+$, $P_c^-\le-\partial_{c_2}L\le P_c^+$, $\kappa_b^-\le\kappa_b(\theta)\le\kappa_b^+$,
+$\kappa_c^-\le\kappa_c(\theta)\le\kappa_c^+$, all bounds $\ge0$. With $K^\pm=\kappa_b^\pm P_b^\pm/N_b+\kappa_c^\pm P_c^\pm/N_c$,
+\[
+\frac{\eta P_b^-}{N_b}\,s\le b_2(s)\le\frac{\eta P_b^+}{N_b}\,s,\qquad
+\frac{\eta^2K^-}{2N_p}\,t(t-1)\ \le\ p_t\ \le\ \frac{\eta^2K^+}{2N_p}\,t(t-1)\qquad(s\le t).
+\]
+\item \LO\ (onset). Let $t_{\rm GD}(\varepsilon)=\min\{t:p_t\ge\varepsilon\}$. For the flow, as $\varepsilon\to0$ (expansion parameter
+$\sqrt{\varepsilon N_p}$, since the onset time is $\tau\propto\sqrt{\varepsilon N_p}$),
+\[
+\boxed{\ t_{\rm GD}(\varepsilon)=\sqrt{\frac{2\varepsilon N_p}{\eta^2K}}\,\big(1+O(\sqrt{\varepsilon N_p})\big)
+\;\approx\;\frac1\eta\sqrt{\frac{2\varepsilon\,N_bN_p}{\kappa_bP_b}}\ }
+\]
+(the second form drops the $<2\%$ $c_2$ channel), and by (b), exactly,
+$\sqrt{2\varepsilon N_p/(\eta^2K^+)}\le t_{\rm GD}(\varepsilon)\le1+\sqrt{2\varepsilon N_p/(\eta^2K^-)}$ whenever the path stays in $R$
+until $p$ reaches $\varepsilon$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Write $\theta'=-D^{-1}g(\theta)$, $g=\nabla L$, $g_0=g(0)$, $H=\nabla^2L(0)$. Then $\theta'(0)=-D^{-1}g_0$ and
+$\theta''(0)=D^{-1}HD^{-1}g_0$. By gating (\ref{eq:gate}), $g_0^{(p)}=g_0^{(a_1)}=0$, so $b_2,c_2$ are linear at first order
+with slopes $P_b/N_b$, $P_c/N_c$, and $p'(0)=0$. Differentiating (\ref{eq:gate}): at $\theta=0$,
+$\partial_{b_2}\partial_pL=-\kappa_b$, $\partial_{c_2}\partial_pL=-\kappa_c$, and every other second derivative of $\partial_pL$
+carries a factor $b_2$ or $c_2$ and vanishes. Hence
+$p''(0)=\frac1{N_p}\big[(-\kappa_b)\frac{-P_b}{N_b}+(-\kappa_c)\frac{-P_c}{N_c}\big]=\frac{K}{N_p}$.
+For the remainder, $p'=-\frac1{N_p}\varphi$ with $\varphi(\tau)=\partial_pL(\theta(\tau))$, $\varphi(0)=0$, $\varphi'(0)=-K$;
+$\varphi''=\theta'^{\top}\nabla^3(\partial_pL)\,\theta'+\nabla^2(\partial_pL)\,\theta''$ is bounded on $[0,\tau_0]$ by a constant
+depending on $L$ and on $\max_k1/N_k$ only, because $|\theta'_k|\le|g_k|/N_k$ never grows with $N_p$. Integrate twice.
+Discrete: the same expansion for the Euler map, where $\sum_{s<t}s=t(t-1)/2$ replaces $\tau^2/2$.
+
+(b) $b_2(s+1)-b_2(s)=-\frac{\eta}{N_b}\partial_{b_2}L(\theta_s)\in[\frac{\eta P_b^-}{N_b},\frac{\eta P_b^+}{N_b}]$; sum (same for $c_2$, so
+$b_2,c_2\ge0$ on the path). By (\ref{eq:gate}), \emph{exactly},
+\begin{equation}\label{eq:int}
+p_t=\frac{\eta}{N_p}\sum_{s<t}\big[b_2(s)\,\kappa_b(\theta_s)+c_2(s)\,\kappa_c(\theta_s)\big],
+\end{equation}
+a sum of products of non-negative factors; bound each by its sandwich and use $\sum_{s<t}s=t(t-1)/2$.
+
+(c) Invert (a) in its discrete form; the exact bounds follow from (b) and $t(t-1)\ge(t-1)^2$.
+\end{proof}
+
+\begin{proposition}[sign descent: layer 1 at full speed from step 2]\label{prop:sd}
+\EX. Let $\delta^\ast>0$ be such that on the cube $\{\|\theta\|_\infty\le\delta^\ast\}$:
+$-\partial_{b_2}L>0$, $-\partial_{c_2}L>0$ and $\kappa_b(\theta)+\kappa_c(\theta)>0$ (such $\delta^\ast$ exists by continuity, since
+$P_b,P_c,\kappa_b+\kappa_c>0$). Then for every $\eta_s>0$ and all $1\le t\le\delta^\ast/\eta_s$,
+\[
+p_t=\eta_s\,(t-1),\qquad b_2(t)=c_2(t)=\eta_s\,t,
+\qquad\text{so}\qquad
+\boxed{\ t_{\rm SD}(\varepsilon)=1+\lceil\varepsilon/\eta_s\rceil\ }\quad(\varepsilon\le\delta^\ast-\eta_s).
+\]
+Neither $P_b$, $\kappa_b$ nor any $N_k$ appears. Moreover (SD) is invariant under every positive diagonal
+preconditioner: $\sgn(D^{-1}g)=\sgn(g)$.
+\end{proposition}
+
+\begin{proof}
+Every coordinate moves by at most $\eta_s$ per step, so $\|\theta_t\|_\infty\le\eta_st\le\delta^\ast$. Step 0: by gating the
+layer-1 gradient is exactly $0$, so $p_1=0$ and $a_1$ stays $0$, while $b_2,c_2$ rise by $\eta_s$. Induction for $t\ge1$: the
+pulls on $b_2,c_2$ are positive in the cube, so $b_2(t)=c_2(t)=\eta_st$; then by (\ref{eq:gate})
+$-\partial_pL(\theta_t)=\eta_st\,(\kappa_b+\kappa_c)(\theta_t)>0$ and $p_{t+1}=p_t+\eta_s$.
+\end{proof}
+
+\begin{corollary}[the delay ratio]\label{cor:ratio}
+\LO. In the regime of Propositions~\ref{prop:gd}(c) and \ref{prop:sd},
+\[
+\frac{t_{\rm GD}(\varepsilon)}{t_{\rm SD}(\varepsilon)}\;=\;\frac{\sqrt{2\varepsilon N_p/(\eta^2K)}}{1+\lceil\varepsilon/\eta_s\rceil}\;\propto\;\sqrt{\frac{N_bN_p}{\kappa_bP_b}}\quad(\varepsilon,\eta,\eta_s\ \text{fixed}) .
+\]
+With Theorem~1 (ii),(iii), $\kappa_bP_b\simeq\ln2\,\alpha^6\,\E[S(\alpha)]^2\,\frac{\log T}{T}$, hence
+\[
+t_{\rm GD}(\varepsilon)\simeq\frac{1}{\eta\,\alpha^3\,\E[S(\alpha)]}\sqrt{\frac{2\varepsilon\,N_b\,N_p\,T}{\ln2\,\log T}},
+\qquad t_{\rm SD}(\varepsilon)=1+\lceil\varepsilon/\eta_s\rceil .
+\]
+The GD onset grows like $\sqrt{N_p}$ (the size of the position block), like $\sqrt{T/\log T}$ (the induction
+pull is diluted over the context) and steeply with noise density (\ME: $1/\sqrt{\kappa_bP_b}=293,109,56,34$ at
+$\alpha=0.4,0.6,0.8,1.0$, i.e.\ $\propto\alpha^{-2.4}$); the SD onset depends on none of them.
+\end{corollary}
+
+\begin{corollary}[speed limit; valid at all times]\label{cor:speed}
+\EX. Along (GD), $|p_t|\le\frac{\eta}{N_p}\sum_{s<t}|\partial_pL(\theta_s)|$, so with $\bar g_p=\max_{s<t}|\partial_pL(\theta_s)|$,
+\[
+t_{\rm GD}(\varepsilon)\ \ge\ \frac{\varepsilon\,N_p}{\eta\,\bar g_p},
+\]
+while (SD) moves $p$ by $\eta_s$ per step whatever $|\partial_pL|$ is. No smallness of $\theta$ is assumed.
+\end{corollary}
+
+\begin{proposition}[the $N_p$-free clock]\label{prop:clock}
+\LO\ ($N_p\to\infty$, fixed $t$). Let $\theta^\infty_s$ be (GD) with $p$ frozen at $0$ and
+$G(t)=\sum_{s<t}-\partial_pL(\theta^\infty_s)$. Then $N_pp_t/\eta\to G(t)$ and the other four coordinates converge
+to $\theta^\infty_t$. Consequently $t_{\rm GD}(\varepsilon)\approx G^{-1}(\varepsilon N_p/\eta)$: $\propto\sqrt{N_p}$ while $G$ is in
+its quadratic regime (Prop.~\ref{prop:gd}), and at least linear in $N_p$ once $G$ grows at most linearly (Cor.~\ref{cor:speed}).
+\end{proposition}
+\begin{proof}
+Induction on $s\le t$: the GD map is $C^1$ in $(\theta,1/N_p)$; $p_s=O(1/N_p)$ by (\ref{eq:int}), so the other
+coordinates differ from $\theta^\infty_s$ by $O(1/N_p)$, and $N_p(p_{s+1}-p_s)/\eta=-\partial_pL(\theta_s)\to-\partial_pL(\theta^\infty_s)$.
+\end{proof}
+
+\section{Numerical checks}
+All runs: $\alpha$ as stated, zero init, full batch. GD: $\eta=30$ logits; (GD) with $D$ from
+\texttt{five\_sgd\_lr30\_precond} (its stored $N$) and, for the full model, $N_k$ = median over steps
+1--50 of \texttt{metric.json} ($N_p=1.8,3.3,3.0,2.9\times10^4$, $N_b=3.0$). Adam: lr 1 raw $=\eta_s=0.0962$ logits.
+Scripts: \texttt{scripts/constants.py}, \texttt{scripts/analysis.py}; output \texttt{checks.json}.
+
+\paragraph{(a) Early-time shape} (\ME, predicted by Prop.~\ref{prop:gd}(a) with the constants above).
+\begin{center}\small\begin{tabular}{llcccccc}\toprule
+run & $\alpha$ & $b_2(10)$ & $b_2(50)$ & $p(50)$ & $p(100)$ & $p(300)$\\\midrule
+five, (GD) & 0.4 & .119 / .107 & .606 / .537 & 2.9e-4 / 2.4e-4 & 1.20e-3 / 0.96e-3 & .0122 / .0087\\
+           & 0.6 & .411 / .393 & 2.00 / 1.97 & 2.6e-3 / 2.4e-3 & .0104 / .0098 & .0891 / .0888\\
+           & 0.8 & .631 / .623 & 3.09 / 3.11 & .0173 / .0161 & .0716 / .0652 & .352 / .591\\
+           & 1.0 & 1.04 / 1.05 & 4.51 / 5.25 & .0099 / .0111 & .0307 / .0448 & .145 / .406\\
+full GD    & 0.4 & .117 / .108 & .584 / .538 & 1.4e-4 / 2.4e-4 & 6.4e-4 / 9.9e-4 & .0080 / .0089\\
+           & 0.6 & .317 / .301 & 1.64 / 1.50 & 9.5e-4 / 9.3e-4 & 4.4e-3 / 3.8e-3 & .0326 / .0341\\
+           & 0.8 & .617 / .604 & 3.84 / 3.02 & 4.0e-3 / 3.8e-3 & .0128 / .0154 & .0377 / .140\\\bottomrule
+\end{tabular}\\[2pt] measured / predicted. Five-number Adam: $p_t=0.0716,\,0.148,\,0.229,\,0.315$ at $t=2..5$ at every $\alpha$
+(SD: $0.096,0.192,0.289,0.385$; ratio $0.74$--$0.82$, Adam's warm-up), and $p_1=0$ exactly in every run.\end{center}
+$b_2$ is linear and $p$ quadratic as predicted while $b_2\lesssim2$ (within 25\%; within 10\% at $\alpha\ge0.6$). Along the five-number (GD)
+path the effective $\kappa_b(\theta_t)$ and pull $-\partial_{b_2}L(\theta_t)$ stay within 10\% of their values at $0$ up to
+$b_2\approx2$ (\ME); beyond, the pull collapses ($b_2$ saturates) and $\kappa_b(\theta)$ grows, so the quadratic law fails
+(e.g.\ $\alpha=0.8$, $t=300$).
+
+\paragraph{(b) Onset times} $t(\varepsilon)$, first step with $p\ge\varepsilon$, measured / predicted (Prop.~\ref{prop:gd}(c) for GD, discrete form;
+Prop.~\ref{prop:sd} for Adam).
+\begin{center}\small\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{3}{c}{five-number (GD)} & \multicolumn{3}{c}{full-model GD}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$\alpha$ & $\varepsilon{=}0.01$ & $0.03$ & $0.1$ & $0.01$ & $0.03$ & $0.1$\\\midrule
+0.4 & 275 / 322 & 433 / 557 & 682 / 1016 & 332 / 317 & 576 / 549 & 1098 / 1002\\
+0.6 & 99 / 101 & 173 / 175 & 320 / 318 & 145 / 163 & 283 / 281 & 667 / 513\\
+0.8 & 39 / 39 & 66 / 68 & 120 / 124 & 83 / 81 & 236 / 139 & 667 / 254\\
+1.0 & 51 / 47 & 99 / 82 & 226 / 149 & 71 / 47 & never / 82 & never / 149\\\midrule
+Adam, five & 2 / 2 & 2 / 2 & 3 / 3 & \multicolumn{3}{l}{($\varepsilon{=}0.3$: 5/5;\ $\varepsilon{=}1$: 13/12; every $\alpha$)}\\
+Adam, full & 2--3 & 3--6 & 6--12 & \multicolumn{3}{l}{(range over $\alpha$; SD predicts 2, 2, 3)}\\\bottomrule
+\end{tabular}\end{center}
+At $\varepsilon=0.1$, GD/Adam $=107\times$ (five, $\alpha=0.6$) and $95\times$ (full, $\alpha=0.6$). For $\alpha=0.4$ the
+five-number onset is up to 33\% early: $P_b$ and $\kappa_b$ grow as $a_2$ moves (the $a_2$ band of Prop.~\ref{prop:gd}(b)
+gives 285--322 at $\varepsilon=0.01$) and $\kappa_b(\theta)P_b(\theta)$ is $1.1$--$1.2\times$ its value at $0$ along the path.
+Full-model Adam's $p$ is a near-field slope read off a 10{,}000-entry block whose entries all move by $\pm\eta_s$;
+the slope builds up over the first $\sim$10 steps, so its onset is 2--4$\times$ the SD idealisation, but it involves no
+gradient magnitude. At $\alpha=1$ full-model GD at $\eta=30$ is unstable (loss spikes at steps 8--30) and $p$
+stalls at $0.03$; this is outside the proposition (and outside the five-number reduction).
+
+\paragraph{(c) Scaling with $N_p$} (\ME, new runs, $\alpha=0.6$, $D=\mathrm{diag}(N_p,14.65,5.78,3,2.86)$, 3000 steps).
+\begin{center}\small\begin{tabular}{lccccc}\toprule
+$N_p$ & $10^2$ & $10^3$ & $10^4$ & $10^5$ & $10^6$\\\midrule
+$t(0.01)$ meas.\ / pred. & 9 / 9.4 & 27 / 28.5 & 84 / 88.9 & 299 / 280 & 1690 / 885\\
+$t(0.03)$ & 15 / 15.8 & 44 / 48.9 & 141 / 154 & 580 / 485 & -- / 1532\\
+$t(0.1)$ & 24 / 28.5 & 72 / 88.9 & 246 / 280 & 1280 / 885 & -- / 2797\\
+$b_2$ at $t(0.01)$ & 0.29 & 0.89 & 2.57 & 4.94 & 5.57\\\bottomrule
+\end{tabular}\end{center}
+Log--log slope of $t(\varepsilon)$ vs $N_p$ between consecutive decades: $0.48,\,0.49,\,0.55,\,0.75$ ($\varepsilon=0.01$),
+$0.47,\,0.51,\,0.61$ ($0.03$), $0.48,\,0.53,\,0.72$ ($0.1$). \textbf{The $\sqrt{N_p}$ law holds (slope $0.47$--$0.53$; onsets within 4--19\%, systematically early) while $b_2$ at onset is
+$\lesssim3$--$5$}, the regime of Prop.~\ref{prop:gd}; beyond, the slope steepens
+toward $1$, the speed-limit regime of Cor.~\ref{cor:speed} and Prop.~\ref{prop:clock}. Fig.~\ref{fig}C: $N_pp_t/\eta$ collapses onto one
+curve $G(t)$ for $N_p\ge10^4$ until $p\approx0.1$, as Prop.~\ref{prop:clock} states.
+
+\paragraph{(d) Speed limit at the half-final onset} (Cor.~\ref{cor:speed}; five-number (GD), $\varepsilon=p_{\rm final}/2$,
+$\bar g_p$ the measured maximum before onset).
+\begin{center}\small\begin{tabular}{lcccc}\toprule
+$\alpha$ & $\varepsilon$ & measured $t_{\rm GD}$ & bound $\varepsilon N_p/(\eta\bar g_p)$ & Adam, same $\varepsilon$\\\midrule
+0.4 & 0.277 & 1229 & 741 & 5\\
+0.6 & 0.403 & 1003 & 706 & 6\\
+0.8 & 0.661 & 722 & 405 & 9\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{fig_delay.pdf}
+\caption{\textbf{A}: $p(t)$ under (GD) for $N_p=10^2,\dots,10^6$ (blue, light to dark) and five-number Adam (orange); dashed:
+Prop.~\ref{prop:gd}(a) and Prop.~\ref{prop:sd}. \textbf{B}: onset $t(\varepsilon)$ vs $N_p$; dashed: Prop.~\ref{prop:gd}(c); dotted orange: Prop.~\ref{prop:sd}.
+\textbf{C}: $N_pp_t/\eta$; the curves for large $N_p$ coincide (Prop.~\ref{prop:clock}); dashed: the quadratic law.}\label{fig}
+\end{figure}
+
+\section{Scope and caveats}
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{Regime.} Prop.~\ref{prop:gd}(a),(c) is a small-$\theta$ statement: its expansion parameter is $b_2$ at onset
+(measured: accurate for $b_2\lesssim2$--$3$ logits). $a_2$ leaves the small region within a few GD steps (its pull is
+$15$--$140\times P_b$), which is why (b) is stated on a region with $a_2$ free; the measured $a_2$-dependence of
+$P_b,\kappa_b$ is $\le16\%$. The saturation phase that follows (attention sharpens, $b_2$'s pull collapses, $p$'s
+gradient peaks then decays) is \emph{not} covered; there only the exact bound of Cor.~\ref{cor:speed} applies.
+\item \textbf{Sign descent vs Adam.} Prop.~\ref{prop:sd} is exact for (SD). Adam matches it up to the factor
+$c\in[0.74,1]$ while signs persist; the first sign change comes at step $\approx10$--$20$ (\texttt{proofs/5\_middle}), which is
+$\delta^\ast\approx1$--$2$ logits, so the SD onset is valid for $\varepsilon\lesssim1$.
+\item \textbf{The $N_k$ are inputs.} The full-model $N_p$ drifts along training ($5.8\to3.3\times10^4$ over the first 13 steps at
+$\alpha=0.6$; median $1.7\times10^4$), and at $\alpha=0.4$ the full model's $p$ read-off is slightly negative for 5 steps.
+The predictions for full GD are therefore as good as the reduction ``full GD $=$ (GD) with $D$''.
+\item \textbf{The $T$-dependence} in Cor.~\ref{cor:ratio} uses Theorem~1's $T\to\infty$ limits, which at $T=100$ are off by
+$\sim25\%$ (pull) and $\sim20\%$ (recency/pull); it was not tested at other $T$, and $N_p$ itself depends on $T$.
+\item \textbf{Why GD cannot simply use a larger $\eta$} (remark, not proved): layer 1's rate is $\eta/N_p$ while the stiff
+layer-2 direction $a_2$ moves at $\eta/N_{a_2}$; stability caps $\eta$ by the latter (\ME: full GD at $\eta=50$ spikes), so
+the ratio $N_p/N_{a_2}\sim3\times10^3$ acts as a condition number that sign descent does not see.
+\end{itemize}
+\end{document}

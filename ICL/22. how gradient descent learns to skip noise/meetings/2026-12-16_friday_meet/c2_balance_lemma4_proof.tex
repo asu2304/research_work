@@ -1,0 +1,255 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pv}{\mathrm{pv}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{stmt}[1]{breakable,colback=gray!4,colframe=black!60,title={#1}}
+\newtcolorbox{idea}{colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{breakable,colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK #1}}
+\newtcolorbox{where}{colback=white,colframe=black!30,title={WHERE THIS SITS}}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newcommand{\head}[1]{\par\bigskip{\large\bfseries #1}\par\nopagebreak\smallskip}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries LEMMA 4 OF THE $c_2$ BALANCE:}\\[3pt]
+{\Large\bfseries AFTER A SIGNAL TOKEN, $c_2$ MOSTLY HURTS}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; \texttt{c2\_balance\_lemma4\_proof}}
+\end{center}
+
+\begin{where}
+\small Proves \S3 of \texttt{proofs/2\_c2\_b2\_balance.tex} (``after a signal token: $c_2$ mostly hurts'': the main case, the two sub-cases and
+why they are lower order, and the constant $B$); the same text is the ``after signal'' half of part (iv) of \texttt{proofs/7\_complete\_theorem.tex}.
+Uses: \texttt{c2\_balance\_lemma1\_proof} ($f=\sum_uw_u\mu_u$, $w_u\propto\pi_ue^{\mathrm{score}(u)}$, $\mathrm{score}(u)=b_2\sigma_i\one[u=x_i]+c_2\one[u=\pv(i)]$;
+$-\partial_{c_2}\ell=\partial_{c_2}f[y]/(f[y]+b_{\rm sig})$; post-signal queries have $s'\sim\pi$, $v\sim\mu_{s'}$, $y\sim\mu_v$) and
+\texttt{c2\_balance\_lemma2\_proof} (boosting group $s$: $\frac{df[y]}{dt}=w_s(\mu_s[y]-f[y])$; sign set by whether $\mu_s[y]$ is the largest or $0$).
+Used by \texttt{c2\_balance\_lemma5\_proof}.
+\end{where}
+
+\begin{stmt}{LEMMA 4 (statement; A1--A3 of Lemma 1, plus A4 for the leading forms)}
+Take a \textbf{post-signal} query: token $v$, previous state $s'=\pv(i)$, so $v\in\succS(s')=\{v,w\}$; signal target $y\in\succS(v)$
+(noise targets do not depend on $c_2$, Lemma 1(c)). Group $v$ gets score $b_2$, group $s'$ gets score $c_2$ (if $v=s'$: group $v$ gets $b_2+c_2$).
+\begin{enumerate}[label=(\alph*),leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Main case: $v\neq s'$ and $y\notin\succS(s')$.} \textbf{[exact sign]} $\frac{\partial f[y]}{\partial c_2}=-w_{s'}f[y]\le0$: $c_2$ hurts, for every $c_2,b_2$.
+\textbf{[leading order]}
+$$\frac{\partial\ell}{\partial c_2}=\frac{1}{\tfrac12+b_{\rm sig}}\cdot\tfrac12\,\frac{\pi_{s'}}{\pi_v}\,e^{c_2-b_2}\,\big(1+O(e^{c_2-b_2}+e^{-b_2})\big)>0 .$$
+\item \textbf{Sub-case: $v\neq s'$ and $y\in\succS(s')$.} \textbf{[exact sign]} $c_2$ \emph{helps} ($-\partial_{c_2}\ell\ge0$), but only by
+$O(e^{c_2-2b_2})$: a factor $e^{-b_2}$ below the main case.
+\item \textbf{Sub-case: $v=s'$ (self-loop).} \textbf{[exact sign]} $c_2$ \emph{helps}, but only by $O(e^{-b_2-c_2})$: a factor $e^{-2c_2}$ below the main case.
+\item \textbf{[leading order, averaged]} Averaging over $s'\sim\pi$, $v\sim\mu_{s'}$, $y\sim\mu_v$:
+$$\text{cost per post-signal position with signal target}=\frac{B\,e^{c_2-b_2}}{\tfrac12+b_{\rm sig}}+O\big(e^{c_2-b_2}(e^{c_2-b_2}+e^{-b_2})+e^{-b_2-c_2}\big),$$
+$$B=\tfrac12\sum_{s'}\pi_{s'}\!\!\sum_{v\in\succS(s'),\,v\ne s'}\!\!\tfrac12\,\frac{\pi_{s'}}{\pi_v}\,\Pr_{y\sim\mu_v}\!\big(y\notin\succS(s')\big)\ \ge0 .$$
+\end{enumerate}
+\end{stmt}
+
+\head{WORDS USED}
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token } x_t}{the symbol at position $t$; one of $8$: \textbf{signal} $S=\{0,1,2,3\}$ or \textbf{noise} $N=\{4,5,6,7\}$}
+\term{\nu_t,\ \sigma_t}{$\nu_t=\one[x_t\in N]$ (``is noise''), $\sigma_t=1-\nu_t$ (``is signal'')}
+\term{\text{table}}{drawn fresh for every sequence: each signal state $s$ gets two distinct \textbf{successors} $\succS(s)=\{y_1(s),y_2(s)\}\subset S$ (a state may be its own successor: a \textbf{self-loop}). $6^4=1296$ possible tables, all equally likely}
+\term{\mu_s}{the \textbf{vote} of state $s$: the distribution putting $\tfrac12$ on each successor of $s$ and $0$ elsewhere. So $\mu_s[y]\in\{0,\tfrac12\}$ always}
+\term{P}{$4\times4$ transition matrix, $P(s,y)=\mu_s[y]$}
+\term{\alpha}{signal density: each step emits w.p.\ $\alpha$ a successor of the current state (which becomes the new state), w.p.\ $1-\alpha$ a uniform noise token (state unchanged)}
+\term{\st(t)}{the \textbf{state} at $t$: last signal token at or before $t$; it generates the target}
+\term{\pv(t)}{the last signal token \emph{strictly before} $t$ (``previous''); what a perfect layer 1 outputs}
+\term{\text{query } i,\ \text{key } j}{$i$ = position making a prediction; $j<i$ = earlier position it may attend to (strictly causal)}
+\term{y=y_i}{$=x_{i+1}$, the \textbf{target} of query $i$}
+\term{\text{post-noise query}}{a query whose own token $x_i$ is noise ($\nu_i=1$)}
+\term{\text{post-signal query}}{a query whose own token $x_i$ is signal ($\sigma_i=1$)}
+\term{r_j}{layer 1's output at position $j$ (a vector of length 8)}
+\term{\langle u,v\rangle_S}{$\sum_{s\in S}u[s]v[s]$: overlap on the 4 signal slots}
+\term{a_2,b_2,c_2}{layer-2 weights: noise veto, induction weight, \textbf{state weight}}
+\term{s_{ij}}{layer-2 score: $s_{ij}=a_2\nu_j+b_2\sigma_i\,r_j[x_i]+c_2\langle r_i,r_j\rangle_S$}
+\term{A_{ij}}{layer-2 attention $e^{s_{ij}}/\sum_{k<i}e^{s_{ik}}$}
+\term{f_i}{layer-2 output $f_i=\sum_{j<i}A_{ij}e_{x_j}$ (a probability vector; $e_x$ = one-hot of $x$)}
+\term{b,\ b_{\rm sig}}{fixed readout bias: $b[y]=b_{\rm sig}=0.01$ on signal $y$, $b_{\rm noise}$ on noise $y$}
+\term{q_i,\ \ell_i}{prediction $q_i=(f_i+b)/(1+\one^\top b)$; loss $\ell_i=-\log q_i[y_i]$}
+\term{\text{group } u}{the set of signal keys $j$ with $\pv(j)=u$: keys \emph{emitted from} state $u$}
+\term{\pi_u}{share of the signal keys that lie in group $u$ (long context: the stationary probability of $u$)}
+\term{\mathcal C}{the \textbf{recurrent class}: the states the chain keeps visiting; ``visited'' means $\pi_u>0$}
+\term{w_u}{total layer-2 attention on group $u$ (the \textbf{group weight}); $\sum_uw_u=1$}
+\term{L_\infty(c_2;b_2)}{the idealised loss (Lemma 1), averaged over positions, sequences and tables}
+\term{\E[\cdot]}{average over the 1296 tables and over the recurrent class a sequence ends up in}
+\bottomrule
+\end{tabularx}}
+
+{\small Extra symbols: $v$ = the query's own (signal) token; $s'$ = previous state (the \textbf{rival} group); $w$ = sibling of $v$ in $\succS(s')$;
+$R=1-\pi_v-\pi_{s'}$ = share of all other groups; $\eta=\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}+\frac{R}{\pi_v}e^{-b_2}$; $B$ = the table's ``harm constant''.}
+
+\begin{idea}
+After a real token $v$, the induction weight $b_2$ already points at the right group (keys that came after $v$); $c_2$ points at the group of
+the \emph{previous} state $s'$, which usually votes for the wrong tokens, so turning it up steals attention from the right group --- an amount
+$\approx e^{c_2-b_2}$, the rival's weight relative to the right group's.
+\end{idea}
+
+\head{A PICTURE: THE THREE CASES}
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Stealth,node distance=12mm]
+\node[circle,draw] (sp) at (0,0) {$s'$};
+\node[circle,draw,fill=blue!10] (v) at (2.2,0.7) {$v$};
+\node[circle,draw] (w) at (2.2,-0.7) {$w$};
+\draw[->] (sp) -- (v); \draw[->] (sp) -- (w);
+\node[circle,draw,fill=green!15] (y) at (4.6,0.7) {$y$};
+\draw[->] (v) -- (y);
+\node[align=left,anchor=west,font=\footnotesize,text width=10.8cm] at (5.2,0.4) {(a) $y\notin\{v,w\}$: rival votes $0$ for $y$ $\Rightarrow$ \textbf{hurts}, size $e^{c_2-b_2}$\\
+(b) $y\in\{v,w\}$: rival votes $\tfrac12$ for $y$ $\Rightarrow$ helps, size $e^{c_2-2b_2}$\\
+(c) $v=s'$: rival \emph{is} the right group $\Rightarrow$ helps, size $e^{-b_2-c_2}$};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\head{STEP 0 --- THE SET-UP, FROM LEMMA 1}
+The query token $v$ is signal, so $\sigma_i=1$; $\pv(i)=s'$. By Lemma 1(b): $\mathrm{score}(u)=b_2\one[u=v]+c_2\one[u=s']$. For $v\ne s'$:
+\begin{align*}
+w_v&=\frac{\pi_ve^{b_2}}{Z},\quad w_{s'}=\frac{\pi_{s'}e^{c_2}}{Z},\quad w_u=\frac{\pi_u}{Z}\ (u\notin\{v,s'\}),\qquad Z=\pi_ve^{b_2}+\pi_{s'}e^{c_2}+R .\why{Lemma 1(b)}
+\end{align*}
+Only group $s'$'s score contains $c_2$. So Lemma 2 applies with $t=c_2$, $\phi_u=\one[u=s']$, $\lambda_v=\pi_ve^{b_2}$, $\lambda_u=\pi_u$ otherwise:
+$$\frac{\partial f[y]}{\partial c_2}=w_{s'}\big(\mu_{s'}[y]-f[y]\big).\qquad\textit{(Lemma 2(ii))}$$
+\textbf{Useful rewriting.} Dividing $Z$ by $\pi_ve^{b_2}$:
+\begin{align*}
+w_v&=\frac{1}{1+\eta},\qquad w_{s'}=\frac{\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}}{1+\eta},\qquad \textstyle\sum_{u\notin\{v,s'\}}w_u=\frac{\frac{R}{\pi_v}e^{-b_2}}{1+\eta},
+\qquad \eta=\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}+\frac{R}{\pi_v}e^{-b_2}.
+\end{align*}
+In the regime (A4) $\eta\to0$: group $v$ takes almost all the attention.
+The target $y\in\succS(v)$, so the right group votes $\mu_v[y]=\tfrac12$.
+
+\head{CASE (a): $v\ne s'$, $y\notin\succS(s')$ --- THE MAIN CASE}
+\step{a1 --- EXACT SIGN}
+$y\notin\succS(s')$ means $\mu_{s'}[y]=0$. Step 0 gives $\frac{\partial f[y]}{\partial c_2}=w_{s'}(0-f[y])=-w_{s'}f[y]\le0$ (Lemma 2(iii)). Hence
+$$\frac{\partial\ell}{\partial c_2}=-\frac{1}{f[y]+b_{\rm sig}}\cdot\frac{\partial f[y]}{\partial c_2}=w_{s'}\cdot\frac{f[y]}{f[y]+b_{\rm sig}}\ \ge0 .\qquad\textit{(Lemma 1(c))}$$
+This holds for \textbf{every} $c_2$ and $b_2$: in this case $c_2$ always hurts.
+
+\step{a2 --- BOUNDS ON $f[y]$}
+\begin{align*}
+f[y]&=w_v\cdot\tfrac12+w_{s'}\cdot0+\textstyle\sum_{u\notin\{v,s'\}}w_u\mu_u[y]\why{Lemma 1(b)}\\
+\tfrac{1}{2(1+\eta)}=\tfrac12w_v&\le f[y]\le\tfrac12w_v+\tfrac12(1-w_v-w_{s'})\le\tfrac12 .\why{$0\le\mu_u[y]\le\tfrac12$}
+\end{align*}
+
+\step{a3 --- THE LEADING FORM}
+The function $x\mapsto\frac{x}{x+b_{\rm sig}}$ is increasing, so by Step a2
+$$\frac{\frac{1}{2(1+\eta)}}{\frac{1}{2(1+\eta)}+b_{\rm sig}}\ \le\ \frac{f[y]}{f[y]+b_{\rm sig}}\ \le\ \frac{\frac12}{\frac12+b_{\rm sig}} .$$
+Both ends equal $\frac{1/2}{1/2+b_{\rm sig}}\,(1+O(\eta))$. With $w_{s'}=\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}(1+O(\eta))$ (Step 0):
+$$\frac{\partial\ell}{\partial c_2}=\frac{1}{\frac12+b_{\rm sig}}\cdot\tfrac12\cdot\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}\,\big(1+O(\eta)\big),\qquad
+\eta=O(e^{c_2-b_2}+e^{-b_2}).$$
+\hfill$\square$(a)
+
+\head{CASE (b): $v\ne s'$, $y\in\succS(s')$}
+\step{b1 --- EXACT SIGN}
+Now $\mu_{s'}[y]=\tfrac12$, the largest possible vote. By Lemma 2(iii), $\frac{\partial f[y]}{\partial c_2}\ge0$: here $c_2$ \textbf{helps}.
+
+\step{b2 --- HOW SMALL}
+\begin{align*}
+\tfrac12-f[y]&=\tfrac12-\tfrac12w_v-\tfrac12w_{s'}-\textstyle\sum_{u\notin\{v,s'\}}w_u\mu_u[y]\why{$\mu_v[y]=\mu_{s'}[y]=\tfrac12$}\\
+&=\textstyle\sum_{u\notin\{v,s'\}}w_u\big(\tfrac12-\mu_u[y]\big)\why{$\sum_uw_u=1$}\\
+&\le\tfrac12\textstyle\sum_{u\notin\{v,s'\}}w_u\le\tfrac12\cdot\frac{R}{\pi_v}e^{-b_2}.\why{Step 0}
+\end{align*}
+So $0\le-\frac{\partial\ell}{\partial c_2}=\frac{w_{s'}(\frac12-f[y])}{f[y]+b_{\rm sig}}\le\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}\cdot\frac{R}{2\pi_v}e^{-b_2}\cdot\frac{1}{f[y]+b_{\rm sig}}$.
+Once $\eta\le1$, $f[y]\ge\frac14$ (Step a2's lower bound also holds here), so
+$$0\le-\frac{\partial\ell}{\partial c_2}\le\frac{2\pi_{s'}R}{\pi_v^2}\,e^{c_2-2b_2}.$$
+Compared with case (a)'s size $\asymp e^{c_2-b_2}$, this is smaller by a factor $e^{-b_2}$. \hfill$\square$(b)
+
+\head{CASE (c): $v=s'$ (A SELF-LOOP: $v\in\succS(v)$)}
+\step{c1 --- ONLY ONE GROUP IS BOOSTED, BY $b_2+c_2$}
+$\mathrm{score}(v)=b_2+c_2$, all other scores $0$. Lemma 2 with $t=c_2$, $\phi_u=\one[u=v]$, $\lambda_v=\pi_ve^{b_2}$:
+$$w_v=\frac{\pi_ve^{b_2+c_2}}{\pi_ve^{b_2+c_2}+1-\pi_v},\qquad\frac{\partial f[y]}{\partial c_2}=w_v(1-w_v)\big(\tfrac12-m_v\big),$$
+with $m_v\le\tfrac12$ the other groups' average vote. Since $\mu_v[y]=\tfrac12$ is the largest vote, this is $\ge0$: $c_2$ \textbf{helps}.
+
+\step{c2 --- HOW SMALL}
+$1-w_v=\frac{1-\pi_v}{\pi_ve^{b_2+c_2}+1-\pi_v}\le\frac{1-\pi_v}{\pi_v}e^{-b_2-c_2}$, and $w_v\le1$, $\tfrac12-m_v\le\tfrac12$, $f[y]\ge\tfrac12w_v\ge\tfrac14$ once $w_v\ge\tfrac12$. So
+$$0\le-\frac{\partial\ell}{\partial c_2}\le\frac{2(1-\pi_v)}{\pi_v}\,e^{-b_2-c_2},$$
+smaller than case (a)'s $e^{c_2-b_2}$ by a factor $e^{-2c_2}$. \hfill$\square$(c)
+
+\newpage
+\head{PART (d): THE AVERAGE AND THE CONSTANT $B$}
+\step{d1 --- WEIGHTS OF THE CONFIGURATIONS}
+By Lemma 1(d), a post-signal query with signal target is the triple $(s',v,y)$ with probability $\pi_{s'}\cdot\tfrac12\cdot\tfrac12$
+($v$ one of 2 successors of $s'$, $y$ one of 2 successors of $v$).
+
+\step{d2 --- SUM THE MAIN CASE}
+\begin{align*}
+\sum_{s'}\pi_{s'}\!\!\sum_{\substack{v\in\succS(s')\\v\ne s'}}\!\!\tfrac12\!\!\sum_{\substack{y\in\succS(v)\\y\notin\succS(s')}}\!\!\tfrac12\cdot\frac{\tfrac12\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}}{\tfrac12+b_{\rm sig}}
+&=\frac{e^{c_2-b_2}}{\tfrac12+b_{\rm sig}}\sum_{s'}\pi_{s'}\!\!\sum_{v\ne s'}\tfrac12\cdot\tfrac12\frac{\pi_{s'}}{\pi_v}\cdot\underbrace{\sum_{y\in\succS(v)}\tfrac12\,\one[y\notin\succS(s')]}_{=\Pr_{y\sim\mu_v}(y\notin\succS(s'))}\why{case (a), pull out constants}\\
+&=\frac{B\,e^{c_2-b_2}}{\tfrac12+b_{\rm sig}} .\why{definition of $B$ (the outer $\tfrac12$ is the vote $\approx f[y]$)}
+\end{align*}
+Each case-(a) term carries a relative error $O(\eta)$; cases (b) and (c) add terms bounded by $O(e^{c_2-2b_2})$ and $O(e^{-b_2-c_2})$ with the
+opposite sign. Finitely many (table, class) pairs make all constants uniform. This gives (d). $B\ge0$ because every term is $\ge0$. \hfill$\square$(d)
+
+\head{WORKED EXAMPLE (CHECK BY HAND)}
+Table $0\to\{1,2\}$, $1\to\{2,3\}$, $2\to\{3,0\}$, $3\to\{0,1\}$, $\pi_u=\tfrac14$, $c_2=2$, $b_2=6$, $b_{\rm sig}=0.01$. No state is its own successor, so case (c) never occurs here.
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{llll}
+\toprule
+ & case (a): $s'=0$, $v=2$, $y=3$ & case (b): $s'=0$, $v=1$, $y=2$\\\midrule
+$y\in\succS(s')=\{1,2\}$? & no & yes\\
+$w_{s'}=w_0$ & $e^2/(e^6+e^2+2)=0.017899$ & $0.017899$\\
+$w_v$ & $e^6/(e^6+e^2+2)=0.977256$ & $0.977256$\\
+$f[y]$ & $\tfrac12w_2+\tfrac12w_1=0.489839$ & $\tfrac12(w_1+w_0)=0.497578$\\
+$-\partial_{c_2}\ell$ (formula) & $-w_0f/(f+b)=-0.017541$ & $w_0(\tfrac12-f)/(f+b)=+0.000085$\\
+finite difference (\texttt{float64}) & $-0.017541$ \checkmark & $+0.000085$ \checkmark\\
+leading form of (a) & $-\tfrac12e^{-4}/0.51=-0.017957$ & ---\\
+\bottomrule
+\end{tabular}\end{center}
+Case (b) is $200\times$ smaller than case (a), and has the opposite sign, as predicted.
+
+\textbf{$B$ for this table.} All $\pi$ equal, so $\frac{\pi_{s'}}{\pi_v}=1$ and $B=\tfrac12\cdot\tfrac14\sum_{s'}\sum_{v}\tfrac12\Pr(y\notin\succS(s'))$:
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{cccccc}
+\toprule
+$s'$ & $\succS(s')$ & $v$ & $\succS(v)$ & $\Pr_{y\sim\mu_v}(y\notin\succS(s'))$ & row sum\\\midrule
+0 & $\{1,2\}$ & 1 / 2 & $\{2,3\}$ / $\{3,0\}$ & $\tfrac12$ / $1$ & $\tfrac32$\\
+1 & $\{2,3\}$ & 2 / 3 & $\{3,0\}$ / $\{0,1\}$ & $\tfrac12$ / $1$ & $\tfrac32$\\
+2 & $\{3,0\}$ & 3 / 0 & $\{0,1\}$ / $\{1,2\}$ & $\tfrac12$ / $1$ & $\tfrac32$\\
+3 & $\{0,1\}$ & 0 / 1 & $\{1,2\}$ / $\{2,3\}$ & $\tfrac12$ / $1$ & $\tfrac32$\\
+\bottomrule
+\end{tabular}\end{center}
+$B=\tfrac12\cdot\tfrac14\cdot\tfrac12\cdot(4\cdot\tfrac32)=\tfrac38$. (With $A=1$ from Lemma 3, this table alone would give $\tfrac12\log\frac{A}{B}=\tfrac12\log\tfrac83=0.490$.)
+
+\begin{numcheck}
+Exact idealised model, all $1299$ (table, class) pairs. Signs over the grid $c_2\in[-10,30]$, $b_2\in[-5,40]$: case (a) always $\le0$ (largest value
+$-3\times10^{-23}$), cases (b), (c) always $\ge0$ (smallest $-4\times10^{-16}$, rounding). Table-averaged sizes:
+\begin{center}\begin{tabular}{lcccccc}\toprule
+$(c_2,b_2)$ & (2,8) & (3,10) & (4,12) & (5,14) & (6,12) & (8,20)\\\midrule
+case (a) / leading $\E[B]e^{c_2-b_2}/(\frac12+b_{\rm sig})$ & 0.9957 & 0.9986 & 0.9995 & 0.9998 & 0.9964 & 1.0000\\
+case (b) / $|$case (a)$|$ & $2\!\cdot\!10^{-4}$ & $3\!\cdot\!10^{-5}$ & $4\!\cdot\!10^{-6}$ & $5\!\cdot\!10^{-7}$ & $4\!\cdot\!10^{-6}$ & $1\!\cdot\!10^{-9}$\\
+case (c) / $|$case (a)$|$ & $1\!\cdot\!10^{-2}$ & $1\!\cdot\!10^{-3}$ & $2\!\cdot\!10^{-4}$ & $3\!\cdot\!10^{-5}$ & $4\!\cdot\!10^{-6}$ & $7\!\cdot\!10^{-8}$\\\bottomrule
+\end{tabular}\end{center}
+\end{numcheck}
+
+\begin{gap}
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+\item \textbf{Sign of the sub-cases (addition, not an error).} The source only says cases (b), (c) are ``lower order''. They in fact
+\emph{help} (exact, by Lemma 2): post-signal $c_2$ is not purely harmful. ``Mostly hurts'' is a leading-order statement.
+\item \textbf{$B$ can be $0$ for a single table.} E.g.\ a class $\{a,b\}$ with $\succS(a)=\succS(b)=\{a,b\}$: case (a) never occurs, so for that table $c_2$
+does not hurt at leading order (and $A=0$ too). The balance (Lemma 5) only needs $\E[B]>0$, which holds ($\E[B]=0.2029$).
+\item \textbf{Leading order is a limit, not a bound in the source.} The source writes ``$\approx$''; here the error is made explicit:
+relative $O(\eta)$, $\eta=\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}+\frac{R}{\pi_v}e^{-b_2}$, plus the sub-cases. It needs \emph{both} $b_2-c_2\to\infty$
+and $c_2\to\infty$ (the latter only to make case (c) negligible). Like Lemma 3, everything is for the idealised loss (A1--A3).
+\end{enumerate}
+\end{gap}
+
+\begin{proved}
+Under (A1)--(A3), at a post-signal query $(s',v,y)$: \textbf{(a)} if $v\ne s'$, $y\notin\succS(s')$: $\partial_{c_2}\ell=w_{s'}\frac{f[y]}{f[y]+b_{\rm sig}}\ge0$
+\emph{exactly}, $=\frac{1}{1/2+b_{\rm sig}}\frac12\frac{\pi_{s'}}{\pi_v}e^{c_2-b_2}(1+O(\eta))$; \textbf{(b)} if $y\in\succS(s')$: $c_2$ helps, by at most
+$\frac{2\pi_{s'}R}{\pi_v^2}e^{c_2-2b_2}$; \textbf{(c)} if $v=s'$: $c_2$ helps, by at most $\frac{2(1-\pi_v)}{\pi_v}e^{-b_2-c_2}$; \textbf{(d)} averaged, the cost is
+$\frac{B\,e^{c_2-b_2}}{1/2+b_{\rm sig}}(1+o(1))$ as $c_2\to\infty$, $b_2-c_2\to\infty$ (when $B>0$), with $B$ depending only on the table, not on $\alpha$.
+\end{proved}
+
+\head{WHERE IT IS USED}
+\texttt{c2\_balance\_lemma5\_proof}: the ``harm'' side $\alpha\cdot\alpha\,\E[B]\,e^{c_2-b_2}$ of the balance. \texttt{7\_complete\_theorem} part (v)(K) uses
+the rival-group estimate of case (a).
+\end{document}

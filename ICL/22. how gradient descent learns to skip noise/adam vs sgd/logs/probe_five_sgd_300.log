@@ -1,0 +1,5 @@
+  five_sgd_lr300 alpha=0.6 step     0 train 2.04070 five [0. 0. 0. 0. 0.] (3s)
+  five_sgd_lr300 alpha=0.6 step     1 train 1.92137 five [  0.      0.    -42.503   0.917   0.097] (3s)
+  five_sgd_lr300 alpha=0.6 step    10 train 1.77720 five [  7.789  -0.359 -42.503  11.547   4.47 ] (5s)
+  five_sgd_lr300 alpha=0.6 step   250 train 1.69740 five [  3.949 -23.136 -42.503  13.398   6.577] (72s)
+[done] five_sgd_lr300 alpha=0.6 train 1.69722 five [  4.137 -24.654 -42.503  12.757   6.476] ideal 1.64342 (1.4 min) -> runs_probe/five_sgd_lr300/traj_x_0.6.npz
