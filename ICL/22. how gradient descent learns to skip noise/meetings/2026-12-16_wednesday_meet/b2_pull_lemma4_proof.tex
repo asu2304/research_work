@@ -1,0 +1,491 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx,longtable}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\succS}{\mathrm{succ}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stepbox}[1][]{breakable,colback=gray!3,colframe=black!50,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 4 OF THE $b_2$ PULL: THE SIGN}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{b2\_pull.pdf} (page ``THE FOUR LEMMAS'') \;$\cdot$\; 2026-12-17}
+\end{center}
+
+%=====================================================================
+\section*{1. THE LEMMA, AS STATED IN \texttt{b2\_pull.pdf}}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- SIGN}]
+\large
+$$C_y=\sum_v\pi_v^2\,P(v,y)\,D(v,y)\ \ge\ 0\qquad\text{for every table}$$
+\normalsize
+Seeing a predecessor of $y$ never makes $y$ less likely. $S>0$ exactly for the 1083 informative tables
+($=0$ only when every state has the same successors).
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT EXACTLY IS PROVED BELOW}]
+\textbf{Setting.} The $6^4=1296$ tables of the data: each signal state $s\in\{0,1,2,3\}$ has two \emph{different}
+successors, each used with probability $\tfrac12$. A table may have states that are left forever after a few steps;
+the chain ends up in a \textbf{closed class} $K$ (defined in Section~2). All of $\pi$, $D$, $C_y$, $S$ are
+quantities of that class.
+
+\textbf{Theorem (Lemma 4, precise form).} For every one of the 1296 tables, every closed class $K$ of it
+(1299 table--class pairs), and every $y\in K$:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item[(a)] $C_y\ge0$;
+\item[(b)] $C_y=0$ \emph{if and only if} $y$ is a successor of \emph{every} state of $K$.
+\end{enumerate}
+\textbf{Consequences.} For every $\alpha\in(0,1]$ and $b_{\rm sig}>0$: $S=\sum_{y\in K}C_y/(\alpha\pi_y+b_{\rm sig})\ge0$, and
+$S=0$ if and only if $K=\{a,b\}$ has two states with $\succS(a)=\succS(b)=\{a,b\}$. This happens for exactly
+$216$ table--class pairs; the other $1083$ pairs have $S>0$, and these $1083$ pairs are $1083$ different tables.
+
+\textbf{Status.} A complete proof \textbf{by cases}. Five general facts (T0--T5) hold for a class of any size.
+The case split is exhaustive for classes of at most 4 states. Cases F0, F2, F3 are proved for any size;
+case R1 is proved by hand (with six small linear systems solved in the text); case R2 is a table of
+\textbf{18 rows of exact fractions}, each row checkable by hand (4 stationary equations + 3 hitting-time
+equations). The whole case split, and every identity used, was also checked by \textbf{exact rational
+arithmetic} on all $4332$ (table, class, $y$) triples (\texttt{experiments/e27\_sign\_proof/verify\_all.py},
+re-run 2026-12-17: ``ALL ASSERTIONS PASSED'').
+\end{tcolorbox}
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same notation as pages 1--3 of \texttt{b2\_pull.pdf}. In this lemma there is no noise, no model and no
+sequence: only the table.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{symbol / word} & meaning\\\midrule
+\text{state} & one of the signal tokens $0,1,2,3$.\\
+\succS(v) & the two successors of state $v$ (two different states).\\
+P(v,w) & the table: $P(v,w)=\tfrac12$ if $w\in\succS(v)$, else $0$. Each row of $P$ sums to 1.\\
+\text{closed class } K & a set of states that the chain can never leave ($\succS(v)\subseteq K$ for $v\in K$) and inside which every state can reach every other. Every table has one or two of them. Below, \textbf{everything lives on $K$}: $P$ means $P$ restricted to $K$ (still rows summing to 1, because $K$ is closed). $k=|K|\in\{2,3,4\}$.\\
+\pi & the long-run share of each state of $K$: $\pi_w>0$, $\sum_w\pi_w=1$, and $\pi^\top P=\pi^\top$, i.e.\ $\pi_w=\sum_v\pi_vP(v,w)$ (``stationary'').\\
+\one,\ \Pi & $\one$ = the all-ones column vector; $\Pi=\one\pi^\top$ = the matrix whose every row is $\pi^\top$.\\
+Z,\ D & $Z=(I-P+\Pi)^{-1}$ (the ``fundamental matrix''); $D=Z-I$. $D(v,y)$ = the total extra chance of $y$ after a $v$, summed over all later steps.\\
+y & a fixed target state in $K$.\\
+A & $=\{v\in K:\ y\in\succS(v)\}$, the \textbf{predecessors} of $y$. Note $y$ itself may be in $A$ (if $y\to y$).\\
+p & the column $p_v=P(v,y)=\tfrac12\,\one[v\in A]$.\\
+u & the column $u_v=D(v,y)$.\\
+v' & for $v\in A$: the successor of $v$ \emph{other than} $y$ (so $\succS(v)=\{y,v'\}$).\\
+C_y & $=\sum_{v\in K}\pi_v^2P(v,y)D(v,y)$.\\
+m_w & mean hitting time: expected number of steps to reach $y$ starting from $w$ (counting from step $0$; so $m_y=0$).\\
+T_v & mean return/hitting time counted from step 1: expected first $n\ge1$ with the chain at $y$, starting at $v$. For $v\ne y$, $T_v=m_v$.\\
+M & $=\sum_w\pi_wm_w$, the average hitting time from a stationary start.\\
+\langle a,b\rangle_\pi & $=\sum_w\pi_wa_wb_w$ (a weighted dot product).\\
+\text{informative} & a class with $S>0$ (the current state tells something about the next one).\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[IDEA]
+\large Write $C_y$ through \textbf{hitting times} of $y$; a ``energy'' identity shows the $\pi$-weighted
+\textbf{plain} sum $\sum_{A}\pi_vD(v,y)$ is a sum of squares, hence $\ge0$; the lemma needs the
+$\pi^2$-weighted sum, and \textbf{Abel summation} turns ``plain sum $\ge0$'' into ``$\pi^2$-weighted sum
+$\ge0$'' as soon as one or two partial sums are $\ge0$, which we check case by case.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. THE PROOF}
+
+\subsection*{STEP 0. REDUCE $C_y$ TO THE PREDECESSORS}
+\begin{align*}
+C_y&=\sum_{v\in K}\pi_v^2\,P(v,y)\,u_v \why{definition; $u_v=D(v,y)$}\\
+&=\sum_{v\in A}\pi_v^2\cdot\tfrac12\cdot u_v+\sum_{v\notin A}\pi_v^2\cdot0\cdot u_v \why{$P(v,y)=\tfrac12$ on $A$, $0$ off $A$}\\
+&=\tfrac12\sum_{v\in A}\pi_v^2\,u_v. \why{}
+\end{align*}
+\begin{plainbox}[(0)]
+$\displaystyle 2C_y=\sum_{v\in A}\pi_v^2\,u_v,\qquad u_v=D(v,y).$
+\end{plainbox}
+
+%---------------------------------------------------------------------
+\subsection*{STEP 1. FIVE GENERAL FACTS (ANY CLASS SIZE)}
+
+\begin{stepbox}[T0. $Z$ exists, $\pi^\top Z=\pi^\top$, $(I-P)Z=I-\Pi$; a harmonic vector is constant]
+\textbf{(i) Harmonic vectors are constant.} Suppose $(I-P)x=0$, i.e.\ $x_v=\sum_wP(v,w)x_w$ for every $v\in K$.
+Let $v^\ast$ be a state where $x$ is largest. Then $x_{v^\ast}=\tfrac12x_{w_1}+\tfrac12x_{w_2}$ (its two successors)
+with $x_{w_1},x_{w_2}\le x_{v^\ast}$; an average of two numbers $\le x_{v^\ast}$ equals $x_{v^\ast}$ only if both equal
+$x_{v^\ast}$. So both successors are also maximal. Repeating, every state reachable from $v^\ast$ is maximal; in a
+class every state is reachable, so $x$ is constant.
+
+\textbf{(ii) $I-P+\Pi$ is invertible.} Suppose $(I-P+\Pi)x=0$. Multiply on the left by $\pi^\top$:
+\begin{align*}
+0&=\pi^\top x-\pi^\top Px+\pi^\top\one\,\pi^\top x \why{$\Pi=\one\pi^\top$}\\
+&=\pi^\top x-\pi^\top x+1\cdot\pi^\top x \why{$\pi^\top P=\pi^\top$, $\pi^\top\one=1$}\\
+&=\pi^\top x.
+\end{align*}
+So $\Pi x=\one(\pi^\top x)=0$ and the equation becomes $(I-P)x=0$; by (i) $x=c\one$; then $0=\pi^\top x=c$. So $x=0$:
+the only solution is $0$, and a square matrix with this property is invertible.
+
+\textbf{(iii) $\pi^\top Z=\pi^\top$.} We showed $\pi^\top(I-P+\Pi)=\pi^\top$. Multiply on the right by $Z$:
+$\pi^\top=\pi^\top Z$.
+
+\textbf{(iv) $(I-P)Z=I-\Pi$.} From $(I-P+\Pi)Z=I$: $(I-P)Z=I-\Pi Z=I-\one(\pi^\top Z)=I-\one\pi^\top=I-\Pi$.
+\end{stepbox}
+
+\begin{stepbox}[T1. Poisson equation: $(I-P)u=p-\pi_y\one$ and $\pi^\top u=0$]
+\begin{align*}
+(I-P)D&=(I-P)Z-(I-P) \why{$D=Z-I$}\\
+&=I-\Pi-I+P \why{T0(iv)}\\
+&=P-\Pi.
+\end{align*}
+Take column $y$ of both sides: column $y$ of $D$ is $u$, column $y$ of $P$ is $p$, column $y$ of $\Pi=\one\pi^\top$ is
+$\pi_y\one$. So $(I-P)u=p-\pi_y\one$. Next, $\pi^\top D=\pi^\top Z-\pi^\top=0$ (T0(iii)); its entry $y$ is $\pi^\top u=0$.
+\end{stepbox}
+
+\begin{stepbox}[T2. $\pi_y=\tfrac12\sum_{v\in A}\pi_v$]
+$\pi_y=\sum_v\pi_vP(v,y)=\sum_{v\in A}\pi_v\cdot\tfrac12$ \hfill\textit{\small stationarity, then $P(v,y)=\tfrac12\one[v\in A]$.}
+
+In particular $A\neq\emptyset$ (because $\pi_y>0$).
+\end{stepbox}
+
+\begin{stepbox}[T3. Hitting-time formula: $u_v=\pi_y\,(1+M-T_v)$; and $T_v=1+\tfrac12m_{v'}$ for $v\in A$]
+\textbf{First-step equations.} From $w\ne y$, one step is taken and then the chain is at a successor:
+$$m_w=1+\sum_{w'}P(w,w')\,m_{w'}\quad(w\ne y),\qquad m_y=0 .$$
+Likewise, from any $v$ (also $v=y$), the first return/hit counted from step 1 is: $T_v=1+\sum_{w'}P(v,w')m_{w'}$.
+(These equations have exactly one solution: the matrix $P$ restricted to $K\setminus\{y\}$ has all powers
+$\to0$ because $y$ can be reached from everywhere, so $I-P|_{K\setminus y}$ is invertible.)
+
+\textbf{Compute $(I-P)m$.}
+\begin{align*}
+\text{at }w\ne y:&\quad m_w-(Pm)_w=m_w-(m_w-1)=1 \why{first-step equation}\\
+\text{at }y:&\quad m_y-(Pm)_y=0-(T_y-1)=1-T_y \why{$m_y=0$, $(Pm)_y=T_y-1$}
+\end{align*}
+So $(I-P)m=\one-T_y\,e_y$ ($e_y$ = unit vector at $y$).
+
+\textbf{Kac's formula.} Multiply by $\pi^\top$: left side $\pi^\top(I-P)m=0$; right side $1-T_y\pi_y$. So $T_y=1/\pi_y$.
+Hence $(I-P)m=\one-e_y/\pi_y$.
+
+\textbf{Compare with $Z$.} Column $y$ of T0(iv): $(I-P)Ze_y=e_y-\pi_y\one$. Then
+\begin{align*}
+(I-P)\big(Ze_y+\pi_y m\big)&=e_y-\pi_y\one+\pi_y\one-e_y=0 .
+\end{align*}
+By T0(i), $Ze_y+\pi_ym=c\one$ for a constant $c$. Multiply by $\pi^\top$:
+$\pi^\top Ze_y+\pi_yM=c$, and $\pi^\top Ze_y=\pi^\top e_y=\pi_y$ (T0(iii)). So $c=\pi_y(1+M)$, and
+$$Z(v,y)=\pi_y(1+M)-\pi_y m_v .$$
+\textbf{Read off $u$.} $u_v=Z(v,y)-\one[v=y]$.
+For $v\ne y$: $u_v=\pi_y(1+M-m_v)=\pi_y(1+M-T_v)$ (since $T_v=m_v$).
+For $v=y$: $u_y=\pi_y(1+M)-0-1=\pi_y(1+M-1/\pi_y)=\pi_y(1+M-T_y)$ (Kac).
+Both cases: $\boxed{u_v=\pi_y(1+M-T_v)}$.
+
+\textbf{For $v\in A$:} $\succS(v)=\{y,v'\}$, so $T_v=1+\tfrac12m_y+\tfrac12m_{v'}=1+\tfrac12m_{v'}$.
+
+\textbf{Reading.} $u_v\ge0$ $\iff$ $T_v\le1+M$: ``starting at $v$, the chain reaches $y$ no later than it does on average,
+plus one step''.
+\end{stepbox}
+
+\begin{stepbox}[T4. Energy identity: $\mathcal E:=\sum_{v\in A}\pi_vu_v=\sum_{v,w}\pi_vP(v,w)(u_v-u_w)^2\ \ge0$, and $\mathcal E=0\iff A=K$]
+\textbf{Expand the square.}
+\begin{align*}
+&\sum_{v,w}\pi_vP(v,w)(u_v-u_w)^2\\
+&=\sum_{v,w}\pi_vP(v,w)u_v^2-2\sum_{v,w}\pi_vP(v,w)u_vu_w+\sum_{v,w}\pi_vP(v,w)u_w^2 \why{$(a-b)^2=a^2-2ab+b^2$}\\
+&=\sum_v\pi_vu_v^2-2\sum_v\pi_vu_v(Pu)_v+\sum_w\pi_wu_w^2 \why{rows of $P$ sum to 1;}\\
+& \why{$\sum_v\pi_vP(v,w)=\pi_w$}\\
+&=2\langle u,u\rangle_\pi-2\langle u,Pu\rangle_\pi=2\langle u,(I-P)u\rangle_\pi .
+\end{align*}
+\textbf{Use T1.}
+\begin{align*}
+2\langle u,(I-P)u\rangle_\pi&=2\sum_v\pi_vu_v\,(p_v-\pi_y) \why{T1}\\
+&=2\sum_v\pi_vu_vp_v-2\pi_y\sum_v\pi_vu_v \why{}\\
+&=2\sum_{v\in A}\pi_vu_v\cdot\tfrac12-2\pi_y\cdot0=\sum_{v\in A}\pi_vu_v=\mathcal E. \why{$p_v=\tfrac12\one[v\in A]$; $\pi^\top u=0$}
+\end{align*}
+\textbf{Sign.} Every term $\pi_vP(v,w)(u_v-u_w)^2\ge0$, so $\mathcal E\ge0$.
+
+\textbf{When is $\mathcal E=0$?} Then $u_v=u_w$ whenever $P(v,w)>0$ (since $\pi_v>0$). Following steps of the
+chain, $u$ is constant on $K$ (every state is reachable), $u=c\one$, and $0=\pi^\top u=c$, so $u=0$. Then T1 gives
+$0=p-\pi_y\one$, i.e.\ $p_v=\pi_y$ for all $v$: $p$ is constant. Since $p_v\in\{0,\tfrac12\}$ and $A\ne\emptyset$ (T2),
+$p_v=\tfrac12$ for all $v$: $A=K$.
+Conversely, if $A=K$ then $p=\tfrac12\one$ and (T2) $\pi_y=\tfrac12$, so T1 gives $(I-P)u=0$, $u=c\one$ (T0(i)),
+$c=\pi^\top u=0$: $u=0$ and $\mathcal E=0$.
+\end{stepbox}
+
+\begin{stepbox}[T5. Abel summation: from ``plain sum'' to ``$\pi^2$-weighted sum'']
+List $A$ as $v_{(1)},\dots,v_{(r)}$ with $\pi_{(1)}\ge\pi_{(2)}\ge\dots\ge\pi_{(r)}$ (ties in any order),
+write $\pi_{(l)}=\pi_{v_{(l)}}$, $u_{(l)}=u_{v_{(l)}}$, and define partial sums $S_0=0$,
+$S_j=\sum_{l\le j}\pi_{(l)}u_{(l)}$ (so $S_r=\mathcal E$). Put $\pi_{(r+1)}:=0$. Then
+\begin{align*}
+2C_y&=\sum_{l=1}^r\pi_{(l)}\cdot\big(\pi_{(l)}u_{(l)}\big) \why{Step 0}\\
+&=\sum_{l=1}^r\pi_{(l)}(S_l-S_{l-1}) \why{$\pi_{(l)}u_{(l)}=S_l-S_{l-1}$}\\
+&=\sum_{l=1}^r\pi_{(l)}S_l-\sum_{l=1}^{r}\pi_{(l)}S_{l-1} \why{}\\
+&=\sum_{l=1}^r\pi_{(l)}S_l-\sum_{j=1}^{r}\pi_{(j+1)}S_{j}\ \ \ (\text{shift }j=l-1;\ S_0=0,\ \pi_{(r+1)}=0)\why{}\\
+&=\sum_{j=1}^{r-1}\big(\pi_{(j)}-\pi_{(j+1)}\big)S_j\;+\;\pi_{(r)}\,\mathcal E . \why{split off $j=r$}
+\end{align*}
+Every bracket $\pi_{(j)}-\pi_{(j+1)}\ge0$ (sorted). \textbf{So: if $S_1,\dots,S_{r-1}\ge0$, then
+$2C_y\ge\pi_{(r)}\mathcal E\ge0$, and $C_y>0$ when $A\ne K$} (T4).
+
+\textbf{Special case $|A|=2$}, $A=\{a,b\}$, $\pi_a\ge\pi_b$: the only condition is $S_1=\pi_au_a\ge0$, i.e.\ $u_a\ge0$:
+\emph{it is enough that $u\ge0$ at the predecessor with the larger $\pi$.}
+\end{stepbox}
+
+%---------------------------------------------------------------------
+\subsection*{STEP 2. THE CASE SPLIT}
+Every closed class has $k\in\{2,3,4\}$ states ($k\ge2$ because each state has two different successors inside $K$).
+Cases, checked in this order:
+
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lllr@{}}\toprule
+case & condition & proved by & triples \\\midrule
+F0 & $A=K$ & T4: $u=0$ & 792\\
+F2 & $|A|=1$, or ($y\in A$ and $|A|=2$) & T2 + T4 & 1992\\
+F3 & $y\notin A$ and $A=K\setminus\{y\}$ & T3 by hand & 468\\
+R1 & $k=4$, $y\notin A$, $|A|=2$ & T3 + T5, three sub-cases & 684\\
+R2 & $k=4$, $y\in A$, $|A|=3$ & 18-row exact table + T5 & 396\\\midrule
+ & & total & 4332\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Why nothing is missed.}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item $k=2$, $K=\{y,z\}$: each state needs two different successors inside $K$, so $\succS(y)=\succS(z)=K$ and $A=K$: F0.
+\item $k=3$: $|A|\in\{1,2,3\}$. $|A|=3$: F0. $|A|=1$: F2. $|A|=2$ with $y\in A$: F2; with $y\notin A$: then $A=K\setminus\{y\}$: F3.
+\item $k=4$: $|A|=4$: F0. $|A|=1$: F2. $|A|=2$: $y\in A$ is F2, $y\notin A$ is R1. $|A|=3$: $y\notin A$ means $A=K\setminus\{y\}$: F3; $y\in A$: R2.
+\end{itemize}
+(The column ``triples'' counts (table, class, $y$) over all 1296 tables; it was produced by \texttt{verify\_all.py}.)
+
+%---------------------------------------------------------------------
+\subsection*{STEP 3. CASES F0, F2, F3 (ANY CLASS SIZE)}
+
+\textbf{F0 ($A=K$).} T4 gives $u=0$, so $C_y=\tfrac12\sum_A\pi_v^2\cdot0=0$. \emph{This is the equality case.}
+
+\textbf{F2.} \emph{Claim: $\pi$ is constant on $A$.} If $|A|=1$ there is nothing to show. If $A=\{y,b\}$: T2 gives
+$\pi_y=\tfrac12(\pi_y+\pi_b)$, so $\tfrac12\pi_y=\tfrac12\pi_b$, so $\pi_y=\pi_b$. Call the common value $\pi_c$. Then
+\begin{align*}
+2C_y=\sum_{v\in A}\pi_v^2u_v=\pi_c\sum_{v\in A}\pi_vu_v=\pi_c\,\mathcal E>0, \why{T4: $\mathcal E>0$ since $A\ne K$}
+\end{align*}
+($A\ne K$ here: $|A|=1<k$; and $|A|=2=k$ would be F0, already handled).
+
+\textbf{F3 ($y\notin A$, $A=K\setminus\{y\}$).} Every state other than $y$ jumps to $y$ with probability $\tfrac12$, and its
+other successor is again a state $\ne y$ (since $y\notin A$, $y\not\to y$, and successors are different).
+So from any $w\ne y$, each step hits $y$ with probability $\tfrac12$: the waiting time is geometric with mean
+$m_w=2$. (Check with the first-step equation: $m_w=1+\tfrac12\cdot0+\tfrac12\cdot2=2$.)
+\begin{align*}
+\pi_y&=\tfrac12\sum_{v\in A}\pi_v=\tfrac12(1-\pi_y)\ \Rightarrow\ \pi_y=\tfrac13 \why{T2; $A$ = all states but $y$}\\
+M&=\pi_y\cdot0+\sum_{w\ne y}\pi_w\cdot2=2(1-\tfrac13)=\tfrac43 \why{definition of $M$}\\
+u_v&=\pi_y(1+M-T_v)=\tfrac13\big(1+\tfrac43-2\big)=\tfrac19>0\quad(v\in A) \why{T3; $T_v=m_v=2$}
+\end{align*}
+So every term of $2C_y=\sum_A\pi_v^2u_v$ is positive: $C_y>0$.
+
+%---------------------------------------------------------------------
+\subsection*{STEP 4. CASE R1 ($k=4$, $y\notin A$, $A=\{a,b\}$)}
+Name the fourth state $d$: $K=\{y,a,b,d\}$, $d\notin A$, so $y\notin\succS(d)$ and $\succS(d)\subseteq\{a,b,d\}$.
+$\succS(a)=\{y,a'\}$, $\succS(b)=\{y,b'\}$, with $a',b'\in\{a,b,d\}$. Two facts about $\pi$:
+\begin{align*}
+\pi_a+\pi_b&=2\pi_y \why{T2}\\
+1=\pi_y+\pi_a+\pi_b+\pi_d&=3\pi_y+\pi_d,\qquad\text{so }\pi_y\le\tfrac13 . \why{$\pi$ sums to 1}
+\end{align*}
+By T5 (special case $|A|=2$) \textbf{it is enough to show $u\ge0$ at the predecessor with the larger $\pi$}; then
+$C_y\ge\tfrac12\pi_{\min(A)}\mathcal E>0$. Hitting times do not depend on $\succS(y)$ (the chain is stopped at $y$).
+
+\textbf{R1.i: $a',b'\in\{a,b\}$.} From $a$ or $b$ the chain hits $y$ w.p.\ $\tfrac12$ or stays in $\{a,b\}$, so
+$m_a=m_b=2$ (check: $m_a=1+\tfrac12\cdot0+\tfrac12\cdot2=2$). For $d$: if $\succS(d)=\{a,b\}$ then
+$m_d=1+\tfrac12(2+2)=3$; if $\succS(d)=\{x,d\}$ with $x\in\{a,b\}$ then $m_d=1+\tfrac12(2+m_d)$, so $m_d=4$. Either way $m_d\ge3$.
+\begin{align*}
+M&=2\pi_a+2\pi_b+\pi_dm_d=4\pi_y+\pi_dm_d \why{$\pi_a+\pi_b=2\pi_y$}\\
+M-1&=4\pi_y+\pi_dm_d-(3\pi_y+\pi_d)=\pi_y+\pi_d(m_d-1)\ \ge\ \pi_y+2\pi_d>0 \why{$1=3\pi_y+\pi_d$, $m_d\ge3$}\\
+u_a=u_b&=\pi_y(1+M-2)=\pi_y(M-1)>0 . \why{T3, $T_a=m_a=2$}
+\end{align*}
+
+\textbf{R1.ii: $a'=b'=d$.} Then $\succS(a)=\succS(b)=\{y,d\}$, so $m_a=m_b=1+\tfrac12m_d$, i.e.\ $m_d=2(m_a-1)$.
+Also $\pi_d\ge\pi_y$, because $d$ receives half of $a$'s and half of $b$'s weight:
+$\pi_d=\tfrac12\pi_a+\tfrac12\pi_b+(\text{terms}\ge0)\ge\pi_y$.
+\begin{align*}
+1+M-m_a&=1+2\pi_ym_a+2\pi_d(m_a-1)-m_a \why{$M=\pi_am_a+\pi_bm_b+\pi_dm_d$}\\
+&=2\pi_ym_a-(m_a-1)(1-2\pi_d) \why{regroup}\\
+1-2\pi_d&=3\pi_y-\pi_d\le2\pi_y \why{$1=3\pi_y+\pi_d$, $\pi_d\ge\pi_y$}
+\end{align*}
+If $1-2\pi_d\le0$ the bracket term is $\le0$ and $1+M-m_a\ge2\pi_ym_a>0$. Otherwise
+$(m_a-1)(1-2\pi_d)\le2\pi_y(m_a-1)<2\pi_ym_a$, so again $1+M-m_a>0$. Hence $u_a=u_b>0$.
+
+\textbf{R1.iii: exactly one of $a',b'$ is $d$.} Call $x$ the predecessor with $x'=d$ and $z$ the other one; then
+$z'\in\{x,z\}$ and $\succS(d)$ is one of $\{x,z\}$, $\{x,d\}$, $\{z,d\}$: six configurations. The three first-step equations
+$$m_x=1+\tfrac12m_d,\qquad m_z=1+\tfrac12m_{z'},\qquad m_d=1+\tfrac12(m_{d_1}+m_{d_2})\ \ (\succS(d)=\{d_1,d_2\})$$
+solved one by one:
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}llX>{$}l<{$}@{}}\toprule
+$\succS(d)$ & $z'$ & solving & (m_x,m_z,m_d)\\\midrule
+$\{x,z\}$ & $z$ & $m_z=1+\tfrac12m_z\Rightarrow m_z=2$; $m_d=2+\tfrac12m_x$; $m_x=1+\tfrac12m_d=2+\tfrac14m_x\Rightarrow m_x=\tfrac83$ & (\tfrac83,2,\tfrac{10}3)\\
+$\{x,z\}$ & $x$ & $m_z=1+\tfrac12m_x$; $m_d=1+\tfrac12(m_x+m_z)=\tfrac32+\tfrac34m_x$; $m_x=\tfrac74+\tfrac38m_x\Rightarrow m_x=\tfrac{14}5$ & (\tfrac{14}5,\tfrac{12}5,\tfrac{18}5)\\
+$\{x,d\}$ & $z$ & $m_z=2$; $m_d=1+\tfrac12(m_x+m_d)\Rightarrow m_d=2+m_x$; $m_x=2+\tfrac12m_x\Rightarrow m_x=4$ & (4,2,6)\\
+$\{x,d\}$ & $x$ & same $m_x=4$, $m_d=6$; $m_z=1+\tfrac12\cdot4=3$ & (4,3,6)\\
+$\{z,d\}$ & $z$ & $m_z=2$; $m_d=1+\tfrac12(2+m_d)\Rightarrow m_d=4$; $m_x=1+2=3$ & (3,2,4)\\
+$\{z,d\}$ & $x$ & $m_z=1+\tfrac12m_x$; $m_d=2+m_z=3+\tfrac12m_x$; $m_x=\tfrac52+\tfrac14m_x\Rightarrow m_x=\tfrac{10}3$ & (\tfrac{10}3,\tfrac83,\tfrac{14}3)\\\bottomrule
+\end{tabularx}}
+
+Read off: \textbf{$2\le m_z\le3$ always}; $m_x\le4$ when $d\in\succS(d)$; $m_x\in\{\tfrac83,\tfrac{14}5\}$, so
+$m_x-1\le\tfrac95$, when $\succS(d)=\{x,z\}$; and $m_d=2(m_x-1)$ always (first equation).
+Two facts about $\pi_d$ (stationarity at $d$; its possible predecessors are $x$, $d$ itself, and $y$):
+$$\pi_d=\tfrac12\pi_x+\tfrac12\pi_d\one[d\in\succS(d)]+\tfrac12\pi_y\one[d\in\succS(y)] .$$
+If $d\in\succS(d)$: $\tfrac12\pi_d=\tfrac12\pi_x+(\ge0)$, so $\pi_d\ge\pi_x$. Otherwise $\pi_d\ge\tfrac12\pi_x$.
+
+\emph{(I) $u_z\ge0$ always.}
+\begin{align*}
+M&=\pi_xm_x+\pi_zm_z+\pi_dm_d\ \ge\ (\pi_x+\pi_z+\pi_d)\,m_z=(1-\pi_y)m_z \why{$m_z\le m_x$ and $m_z\le m_d$ (table)}\\
+&\ge\tfrac23m_z\ \ge\ m_z-1 \why{$\pi_y\le\tfrac13$; $\tfrac23m_z\ge m_z-1\iff m_z\le3$}
+\end{align*}
+so $1+M-m_z\ge0$ and $u_z=\pi_y(1+M-m_z)\ge0$.
+
+\emph{(II) $u_x\ge0$ whenever $\pi_x\ge\pi_z$.} First rewrite $1+M-m_x$:
+\begin{align*}
+1+M-m_x&=1+\pi_xm_x+\pi_zm_z+2\pi_d(m_x-1)-m_x \why{$m_d=2(m_x-1)$}\\
+&=(m_x-1)(\pi_x+2\pi_d-1)+\pi_x+\pi_zm_z \why{write $m_x=(m_x-1)+1$}\\
+&=\pi_x+\pi_zm_z-(m_x-1)(3\pi_y-\pi_d-\pi_x). \why{$1=3\pi_y+\pi_d$}
+\end{align*}
+So $u_x\ge0\iff L:=(m_x-1)(3\pi_y-\pi_d-\pi_x)\le R:=\pi_x+\pi_zm_z$. Write $\pi_x=\pi_y+t$, $\pi_z=\pi_y-t$ with $t\ge0$
+(possible because $\pi_x+\pi_z=2\pi_y$ and $\pi_x\ge\pi_z$). Since $m_z\ge2$:
+$R\ge\pi_x+2\pi_z=3\pi_y-t$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{$d\in\succS(d)$}: $\pi_d\ge\pi_x$ so $3\pi_y-\pi_d-\pi_x\le3\pi_y-2\pi_x=\pi_y-2t$. If $\pi_y-2t\le0$ then $L\le0$.
+Otherwise $L\le(m_x-1)(\pi_y-2t)\le3(\pi_y-2t)$ (as $m_x\le4$). In both cases $L\le\max(0,3\pi_y-6t)\le3\pi_y-t\le R$.
+\item \emph{$\succS(d)=\{x,z\}$}: $\pi_d\ge\tfrac12\pi_x$, so $3\pi_y-\pi_d-\pi_x\le3\pi_y-\tfrac32\pi_x=\tfrac32(\pi_y-t)$, which is
+$>0$ ($\pi_y-t=\pi_z>0$). So $L\le\tfrac95\cdot\tfrac32(\pi_y-t)=2.7(\pi_y-t)\le3\pi_y-t\le R$.
+\end{itemize}
+\emph{Conclusion of R1.iii.} If $\pi_x\ge\pi_z$ the larger-$\pi$ predecessor is $x$ and $u_x\ge0$ by (II); if
+$\pi_z>\pi_x$ it is $z$ and $u_z\ge0$ by (I). T5 gives $C_y>0$.
+
+%---------------------------------------------------------------------
+\subsection*{STEP 5. CASE R2 ($k=4$, $y\in A$, $|A|=3$): AN EXACT TABLE}
+$K=\{y,b,c,d\}$, $A=\{y,b,c\}$, $d\notin A$. So $\succS(y)=\{y,y'\}$, $\succS(b)=\{y,b'\}$, $\succS(c)=\{y,c'\}$ with
+$y',b',c'\in\{b,c,d\}$, and $\succS(d)$ is two of $\{b,c,d\}$. T2: $\pi_y=\tfrac12(\pi_y+\pi_b+\pi_c)$, so
+$$\pi_y=\pi_b+\pi_c\quad\Rightarrow\quad\pi_y\text{ is the largest }\pi\text{ in }A .$$
+There are $3^3\cdot3=81$ choices of $(y',b',c',\succS(d))$; $33$ of them make $K$ one class (all $\pi>0$);
+swapping the names $b\leftrightarrow c$ leaves 18 different ones. For each, solve the 4 stationary equations
+(with $\sum\pi=1$) and the 3 hitting equations for $(m_b,m_c,m_d)$, then use T3 ($T_y=1/\pi_y$, $T_b=m_b$, $T_c=m_c$):
+
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}rccccccccc>{\raggedright\arraybackslash}p{3.0cm}@{}}\toprule
+\# & $y'$ & $b'$ & $c'$ & $\succS d$ & $\pi=(\pi_y,\pi_b,\pi_c,\pi_d)$ & $(m_b,m_c,m_d)$ & $M$ & $(u_y,u_b,u_c)$ & $C_y$ & closes by\\\midrule
+1 & b & c & d & bc & $(\tfrac5{11},\tfrac3{11},\tfrac2{11},\tfrac1{11})$ & $(\tfrac{12}5,\tfrac{14}5,\tfrac{18}5)$ & $\tfrac{82}{55}$ & $(\tfrac{16}{121},\tfrac5{121},-\tfrac{17}{121})$ & $\tfrac{377}{29282}$ & Abel\\
+2 & b & c & d & bd & $(\tfrac37,\tfrac27,\tfrac17,\tfrac17)$ & $(\tfrac83,\tfrac{10}3,\tfrac{14}3)$ & $\tfrac{40}{21}$ & $(\tfrac{12}{49},\tfrac5{49},-\tfrac9{49})$ & $\tfrac{17}{686}$ & Abel\\
+3 & b & c & d & cd & $(\tfrac25,\tfrac15,\tfrac15,\tfrac15)$ & $(3,4,6)$ & $\tfrac{13}5$ & $(\tfrac{11}{25},\tfrac6{25},-\tfrac4{25})$ & $\tfrac{23}{625}$ & Abel\\
+4 & b & d & b & bc & $(\tfrac5{12},\tfrac13,\tfrac1{12},\tfrac16)$ & $(\tfrac{14}5,\tfrac{12}5,\tfrac{18}5)$ & $\tfrac{26}{15}$ & $(\tfrac5{36},-\tfrac1{36},\tfrac5{36})$ & $\tfrac{19}{1728}$ & Abel\\
+5 & b & d & b & cd & $(\tfrac38,\tfrac14,\tfrac18,\tfrac14)$ & $(\tfrac{10}3,\tfrac83,\tfrac{14}3)$ & $\tfrac73$ & $(\tfrac14,0,\tfrac14)$ & $\tfrac5{256}$ & all $u\ge0$\\
+6 & b & d & c & bc & $(\tfrac37,\tfrac27,\tfrac17,\tfrac17)$ & $(\tfrac83,2,\tfrac{10}3)$ & $\tfrac{32}{21}$ & $(\tfrac4{49},-\tfrac3{49},\tfrac{11}{49})$ & $\tfrac5{686}$ & Abel\\
+7 & b & d & c & cd & $(\tfrac25,\tfrac15,\tfrac15,\tfrac15)$ & $(3,2,4)$ & $\tfrac95$ & $(\tfrac3{25},-\tfrac2{25},\tfrac8{25})$ & $\tfrac9{625}$ & Abel\\
+8 & b & d & d & bc & $(\tfrac25,\tfrac3{10},\tfrac1{10},\tfrac15)$ & $(3,3,4)$ & $2$ & $(\tfrac15,0,0)$ & $\tfrac2{125}$ & all $u\ge0$\\
+9 & b & d & d & cd & $(\tfrac13,\tfrac16,\tfrac16,\tfrac13)$ & $(4,4,6)$ & $\tfrac{10}3$ & $(\tfrac49,\tfrac19,\tfrac19)$ & $\tfrac1{36}$ & all $u\ge0$\\
+10 & d & b & b & bc & $(\tfrac25,\tfrac3{10},\tfrac1{10},\tfrac15)$ & $(2,2,3)$ & $\tfrac75$ & $(-\tfrac1{25},\tfrac4{25},\tfrac4{25})$ & $\tfrac3{625}$ & $\gamma$\\
+11 & d & b & b & cd & $(\tfrac13,\tfrac16,\tfrac16,\tfrac13)$ & $(2,2,4)$ & $2$ & $(0,\tfrac13,\tfrac13)$ & $\tfrac1{108}$ & all $u\ge0$\\
+12 & d & b & c & bc & $(\tfrac25,\tfrac15,\tfrac15,\tfrac15)$ & $(2,2,3)$ & $\tfrac75$ & $(-\tfrac1{25},\tfrac4{25},\tfrac4{25})$ & $\tfrac2{625}$ & $\gamma$\\
+13 & d & b & d & bc & $(\tfrac38,\tfrac14,\tfrac18,\tfrac14)$ & $(2,\tfrac83,\tfrac{10}3)$ & $\tfrac53$ & $(0,\tfrac14,0)$ & $\tfrac1{128}$ & all $u\ge0$\\
+14 & d & c & b & bc & $(\tfrac25,\tfrac15,\tfrac15,\tfrac15)$ & $(2,2,3)$ & $\tfrac75$ & $(-\tfrac1{25},\tfrac4{25},\tfrac4{25})$ & $\tfrac2{625}$ & $\gamma$\\
+15 & d & c & b & bd & $(\tfrac13,\tfrac29,\tfrac19,\tfrac13)$ & $(2,2,4)$ & $2$ & $(0,\tfrac13,\tfrac13)$ & $\tfrac5{486}$ & all $u\ge0$\\
+16 & d & c & d & bc & $(\tfrac5{14},\tfrac17,\tfrac3{14},\tfrac27)$ & $(\tfrac{12}5,\tfrac{14}5,\tfrac{18}5)$ & $\tfrac{69}{35}$ & $(\tfrac3{49},\tfrac{10}{49},\tfrac3{49})$ & $\tfrac{71}{9604}$ & all $u\ge0$\\
+17 & d & c & d & bd & $(\tfrac3{10},\tfrac15,\tfrac1{10},\tfrac25)$ & $(\tfrac83,\tfrac{10}3,\tfrac{14}3)$ & $\tfrac{41}{15}$ & $(\tfrac3{25},\tfrac8{25},\tfrac3{25})$ & $\tfrac{31}{2500}$ & all $u\ge0$\\
+18 & d & d & d & bc & $(\tfrac13,\tfrac16,\tfrac16,\tfrac13)$ & $(3,3,4)$ & $\tfrac73$ & $(\tfrac19,\tfrac19,\tfrac19)$ & $\tfrac1{108}$ & all $u\ge0$\\\bottomrule
+\end{longtable}}
+
+\textbf{The three closing reasons.} Order $A$ by $\pi$: $y$ first (it has the largest $\pi$), then the larger of
+$b,c$ (call it ``hi''), then the other.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{all $u\ge0$}: every term of $2C_y=\sum_A\pi_v^2u_v$ is $\ge0$, and $C_y>0$ by T5 ($S_1,S_2\ge0$, $\mathcal E>0$).
+\item \emph{Abel} (rows 1--4, 6, 7): $S_1=\pi_yu_y\ge0$ and $S_2=\pi_yu_y+\pi_{\rm hi}u_{\rm hi}\ge0$ (check in the row; e.g.\ row 1:
+hi $=b$, $S_2=\tfrac5{11}\cdot\tfrac{16}{121}+\tfrac3{11}\cdot\tfrac5{121}=\tfrac{95}{1331}>0$; row 4: hi $=b$,
+$S_2=\tfrac5{12}\cdot\tfrac5{36}-\tfrac13\cdot\tfrac1{36}=\tfrac{21}{432}>0$). Then T5 gives $C_y>0$.
+\item \emph{$\gamma$} (rows 10, 12, 14: $y'=d$, $b',c'\in\{b,c\}$, $\succS(d)=\{b,c\}$). Here $u_y=-\tfrac1{25}<0$, but
+\begin{align*}
+2C_y&=\pi_y^2\big(-\tfrac1{25}\big)+(\pi_b^2+\pi_c^2)\tfrac4{25} \why{row values}\\
+&\ge-\tfrac1{25}\pi_y^2+\tfrac4{25}\cdot\tfrac12(\pi_b+\pi_c)^2 \why{$\pi_b^2+\pi_c^2\ge\tfrac12(\pi_b+\pi_c)^2$}\\
+&=-\tfrac1{25}\pi_y^2+\tfrac2{25}\pi_y^2=\tfrac1{25}\pi_y^2>0. \why{$\pi_b+\pi_c=\pi_y$}
+\end{align*}
+\end{itemize}
+\textbf{How to check one row by hand} (row 10: $\succS(y)=\{y,d\}$, $\succS(b)=\{y,b\}$, $\succS(c)=\{y,b\}$, $\succS(d)=\{b,c\}$).
+Stationary: $\pi_y=\tfrac12(\pi_y+\pi_b+\pi_c)$, $\pi_b=\tfrac12(\pi_b+\pi_c+\pi_d)$, $\pi_c=\tfrac12\pi_d$, $\pi_d=\tfrac12\pi_y$. With
+$\pi_y=4q$: $\pi_d=2q$, $\pi_c=q$, $\pi_b=\pi_c+\pi_d=3q$; sum $10q=1$: $\pi=(\tfrac25,\tfrac3{10},\tfrac1{10},\tfrac15)$ \checkmark.
+Hitting: $m_b=1+\tfrac12m_b\Rightarrow m_b=2$; $m_c=1+\tfrac12m_b=2$; $m_d=1+\tfrac12(m_b+m_c)=3$ \checkmark.
+$M=\tfrac3{10}\cdot2+\tfrac1{10}\cdot2+\tfrac15\cdot3=\tfrac75$. $u_y=\tfrac25(1+\tfrac75-\tfrac52)=-\tfrac1{25}$,
+$u_b=u_c=\tfrac25(1+\tfrac75-2)=\tfrac4{25}$ \checkmark. $2C_y=\tfrac4{25}(-\tfrac1{25})+(\tfrac9{100}+\tfrac1{100})\tfrac4{25}=\tfrac{6}{625}$, $C_y=\tfrac3{625}$ \checkmark.
+
+%---------------------------------------------------------------------
+\subsection*{STEP 6. EQUALITY, $S$, AND THE COUNTS}
+\textbf{(a) and (b).} Steps 3--5 show $C_y>0$ in every case except F0, and $C_y=0$ in F0 ($A=K$). This is (a)
+and (b): $C_y=0\iff y\in\succS(v)$ for every $v\in K$.
+
+\textbf{$S\ge0$.} Each term $C_y/(\alpha\pi_y+b_{\rm sig})$ has $C_y\ge0$ and a positive denominator ($b_{\rm sig}>0$).
+
+\textbf{When is $S=0$?} $S=0\iff C_y=0$ for every $y\in K$ (all terms are $\ge0$ and denominators finite) $\iff$ every
+$y\in K$ is a successor of every $v\in K$ $\iff$ $K\subseteq\succS(v)$ for all $v\in K$. Since $|\succS(v)|=2$ and
+$|K|\ge2$, this means $|K|=2$ and $\succS(v)=K$ for both states: $K=\{a,b\}$, $a\to\{a,b\}$, $b\to\{a,b\}$.
+
+\textbf{Counting.} Choose the pair $\{a,b\}$: 6 ways; their successors are forced; the other two states have
+$6\cdot6=36$ choices each pair. That gives $6\cdot36=216$ (table, uninformative class) pairs.
+A table has two closed classes only when both are such 2-state blocks (two disjoint closed classes in 4 states,
+each of size $\ge2$, must be two blocks of size 2, each closed, hence uninformative): $3$ tables. So
+pairs $=1296+3=1299$, informative pairs $=1299-216=1083$, and every table with an informative class has only
+one class, so these are $1083$ distinct tables. (Exact recount, 2026-12-17: 1299 pairs, 216 uninformative,
+1083 informative pairs, 1083 distinct tables.)
+
+%=====================================================================
+\section*{5. WORKED EXAMPLE: THE RUNNING TABLE}
+Table $0\to\{1,2\}$, $1\to\{0,3\}$, $2\to\{2,3\}$, $3\to\{0,1\}$ (the table of \texttt{e26b}). Every state is a
+successor of exactly two states, so the column sums of $P$ are $1$ and $\pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$.
+
+\textbf{Target $y=0$} (case R1.i). $A=\{1,3\}$ ($1\to0$, $3\to0$), $0\notin A$. Other successors: $1'=3$, $3'=1$, both in $A$.
+So $m_1=m_3=2$, $d=2$, $\succS(2)=\{2,3\}$: $m_2=1+\tfrac12(m_2+2)\Rightarrow m_2=4$. Then
+$$M=\tfrac14(0+2+4+2)=2,\quad u_1=u_3=\tfrac14(1+2-2)=\tfrac14,\quad
+C_0=\tfrac12\big(\tfrac1{16}\cdot\tfrac14+\tfrac1{16}\cdot\tfrac14\big)=\tfrac1{64}.$$
+
+\textbf{Target $y=1$} (case R1.iii). $A=\{0,3\}$, $0'=2=d$ so $x=0$; $3'=0=x$ so $z=3$, $z'=x$; $\succS(d)=\{2,3\}=\{d,z\}$:
+the table row ``$\{z,d\}$, $z'=x$'' gives $(m_x,m_z,m_d)=(\tfrac{10}3,\tfrac83,\tfrac{14}3)$. Then
+$M=\tfrac14(0+\tfrac{10}3+\tfrac{14}3+\tfrac83)=\tfrac83$,
+$u_0=\tfrac14(1+\tfrac83-\tfrac{10}3)=\tfrac1{12}$, $u_3=\tfrac14(1+\tfrac83-\tfrac83)=\tfrac14$,
+$C_1=\tfrac12\cdot\tfrac1{16}(\tfrac1{12}+\tfrac14)=\tfrac1{96}$.
+
+\begin{numcheck}[CHECK AGAINST THE MATRIX $Z$ (exact, sympy)]
+$Z=(I-P+\Pi)^{-1}$ has column 0 $=(\tfrac34,\tfrac14,-\tfrac14,\tfrac14)^\top$ and column 1 $=(\tfrac1{12},\tfrac{11}{12},-\tfrac14,\tfrac14)^\top$.
+So $D(1,0)=\tfrac14$, $D(3,0)=\tfrac14$, $D(0,1)=\tfrac1{12}$, $D(3,1)=\tfrac14$ \checkmark. All four: $C=(\tfrac1{64},\tfrac1{96},\tfrac1{64},\tfrac1{96})$.
+\end{numcheck}
+
+%=====================================================================
+\section*{6. GAPS AND CORRECTIONS}
+\begin{gap}[(1): the sentence ``seeing a predecessor of $y$ never makes $y$ less likely'' is false term by term]
+The inequality is about the \emph{$\pi^2$-weighted sum} over predecessors. Term by term it fails: in $216$ of the
+4332 (table, class, $y$) triples some predecessor $v$ of $y$ has $D(v,y)<0$. Examples: row 10 of the R2 table,
+$D(y,y)=-\tfrac1{25}$ ($y$ is its own predecessor); row 4, $D(b,y)=-\tfrac1{36}$; the table
+$0\to\{0,1\},1\to\{0,2\},2\to\{0,3\},3\to\{1,2\}$ has $D(2,0)=-\tfrac{17}{121}$ although $2\to0$.
+Correct reading: \emph{on average over predecessors, weighted by $\pi_v^2$}, seeing a predecessor of $y$ does not make
+$y$ less likely.
+\end{gap}
+
+\begin{gap}[(2): wording of the equality case]
+``$=0$ only when every state has the same successors'' should read ``every state \textbf{of the closed class}''.
+Example: $0\to\{0,1\}$, $1\to\{0,1\}$, $2\to\{0,3\}$, $3\to\{1,2\}$ has $S=0$ (the class is $\{0,1\}$; states 2, 3 are left
+after a few steps) although states 2 and 3 have other successors. Also ``1083 informative tables'' counts
+(table, class) pairs; it equals the number of tables only because a two-class table is never informative (Step 6).
+\end{gap}
+
+\begin{gap}[(3): scope --- this is a proof for this table family only]
+The general facts T0--T5 and cases F0, F2, F3 hold for any number of states, but R1, R2 use $k=4$, and R2 is
+an exact enumeration (18 rows). There is no case-free proof, and the lemma is \textbf{not} claimed for general
+Markov chains or for tables with unequal successor probabilities. A conjecture that would give a case-free
+proof, true in all 4332 instances (from \texttt{e27\_sign\_proof/REPORT.md}): ``$v\in A\setminus\{y\}$ and $\pi_v\ge\pi_y$
+$\Rightarrow D(v,y)\ge0$''.
+\end{gap}
+
+%=====================================================================
+\section*{7. WHAT WE PROVED}
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large For all 1296 tables and every closed class $K$:\quad $C_y\ge0$ for every $y$, with $C_y=0$ exactly when
+$y$ follows every state of $K$. Hence $S\ge0$ for every $\alpha\in(0,1]$, $b_{\rm sig}>0$, and $S=0$ exactly for
+the 216 uninformative pairs ($K=\{a,b\}$, both states $\to\{a,b\}$); $S>0$ for the other 1083 (= 1083 tables).\\[3pt]
+\normalsize Rigour: complete proof by cases (R2 by an 18-row exact table), and an independent exact-arithmetic
+check of every case.
+\end{tcolorbox}
+
+\textbf{WHERE IT IS USED.} Lemma 3 says $P_b=2\ln2\,\frac{\ln T}{T}\,\alpha^3\,\E_{\rm table}[S]+O(1/T)$. Lemma 4 makes the
+leading term $\ge0$, and $>0$ because $1083$ of the $1296$ tables have $S>0$ (and $\E_{\rm table}[S]$ is therefore
+positive). So for \emph{large enough} $T$ the pull $P_b$ is positive: $b_2$ rises at step 1. (For the actual
+$T=100$ the sign is certified separately, by exact computation: \texttt{experiments/e28}--\texttt{e32}; see the
+gap box of the Lemma 3 document.)
+\end{document}

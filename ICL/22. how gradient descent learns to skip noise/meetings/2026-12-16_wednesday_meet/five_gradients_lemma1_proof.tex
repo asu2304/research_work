@@ -1,0 +1,258 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\allowdisplaybreaks
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 1 OF \texttt{five\_gradients.pdf}:\\[2pt] THE FINITE-$T$ GRADIENT LAWS}\\[3pt]
+{\small 2026-12-18 \;$\cdot$\; proof document \;$\cdot$\; status: \textbf{EXACT} (every $T$, every $\theta$, every sequence)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- THE FINITE-$T$ GRADIENT LAWS (EXACT)}]
+Fix any sequence $x_0..x_T$, any $\theta=(p,a_1,a_2,b_2,c_2)$, any query $i\ge1$ with target $y=x_{i+1}$, $\ell_i=-\log q_i[y]$, $\phi_j=\one[x_j=y]$.
+
+\textbf{(a) Covariance law.} \ $\displaystyle -\partial_a\ell_i=w_i\,\mathrm{Cov}_{j\sim A^{(2)}_{i\cdot}}\big(\phi_j,\ \partial_as^{(2)}_{ij}\big),\qquad w_i=\frac1{f_i[y]+b[y]}.$
+
+\textbf{(b) Layer-1 law.} \ $\partial_pr_t=-\mathrm{Cov}_{k\sim A^{(1)}_{t\cdot}}(t-k,\ e_{x_k})$, \ \ $\partial_{a_1}r_t[S]=-m_\nu r_t[S]$, \ \ $m_\nu=\sum_kA^{(1)}_{tk}\nu_k=1-\one^\top r_t[S]$.
+Hence, with $u_i=b_2\sigma_ie_{x_i}[S]+c_2r_i[S]$ (so $s^{(2)}_{ij}=a_2\nu_j+\langle u_i,r_j\rangle_S$):
+$$\partial_{a_2}s^{(2)}_{ij}=\nu_j,\ \ \partial_{b_2}s^{(2)}_{ij}=\sigma_ir_j[x_i],\ \ \partial_{c_2}s^{(2)}_{ij}=\langle r_i,r_j\rangle_S,\ \
+\partial_ps^{(2)}_{ij}=c_2\langle\partial_pr_i,r_j\rangle_S+\langle u_i,\partial_pr_j\rangle_S,$$
+$$\partial_{a_1}s^{(2)}_{ij}=-\big(c_2m_{\nu,i}\langle r_i,r_j\rangle_S+m_{\nu,j}\langle u_i,r_j\rangle_S\big).$$
+
+\textbf{(c) Exact zeros.} If $b_2=c_2=0$ then $\partial L/\partial p=\partial L/\partial a_1=0$ (gating). If $\alpha=1$ then $\partial L/\partial a_1=\partial L/\partial a_2=0$.
+Hence the expected Hessian $H$ satisfies $H_{pp}=H_{pa_1}=H_{pa_2}=H_{a_1a_1}=H_{a_1a_2}=0$ on $\{b_2=c_2=0\}$, and at $\alpha=1$ its $a_1,a_2$ rows vanish.
+
+\textbf{(d) Second-order law.} With $s^a_j=\partial_as^{(2)}_{ij}$, $s^{ab}_j=\partial_a\partial_bs^{(2)}_{ij}$:
+$$\partial_a\partial_b\ell_i=-w_i\big[\mathrm{Cov}_A(\phi,s^{ab})+\kappa_3(\phi,s^a,s^b)\big]+w_i^2\,\mathrm{Cov}_A(\phi,s^a)\,\mathrm{Cov}_A(\phi,s^b),$$
+with $\kappa_3(g,h,k)=\mathbb E_A[\tilde g\tilde h\tilde k]$, $\tilde g=g-\mathbb E_Ag$ (third central moment under the attention).
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{x_0,\dots,x_T}{tokens of one sequence; $0,1,2,3$ are \emph{signal} ($S$), $4,5,6,7$ are \emph{noise}; $e_v$ = one-hot of token $v$}
+\term{\nu_k,\ \sigma_k}{$\nu_k=1$ if $x_k$ is noise, else 0; $\sigma_k=1-\nu_k$}
+\term{\text{query } i,\ \text{keys } j}{query $i$ predicts $y=x_{i+1}$ from the earlier positions (keys) $j=0..i-1$ (strictly causal; position 0 attends to itself)}
+\term{s^{(1)}_{tk},\ A^{(1)},\ r_t}{layer 1: score $-p\,(t-k)+a_1\nu_k$, softmax $A^{(1)}_{tk}$ over $k<t$, output $r_t=\sum_kA^{(1)}_{tk}e_{x_k}$; $r_0=e_{x_0}$}
+\term{m_\nu}{layer-1 noise mass $\sum_kA^{(1)}_{tk}\nu_k$ ($m_{\nu,i},m_{\nu,j}$ = at positions $i,j$)}
+\term{s^{(2)}_{ij},\ A^{(2)},\ f_i}{layer 2: score $a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$, softmax $A^{(2)}_{ij}$ over $j<i$, output $f_i=\sum_jA^{(2)}_{ij}e_{x_j}$}
+\term{b,\ q_i}{fixed readout bias ($b_{\rm sig}=0.01$ on signal, $b_{\rm noise}$ on noise); prediction $q_i=(f_i+b)/(1+\one^\top b)$}
+\term{\ell_i,\ L}{$\ell_i=-\log q_i[y]$; $L=\frac2T\sum_{i=T/2}^{T-1}\ell_i$; $G=\mathbb E[\nabla L]$, $H=\mathbb E[\nabla^2L]$ over sequences and tables}
+\term{\phi_j,\ w_i}{hit $\one[x_j=y]$; readout weight $1/(f_i[y]+b[y])>0$}
+\term{\mathbb E_A,\ \mathrm{Cov}_A}{average and covariance of numbers over keys under an attention row: $\mathbb E_A[g]=\sum_jA_jg_j$, $\mathrm{Cov}_A(g,h)=\mathbb E_A[gh]-\mathbb E_Ag\,\mathbb E_Ah$ (entrywise for vectors)}
+\term{\langle a,b\rangle_S,\ \partial_a}{$\sum_{v\in S}a[v]b[v]$; $\partial_a=\partial/\partial\theta_a$}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+\large Both layers are softmax averages, so every derivative is an attention covariance: of the hit with the score feature (layer 2), of the
+token with the distance or the noise flag (layer 1) --- and a feature that is identically 0 gives exactly no gradient.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PROOF OF (a): THE COVARIANCE LAW}
+
+Fix the sequence, $\theta$, $i$, $y$. Write $A_j=A^{(2)}_{ij}$, $s_j=s^{(2)}_{ij}$, $f=f_i$, $w=w_i$, $\ell=\ell_i$; sums over $j,k$ run over $0..i-1$.
+
+\textbf{Step A1. The entries of $f$ add up to 1.}
+\begin{align*}
+\one^\top f&=\sum_{v=0}^{7}\sum_jA_je_{x_j}[v] \why{definition of $f$}\\
+&=\sum_jA_j\sum_{v}e_{x_j}[v]=\sum_jA_j\cdot1 \why{swap finite sums; a one-hot vector sums to 1}\\
+&=1 \why{$\sum_jA_j=\sum_je^{s_j}/\sum_ke^{s_k}=1$}
+\end{align*}
+
+\textbf{Step A2. The loss splits into a moving part and a constant.}
+\begin{align*}
+\sum_v(f[v]+b[v])&=1+\one^\top b \why{Step A1}\\
+\ell&=-\log\frac{f[y]+b[y]}{1+\one^\top b} \why{definition of $q$, line above}\\
+&=-\log(f[y]+b[y])+\log(1+\one^\top b) \why{$\log(u/c)=\log u-\log c$}
+\end{align*}
+
+\textbf{Step A3. Chain rule through the logarithm.}
+\begin{align*}
+\partial_a\ell&=-\frac{\partial_a(f[y]+b[y])}{f[y]+b[y]}=-w\,\partial_af[y] \why{$\tfrac{d}{du}(-\log u)=-\tfrac1u$; $b$ and the constant do not move}
+\end{align*}
+
+\textbf{Step A4. $f[y]$ is the attention average of the hit.}
+\begin{align*}
+f[y]&=\sum_jA_je_{x_j}[y]=\sum_jA_j\one[x_j=y]=\mathbb E_A[\phi] \why{entry $y$ of $f$}
+\end{align*}
+
+\textbf{Step A5. Derivative of one attention weight.} With $Z=\sum_ke^{s_k}$, $A_j=e^{s_j}/Z$:
+\begin{align*}
+\partial_ae^{s_j}&=e^{s_j}\partial_as_j,\qquad \partial_aZ=\sum_ke^{s_k}\partial_as_k \why{chain rule for the exponential}\\
+\partial_aA_j&=\frac{e^{s_j}\partial_as_j\,Z-e^{s_j}\,\partial_aZ}{Z^2} \why{quotient rule}\\
+&=A_j\partial_as_j-A_j\sum_kA_k\partial_as_k=A_j\big(\partial_as_j-\mathbb E_A[\partial_as]\big) \why{$e^{s_j}/Z=A_j$}
+\end{align*}
+
+\textbf{Step A6. Derivative of $f[y]$.} The hits $\phi_j$ do not depend on $\theta$.
+\begin{align*}
+\partial_af[y]&=\sum_j\phi_jA_j\big(\partial_as_j-\mathbb E_A[\partial_as]\big) \why{Steps A4, A5}\\
+&=\mathbb E_A[\phi\,\partial_as]-\mathbb E_A[\phi]\,\mathbb E_A[\partial_as]=\mathrm{Cov}_A(\phi,\partial_as) \why{multiply out; definition of Cov}
+\end{align*}
+
+\textbf{Step A7. Conclusion.} Steps A3 and A6 give $-\partial_a\ell=w\,\mathrm{Cov}_A(\phi,\partial_as)$. For the sequence loss,
+$-\partial_aL=\frac2T\sum_i(-\partial_a\ell_i)$ (derivative of a sum). For fixed $T$ there are finitely many sequences and tables, so $\mathbb E[L]$ is a
+finite weighted sum and $\partial_a\mathbb E[L]=\mathbb E[\partial_aL]$. \hfill$\square$
+
+Two readings, each one line from A7: \textbf{no hit, no gradient} (if $\phi\equiv0$ or $\phi\equiv1$ over the keys, the covariance is 0);
+\textbf{shift invariance} ($\mathrm{Cov}_A(\phi,\partial_as+c)=\mathrm{Cov}_A(\phi,\partial_as)$ for a constant $c$).
+
+\begin{tcolorbox}[colback=orange!5,colframe=orange!60!black,title={WORKED EXAMPLE FOR (a) ($\theta=0$, CHECK BY HAND)}]
+Table $0\to\{1,2\}$, $1\to\{0,3\}$, $2\to\{1,3\}$, $3\to\{0,2\}$; sequence $x_0..x_6=(0,1,4,0,2,1,0)$ (token 4 is noise); $\alpha=0.6$.
+Query $i=5$ (token $x_5=1$, $\sigma_5=1$), target $y=x_6=0$. At $\theta=0$: $A_j=\tfrac15$ on the keys $j=0..4$ with tokens $(0,1,4,0,2)$;
+$\phi=(1,0,0,1,0)$, $f[0]=\tfrac25$, $w=1/0.41$. Layer 1 at $\theta=0$ averages earlier tokens uniformly:
+$r_0[S]=r_1[S]=(1,0,0,0)$, $r_2[S]=(\tfrac12,\tfrac12,0,0)$, $r_3[S]=(\tfrac13,\tfrac13,0,0)$, $r_4[S]=(\tfrac12,\tfrac14,0,0)$, $r_5[S]=(\tfrac25,\tfrac15,\tfrac15,0)$.
+
+{\small\renewcommand{\arraystretch}{1.4}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c c l l@{}}
+\toprule
+par. & feature $\partial_as_j$ ($j=0..4$) & $\mathbb E_A[\phi\,\partial_as]$ & $\mathbb E_A[\partial_as]$ & Cov & $\partial_a\ell=-w\,$Cov\\ \midrule
+$a_2$ & $\nu_j=(0,0,1,0,0)$ & $0$ & $\tfrac15$ & $-\tfrac25\cdot\tfrac15=-0.08$ & $+0.195122$\\
+$b_2$ & $r_j[1]=(0,0,\tfrac12,\tfrac13,\tfrac14)$ & $\tfrac15\cdot\tfrac13$ & $\tfrac{13}{60}$ & $\tfrac1{15}-\tfrac25\cdot\tfrac{13}{60}=-0.02$ & $+0.048780$\\
+$c_2$ & $\langle r_5,r_j\rangle_S=(\tfrac25,\tfrac25,\tfrac3{10},\tfrac15,\tfrac14)$ & $\tfrac15(\tfrac25+\tfrac15)$ & $\tfrac{1.55}5$ & $0.12-0.4\cdot0.31=-0.004$ & $+0.009756$\\
+$p,a_1$ & $0$ (as $b_2=c_2=0$; part (c)) & 0 & 0 & 0 & 0\\ \bottomrule
+\end{tabular}}
+
+Autograd (float64): $(\partial_p,\partial_{a_1},\partial_{a_2},\partial_{b_2},\partial_{c_2})\,\ell_5=(0,\ 0,\ 0.19512195,\ 0.04878049,\ 0.00975610)$ \checkmark.
+\end{tcolorbox}
+
+{\large\bfseries PROOF OF (b): THE LAYER-1 LAW}
+
+Fix $t\ge1$; write $A_k=A^{(1)}_{tk}$, $s_k=s^{(1)}_{tk}$, $d_k=t-k$, sums over $k=0..t-1$.
+
+\textbf{Step B1. A softmax average moves by a covariance.}
+\begin{align*}
+\partial_ar_t&=\sum_k(\partial_aA_k)\,e_{x_k} \why{$r_t=\sum_kA_ke_{x_k}$; $e_{x_k}$ fixed}\\
+&=\sum_kA_k\big(\partial_as_k-\mathbb E_A[\partial_as]\big)e_{x_k} \why{Step A5 (same softmax rule)}\\
+&=\mathrm{Cov}_A(\partial_as,\ e_x) \why{multiply out; $\mathbb E_A[e_x]=r_t$}
+\end{align*}
+
+\textbf{Step B2. The slope $p$.} $\partial_ps_k=-d_k$ (the term $a_1\nu_k$ has no $p$), so $\partial_pr_t=\mathrm{Cov}_A(-d,e_x)=-\mathrm{Cov}_A(d,e_x)$, on all 8 coordinates.
+
+\textbf{Step B3. The veto $a_1$.}
+\begin{align*}
+\partial_{a_1}s_k&=\nu_k \why{only $a_1\nu_k$ contains $a_1$}\\
+\partial_{a_1}r_t&=\mathbb E_A[\nu\,e_x]-\mathbb E_A[\nu]\,\mathbb E_A[e_x]=\mathbb E_A[\nu\,e_x]-m_\nu r_t \why{Step B1; $\mathbb E_A\nu=m_\nu$}
+\end{align*}
+On a signal coordinate $v\in S$: $\nu_k\one[x_k=v]=0$ for every $k$ (a noise token is never $v$), so $\mathbb E_A[\nu e_x][v]=0$ and
+$\partial_{a_1}r_t[v]=-m_\nu r_t[v]$. On a noise coordinate $n$: $\nu_k\one[x_k=n]=\one[x_k=n]$, so $\partial_{a_1}r_t[n]=(1-m_\nu)r_t[n]$ --- a
+different law; layer 2 never reads these coordinates.
+
+\textbf{Step B4. Noise mass.} $\one^\top r_t[S]=\sum_kA_k\one[x_k\in S]=\sum_kA_k(1-\nu_k)=1-m_\nu$.
+
+\textbf{Step B5. Position 0.} $A_{00}=1$: a covariance under a point mass is 0, and $m_\nu r_0[S]=0$ (if $x_0$ is noise $r_0[S]=0$, else $m_\nu=0$).
+
+\textbf{Step B6. Score derivatives.} First, $b_2\sigma_ir_j[x_i]=\langle b_2\sigma_ie_{x_i}[S],r_j\rangle_S$ (if $x_i\in S$ this picks entry $x_i$; else $\sigma_i=0$),
+so $s^{(2)}_{ij}=a_2\nu_j+\langle u_i,r_j\rangle_S$. $r$, $\nu$, $\sigma$ do not depend on $a_2,b_2,c_2$, so the first three derivatives are the
+coefficients. For $p$ (product rule on $c_2\langle r_i,r_j\rangle$, then regroup):
+\begin{align*}
+\partial_ps^{(2)}_{ij}&=b_2\sigma_i\partial_pr_j[x_i]+c_2\langle\partial_pr_i,r_j\rangle_S+c_2\langle r_i,\partial_pr_j\rangle_S \why{product rule}\\
+&=c_2\langle\partial_pr_i,r_j\rangle_S+\langle b_2\sigma_ie_{x_i}[S]+c_2r_i[S],\ \partial_pr_j\rangle_S=c_2\langle\partial_pr_i,r_j\rangle_S+\langle u_i,\partial_pr_j\rangle_S \why{regroup; definition of $u_i$}
+\end{align*}
+For $a_1$ the same two lines, then Step B3 on both sides ($\partial_{a_1}r_i[S]=-m_{\nu,i}r_i[S]$, $\partial_{a_1}r_j[S]=-m_{\nu,j}r_j[S]$):
+\begin{align*}
+\partial_{a_1}s^{(2)}_{ij}&=c_2\langle-m_{\nu,i}r_i,r_j\rangle_S+\langle u_i,-m_{\nu,j}r_j\rangle_S=-\big(c_2m_{\nu,i}\langle r_i,r_j\rangle_S+m_{\nu,j}\langle u_i,r_j\rangle_S\big). \tag*{$\square$}
+\end{align*}
+
+\begin{tcolorbox}[colback=orange!5,colframe=orange!60!black,title={WORKED EXAMPLE FOR (b): POSITION $t=3$, $p=1$, $a_1=-1$ (CHECK BY HAND)}]
+Same sequence. Keys $k=0,1,2$, tokens $(0,1,4)$, distances $d=(3,2,1)$; scores $(-3,-2,-1-1)=(-3,-2,-2)$.
+\begin{align*}
+A&=\tfrac{(1,e,e)}{1+2e}=(0.155362,\ 0.422319,\ 0.422319),\qquad r_3[S]=(0.155362,0.422319,0,0)\\
+m_\nu&=0.422319=1-(0.155362+0.422319)\ \checkmark\\
+\mathbb E_A[d]&=3(0.155362)+2(0.422319)+0.422319=1.733043\\
+\partial_pr_3[0]&=-0.155362\,(3-1.733043)=-0.196837,\qquad \partial_pr_3[1]=-0.422319\,(0.266957)=-0.112741\\
+\partial_pr_3[4]&=-0.422319\,(1-1.733043)=+0.309578\\
+\partial_{a_1}r_3[S]&=-0.422319\,(0.155362,0.422319,0,0)=(-0.065613,-0.178353,0,0)\\
+\partial_{a_1}r_3[4]&=(1-0.422319)\times0.422319=+0.243966\qquad\text{(noise coordinate: the other law)}
+\end{align*}
+Autograd: $\partial_pr_3[0,1,4]=(-0.19683739,\,-0.1127407,\,0.30957809)$, $\partial_{a_1}r_3[0,1,4]=(-0.06561246,\,-0.17835317,\,0.24396563)$ \checkmark.
+\end{tcolorbox}
+
+{\large\bfseries PROOF OF (c): EXACT ZEROS}
+
+\textbf{Step C1. Gating.} $p,a_1$ appear only in $s^{(1)}$, hence only in $r$. Layer 2 copies key \emph{tokens} ($f_i=\sum_jA^{(2)}_{ij}e_{x_j}$), so $r$
+reaches the loss only through $s^{(2)}$, and there only inside $b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$. If $b_2=c_2=0$ then $s^{(2)}_{ij}=a_2\nu_j$
+contains no $r$: the loss of every sequence does not depend on $p,a_1$ at all, so $\partial L/\partial p=\partial L/\partial a_1=0$
+(equivalently: (b) gives $\partial_ps^{(2)}=\partial_{a_1}s^{(2)}=0$ and (a) gives $-w\,\mathrm{Cov}(\phi,0)=0$).
+
+\textbf{Step C2. No noise.} If $\alpha=1$ every token is signal, $\nu_k=0$ for all $k$. Then $s^{(1)}_{tk}=-p(t-k)$ contains no $a_1$ and
+$s^{(2)}_{ij}=\langle u_i,r_j\rangle_S$ contains no $a_2$: the loss does not depend on $a_1,a_2$, so both derivatives are 0.
+
+\textbf{Step C3. Hessian zeros.} For fixed $T$, $\mathbb E[L]$ is a finite sum of smooth functions, so it is $C^\infty$ and $H_{ab}=\partial_b G_a$
+(mixed derivatives commute). The plane $B=\{b_2=c_2=0\}$ contains every direction $p,a_1,a_2$. By C1, $G_p\equiv0$ and $G_{a_1}\equiv0$ on $B$; a
+function that is 0 on a plane has zero derivative along each direction of that plane. So on $B$:
+$H_{pp}=\partial_pG_p=0$, $H_{pa_1}=\partial_{a_1}G_p=0$, $H_{pa_2}=\partial_{a_2}G_p=0$, $H_{a_1a_1}=\partial_{a_1}G_{a_1}=0$, $H_{a_1a_2}=\partial_{a_2}G_{a_1}=0$.
+At $\alpha=1$, $G_{a_1}\equiv G_{a_2}\equiv0$ for \emph{all} $\theta$ (C2), so all their derivatives vanish: the $a_1$ and $a_2$ rows (and columns) of $H$ are 0. \hfill$\square$
+
+\textbf{PROOF OF (d): THE SECOND-ORDER LAW}
+
+Same notation as part (a); $s^a=\partial_as$, $s^{ab}=\partial_a\partial_bs$, all over keys $j$.
+
+\textbf{Step D1. Derivative of any attention average.} For numbers $g_j(\theta)$:
+\begin{align*}
+\partial_b\mathbb E_A[g]&=\sum_j(\partial_bA_j)g_j+\sum_jA_j\partial_bg_j=\mathrm{Cov}_A(g,s^b)+\mathbb E_A[\partial_bg] \why{product rule; Step A5}
+\end{align*}
+
+\textbf{Step D2. Differentiate $\partial_af[y]=\mathbb E_A[\phi s^a]-\mathbb E_A[\phi]\mathbb E_A[s^a]$} (Step A6; $\phi$ is fixed):
+\begin{align*}
+\partial_b\mathbb E_A[\phi s^a]&=\mathrm{Cov}_A(\phi s^a,s^b)+\mathbb E_A[\phi s^{ab}] \why{D1 with $g=\phi s^a$}\\
+\partial_b\big(\mathbb E_A[\phi]\mathbb E_A[s^a]\big)&=\mathrm{Cov}_A(\phi,s^b)\,\mathbb E_A[s^a] \why{product rule, D1 twice}\\
+&\quad+\mathbb E_A[\phi]\big(\mathrm{Cov}_A(s^a,s^b)+\mathbb E_A[s^{ab}]\big)\\
+\partial_a\partial_bf[y]&=\mathrm{Cov}_A(\phi,s^{ab})\\
+&\quad+\Big[\mathrm{Cov}_A(\phi s^a,s^b)-\bar s^a\,\mathrm{Cov}_A(\phi,s^b)-\bar\phi\,\mathrm{Cov}_A(s^a,s^b)\Big]
+\end{align*}
+(bars are $\mathbb E_A$; the first term collects $\mathbb E_A[\phi s^{ab}]-\bar\phi\,\bar s^{ab}=\mathrm{Cov}_A(\phi,s^{ab})$).
+
+\textbf{Step D3. The bracket is the third central moment.} Expand each piece ($\bar g=\mathbb E_Ag$):
+\begin{align*}
+\mathrm{Cov}_A(\phi s^a,s^b)&=\mathbb E[\phi s^as^b]-\bar s^b\,\mathbb E[\phi s^a]\\
+-\bar s^a\,\mathrm{Cov}_A(\phi,s^b)&=-\bar s^a\,\mathbb E[\phi s^b]+\bar\phi\,\bar s^a\bar s^b\\
+-\bar\phi\,\mathrm{Cov}_A(s^a,s^b)&=-\bar\phi\,\mathbb E[s^as^b]+\bar\phi\,\bar s^a\bar s^b\\
+\text{sum}&=\mathbb E[\phi s^as^b]-\bar\phi\,\mathbb E[s^as^b]-\bar s^a\mathbb E[\phi s^b]-\bar s^b\mathbb E[\phi s^a]+2\bar\phi\bar s^a\bar s^b\\
+&=\mathbb E_A\big[(\phi-\bar\phi)(s^a-\bar s^a)(s^b-\bar s^b)\big]=\kappa_3(\phi,s^a,s^b)
+\end{align*}
+
+(The fourth line adds the three lines above; the fifth multiplies out the product of the three centred factors, which gives the same five terms.)
+
+\textbf{Step D4. Through the logarithm.} From A3, $\partial_a\ell=-w\,\partial_af[y]$ and $\partial_bw=\partial_b(f[y]+b[y])^{-1}=-w^2\partial_bf[y]$:
+\begin{align*}
+\partial_a\partial_b\ell&=-(\partial_bw)\,\partial_af[y]-w\,\partial_a\partial_bf[y]=w^2\,\partial_af[y]\,\partial_bf[y]-w\,\partial_a\partial_bf[y] \why{product rule}\\
+&=w^2\,\mathrm{Cov}_A(\phi,s^a)\mathrm{Cov}_A(\phi,s^b)-w\big[\mathrm{Cov}_A(\phi,s^{ab})+\kappa_3(\phi,s^a,s^b)\big] \why{A6, D2, D3}
+\end{align*}
+\hfill$\blacksquare$
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK (CPU, float64; \texttt{five\_gradients\_lemmas\_check\_exact.py})}]
+A float64 copy of \texttt{src/five.py} (agrees with \texttt{five.forward} to $5\times10^{-8}$, the float32 precision of \texttt{five.py}). Sequence above,
+$\theta=(0.7,-1.5,-0.8,1.2,0.9)$, $\alpha=0.6$:
+(a) all queries $i=1..5$, autograd vs law: $\le1.4\times10^{-16}$;
+(b) all positions: $|\partial_pr_t+\mathrm{Cov}_A(d,e_x)|\le2.2\times10^{-16}$, $|\partial_{a_1}r_t[S]+m_\nu r_t[S]|=0$;
+(c) 50 random sequences ($T=11$): gating $|\partial_pL|,|\partial_{a_1}L|=0$ exactly; $\alpha=1$: $|\partial_{a_1}L|,|\partial_{a_2}L|=0$ exactly;
+the simulation of \texttt{runs/e36\_field/sim} also gives exactly 0 (s.e.\ 0) at all step-0 points and all $\alpha=1$ points;
+(d) at $\theta_0=(0.3,0,0,0,0)$, queries 3 and 5: autograd Hessian vs law $\le8.3\times10^{-17}$, and $H_{pp},H_{pa_1},H_{pa_2},H_{a_1a_1},H_{a_1a_2}$ are exactly 0.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+For every sequence, query, $T$, $\theta$: the gradient of the loss is $w\times$ an attention covariance (a); the layer-1 parameters enter through
+$\partial_pr=-\mathrm{Cov}(d,e_x)$ and $\partial_{a_1}r[S]=-m_\nu r[S]$, giving the five score features (b); $b_2=c_2=0$ silences $p,a_1$ and $\alpha=1$
+silences $a_1,a_2$, with the matching Hessian zeros (c); the Hessian is $w^2\,\mathrm{Cov}\,\mathrm{Cov}-w[\mathrm{Cov}+\kappa_3]$ (d).
+Only two facts were used: layer 2 copies tokens (constant readout denominator) and the softmax derivative.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+
+Lemma 2 takes $T\to\infty$ in (a)+(b) (the five expressions of page 1). (c) is the gating line of page 2 and the zeros in the $H(0)$ table of
+page 5. (d) is the Hessian integrand of page 5 used by the early-training expansion (Lemma 5).
+\end{document}

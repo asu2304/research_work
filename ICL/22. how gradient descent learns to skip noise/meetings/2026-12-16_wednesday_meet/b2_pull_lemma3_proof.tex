@@ -1,0 +1,453 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{\tag*{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dbar}{\bar d}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Sig}{\mathcal S}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\newtcolorbox{stepbox}[1][]{breakable,colback=gray!3,colframe=black!50,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 3 OF THE $b_2$ PULL: MIXING $\Rightarrow$ ERROR $\le c/T$}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{b2\_pull.pdf} (page ``THE FOUR LEMMAS'') \;$\cdot$\; 2026-12-18}
+\end{center}
+
+%=====================================================================
+\section*{1. THE LEMMA, AS STATED IN \texttt{b2\_pull.pdf}}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- MIXING $\Rightarrow$ ERROR $\le c/T$}]
+\large
+$$\bar d(n)\le C\rho^n\ (\rho<1)\quad\Longrightarrow\quad
+\mathbb E[\mathrm{vote}_i]=\alpha^3S\,\frac{H_{i-1}}{i}+O\Big(\frac1i\Big)$$
+$$\Big|\,P_b-2\ln2\,\frac{\ln T}{T}\,\alpha^3S\,\Big|\le\frac cT$$
+\normalsize
+The chain forgets its start geometrically fast (textbook), so far-apart positions are nearly independent and every leftover is $O(1/i)$.
+$H_n=1+\tfrac12+\dots+\tfrac1n\approx\ln n$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT EXACTLY IS PROVED BELOW}]
+\textbf{Fixed:} one table $P$, $\alpha\in(0,1]$, readout biases $b_{\rm sig}>0$, $b_{\rm noise}>0$, an even
+$T\ge8$. The sequence is drawn by the \textbf{real generator} (no state before the first signal token; the first
+signal token uniform) --- \emph{not} the stationary law. $\bar d$ is the mixing distance of the hidden
+\textbf{state chain} $Q$ on $\Omega=\{\varnothing,0,1,2,3\}$ (Section 2).
+
+\textbf{Theorem (Lemma 3, precise form).} Assume (H): $\bar d(n)\le C\rho^n$ for all $n\ge0$, with $C\ge1$, $0\le\rho<1$.
+Put $K=\frac C{1-\rho}$, $K_2=\frac C{(1-\rho)^2}$. Then for every query position $i\ge2$
+$$\Big|\,\E[\mathrm{vote}_i]-\alpha^3S\,\frac{H_{i-1}}{i}\,\Big|\le\frac{c_1}{i},$$
+\vspace{-6pt}
+$$c_1=16\Big(\frac{A_1}{b_{\rm sig}^2}+\frac{A_2}{b_{\rm sig}}\Big)+\one[\alpha<1]\cdot16\Big(\frac{A_1}{b_{\rm noise}^2}+\frac{A_2}{b_{\rm noise}}\Big),$$
+$$A_1=(1+K)(3+2K),\qquad A_2=2K+\tfrac12K_2+\tfrac{K}{4e}+B_X,$$
+$$B_X=\frac{3C}{1-\sqrt\rho}+K\ln\frac1{1-\rho}+\tfrac14+(1+K)(3+2K)+2K .$$
+Consequently, with $P_b=\frac2T\sum_{i=T/2}^{T-1}\E[\mathrm{vote}_i]$,
+$$\Big|P_b-\alpha^3S\cdot\tfrac2T\textstyle\sum_{i=T/2}^{T-1}\frac{H_{i-1}}i\Big|\le\frac{2c_1}T,\qquad
+\Big|P_b-2\ln2\,\frac{\ln T}T\,\alpha^3S\Big|\le\frac{c}T,\quad c=2c_1+2.02\,\alpha^3|S| .$$
+\textbf{Scope.} (H) holds for every table except: the 3 tables with \emph{two} closed classes (every $\alpha$),
+and the 3 \emph{periodic} tables at $\alpha=1$. For both exceptions the \textbf{same conclusion} is proved
+separately (Supplements A and B). So the table-averaged statement
+$P_b=2\ln2\frac{\ln T}T\alpha^3\E_{\rm table}[S]+O(1/T)$ holds for every $\alpha\in(0,1]$, with $c$ = the largest
+per-table constant.
+
+\textbf{Status.} Rigorous; every step written. One input is taken from another document: Lemma 2 (the
+lag sum, $\sum_\ell c_\ell=\alpha\pi_vD(v,y)$). The constants are \textbf{explicit but very crude}:
+for the real tables $c_1$ is between $4\times10^7$ and $10^9$ (computed, Section 7), while the measured
+error is $T\cdot|\text{error}|\approx0.02$--$0.16$. The lemma proves the \textbf{rate} $1/T$; it does
+\textbf{not} by itself give $P_b>0$ at $T=100$.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{2. WORDS USED}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{symbol / word} & meaning\\\midrule
+x_t & token at position $t=0,1,2,\dots$; signal $0$--$3$, noise $4$--$7$.\\
+\Sig & the set of signal tokens $\{0,1,2,3\}$.\\
+\text{state } s_t & the last signal token among $x_0,\dots,x_t$; $s_t=\varnothing$ (``none yet'') if there is none. $s_{-1}=\varnothing$.\\
+\text{generator} & given $s_{t-1}=s$: w.p.\ $1-\alpha$ emit a uniform noise token ($s_t=s$); w.p.\ $\alpha$ emit a signal token $x_t$ --- a successor of $s$ (prob.\ $\tfrac12$ each), or, if $s=\varnothing$, a uniform signal token --- and $s_t=x_t$.\\
+e(s,z) & emission probability $\Pr(x_t=z\mid s_{t-1}=s)$.\\
+Q & the state chain: $Q(s,s')=\Pr(s_t=s'\mid s_{t-1}=s)$ on $\Omega=\{\varnothing,0,1,2,3\}$. For $s\in\Sig$: $Q=(1-\alpha)I+\alpha P$.\\
+\|\lambda-\lambda'\|_\TV & total-variation distance of two probability vectors: $\tfrac12\sum_s|\lambda_s-\lambda'_s|$.\\
+\bar d(n) & $=\max_{s,s'\in\Omega}\|Q^n(s,\cdot)-Q^n(s',\cdot)\|_\TV$: how different the state can still be after $n$ steps from two different starts. $\bar d(0)=1$.\\
+K\ (\text{closed class}),\ \pi & the recurrent class of the table and its long-run shares ($\pi^\top P=\pi^\top$).\\
+\hat\pi & long-run law of the state: $\hat\pi=\pi$ on $K$, $0$ elsewhere.\\
+\mu_z & long-run share of token $z$: $\mu_z=\alpha\pi_z$ (signal, $z\in K$), $0$ (signal, $z\notin K$), $\tfrac{1-\alpha}4$ (noise).\\
+\text{stationary process} & the same generator but with $s_{-1}\sim\hat\pi$; $\Pr_{\rm st}$, $\E_{\rm st}$.\\
+i,\ j<i & query; keys $j=0,\dots,i-1$ (each gets attention $1/i$ at $\theta=0$).\\
+v,\ y & a (fixed) query token $v\in\Sig$ and a (fixed) target token $y\in\{0,\dots,7\}$.\\
+E=E_{vy} & the event $\{x_i=v,\ x_{i+1}=y\}$; $p_i=\Pr(E)$; $\bar p=\Pr_{\rm st}(E)$.\\
+a_j=\one[x_j=y] & ``hit'' of key $j$.\\
+b_k=\one[x_k=v] & ``$v$ at position $k$''.\\
+g_j=h_j[v] & ``label'' of key $j$: $g_j=\frac1j\sum_{k<j}b_k$ for $j\ge1$; $g_0=b_0$ (position 0 attends to itself).\\
+f=f_i[y],\ \bar g & averages over keys: $f=\frac1i\sum_ja_j$, $\bar g=\frac1i\sum_jg_j$.\\
+X=X_i(v,y) & $=\frac1i\sum_ja_jg_j-f\,\bar g$ (covariance over keys of hit and label).\\
+w=w_i(y),\ \bar w_y & $w=1/(f+b_y)$; its long-run value $\bar w_y=1/(\mu_y+b_y)$; $b_y=b_{\rm sig}$ or $b_{\rm noise}$.\\
+\mathrm{vote}_i & $=\sigma_iw_iX_i$ with $v=x_i$, $y=x_{i+1}$ random (box 1 of \texttt{b2\_pull.pdf}).\\
+c_\ell=c_\ell(v,y) & $=\Cov_{\rm st}(\one[x_t=y],\one[x_{t-\ell}=v])$ (same for every $t\ge\ell$).\\
+\Gamma=\Gamma(v,y) & $=\sum_{\ell\ge1}c_\ell(v,y)$.\\
+\|Y\|_2 & $=\sqrt{\E[Y^2]}$ (root-mean-square of a random number $Y$).\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{plainbox}[{IDEA}]
+\large Key $j$'s label $h_j[v]$ is an average of $j$ earlier indicators, so its covariance with the hit at $j$
+is (lag sum)$/j=\Gamma/j$; averaging over $i$ keys gives $\Gamma H_{i-1}/i$; everything else ---
+the random weight $w$, the dependence of the query on recent keys, the non-stationary start --- is
+controlled by ``$\bar d(n)\le C\rho^n$'' and costs only $O(1/i)$.
+\end{plainbox}
+
+%=====================================================================
+\section*{4. A WORKED EXAMPLE (ONE SEQUENCE, $T=8$)}
+Table $0\to\{1,2\}$, $1\to\{0,3\}$, $2\to\{2,3\}$, $3\to\{0,1\}$. Sequence $x=(0,1,3,\textcolor{gray}{4},1,0,1,3)$
+(check: $0\to1\to3$, noise, $3\to1\to0\to1\to3$). Query $i=6$: $v=x_6=1$, $y=x_7=3$. Keys $j=0..5$:
+\begin{center}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{r|cccccc}
+$j$ & 0&1&2&3&4&5\\\hline
+$x_j$ & 0&1&3&4&1&0\\
+hit $a_j=\one[x_j=3]$ & 0&0&1&0&0&0\\
+label $g_j=h_j[1]$ & 0 & 0 & $\tfrac12$ & $\tfrac13$ & $\tfrac14$ & $\tfrac25$\\
+\end{tabular}\end{center}
+$f=\tfrac16$, \ $\bar g=\tfrac16(0+0+\tfrac12+\tfrac13+\tfrac14+\tfrac25)=\tfrac{89}{360}$, \ avg(hit$\times$label)$=\tfrac16\cdot\tfrac12=\tfrac1{12}$,
+$$X=\tfrac1{12}-\tfrac16\cdot\tfrac{89}{360}=\tfrac{91}{2160}\approx0.0421,\qquad w=\frac1{\tfrac16+0.01}\approx5.660,\qquad \mathrm{vote}_6\approx0.2385 .$$
+The hit at $j=2$ follows a $1$ (``$1\to3$''), so its label is high, $\tfrac12$. But only because $j=2$ is
+small: the same pattern at key $j=50$ would raise the label by only $\tfrac1{50}$. This \textbf{$1/j$ dilution},
+summed over keys, is the $H_{i-1}/i\approx\ln i/i$ of the lemma. A single sequence can vote either way
+(other queries of this sequence give $X<0$); the lemma is about the \textbf{average}.
+
+%=====================================================================
+\section*{5. THE PROOF}
+
+\subsection*{PART A. THE SEQUENCE IS DRIVEN BY A MARKOV CHAIN}
+\textbf{(A1) Markov property.} Each emission uses only the current state and fresh coins. Hence: given
+$x_0,\dots,x_n$ (which determine $s_n$), the law of the future $(x_{n+1},x_{n+2},\dots)$ depends \emph{only on $s_n$},
+and it is the same function of $s_n$ whatever the law of $s_{-1}$. Also $s_{t-1}\sim Q^{t}(\varnothing,\cdot)$
+(the state after $t$ transitions from $\varnothing$).
+
+\textbf{(A2) Long-run law.} $\hat\pi$ ($=\pi$ on $K$, $0$ elsewhere) is stationary for $Q$: for $s'\in K$,
+$(\hat\pi Q)(s')=\sum_{s\in K}\pi_s[(1-\alpha)\one[s=s']+\alpha P(s,s')]=(1-\alpha)\pi_{s'}+\alpha\pi_{s'}=\pi_{s'}$; for $s'\notin K$ it is
+$0$ because nothing leaves $K$. Under (H) it is the \emph{only} stationary law (two stationary laws $\lambda,\lambda'$
+satisfy $\|\lambda-\lambda'\|_\TV=\|\lambda Q^n-\lambda'Q^n\|_\TV\le\bar d(n)\to0$, by M1 below).
+The token shares: $\mu_z=\sum_s\hat\pi(s)e(s,z)$ gives $\mu_z=\sum_{s\in K}\pi_s\alpha P(s,z)=\alpha\pi_z$ for signal $z$ and
+$(1-\alpha)/4$ for noise $z$.
+
+\textbf{(A3) Rewrite the vote with fixed labels.} $\sigma_i=\sum_{v\in\Sig}\one[x_i=v]$ and $1=\sum_y\one[x_{i+1}=y]$, so
+$$\mathrm{vote}_i=\sum_{v\in\Sig}\sum_{y=0}^{7}\one[E_{vy}]\;w_i(y)\,X_i(v,y),\qquad
+\E[\mathrm{vote}_i]=\sum_{v,y}\E\big[\one_{E}\,w\,X\big] .$$
+From now on $v$ and $y$ are \textbf{fixed}. If $\alpha=1$, noise targets have $\Pr(E)=0$ and contribute $0$.
+
+%---------------------------------------------------------------------
+\subsection*{PART B. TOOLS}
+
+\begin{stepbox}[{M0. Total variation}]
+For probability vectors $\lambda,\lambda'$ and $G:\Omega\to[m,m+r]$:\quad $\big|\sum_s(\lambda_s-\lambda'_s)G(s)\big|\le r\,\|\lambda-\lambda'\|_\TV$.
+
+\emph{Proof.} $\sum_s(\lambda_s-\lambda'_s)m=0$, so replace $G$ by $G-m\in[0,r]$. The positive differences
+contribute at most $r\sum_s(\lambda_s-\lambda'_s)^+=r\|\lambda-\lambda'\|_\TV$, the negative ones at least $-r\|\lambda-\lambda'\|_\TV$
+(both sums of differences have the same size because $\sum_s(\lambda_s-\lambda'_s)=0$).
+\end{stepbox}
+
+\begin{stepbox}[{M1. Distance to any mixture, and $\bar d$ never increases}]
+For any $s$, any law $\lambda$ on $\Omega$, $n\ge0$: $\|Q^n(s,\cdot)-\lambda Q^n\|_\TV\le\bar d(n)$; in particular
+$\|Q^n(s,\cdot)-\hat\pi\|_\TV\le\bar d(n)$ (as $\hat\pi=\hat\pi Q^n$). Also $\bar d(n+1)\le\bar d(n)$.
+
+\emph{Proof.} $Q^n(s,\cdot)-\lambda Q^n=\sum_{s'}\lambda_{s'}\big(Q^n(s,\cdot)-Q^n(s',\cdot)\big)$ and the TV norm of an average is at most
+the average of the norms, each $\le\bar d(n)$. For monotonicity:
+$\|(\lambda-\lambda')Q\|_\TV=\tfrac12\sum_{s''}\big|\sum_s(\lambda_s-\lambda'_s)Q(s,s'')\big|\le\tfrac12\sum_s|\lambda_s-\lambda'_s|\sum_{s''}Q(s,s'')=\|\lambda-\lambda'\|_\TV$
+(triangle inequality; rows of $Q$ sum to 1), with $\lambda=Q^n(s,\cdot)$, $\lambda'=Q^n(s',\cdot)$.
+\end{stepbox}
+
+\begin{stepbox}[{M2. One-time transient: $|\E[G]-\E_{\rm st}[G]|\le\bar d(t)$}]
+Let $G\in[0,1]$ be a function of $(x_t,x_{t+1},\dots)$. By (A1), $\E[G\mid s_{t-1}=s]=\hat G(s)$ is the same function for
+the real and the stationary process; $s_{t-1}\sim Q^t(\varnothing,\cdot)$ versus $\sim\hat\pi$. So
+$|\E G-\E_{\rm st}G|=|\sum_s(Q^t(\varnothing,s)-\hat\pi_s)\hat G(s)|\le\bar d(t)$ (M0, M1).
+\textbf{Uses:} $|\Pr(x_t=z)-\mu_z|\le\bar d(t)$; \ $|p_i-\bar p|\le\bar d(i)$.
+\end{stepbox}
+
+\begin{stepbox}[{M3. Decoupling past and future: $|\E[\varphi F]-\E[\varphi]\E[F]|\le\E|\varphi|\;\bar d(t-1-n)$}]
+Let $\varphi$ be a function of $(x_0,\dots,x_n)$ and $F\in[0,1]$ a function of $(x_t,x_{t+1},\dots)$, $t\ge n+1$; any initial law.
+
+\emph{Proof.} By (A1), $\E[F\mid x_0..x_n]=g(s_n)$ with $g(s)=\sum_{s'}Q^{m}(s,s')\hat F(s')$, $m=t-1-n$, $\hat F(s')=\E[F\mid s_{t-1}=s']\in[0,1]$.
+Let $\lambda$ be the law of $s_n$; then $\E F=\sum_s\lambda_sg(s)$ and
+\begin{align*}
+\E[\varphi F]-\E[\varphi]\E[F]&=\E\big[\varphi\,(g(s_n)-\E g(s_n))\big] \why{tower rule}\\
+|g(s)-\E g(s_n)|&=\Big|\sum_{s'}\big(Q^m(s,s')-(\lambda Q^m)(s')\big)\hat F(s')\Big|\le\bar d(m) \why{M0, M1}
+\end{align*}
+so the difference is at most $\E|\varphi|\,\bar d(m)$.
+\textbf{Uses:} (i) $\varphi=\one[x_k=v]$, $F=\one[x_j=y]$, $k<j$: $|\Cov(b_k,a_j)|\le\bar d(j-1-k)$, the same for $c_{j-k}$ (stationary start).
+(ii) $\varphi=a_jb_k$, $F=\one_E$: $|\E[\one_Ea_jb_k]-p_i\E[a_jb_k]|\le\bar d(i-1-\max(j,k))$.
+\end{stepbox}
+
+\begin{stepbox}[{M4. Counts concentrate: $\E\big[\big(\sum_{t=a}^{a+n-1}(\one[x_t=z]-\mu_z)\big)^2\big]\le n(1+K)^2$}]
+Write $\varphi_t=\one[x_t=z]-\mu_z$, $|\varphi_t|\le1$. Note $\sum_{t\ge0}\bar d(t)\le\sum_tC\rho^t=K$.
+\begin{align*}
+\E\Big[\Big(\sum_t\varphi_t\Big)^2\Big]&=\sum_t\E\varphi_t^2+2\sum_{t<t'}\E[\varphi_t\varphi_{t'}] \why{expand the square}\\
+\E[\varphi_t\varphi_{t'}]&=\E\varphi_t\,\E\varphi_{t'}+\delta_{tt'},\quad|\delta_{tt'}|\le\bar d(t'-1-t) \why{M3 with $F=\one[x_{t'}=z]$}\\
+|\E\varphi_t|&\le\bar d(t) \why{M2}\\
+\E\Big[\Big(\sum_t\varphi_t\Big)^2\Big]&\le n+\Big(\sum_t\bar d(t)\Big)^2+2\sum_{t<t'}\bar d(t'-1-t)\\
+&\le n+K^2+2nK\le n(1+K)^2 .\why{$n\ge1$}
+\end{align*}
+\textbf{Consequences.} $\|f-\mu_y\|_2\le\frac{1+K}{\sqrt i}$; \ $\|g_j-\mu_v\|_2\le\frac{1+K}{\sqrt j}$ ($j\ge1$), and $|g_0-\mu_v|\le1$.
+\end{stepbox}
+
+\begin{stepbox}[{Elementary sums ($0\le\rho<1$, $n,i\ge1$)}]
+(S1) $i\rho^i\le\frac1{e(1-\rho)}$ [max of $x\rho^x$ is $\frac1{e\ln(1/\rho)}$, and $\ln\frac1\rho\ge1-\rho$], so $C\rho^i\le\frac K{ei}$.
+\quad(S2) $\sum_{n\ge0}(n+1)\rho^n=\frac1{(1-\rho)^2}$.
+\quad(S3) $\sum_{j\ge1}\frac{\rho^j}j=\ln\frac1{1-\rho}$.
+\quad(S4) $\sum_{j=1}^n\frac1{\sqrt j}\le2\sqrt n$.
+\quad(S5) a covariance of two $[0,1]$-valued quantities (here: over the uniform choice of a key) is in $[-\tfrac14,\tfrac14]$, so $|X|\le\tfrac14$.
+\end{stepbox}
+
+\begin{stepbox}[{Two forms of $X$}]
+(X1) \emph{Shift invariance}: $\sum_j(a_j-f)=0$, so for any constant $c$:\ \ $X=\frac1i\sum_j(a_j-f)(g_j-c)$.
+
+(X2) \emph{Pair form}: let $\lambda_{jk}$ be the weight of $b_k$ in $g_j$ ($\lambda_{00}=1$; $\lambda_{jk}=\frac1j$ for $k<j$, $j\ge1$; else $0$),
+and $\Lambda_k=\sum_{j'}\lambda_{j'k}$. Then
+$$X=\sum_{j,k<i}\omega_{jk}\,a_jb_k,\qquad\omega_{jk}=\frac{\lambda_{jk}}i-\frac{\Lambda_k}{i^2}$$
+because $\frac1i\sum_ja_jg_j=\sum_{j,k}\frac{\lambda_{jk}}ia_jb_k$ and $f\bar g=\big(\frac1i\sum_ja_j\big)\big(\frac1i\sum_k\Lambda_kb_k\big)$.
+Facts: $\sum_k\lambda_{jk}=1$; $\sum_k\Lambda_k=i$; $\Lambda_0=1+H_{i-1}\le i$; for $k\ge1$, $\Lambda_k=\sum_{j'=k+1}^{i-1}\frac1{j'}\le\frac{i-1-k}{k+1}$.
+\end{stepbox}
+
+%---------------------------------------------------------------------
+\subsection*{PART C. FOUR STEPS FOR ONE PAIR $(v,y)$}
+\textbf{Plan.}
+$\E[\one_EwX]\ \xrightarrow{\text{Step 1}}\ \bar w_y\E[\one_EX]\ \xrightarrow{\text{Step 2}}\ \bar w_y\,p_i\E[X]
+\ \xrightarrow{\text{Step 3}}\ \bar w_y\,p_i\,\Gamma\frac{H_{i-1}}i\ \xrightarrow{\text{Step 4}}\ \bar w_y\,\bar p\,\Gamma\frac{H_{i-1}}i$,
+each arrow costing $O(1/i)$.
+
+\begin{stepbox}[{STEP 1. Freeze the weight: $|\E[\one_E(w-\bar w_y)X]|\le A_1/(b_y^2\,i)$}]
+\begin{align*}
+|w-\bar w_y|&=\Big|\frac1{f+b_y}-\frac1{\mu_y+b_y}\Big|=\frac{|f-\mu_y|}{(f+b_y)(\mu_y+b_y)}\le\frac{|f-\mu_y|}{b_y^2} \why{common denominator; $f,\mu_y\ge0$}\\
+|X|&\le\frac1i\sum_j|a_j-f|\,|g_j-\mu_v|\le\frac1i\sum_j|g_j-\mu_v| \why{(X1) with $c=\mu_v$; $|a_j-f|\le1$}\\
+\|X\|_2&\le\frac1i\Big(1+\sum_{j=1}^{i-1}\frac{1+K}{\sqrt j}\Big)\le\frac1i+\frac{2(1+K)}{\sqrt i}\le\frac{3+2K}{\sqrt i} \why{Minkowski; M4; (S4)}\\
+|\E[\one_E(w-\bar w_y)X]|&\le\E\big[|w-\bar w_y|\,|X|\big]\le\frac{\|f-\mu_y\|_2\,\|X\|_2}{b_y^2} \why{$\one_E\le1$; Cauchy--Schwarz}\\
+&\le\frac{(1+K)(3+2K)}{b_y^2\,i}. \why{M4 and the line above}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}[{STEP 2. Separate the query event from the keys: $|\E[\one_EX]-p_i\E[X]|\le\frac{2K}i+\frac{K_2}{i^2}$}]
+By (X2), $\E[\one_EX]-p_i\E X=\sum_{j,k}\omega_{jk}\big(\E[\one_Ea_jb_k]-p_i\E[a_jb_k]\big)$; each bracket is at most
+$\bar d(i-1-\max(j,k))$ (M3 use (ii); $a_jb_k$ depends on $x_0..x_{\max(j,k)}$, $\one_E$ on $x_i,x_{i+1}$). With
+$|\omega_{jk}|\le\lambda_{jk}/i+\Lambda_k/i^2$:
+
+\emph{Part 1.} $\lambda_{jk}>0$ only if $k<j$ or $j=k=0$, so $\max(j,k)=j$:
+$\ \sum_{j,k}\frac{\lambda_{jk}}i\bar d(i-1-j)=\frac1i\sum_{j=0}^{i-1}\bar d(i-1-j)\le\frac Ki$ \hfill\textit{\small $\sum_k\lambda_{jk}=1$}
+
+\emph{Part 2.} For fixed $k$: $\sum_j\bar d(i-1-\max(j,k))\le(k+1)\bar d(i-1-k)+\sum_{j>k}\bar d(i-1-j)\le(k+1)\bar d(i-1-k)+K$. So
+\begin{align*}
+\sum_{j,k}\frac{\Lambda_k}{i^2}\bar d(i-1-\max(j,k))&\le\frac{K}{i^2}\sum_k\Lambda_k+\frac1{i^2}\sum_k(k+1)\Lambda_k\,\bar d(i-1-k)\\
+&\le\frac Ki+\frac1{i^2}\Big(i\,\bar d(i-1)+\sum_{k=1}^{i-1}(i-1-k)\,\bar d(i-1-k)\Big)\\
+& \why{$\sum\Lambda_k=i$; bounds on $\Lambda_k$}\\
+&\le\frac Ki+\frac1{i^2}\sum_{n\ge0}(n+1)C\rho^n=\frac Ki+\frac{K_2}{i^2}. \why{$n=i-1-k$; (S2)}
+\end{align*}
+Adding the two parts gives the claim.
+\end{stepbox}
+
+\begin{stepbox}[{STEP 3. The expected covariance: $|\E[X]-\Gamma H_{i-1}/i|\le B_X/i$}]
+Write $\alpha_j=\E a_j$, $\gamma_j=\E g_j$, $\bar\alpha=\frac1i\sum\alpha_j$, $\bar\gamma=\frac1i\sum\gamma_j$. Using $\E[UW]=\Cov(U,W)+\E U\E W$ twice:
+$$\E X=\underbrace{\frac1i\sum_j\Cov(a_j,g_j)}_{\rm (I)}\;-\;\underbrace{\Cov(f,\bar g)}_{\rm (II)}\;+\;\underbrace{\frac1i\sum_j(\alpha_j-\bar\alpha)(\gamma_j-\bar\gamma)}_{\rm (III)}$$
+(check: $\frac1i\sum\alpha_j\gamma_j-\bar\alpha\bar\gamma=$ (III)).
+
+\textbf{(I), key $j\ge1$.} $\Cov(a_j,g_j)=\frac1j\sum_{k<j}\kappa_{kj}$ with $\kappa_{kj}=\Cov(b_k,a_j)$ (real process). Compare with the
+stationary $c_{j-k}$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item transient: $\Pr(x_k=v,x_j=y)$ and both marginals differ from their stationary values by $\le\bar d(k)$, $\bar d(k)$, $\bar d(j)\le\bar d(k)$
+(M2, M1); and $|ab-a'b'|\le|a-a'|+|b-b'|$ on $[0,1]$. So $|\kappa_{kj}-c_{j-k}|\le3\bar d(k)$.
+\item decay: $|\kappa_{kj}|\le\bar d(j-1-k)$ and $|c_{j-k}|\le\bar d(j-1-k)$ (M3 use (i)). So $|\kappa_{kj}-c_{j-k}|\le2\bar d(j-1-k)$.
+\end{itemize}
+For $k\le\frac{j-1}2$ use the second bound, for $k>\frac{j-1}2$ the first; in both, $\le3C\rho^{(j-1)/2}$. Hence
+$\sum_{k<j}|\kappa_{kj}-c_{j-k}|\le3Cj\rho^{(j-1)/2}$. Next $\sum_{k<j}c_{j-k}=\sum_{\ell=1}^jc_\ell=\Gamma-\sum_{\ell>j}c_\ell$ and
+$|\sum_{\ell>j}c_\ell|\le\sum_{n\ge j}\bar d(n)\le K\rho^j$. Therefore
+\begin{align*}
+\frac1i\sum_{j=1}^{i-1}\Cov(a_j,g_j)&=\frac1i\sum_{j=1}^{i-1}\frac{\Gamma}{j}+\varepsilon=\Gamma\frac{H_{i-1}}i+\varepsilon,\\
+|\varepsilon|&\le\frac1i\sum_{j\ge1}\Big(3C\rho^{(j-1)/2}+\frac{K\rho^j}{j}\Big)\le\frac1i\Big(\frac{3C}{1-\sqrt\rho}+K\ln\frac1{1-\rho}\Big). \why{geometric sum; (S3)}
+\end{align*}
+\textbf{(I), key $j=0$:} $|\Cov(a_0,g_0)|\le\frac14$ (S5), weight $\frac1i$: at most $\frac1{4i}$.
+
+\textbf{(II).} $|\Cov(f,\bar g)|\le\|f-\mu_y\|_2\,\|\bar g-\mu_v\|_2\le\frac{1+K}{\sqrt i}\cdot\frac{3+2K}{\sqrt i}$ (Cauchy--Schwarz; a standard deviation is at most
+the rms distance to any constant; $\|\bar g-\mu_v\|_2\le\frac1i\sum_j\|g_j-\mu_v\|_2$, bounded exactly as $\|X\|_2$ in Step 1).
+
+\textbf{(III).} $|\gamma_j-\bar\gamma|\le1$; $|\alpha_j-\bar\alpha|\le|\alpha_j-\mu_y|+|\bar\alpha-\mu_y|\le\bar d(j)+\frac Ki$ (M2). So $|{\rm (III)}|\le\frac1i\sum_j(\bar d(j)+\frac Ki)\le\frac{2K}i$.
+
+Adding: $|\E X-\Gamma H_{i-1}/i|\le\frac1i\big[\frac{3C}{1-\sqrt\rho}+K\ln\frac1{1-\rho}+\frac14+(1+K)(3+2K)+2K\big]=\frac{B_X}i$.
+\end{stepbox}
+
+\begin{stepbox}[{STEP 4. The query's own probability: $|p_i\E X-\bar p\,\Gamma H_{i-1}/i|\le\frac{K}{4ei}+\frac{B_X}i$}]
+\begin{align*}
+p_i\E X-\bar p\,\Gamma\tfrac{H_{i-1}}i&=(p_i-\bar p)\,\E X+\bar p\,\big(\E X-\Gamma\tfrac{H_{i-1}}i\big)\\
+|\ldots|&\le\bar d(i)\cdot\tfrac14+1\cdot\tfrac{B_X}i\le\tfrac{C\rho^i}4+\tfrac{B_X}i\le\tfrac K{4ei}+\tfrac{B_X}i . \why{M2, (S5), Step 3, (S1)}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}[{STEP 5. One pair, assembled}]
+\begin{align*}
+\Big|\E[\one_EwX]-\bar w_y\bar p\,\Gamma\tfrac{H_{i-1}}i\Big|
+&\le|\E[\one_E(w-\bar w_y)X]|+\bar w_y\,|\E[\one_EX]-p_i\E X|+\bar w_y\,|p_i\E X-\bar p\Gamma\tfrac{H_{i-1}}i|\\
+&\le\frac{A_1}{b_y^2\,i}+\frac1{b_y}\Big(\frac{2K}i+\frac{K_2}{i^2}+\frac K{4ei}+\frac{B_X}i\Big)\why{Steps 1--4; $\bar w_y\le\frac1{b_y}$}\\
+&\le\frac1i\Big(\frac{A_1}{b_y^2}+\frac{A_2}{b_y}\Big).\why{$i\ge2$, so $\tfrac{K_2}{i^2}\le\tfrac{K_2}{2i}$}
+\end{align*}
+Summing over the $4\times4$ signal-target pairs and (if $\alpha<1$) the $4\times4$ noise-target pairs gives the constant $c_1$.
+\end{stepbox}
+
+%---------------------------------------------------------------------
+\subsection*{PART D. THE LEADING TERM IS $\alpha^3S\,H_{i-1}/i$}
+Sum the main terms $\bar w_y\,\bar p_{vy}\,\Gamma(v,y)$ over all pairs.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item $\bar p_{vy}=\Pr_{\rm st}(x_i=v)\Pr_{\rm st}(x_{i+1}=y\mid x_i=v)=\mu_v\cdot e(v,y)$: $=\alpha\pi_v\cdot\alpha P(v,y)$ for signal $y$ and $\alpha\pi_v\cdot\frac{1-\alpha}4$ for noise $y$
+(after $x_i=v$ the state is $v$).
+\item \textbf{noise targets give $0$}: whether $x_t$ is a given noise token is decided by fresh coins, independent of
+$x_0..x_{t-1}$, so $\Pr_{\rm st}(x_{t-\ell}=v,x_t=u)=\mu_v\mu_u$, $c_\ell(v,u)=0$, $\Gamma(v,u)=0$.
+\item if $v\notin K$ then $\mu_v=0$; if $v\in K$, $y\notin K$ then $P(v,y)=0$: in both cases $\bar p_{vy}=0$.
+\item for $v,y\in K$: \textbf{Lemma 2} (document \texttt{b2\_pull\_lemma2\_proof}; restated: in the stationary process,
+$\sum_{\ell\ge1}c_\ell(v,y)=\alpha\pi_vD(v,y)$ with $D=(I-P+\Pi)^{-1}-I$; under (H) the series converges absolutely,
+$|c_\ell|\le\bar d(\ell-1)$) gives $\Gamma(v,y)=\alpha\pi_vD(v,y)$.
+\end{itemize}
+Therefore
+\begin{align*}
+\sum_{v,y}\bar w_y\bar p_{vy}\Gamma(v,y)&=\sum_{v,y\in K}\frac{1}{\alpha\pi_y+b_{\rm sig}}\cdot\alpha\pi_v\,\alpha P(v,y)\cdot\alpha\pi_vD(v,y)\\
+&=\alpha^3\sum_{y\in K}\frac{1}{\alpha\pi_y+b_{\rm sig}}\sum_{v\in K}\pi_v^2P(v,y)D(v,y)=\alpha^3\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}}=\alpha^3S .
+\end{align*}
+With Step 5: $\big|\E[\mathrm{vote}_i]-\alpha^3S\,H_{i-1}/i\big|\le c_1/i$. \hfill$\blacksquare$ (first claim)
+
+%---------------------------------------------------------------------
+\subsection*{PART E. AVERAGE OVER THE SCORED WINDOW}
+$P_b=\frac2T\sum_{i=T/2}^{T-1}\E[\mathrm{vote}_i]$ (box 1 of \texttt{b2\_pull.pdf}; $T/2$ queries).
+
+\textbf{Sharp form.} $\big|P_b-\alpha^3S\frac2T\sum_i\frac{H_{i-1}}i\big|\le\frac2T\sum_{i=T/2}^{T-1}\frac{c_1}i\le\frac2T\,c_1\cdot\frac T2\cdot\frac2T=\frac{2c_1}T$
+\ (each $\frac1i\le\frac2T$).
+
+\textbf{Simple form.} Let $a=T/2\ge4$ and $\phi(x)=\ln x/x$ (decreasing for $x\ge e$).
+\begin{align*}
+H_{i-1}&=\ln i+\gamma_E+\delta_i,\ |\delta_i|\le\tfrac1{i-1} \why{$\ln n+\gamma_E<H_n<\ln n+\gamma_E+\tfrac1{2n}$; $\ln(1-\tfrac1i)\ge-\tfrac1{i-1}$}\\
+\textstyle\sum_{i=a}^{2a-1}\phi(i)&=\textstyle\int_a^{2a}\phi+\theta_1,\ 0\le\theta_1\le\phi(a)\le\tfrac1e \why{decreasing function vs.\ integral}\\
+\textstyle\int_a^{2a}\frac{\ln x}x\,dx&=\tfrac12\big((\ln T)^2-(\ln T-\ln2)^2\big)=\ln2\,\ln T-\tfrac12(\ln2)^2 \why{$2a=T$}\\
+\textstyle\sum_{i=a}^{2a-1}\tfrac1i&=\ln2+\theta_2,\ 0\le\theta_2\le\tfrac1{2a}\\
+\textstyle\big|\sum_{i=a}^{2a-1}\tfrac{\delta_i}i\big|&\le\textstyle\sum_{i\ge a}\tfrac1{i(i-1)}=\tfrac1{a-1}
+\end{align*}
+So $\sum_{i=a}^{2a-1}\frac{H_{i-1}}i=\ln2\,\ln T+R$ with
+$-0.18\le\ -\tfrac12(\ln2)^2+\gamma_E\ln2-\tfrac1{a-1}\ \le R\ \le\ -\tfrac12(\ln2)^2+\tfrac1e+\gamma_E\ln2+\tfrac{\gamma_E}{a}+\tfrac1{a-1}\le1.01$, i.e.
+$\frac2T\sum_i\frac{H_{i-1}}i=2\ln2\frac{\ln T}T+\frac{2R}T$, $|2R|\le2.02$. Combining with the sharp form gives $c=2c_1+2.02\alpha^3|S|$. \hfill$\blacksquare$
+
+%=====================================================================
+\section*{6. THE TABLES WHERE (H) FAILS}
+
+\begin{stepbox}[{SUPPLEMENT A. The 3 tables with two closed classes (every $\alpha$)}]
+These are $\{a,b\}\to\{a,b\}$, $\{c,d\}\to\{c,d\}$ (3 ways to split four states into two pairs). $\bar d(n)\not\to0$ (from $a$ the
+state stays in $\{a,b\}$, from $c$ in $\{c,d\}$), so (H) fails. \textbf{Fix: condition on the class.} The first signal token is uniform
+and independent of the noise coins; given that it lies in $K=\{a,b\}$ (probability $\frac12$), it is uniform on $K$ and the chain never
+leaves $K$. So the conditional sequence law is the generator with ``$\varnothing\to$ uniform on $K$'', a Markov chain on $\{\varnothing\}\cup K$
+whose $\bar d$ decays geometrically (one closed class; aperiodic since $a\to a$). The proof above used only (A1) and (H), never the
+particular start, so it applies verbatim: $\E[\mathrm{vote}_i\mid K]=\alpha^3S_KH_{i-1}/i+O(1/i)$ with $S_K=0$ (here $P=\one\pi^\top$, so $D=0$).
+Averaging the two classes: $\E[\mathrm{vote}_i]=O(1/i)$, consistent with ``$S=0$'' for these tables.
+\end{stepbox}
+
+\begin{stepbox}[{SUPPLEMENT B. The 3 periodic tables at $\alpha=1$}]
+Sides $L=\{a,b\}$, $R=\{c,d\}$; $a,b\to\{c,d\}$, $c,d\to\{a,b\}$. At $\alpha=1$ there is no noise, the state alternates sides forever,
+$\bar d(n)=1$: (H) fails. Here $\pi=\frac14\one$, $D=\tfrac12(P-\Pi)$, $C_y=\frac1{128}$, $S=\frac{1/32}{1/4+b_{\rm sig}}=\frac{\bar w}{32}$ with $\bar w=\frac1{1/4+b_{\rm sig}}$.
+
+\textbf{Structure.} $\Pr(x_0,\dots,x_n)=\frac14(\frac12)^n$ for every side-alternating path. So: the side $\Lambda_0$ of $x_0$ is a fair coin, the sides alternate,
+and \emph{given $\Lambda_0$ the tokens are independent}, each uniform on its side.
+
+\textbf{One pair.} Fix $v$ and $y$ on opposite sides (otherwise $\Pr(E)=0$). Let $G$ = ``$v$ is on the side of position $i$'' ($\Pr(G)=\frac12$).
+Given $G$: $\Pr(E\mid G)=\frac14$ and $E$ is independent of the keys; $a_j\sim$ Bernoulli$(\frac12)$ for $j\not\equiv i$ (mod 2), $a_j=0$ for $j\equiv i$;
+$b_k\sim$ Bernoulli$(\frac12)$ for $k\equiv i$, else $0$; all independent. Since the $a$'s and $b$'s live on disjoint positions,
+$\E[a_jg_j]=\eta_jm_j$ and $\E[f\bar g]=\E f\,\E\bar g$ ($\eta_j=\E a_j$, $m_j=\E g_j$), and by (X1)
+$$\E[X\mid G]=\tfrac1i\textstyle\sum_j(\eta_j-\bar\eta)(m_j-\tfrac14)\qquad\text{(exact).}$$
+Count: $m_j-\frac14=0$ for even $j\ge2$; $=\frac{\epsilon}{4j}$ for odd $j$; $=\frac\epsilon4$ for $j=0$, where $\epsilon=+1$ ($i$ even), $-1$ ($i$ odd);
+$\bar\eta=\frac14$ ($i$ even), $\frac14+\frac1{4i}$ ($i$ odd). Let $O_i=\sum_{j\text{ odd}<i}\frac1j=\frac12H_{i-1}+\frac\vartheta2$, $\vartheta\in[0,1]$.
+\begin{align*}
+i\text{ even:}\quad\E[X\mid G]&=\tfrac1i\big[\textstyle\sum_{j\text{ odd}}\tfrac14\cdot\tfrac1{4j}+(0-\tfrac14)\tfrac14\big]=\tfrac1i\big[\tfrac{O_i}{16}-\tfrac1{16}\big]\\
+i\text{ odd:}\quad\E[X\mid G]&=\tfrac1i\big[\textstyle\sum_{j\text{ odd}}(0-\bar\eta)(-\tfrac1{4j})+(\tfrac12-\bar\eta)(-\tfrac14)\big]=\tfrac1i\big[\tfrac{O_i}{16}(1+\tfrac1i)-\tfrac1{16}+\tfrac1{16i}\big]
+\end{align*}
+so $\E[X\mid G]=\frac1{32}\frac{H_{i-1}}i+\frac{r_i}i$, $|r_i|\le\frac5{32}$ (using $H_{i-1}+1\le i$). The weight: $\|f-\frac14\|_2\le\frac1{4i}+\frac1{2\sqrt i}\le\frac3{4\sqrt i}$,
+$\|X\|_2\le\frac1i(1+\sum_{j\ge1}\frac3{4\sqrt j})\le\frac{2.5}{\sqrt i}$, so (as in Step 1) $|\E[(w-\bar w)X\mid G]|\le\frac{1.875}{b_{\rm sig}^2i}$.
+
+\textbf{Sum.} 8 opposite-side pairs, each with weight $\Pr(G)\Pr(E\mid G)=\frac18$:
+$$\Big|\E[\mathrm{vote}_i]-\frac{\bar w}{32}\frac{H_{i-1}}i\Big|\le\frac1i\Big(\frac{5\bar w}{32}+\frac{1.875}{b_{\rm sig}^2}\Big),\qquad\frac{\bar w}{32}=S=\alpha^3S .$$
+Same conclusion as the lemma. Note the \emph{mechanism} differs: here the covariances between positions vanish given the side,
+and the $\Gamma H/i$ comes from the deterministic parity pattern of the label means (part (III) of Step 3, which was small under (H)).
+\end{stepbox}
+
+%=====================================================================
+\section*{7. NUMERICAL CHECKS}
+\begin{numcheck}[{WHICH TABLES SATISFY (H), AND HOW BIG IS THE PROVED CONSTANT (scratch script, CPU)}]
+$\bar d(n)$ computed for all 1296 tables up to $n=400$; $(C,\rho)$ chosen rigorously by submultiplicativity
+($\bar d(m+n)\le\bar d(m)\bar d(n)$: $C=1/\bar d(n_0)$, $\rho=\bar d(n_0)^{1/n_0}$), best $n_0$.
+\begin{center}\small\begin{tabular}{cccc}\toprule
+$\alpha$ & (H) fails & $K=C/(1-\rho)$ over tables & largest $c_1$\\\midrule
+0.2 & 3 (two-class) & 7.8 -- 52.8 & $9.5\times10^8$\\
+0.4 & 3 (two-class) & 4.8 -- 26.4 & $2.5\times10^8$\\
+0.6 & 3 (two-class) & 4.0 -- 17.6 & $1.2\times10^8$\\
+0.8 & 3 (two-class) & 4.2 -- 13.1 & $6.9\times10^7$\\
+1.0 & 6 (3 two-class + 3 periodic) & 4.0 -- 9.95 & $4.1\times10^7$\\\bottomrule
+\end{tabular}\end{center}
+The $1/b_{\rm sig}^2=10^4$ of Step 1 is the main inflation. True size of the error (exact DP, no sampling):
+\end{numcheck}
+\begin{numcheck}[{THE RATE ITSELF IS CONFIRMED}]
+\textbf{Running table, $\alpha=0.7$} (\texttt{e26b}, exact per-query $\E[\mathrm{vote}_i]$): $i\cdot\big(\E[\mathrm{vote}_i]-\alpha^3SH_{i-1}/i\big)$ $=-0.129,\,-0.118,\,-0.123,\,-0.128,\,-0.131,\,-0.133$ at
+$i=10,20,50,100,200,399$: bounded, as proved (and $\approx0.13\ll c_1$).
+
+\textbf{Periodic table at $\alpha=1$} (Supplement B; exact DP with \texttt{e26}'s \texttt{pull\_table}, $i<400$):
+$i\cdot(\text{error})\in[-0.158,-0.127]$ for $10\le i<400$; e.g.\ $-0.1568$ ($i=100$), $-0.1570$ ($i=200$), $-0.1561$ ($i=399$). $S=0.120192=\frac{1}{32\cdot0.26}$ \checkmark.
+
+\textbf{Table average} (\texttt{b2\_pull.pdf}, page ``CHECK''): $T\cdot(P_b^{\rm sim}-\text{sharp})$ is flat in $T$ from $100$ to $10^5$, between $-0.02$ and $-0.16$.
+\end{numcheck}
+
+%=====================================================================
+\section*{8. GAPS AND CORRECTIONS}
+\begin{gap}[{(1): ``textbook'' mixing does not hold for every table}]
+(H) fails for the 3 two-class tables at every $\alpha$ and for the 3 periodic (bipartite) tables at $\alpha=1$. The conclusion
+still holds for them (Supplements A, B), but by separate arguments. For the periodic tables at $\alpha=1$ the lag sum
+$\sum_\ell c_\ell$ only exists as a Ces\`aro sum, and the leading term comes from a different place (deterministic parity pattern).
+\end{gap}
+
+\begin{gap}[{(2): the constant $c$ is explicit but useless at $T=100$}]
+The lemma's ``$\le c/T$'' is true with the explicit $c$ above, but $c\sim10^8$, while $2\ln2\frac{\ln T}{T}\alpha^3S$ is $\sim10^{-2}$ at $T=100$.
+So Lemmas 3+4 prove $P_b>0$ only for astronomically large $T$. The checkmark ``$T=100$: $P_b>0$ for every $\alpha$'' in
+\texttt{b2\_pull.pdf} rests on the separate exact computation and certification (\texttt{experiments/e28}--\texttt{e32}), not on Lemma 3.
+The constant is also not uniform in $\alpha$: $K$ grows as $\alpha\to0$ (slow mixing), and the noise-target term has $1/b_{\rm noise}^2$
+with $b_{\rm noise}\to0$ as $\alpha\to1$ (an artefact of the crude Step 1; at $\alpha=1$ itself that term is absent).
+\end{gap}
+
+\begin{gap}[{(3): what replaces earlier hand-waving; relation to Lemmas 1--2}]
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item Lemma 1's ensemble covariance $\frac1j\sum_\ell c_\ell$ is a \emph{stationary} statement; the real generator starts at $\varnothing$.
+The transient (Step 3 ``transient'' bound, part (III), Step 4) is handled here and costs $O(1/i)$ --- not $O(\ln i/i)$: centring at
+$\mu_v$ crudely would leave a $\ln i/i$ transient term; it cancels only because the hit means $\alpha_j$ settle geometrically (part (III)).
+\item Lemma 1 links the per-sequence covariance $X_i$ to the ensemble covariance only in expectation; the difference
+($\Cov(f,\bar g)$, the random weight $w$, the dependence of the query on recent keys) is exactly Steps 1, 2 and (II), each $O(1/i)$.
+\item \texttt{proofs/7\_complete\_theorem.pdf}, part (ii), argued ``conditioning on $(x_i,y_i)$ changes the law of $x_k$ only for $i-k=O(1)$''
+and used $\E|X_i-\E X_i|^2=O(1/i^2)$ (already flagged there as doubtful). Neither is used here: Step 2 makes the first rigorous,
+and Step 1 uses only $\|X_i\|_2=O(i^{-1/2})$.
+\item Convention: $h_0=e_{x_0}$ (position 0 attends to itself); the formula $h_j=\frac1j\sum_{k<j}$ in \texttt{b2\_pull.pdf} is for $j\ge1$.
+\end{itemize}
+\end{gap}
+
+%=====================================================================
+\section*{9. WHAT WE PROVED}
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large For every table, every $\alpha\in(0,1]$ and the real generator:
+$$\E[\mathrm{vote}_i]=\alpha^3S\,\frac{H_{i-1}}i+O\Big(\frac1i\Big),\qquad P_b=2\ln2\,\frac{\ln T}T\,\alpha^3S+O\Big(\frac1T\Big),$$
+with an explicit constant (Section 1) when $\bar d(n)\le C\rho^n$, and by direct arguments for the 6 exceptional
+(table, $\alpha$) cases. Averaging over tables: $P_b=2\ln2\frac{\ln T}T\alpha^3\E_{\rm table}[S]+O(1/T)$.\\[2pt]
+\normalsize Rigorous given Lemma 2. Constant explicit but crude ($\sim10^8$); the measured one is $\sim0.1$.
+\end{tcolorbox}
+
+\textbf{WHERE IT IS USED.} Box 2 of \texttt{b2\_pull.pdf} (``closed form from the tables alone''). Together with Lemma 4
+($S\ge0$, and $S>0$ for 1083 tables) it shows that the leading term of the pull is positive, so $b_2$ rises at step 1
+\emph{for all large enough} $T$; the finite $T=100$ sign is the separate certificate (\texttt{e28}--\texttt{e32}).
+\end{document}

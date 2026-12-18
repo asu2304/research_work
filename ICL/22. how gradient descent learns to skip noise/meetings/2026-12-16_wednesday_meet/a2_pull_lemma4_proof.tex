@@ -1,0 +1,414 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\head}[1]{\par\medskip{\large\bfseries #1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries #1}\par}
+\newtcolorbox{idea}{colback=blue!3,colframe=blue!50!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gapbox}{colback=red!5,colframe=red!60!black,title={GAP / CORRECTION},breakable}
+\newtcolorbox{chk}[1]{colback=yellow!5,colframe=orange!60!black,title={#1},breakable}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 4 OF \texttt{a2\_pull}: EVERY FINITE $T$, EXPLICIT}\\[3pt]
+{\small full proof, every step written out \;$\cdot$\; 2026-12-18 \;$\cdot$\; companion of \texttt{a2\_pull.pdf} (page 3)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- EVERY FINITE $T$, EXPLICIT (BY HAND) \quad [as in \texttt{a2\_pull.pdf}]}]
+\large
+$$P_a(T)\le\alpha(1-\alpha)\big[G_n-\Gamma_T\big],\qquad \Gamma_T\ \xrightarrow{T\to\infty}\ 1-\tfrac{8b}{\alpha}\ln\!\big(1+\tfrac{\alpha}{8b}\big)\ >\ G_n$$
+\normalsize
+Jensen + association (noise ceiling), a pathwise counting lemma (a token can be ``still rare'' at most $4k$ times),
+$\sum_i\mathrm{Bin}(m;i,\alpha)(1-\tfrac mi)=\tfrac{1-\alpha}{\alpha}$. Gives $P_a(T)<0$ for all tables once
+$T\ge T_0(\alpha)\le 41+9/\alpha$; at $T=100$: all $\alpha>0.11$.
+
+\medskip
+\textbf{Precise form proved below.} Let $b=b_{\rm sig}>0$, $\alpha\in(0,1)$, $T\ge2$ even, and
+$$\Gamma_T:=\sum_{k\ge1}\Big[g_s\big(\tfrac kT\big)-g_s\big(\tfrac{k-1}T\big)\Big]\Big(1-\frac{8(k+\alpha)}{\alpha T}\Big)_+,\qquad (z)_+=\max(z,0).$$
+\begin{enumerate}[leftmargin=18pt,itemsep=1pt,topsep=2pt]
+\item[(i)] \textbf{Bound, every table, every $T$} (rigorous, by hand): $P_a(T)\le\alpha(1-\alpha)\,[G_n-\Gamma_T]$.
+\item[(ii)] \textbf{Limit with a rate} (rigorous): $\Gamma_\infty-\frac{8(1+\alpha)}{\alpha T}\le\Gamma_T\le\Gamma_\infty$, where
+$\Gamma_\infty=1-\frac{8b}{\alpha}\ln(1+\frac{\alpha}{8b})$.
+\item[(iii)] \textbf{Positivity of the gap} (rigorous): $\Gamma_\infty>G_n$ for every $\alpha\in(0,1]$ whenever $b<\frac1{18}$ (so for $b=0.01$).
+\item[(iv)] \textbf{Consequence} (rigorous): $P_a(T)<0$ for every table as soon as $T>T_1(\alpha):=\frac{8(1+\alpha)}{\alpha(\Gamma_\infty-G_n)}$.
+\item[(v)] \textbf{The sharper numbers of the source} (computed, not proved by hand): the threshold
+$T_0(\alpha)=\min\{T_0:\Gamma_T>G_n\ \forall T\ge T_0\}$ satisfies $T_0\le41+9/\alpha$ at every $\alpha$ we evaluated
+($0.001\le\alpha\le0.999$, 14 values); at $T=100$ the bound is negative for every $\alpha\ge0.10977$ (float64 certificate, Part F3).
+\end{enumerate}
+Everything except (v) uses only Lemmas 1--2, the strong law of large numbers is NOT needed, and no Markov-chain theorem is needed.
+\end{tcolorbox}
+
+\head{WORDS USED}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}X@{}}
+\toprule
+word / symbol & meaning \\ \midrule
+token, signal, noise & 8 tokens; signal $S=\{0,1,2,3\}$ form the Markov chain, noise $\{4,5,6,7\}$ are uniform random.\\
+table $P$ & $P(s,u)=\frac12$ for the 2 successors $u$ of state $s$. Any of the 1296 tables; nothing below depends on which.\\
+$\alpha$, coin $c_t$ & each position is signal ($c_t=1$) w.p.\ $\alpha$, noise w.p.\ $1-\alpha$, independently.\\
+chain $Y_1,Y_2,\dots$ & the signal tokens in order; $Y_1$ uniform, $Y_{m+1}\sim P(Y_m,\cdot)$.\\
+query $i$, keys, target & query $i$ sees the $i$ keys $x_0..x_{i-1}$ and must predict $y=x_{i+1}$. Window $W=\{T/2,..,T-1\}$, $\operatorname{mean}_i=\frac2T\sum_{i\in W}$.\\
+$M$, $C$ & number of signal keys ($\sim\mathrm{Bin}(i,\alpha)$); number of keys equal to the fixed noise token 4.\\
+$N_y(m)$ & number of $y$'s among $Y_1..Y_m$ (``how often $y$ has been seen'').\\
+$p$ & $p=\frac{1-\alpha}4$, the probability that a key is token 4.\\
+$g_s,\,g_n$ & $g_s(x)=\frac x{x+b}$, $g_n(x)=\frac x{x+b_{\rm noise}}$, $b_{\rm noise}=\frac{(1-\alpha)(1+4b)}{4\alpha}$. Both are increasing and concave on $x\ge0$.\\
+$G_n$ & $G_n=g_n(p)=\frac{\alpha}{\alpha+1+4b}$ (Lemma 3(b)).\\
+$\mathcal N_i,\mathcal S_i$ & noise and signal parts of the pull at query $i$; $P_a(T)=\operatorname{mean}_i[\mathcal N_i-\mathcal S_i]$ (Lemma 2).\\
+$w_{i,m}$ & \textbf{exposure weight} $w_{i,m}=\mathrm{Bin}(m;i,\alpha)\,(1-\frac mi)$: probability of $m$ signal keys times the noise share.\\
+$\Delta_k$ & \textbf{layer} $k$ of $g_s$ on the grid $1/T$: $\Delta_k=g_s(\frac kT)-g_s(\frac{k-1}T)>0$.\\
+still rare & a signal target $y$ is \textbf{still rare at level $k$} if it has been seen fewer than $k$ times before: $N_y(m)<k$.\\
+$e_k(m)$ & probability that the signal target is still rare at level $k$ when there are $m$ signal keys (defined in B5).\\
+association & two functions of the same random number, one increasing and one decreasing, are negatively correlated (A5).\\
+Jensen & for a concave function, the average of the values is at most the value at the average (A7).\\
+\bottomrule
+\end{tabularx}}
+
+\begin{idea}
+Bound the noise part from above by its $T=\infty$ value (a concave function averages below its value at the mean, and the noise
+share is negatively tied to the count $C$), and bound the signal part from below by noticing that a signal target can be ``still rare''
+only a bounded number of times on ANY path --- at most $4k$ --- so all but a vanishing fraction of signal targets are already well covered by attention.
+\end{idea}
+
+\head{WHAT WE TAKE FROM LEMMAS 1--3}
+\textbf{Lemma 2 (exact formula; proved in \texttt{a2\_pull\_lemma2\_proof}).}
+\begin{align*}
+P_a(T)&=\operatorname{mean}_{i\in W}\big[\mathcal N_i-\mathcal S_i\big],\quad
+\mathcal N_i=(1-\alpha)\,\mathbb E\Big[g_n\big(\tfrac Ci\big)\tfrac Mi\Big],\quad (C,\ i-M-C,\ M)\sim\mathrm{Mult}(i;\,p,\,3p,\,\alpha),\\
+\mathcal S_i&=\alpha\sum_m w_{i,m}\,\mathbb E\Big[\sum_yg_s\big(\tfrac{N_y(m)}i\big)Q(Y_m,y)\Big],\qquad Q=(1-\alpha)P+\alpha P^2,
+\end{align*}
+with the coins independent of the chain.
+
+\textbf{Target form (Step 0 of \texttt{a2\_pull\_lemma3\_proof}, a two-line consequence of the Markov property):}
+$$\mathcal S_i=\alpha\sum_{m=0}^{i}w_{i,m}\ \mathbb E\Big[(1-\alpha)\,g_s\big(\tfrac{N_{Y_{m+1}}(m)}i\big)+\alpha\,g_s\big(\tfrac{N_{Y_{m+2}}(m)}i\big)\Big].\eqno{\rm (TF)}$$
+The signal target is the next chain token $Y_{m+1}$ (query token noise) or the one after, $Y_{m+2}$ (query token signal).
+
+\textbf{Lemma 3(b):} $g_n(p)=G_n=\frac\alpha{\alpha+1+4b}$.
+
+%=====================================================================
+\head{PART A. NOISE CEILING: $\ \mathcal N_i\le\alpha(1-\alpha)\,G_n$ FOR EVERY QUERY $i$}
+\sub{A1--A2. CONDITION ON $C$.}
+\begin{align*}
+\mathcal N_i&=(1-\alpha)\,\mathbb E\Big[g_n\big(\tfrac Ci\big)\frac Mi\Big] \why{Lemma 2}\\
+&=(1-\alpha)\,\mathbb E\Big[g_n\big(\tfrac Ci\big)\frac{\mathbb E[M\mid C]}i\Big]. \why{tower rule; $g_n(C/i)$ is fixed once $C$ is}
+\end{align*}
+\sub{A3. THE CONDITIONAL MEAN OF $M$.}
+Each key independently falls in one of three boxes: ``token 4'' (prob.\ $p$), ``other noise'' (prob.\ $3p$), ``signal'' (prob.\ $\alpha$);
+$p+3p+\alpha=(1-\alpha)+\alpha=1$. Given $C$, the other $i-C$ keys are independent and each is signal with probability
+\begin{align*}
+\Pr(\text{signal}\mid\text{not token 4})&=\frac{\alpha}{1-p} \why{definition of conditional probability}\\
+\Rightarrow\quad\mathbb E[M\mid C]&=(i-C)\,\frac{\alpha}{1-p}. \why{mean of a binomial}
+\end{align*}
+\sub{A4. SUBSTITUTE.}
+\begin{align*}
+\mathcal N_i&=(1-\alpha)\,\frac{\alpha}{1-p}\ \mathbb E\Big[g_n\big(\tfrac Ci\big)\Big(1-\frac Ci\Big)\Big]. \why{$\frac{i-C}{i}=1-\frac Ci$}
+\end{align*}
+\sub{A5. ASSOCIATION (CHEBYSHEV'S INEQUALITY), WITH PROOF.}
+Let $\varphi(c)=g_n(c/i)$ (increasing in $c$) and $\psi(c)=1-c/i$ (decreasing in $c$). Let $C'$ be an independent copy of $C$. If $C\ge C'$ the first factor below is $\ge0$ and the second $\le0$; if $C<C'$ it is the other way round.
+\begin{align*}
+\big(\varphi(C)-\varphi(C')\big)\big(\psi(C)-\psi(C')\big)&\le0 \why{the two factors never share a sign}\\
+\mathbb E[\varphi(C)\psi(C)]-\mathbb E[\varphi(C)]\,\mathbb E[\psi(C')]\qquad& \why{expand the product,}\\
+-\,\mathbb E[\varphi(C')]\,\mathbb E[\psi(C)]+\mathbb E[\varphi(C')\psi(C')]&\le0 \why{take expectations; $C,C'$ independent}\\
+2\,\mathbb E[\varphi(C)\psi(C)]-2\,\mathbb E[\varphi(C)]\,\mathbb E[\psi(C)]&\le0 \why{$C'$ has the same law as $C$}\\
+\mathbb E\Big[g_n\big(\tfrac Ci\big)\Big(1-\frac Ci\Big)\Big]&\le\mathbb E\Big[g_n\big(\tfrac Ci\big)\Big]\Big(1-\frac{\mathbb E C}{i}\Big) \why{divide by 2}\\
+&=\mathbb E\Big[g_n\big(\tfrac Ci\big)\Big]\,(1-p). \why{$C\sim\mathrm{Bin}(i,p)$, $\mathbb EC=ip$}
+\end{align*}
+\sub{A6. JENSEN FOR THE CONCAVE $g_n$, WITH PROOF.}
+\begin{align*}
+g_n'(x)&=\frac{b_{\rm noise}}{(x+b_{\rm noise})^2} \why{quotient rule}\\
+g_n''(x)&=-\frac{2b_{\rm noise}}{(x+b_{\rm noise})^3}<0 \why{so $g_n$ is concave}\\
+g_n(x)&\le g_n(p)+g_n'(p)(x-p)\quad\text{for all }x\ge0 \why{a concave curve lies below its tangent}\\
+\mathbb E\big[g_n(C/i)\big]&\le g_n(p)+g_n'(p)\big(\mathbb E[C/i]-p\big) \why{take expectations}\\
+&=g_n(p)=G_n. \why{$\mathbb E[C/i]=p$; Lemma 3(b)}
+\end{align*}
+\sub{A7. ASSEMBLE.}
+\begin{align*}
+\mathcal N_i&\le(1-\alpha)\,\frac{\alpha}{1-p}\,(1-p)\,G_n \why{A4, A5, A6}\\
+&=\alpha(1-\alpha)\,G_n\qquad\text{for every }i\ge1. \why{cancel $1-p$}\\
+\Rightarrow\quad\operatorname{mean}_{i\in W}\mathcal N_i&\le\alpha(1-\alpha)\,G_n. \why{average of numbers each $\le$ the same bound}
+\end{align*}
+
+\begin{chk}{WORKED EXAMPLE OF PART A ($\alpha=0.6$, so $p=0.1$, $b_{\rm noise}=0.17333$; query $i=4$)}
+$C\sim\mathrm{Bin}(4,0.1)$: $\Pr(C=0..4)=0.6561,\,0.2916,\,0.0486,\,0.0036,\,0.0001$; \ $g_n(C/4)=0,\,0.59055,\,0.74257,\,0.81227,\,0.85227$.\\
+$\mathbb E[g_n(1-C/4)]=0.14793\ \le\ \mathbb E[g_n]\,(1-p)=0.19017$ (association) \quad $\mathbb E[g_n]=0.21130\ \le\ g_n(p)=0.36585$ (Jensen).\\
+$\mathcal N_4=0.24/0.9\times0.14793=0.03945\ \le\ \alpha(1-\alpha)G_n=0.08780$. \ At $i=50$: $\mathcal N_{50}=0.08297$, already close to the ceiling.
+\end{chk}
+
+%=====================================================================
+\head{PART B. SIGNAL FLOOR: $\ \operatorname{mean}_{i\in W}\mathcal S_i\ \ge\ \alpha(1-\alpha)\,\Gamma_T$}
+\sub{B1. MONOTONICITY: REPLACE $1/i$ BY $1/T$.}
+\begin{align*}
+g_s'(x)=\frac{b}{(x+b)^2}&>0 \why{quotient rule: $g_s$ increasing}\\
+i\le T-1<T\ \Rightarrow\ \frac Ni\ge\frac NT\ \Rightarrow\ g_s\big(\tfrac Ni\big)&\ge g_s\big(\tfrac NT\big) \why{every query of the window, every count $N\ge0$}
+\end{align*}
+\sub{B2. LAYER CAKE: WRITE $g_s(N/T)$ AS A SUM OF LAYERS.}
+\begin{align*}
+g_s\big(\tfrac NT\big)&=g_s\big(\tfrac NT\big)-g_s(0) \why{$g_s(0)=0$}\\
+&=\sum_{k=1}^{N}\Big[g_s\big(\tfrac kT\big)-g_s\big(\tfrac{k-1}T\big)\Big]=\sum_{k=1}^N\Delta_k \why{telescoping sum}\\
+&=\sum_{k\ge1}\Delta_k\,\one[N\ge k]. \why{layer $k$ is present iff $N\ge k$}
+\end{align*}
+\sub{B3. APPLY TO THE TWO POSSIBLE TARGETS.} For every $m$ (writing $N'=N_{Y_{m+1}}(m)$, $N''=N_{Y_{m+2}}(m)$):
+\begin{align*}
+(1-\alpha)\,g_s\big(\tfrac{N'}i\big)+\alpha\,g_s\big(\tfrac{N''}i\big)
+&\ge(1-\alpha)\,g_s\big(\tfrac{N'}T\big)+\alpha\,g_s\big(\tfrac{N''}T\big) \why{B1}\\
+&=\sum_{k\ge1}\Delta_k\Big[(1-\alpha)\one[N'\ge k]+\alpha\,\one[N''\ge k]\Big]. \why{B2}
+\end{align*}
+\sub{B4. TAKE EXPECTATIONS.} Define the ``still rare'' probability
+$$e_k(m):=(1-\alpha)\Pr\big(N_{Y_{m+1}}(m)<k\big)+\alpha\Pr\big(N_{Y_{m+2}}(m)<k\big)\ \in[0,1].$$
+\begin{align*}
+\mathbb E\Big[(1-\alpha)\one[N'\ge k]+\alpha\,\one[N''\ge k]\Big]&=(1-\alpha)\big(1-\Pr(N'<k)\big) \why{$\one[\ge k]=1-\one[<k]$}\\
+&\quad+\alpha\big(1-\Pr(N''<k)\big)\\
+&=1-e_k(m). \why{$(1-\alpha)+\alpha=1$}
+\end{align*}
+(The sum over $k$ may be exchanged with the expectation: all terms are $\ge0$, and only $k\le m+1$ contribute.)
+\sub{B5. INSERT INTO (TF) AND AVERAGE OVER THE WINDOW.}
+\begin{align*}
+\mathcal S_i&\ge\alpha\sum_mw_{i,m}\sum_{k\ge1}\Delta_k\big[1-e_k(m)\big] \why{(TF), B3, B4; $w_{i,m}\ge0$}\\
+\operatorname{mean}_{i\in W}\mathcal S_i&\ge\frac{2\alpha}T\sum_{k\ge1}\Delta_k\Big[\underbrace{\sum_{i\in W}\sum_mw_{i,m}}_{\text{(I)}}-\underbrace{\sum_{i\in W}\sum_mw_{i,m}\,e_k(m)}_{\text{(II)}_k}\Big]. \why{exchange the finite sums}
+\end{align*}
+\sub{B6. TERM (I).}
+\begin{align*}
+\sum_mw_{i,m}=\sum_m\mathrm{Bin}(m;i,\alpha)\Big(1-\frac mi\Big)&=\mathbb E\Big[1-\frac Mi\Big]=1-\alpha \why{$\mathbb EM=i\alpha$}\\
+\text{(I)}&=\frac T2\,(1-\alpha). \why{$|W|=T/2$ queries}
+\end{align*}
+
+\sub{B7. THE PATHWISE COUNTING LEMMA (``A TOKEN CAN BE STILL RARE AT MOST $k$ TIMES'').}
+\begin{tcolorbox}[colback=white,colframe=black!50,boxrule=0.6pt]
+For \emph{every} sequence $y_1,y_2,\dots$ of signal tokens and every $k\ge1$ (with $N_y(m)=\#\{l\le m:y_l=y\}$):
+$$\#\{m\ge0:\ N_{y_{m+1}}(m)<k\}\le4k,\qquad \#\{m\ge0:\ N_{y_{m+2}}(m)<k\}\le4(k+1).$$
+\end{tcolorbox}
+\emph{Proof of the first count.} Fix a token $y$. Take an $m$ in the set with $y_{m+1}=y$. Then
+\begin{align*}
+N_y(m+1)&=N_y(m)+1 \why{position $m+1$ holds $y$}\\
+&\le(k-1)+1=k. \why{$N_y(m)<k$ means $N_y(m)\le k-1$}
+\end{align*}
+So position $m+1$ is the $j$-th appearance of $y$ with $j\le k$. Different $m$ give different positions $m+1$, and $y$ has only one
+$j$-th appearance for each $j$, so there are at most $k$ such $m$ for this $y$. There are 4 tokens $y$: at most $4k$. \hfill$\square$
+
+\emph{Proof of the second count.} Fix $y$ and an $m$ in the set with $y_{m+2}=y$. Then
+\begin{align*}
+N_y(m+2)&\le N_y(m)+2 \why{positions $m+1$ and $m+2$ add at most 2}\\
+N_y(m+2)&=N_y(m+1)+1\le\big(N_y(m)+1\big)+1 \why{position $m+2$ holds $y$; position $m+1$ adds at most 1}\\
+&\le(k-1)+2=k+1. \why{$N_y(m)\le k-1$}
+\end{align*}
+So position $m+2$ is the $j$-th appearance of $y$ with $j\le k+1$: at most $k+1$ such $m$ per token, at most $4(k+1)$ in total. \hfill$\square$
+
+\begin{chk}{WORKED EXAMPLE OF THE COUNTING LEMMA (path $y_1..y_8=0,1,0,2,0,1,3,1$; table $0\to\{1,2\}$, $1\to\{0,3\}$, $2\to\{0,\cdot\}$, $3\to\{1,\cdot\}$)}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccccccc@{}}
+$m$ & 0&1&2&3&4&5&6&7\\ \hline
+$y_{m+1}$ & 0&1&0&2&0&1&3&1\\
+$N_{y_{m+1}}(m)$ (seen before) & 0&0&1&0&2&1&0&2\\
+still rare at $k=1$ ($<1$)? & \checkmark&\checkmark&&\checkmark&&&\checkmark&\\
+still rare at $k=2$ ($<2$)? & \checkmark&\checkmark&\checkmark&\checkmark&&\checkmark&\checkmark&\\
+\end{tabular}
+
+\smallskip
+$k=1$: 4 times $\le4k=4$ (tight: these are the first appearances of the 4 tokens). \ $k=2$: 6 times $\le8$.\\
+Two steps ahead, $k=1$ ($N_{y_{m+2}}(m)<1$ for $m=0..6$): $m=0$ ($y_2=1$ unseen), $m=2$ ($y_4=2$), $m=5$ ($y_7=3$): 3 times $\le4(k+1)=8$.\\
+Random check (3000 random paths of length 300, $k\in\{1,2,3,5\}$): largest count$/4k$ $=1.00$, largest count$/4(k+1)=0.96$.
+\end{chk}
+
+\sub{B8. CONSEQUENCE: THE TOTAL STILL-RARE PROBABILITY IS AT MOST $4(k+\alpha)$.}
+\begin{align*}
+\sum_{m\ge0}e_k(m)&=(1-\alpha)\sum_m\Pr\big(N_{Y_{m+1}}(m)<k\big)+\alpha\sum_m\Pr\big(N_{Y_{m+2}}(m)<k\big) \why{definition of $e_k$}\\
+&=(1-\alpha)\,\mathbb E\big[\#\{m:N_{Y_{m+1}}(m)<k\}\big] \why{a sum of probabilities}\\
+&\quad+\alpha\,\mathbb E\big[\#\{m:N_{Y_{m+2}}(m)<k\}\big] \why{is the mean of a count}\\
+&\le(1-\alpha)\,4k+\alpha\,4(k+1) \why{B7 holds on every path}\\
+&=4(k+\alpha). \why{expand}
+\end{align*}
+
+\sub{B9. THE EXPOSURE IDENTITY $\ \sum_{i}w_{i,m}=\frac{1-\alpha}{\alpha}$ FOR EVERY $m\ge0$.}
+\begin{align*}
+\binom im\frac{i-m}{i}&=\frac{i!}{m!\,(i-m)!}\cdot\frac{i-m}{i}=\frac{(i-1)!}{m!\,(i-1-m)!}=\binom{i-1}m \why{cancel $i$ and $i-m$}\\
+w_{i,m}&=\binom{i-1}m\alpha^m(1-\alpha)^{i-m} \why{definition of $w_{i,m}$; $0$ when $i=m$}\\
+\sum_{i\ge m+1}w_{i,m}&=\sum_{j\ge m}\binom jm\alpha^m(1-\alpha)^{j+1-m} \why{$j=i-1$}\\
+&=(1-\alpha)\,\alpha^m\sum_{l\ge0}\binom{m+l}m(1-\alpha)^l \why{$l=j-m$}
+\end{align*}
+The negative-binomial series: differentiate $\sum_{n\ge0}x^n=\frac1{1-x}$ ($|x|<1$) $m$ times and divide by $m!$:
+\begin{align*}
+\sum_{n\ge m}\frac{n!}{(n-m)!}x^{n-m}=\frac{m!}{(1-x)^{m+1}}\quad\Rightarrow\quad\sum_{l\ge0}\binom{m+l}{m}x^l=\frac1{(1-x)^{m+1}}. \why{$n=m+l$}
+\end{align*}
+With $x=1-\alpha$, $1-x=\alpha$:
+\begin{align*}
+\sum_{i}w_{i,m}&=(1-\alpha)\,\alpha^m\cdot\frac1{\alpha^{m+1}}=\frac{1-\alpha}{\alpha}. \why{insert the series}
+\end{align*}
+\emph{Check:} at $\alpha=0.6$ a direct numerical sum gives $0.666667$ for $m=0,1,2,7$; at $\alpha=0.2$ it gives $4.000000$.
+\emph{Meaning:} a configuration with exactly $m$ signal keys is ``exposed'' (weighted by the noise share) over a total of $\frac{1-\alpha}\alpha$ queries, whatever $m$ is.
+
+\sub{B10. TERM (II)$_k$: TWO UPPER BOUNDS.}
+\begin{align*}
+\text{(II)}_k&=\sum_me_k(m)\sum_{i\in W}w_{i,m} \why{exchange the sums}\\
+&\le\sum_me_k(m)\cdot\frac{1-\alpha}{\alpha} \why{B9; the window is part of all $i$, and $w_{i,m}\ge0$}\\
+&\le4(k+\alpha)\,\frac{1-\alpha}{\alpha}. \why{B8}\\
+\text{(II)}_k&\le\sum_{i\in W}\sum_mw_{i,m}\cdot1=\frac T2(1-\alpha). \why{$e_k\le1$; B6}
+\end{align*}
+Together: $\text{(II)}_k\le\frac T2(1-\alpha)\cdot\min\Big\{1,\ \frac{8(k+\alpha)}{\alpha T}\Big\}$ \quad (since $4(k+\alpha)\frac{1-\alpha}\alpha=\frac T2(1-\alpha)\frac{8(k+\alpha)}{\alpha T}$).
+
+\sub{B11. ASSEMBLE THE SIGNAL FLOOR.}
+\begin{align*}
+\operatorname{mean}_{i\in W}\mathcal S_i&\ge\frac{2\alpha}T\sum_k\Delta_k\,\frac T2(1-\alpha)\Big[1-\min\Big\{1,\frac{8(k+\alpha)}{\alpha T}\Big\}\Big] \why{B5, B6, B10; $\Delta_k>0$}\\
+&=\alpha(1-\alpha)\sum_k\Delta_k\Big(1-\frac{8(k+\alpha)}{\alpha T}\Big)_+ \why{$1-\min\{1,z\}=(1-z)_+$}\\
+&=\alpha(1-\alpha)\,\Gamma_T. \why{definition of $\Gamma_T$}
+\end{align*}
+
+%=====================================================================
+\head{PART C. CLAIM (i)}
+\begin{align*}
+P_a(T)&=\operatorname{mean}_{i\in W}\mathcal N_i-\operatorname{mean}_{i\in W}\mathcal S_i \why{Lemma 2}\\
+&\le\alpha(1-\alpha)\,G_n-\alpha(1-\alpha)\,\Gamma_T=\alpha(1-\alpha)\big[G_n-\Gamma_T\big]. \why{A7 and B11}
+\end{align*}
+\hfill$\square$(i)
+
+%=====================================================================
+\head{PART D. THE LIMIT $\Gamma_\infty$ AND AN EXPLICIT RATE: CLAIM (ii)}
+Put $c=\frac\alpha8$ and $\psi(x)=(1-\frac xc)_+=(1-\frac{8x}\alpha)_+$: $\psi$ is nonincreasing, $0\le\psi\le1$, and
+$|\psi(x)-\psi(x')|\le\frac8\alpha|x-x'|$.
+\sub{D1. THE LIMIT INTEGRAL.}
+\begin{align*}
+\Gamma_\infty:=\int_0^\infty g_s'(x)\,\psi(x)\,dx&=\int_0^c g_s'(x)\Big(1-\frac xc\Big)dx \why{$\psi=0$ beyond $c$}\\
+&=\Big[g_s(x)\Big(1-\frac xc\Big)\Big]_0^c+\frac1c\int_0^cg_s(x)\,dx \why{integration by parts}\\
+&=0+\frac1c\int_0^c\Big(1-\frac b{x+b}\Big)dx \why{bracket is $0$ at both ends; $\frac x{x+b}=1-\frac b{x+b}$}\\
+&=\frac1c\Big[c-b\ln\frac{c+b}{b}\Big] \why{antiderivative of $\frac1{x+b}$ is $\ln(x+b)$}\\
+&=1-\frac bc\ln\Big(1+\frac cb\Big) \why{divide by $c$}\\
+&=1-\frac{8b}\alpha\ln\Big(1+\frac\alpha{8b}\Big). \why{$c=\alpha/8$}
+\end{align*}
+\sub{D2. LOWER BOUND ON $\Gamma_T$.} Write the weight of $\Gamma_T$ as
+$\big(1-\frac{8(k+\alpha)}{\alpha T}\big)_+=\big(z_k-\frac8T\big)_+$ with $z_k=1-\frac{8}{\alpha}\frac kT$.
+\begin{align*}
+(z-d)_+&\ge z_+-d\quad(d\ge0) \why{if $z\ge d$: equal; if $z<d$: left $=0\ge z_+-d$ because $z_+\le d$}\\
+\Big(z_k-\frac8T\Big)_+&\ge\psi\big(\tfrac kT\big)-\frac8T \why{$(z_k)_+=\psi(k/T)$}\\
+\Gamma_T&\ge\sum_k\Delta_k\,\psi\big(\tfrac kT\big)-\frac8T\sum_k\Delta_k \why{$\Delta_k>0$}\\
+&\ge\sum_k\Delta_k\,\psi\big(\tfrac kT\big)-\frac8T \why{$\sum_k\Delta_k=\lim_{x\to\infty}g_s(x)=1$}\\
+\Delta_k\,\psi\big(\tfrac kT\big)&=\int_{(k-1)/T}^{k/T}g_s'(x)\,\psi\big(\tfrac kT\big)\,dx \why{$\Delta_k=\int g_s'$ over the cell}\\
+&\ge\int_{(k-1)/T}^{k/T}g_s'(x)\Big(\psi(x)-\frac8{\alpha T}\Big)dx \why{Lipschitz, $|k/T-x|\le1/T$}\\
+\sum_k\Delta_k\,\psi\big(\tfrac kT\big)&\ge\Gamma_\infty-\frac8{\alpha T}\int_0^\infty g_s'=\Gamma_\infty-\frac8{\alpha T} \why{sum over $k$; $\int g_s'=1$}\\
+\Gamma_T&\ge\Gamma_\infty-\frac8{\alpha T}-\frac8T \why{combine}\\
+&=\Gamma_\infty-\frac{8(1+\alpha)}{\alpha T}. \why{common denominator}
+\end{align*}
+\sub{D3. UPPER BOUND ON $\Gamma_T$.}
+\begin{align*}
+\Big(z_k-\frac8T\Big)_+&\le(z_k)_+=\psi\big(\tfrac kT\big)\le\psi(x)\quad\text{for }x\le\tfrac kT \why{$(\cdot)_+$ increasing; $\psi$ nonincreasing}\\
+\Gamma_T&\le\sum_k\int_{(k-1)/T}^{k/T}g_s'(x)\psi(x)\,dx=\Gamma_\infty. \why{same integral splitting as D2}
+\end{align*}
+So $\Gamma_\infty-\frac{8(1+\alpha)}{\alpha T}\le\Gamma_T\le\Gamma_\infty$, and $\Gamma_T\to\Gamma_\infty$. \hfill$\square$(ii)\\
+\emph{Check} ($\alpha=0.6$): $\Gamma_{100}=0.57619$, $\Gamma_{1000}=0.70162$, $\Gamma_{10^5}=0.71453$, $\Gamma_\infty=0.71466$. On a grid of
+$\alpha\in[0.001,1]$, $T\in[2,5000]$ the lower bound of D2 is never violated (smallest slack $+0.00098$).
+
+\begin{chk}{WORKED EXAMPLE: $\Gamma_{100}$ AT $\alpha=0.6$, $b=0.01$, BY HAND}
+With $T=100$, $b=0.01$: $g_s(\frac k{100})=\frac{k/100}{k/100+1/100}=\frac k{k+1}$, so $\Delta_k=\frac k{k+1}-\frac{k-1}k=\frac1{k(k+1)}$.
+Weight $1-\frac{8(k+0.6)}{60}=1-\frac{2(k+0.6)}{15}$, positive for $k\le6$:
+\begin{align*}\Gamma_{100}&=\tfrac{0.78667}{2}+\tfrac{0.65333}{6}+\tfrac{0.52}{12}+\tfrac{0.38667}{20}+\tfrac{0.25333}{30}+\tfrac{0.12}{42}\\
+&=0.39333+0.10889+0.04333+0.01933+0.00844+0.00286=0.57619.\end{align*}
+Bound: $P_a(100)\le0.24\times(0.36585-0.57619)=-0.05048$. Exact (Lemma 2 recursion, all 1296 tables): largest $P_a(100)=-0.13759$, average $-0.14177$.
+The bound is valid and about $2.7\times$ loose here. (Also checked: exact max over tables $\le$ bound at $\alpha\in\{0.2,0.6,0.9\}$, $T\in\{50,100\}$.)
+\end{chk}
+
+%=====================================================================
+\head{PART E. THE GAP IS POSITIVE: CLAIM (iii)}
+\sub{E1. AN UPPER BOUND ON THE LOGARITHM: $\ln(1+t)\le\frac{t(6+t)}{6+4t}$ FOR $t\ge0$.}
+Let $h(t)=\frac{t(6+t)}{6+4t}-\ln(1+t)$. Then $h(0)=0$ and
+\begin{align*}
+\frac{d}{dt}\frac{t(6+t)}{6+4t}&=\frac{(6+2t)(6+4t)-4t(6+t)}{(6+4t)^2}=\frac{36+12t+4t^2}{(6+4t)^2} \why{quotient rule; expand}\\
+h'(t)&=\frac{36+12t+4t^2}{(6+4t)^2}-\frac1{1+t}=\frac{(36+12t+4t^2)(1+t)-(6+4t)^2}{(6+4t)^2(1+t)} \why{common denominator}\\
+&=\frac{36+48t+16t^2+4t^3-36-48t-16t^2}{(6+4t)^2(1+t)}=\frac{4t^3}{(6+4t)^2(1+t)}\ \ge0. \why{expand the numerator}
+\end{align*}
+So $h$ is nondecreasing from $h(0)=0$, hence $h\ge0$.
+\sub{E2. APPLY WITH $t=\frac{\alpha}{8b}$.}
+\begin{align*}
+\Gamma_\infty&=1-\frac{\ln(1+t)}{t} \why{D1 with $t=\alpha/(8b)$}\\
+&\ge1-\frac{6+t}{6+4t}=\frac{3t}{6+4t}. \why{E1 divided by $t>0$}
+\end{align*}
+\sub{E3. COMPARE WITH $G_n$.} Both denominators are positive, so
+\begin{align*}
+\frac{3t}{6+4t}>\frac{\alpha}{\alpha+1+4b}
+&\iff3t(\alpha+1+4b)>\alpha(6+4t) \why{cross-multiply}\\
+&\iff\frac{3\alpha(\alpha+1+4b)}{8b}>6\alpha+\frac{\alpha^2}{2b} \why{insert $t=\alpha/(8b)$}\\
+&\iff3(\alpha+1+4b)>48b+4\alpha \why{multiply by $\frac{8b}{\alpha}>0$}\\
+&\iff\alpha<3-36b. \why{collect terms}
+\end{align*}
+For $b<\frac1{18}$ we have $3-36b>1\ge\alpha$; for $b=0.01$, $3-36b=2.64$. Hence $\Gamma_\infty\ge\frac{3t}{6+4t}>G_n$ for every $\alpha\in(0,1]$. \hfill$\square$(iii)
+
+{\small\renewcommand{\arraystretch}{1.1}
+\begin{center}\begin{tabular}{lccccccccc}\toprule
+$\alpha$ & 0.01 & 0.05 & 0.1 & 0.2 & 0.4 & 0.6 & 0.8 & 0.95 & 1\\ \midrule
+$G_n$ & .0095 & .0459 & .0877 & .1613 & .2778 & .3659 & .4348 & .4774 & .4902\\
+$\frac{3t}{6+4t}$ (E2) & .0577 & .2206 & .3409 & .4688 & .5769 & .6250 & .6522 & .6659 & .6696\\
+$\Gamma_\infty$ & .0577 & .2232 & .3513 & .4989 & .6416 & .7147 & .7602 & .7848 & .7918\\
+$T_1(\alpha)$ (claim iv) & 16760 & 948 & 334 & 143 & 77.0 & 61.2 & 55.3 & 53.4 & 53.1\\ \bottomrule
+\end{tabular}\end{center}}
+
+%=====================================================================
+\head{PART F. WHEN IS THE BOUND NEGATIVE: CLAIMS (iv) AND (v)}
+\sub{F1. A PROVED THRESHOLD.}
+\begin{align*}
+T>T_1(\alpha)=\frac{8(1+\alpha)}{\alpha(\Gamma_\infty-G_n)}
+&\Rightarrow\frac{8(1+\alpha)}{\alpha T}<\Gamma_\infty-G_n \why{rearrange; gap $>0$ by (iii)}\\
+&\Rightarrow\Gamma_T\ge\Gamma_\infty-\frac{8(1+\alpha)}{\alpha T}>G_n \why{(ii)}\\
+&\Rightarrow P_a(T)\le\alpha(1-\alpha)[G_n-\Gamma_T]<0 \why{(i), every table}
+\end{align*}
+\hfill$\square$(iv)
+
+\sub{F2. THE SHARPER THRESHOLD $T_0(\alpha)$ OF THE SOURCE (NUMERICAL).}
+$T_0(\alpha)$ is the first $T_0$ after which $\Gamma_T>G_n$ for every $T$. $\Gamma_T$ is an explicit finite sum, so each value is an exact
+finite computation (float64). We evaluated every integer $T$ from 2 up to $T_1(\alpha)$; beyond $T_1$ F1 already proves $\Gamma_T>G_n$.
+{\small\renewcommand{\arraystretch}{1.05}
+\begin{center}\begin{tabular}{lccccccccccccc}\toprule
+$\alpha$ & .001 & .002 & .005 & .01 & .02 & .05 & .1 & .2 & .4 & .6 & .8 & .95 & .999\\ \midrule
+$T_0$ & 8753 & 4386 & 1766 & 893 & 456 & 195 & 108 & 66 & 48 & 42 & 41 & 41 & 41\\
+$41+9/\alpha$ & 9041 & 4541 & 1841 & 941 & 491 & 221 & 131 & 86 & 63.5 & 56 & 52.2 & 50.5 & 50\\
+$\alpha T_0$ & 8.75 & 8.77 & 8.83 & 8.93 & 9.12 & 9.75 & 10.8 & 13.2 & 19.2 & 25.2 & 32.8 & 39.0 & 41.0\\ \bottomrule
+\end{tabular}\end{center}}
+$T_0\le41+9/\alpha$ at all 14 values. Why the $9/\alpha$: for small $\alpha$ only the first layer $k=1$ survives, and
+$\Delta_1\approx\frac1{bT}$, so $\Gamma_T\approx\frac1{bT}(1-\frac8{\alpha T})$; with $\alpha T=x$ the condition $\Gamma_T>G_n\approx\alpha$ becomes
+$\frac{x-8}{x^2}>\frac{b}{1+4b}$, i.e.\ $x>8.74$ (consistent with $\alpha T_0\to8.75$). This explains the column, but it is a heuristic, not a proof.
+
+\sub{F3. $T=100$: A CERTIFICATE THAT IS VALID FOR A CONTINUUM OF $\alpha$.}
+\begin{align*}
+\Big(1-\frac{8(k+\alpha)}{\alpha T}\Big)_+&=\Big(1-\frac8T-\frac{8k}{\alpha T}\Big)_+\ \text{ is nondecreasing in }\alpha \why{$-\frac{8k}{\alpha T}$ increases with $\alpha$}\\
+\Rightarrow\ \Gamma_T(\alpha)&\ \text{nondecreasing in }\alpha;\qquad G_n(\alpha)=1-\tfrac{1+4b}{\alpha+1+4b}\ \text{increasing in }\alpha \why{$\Delta_k$ does not depend on $\alpha$}
+\end{align*}
+Take a grid $\alpha_0<\alpha_1<\dots<\alpha_J$. If $\Gamma_T(\alpha_j)>G_n(\alpha_{j+1})$ for every $j$, then for every $\alpha\in[\alpha_j,\alpha_{j+1}]$:
+$\Gamma_T(\alpha)\ge\Gamma_T(\alpha_j)>G_n(\alpha_{j+1})\ge G_n(\alpha)$. We checked this with 20001 equally spaced points:
+\begin{center}
+$T=100$: certified for all $\alpha\in[0.10977,\,1]$ \quad ($\Gamma_{100}=G_n$ at $\alpha\approx0.10972$);\\
+$T=50$: $\alpha\in[0.34044,1]$; \qquad $T=200$: $\alpha\in[0.04841,1]$.
+\end{center}
+So the source's ``at $T=100$: all $\alpha>0.11$'' is confirmed (in float64 arithmetic, not interval arithmetic).
+
+\begin{gapbox}
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=1pt]
+\item \textbf{``$T_0(\alpha)\le41+9/\alpha$'' is not proved for every $\alpha$.} It is a numerical envelope: true at the 14 values of $\alpha$ above
+(exhaustive in $T$ at each), and the small-$\alpha$ heuristic ($\alpha T_0\to8.75<9$) says it should stay true as $\alpha\to0$, but neither a proof
+for all $\alpha$ nor an interval-arithmetic certificate exists. What \emph{is} proved for every $\alpha$ is the weaker $T>T_1(\alpha)$ of claim (iv),
+which grows like $\approx1.5/\alpha^2$ as $\alpha\to0$ (since $\Gamma_\infty-G_n\approx5.3\,\alpha$ for $b=0.01$).
+\item \textbf{The $T=100$ statement} is a float64 certificate (F3) on $[0.10977,1]$, not a by-hand inequality.
+\item Minor: the source says ``$\Gamma_T\to\dots>G_n$''; the positivity needs $b$ small enough relative to $\alpha$. Our proof (E3) covers all
+$\alpha\le1$ for $b<1/18$; at $b=0.01$ there is a large margin.
+\item The bound itself (claim (i)) has no gap: every step is exact or an inequality proved here.
+\end{itemize}
+\end{gapbox}
+
+\begin{proved}
+For every table, every $\alpha\in(0,1)$, every even $T$:
+$$P_a(T)\ \le\ \alpha(1-\alpha)\big[G_n-\Gamma_T\big],\qquad \Gamma_\infty-\tfrac{8(1+\alpha)}{\alpha T}\le\Gamma_T\le\Gamma_\infty=1-\tfrac{8b}\alpha\ln\!\big(1+\tfrac\alpha{8b}\big),$$
+and $\Gamma_\infty>G_n$ (for $b<1/18$, in particular $b=0.01$). Hence $P_a(T)<0$ for all 1296 tables once $T>\frac{8(1+\alpha)}{\alpha(\Gamma_\infty-G_n)}$
+(proved), and once $T\ge T_0(\alpha)$ with $T_0\le41+9/\alpha$ (computed on a grid). At $T=100$ the bound is negative for all $\alpha\ge0.10977$
+(float64 certificate). Ingredients: association + Jensen (noise ceiling), layer cake + pathwise counting + exposure identity (signal floor).
+\end{proved}
+
+\head{WHERE IT IS USED}
+Page 2 of \texttt{a2\_pull.pdf}: ``$T=100$: $P_a<0$ for every table, $\alpha\ge0.0025$'' combines this lemma (which covers $\alpha\ge0.11$ by
+hand) with the exact recursion of Lemma 2 evaluated on a grid for $0.0025\le\alpha<0.11$; and the caveat on page 3 (small $\alpha T$) explains
+why no bound of this kind can hold for every $\alpha$ at fixed $T$.
+
+\end{document}

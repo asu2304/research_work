@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\why}[1]{&&\text{\footnotesize\itshape #1}}
+\newcommand{\head}[1]{\par\medskip{\large\bfseries #1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries #1}\par}
+\newtcolorbox{idea}{colback=blue!3,colframe=blue!50!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gapbox}{colback=red!5,colframe=red!60!black,title={GAP / CORRECTION},breakable}
+\newtcolorbox{chk}[1]{colback=yellow!5,colframe=orange!60!black,title={#1},breakable}
+\newtcolorbox{fact}[1]{colback=gray!2,colframe=gray!50!black,title={#1},breakable}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 5 OF \texttt{a2\_pull}: THE $1/T$ CORRECTION}\\[3pt]
+{\small full proof, every step written out \;$\cdot$\; 2026-12-18 \;$\cdot$\; companion of \texttt{a2\_pull.pdf} (page 3)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 5 --- THE $1/T$ CORRECTION (DELTA METHOD) \quad [as in \texttt{a2\_pull.pdf}]}]
+\large
+\begin{align*}
+\kappa=\ &\underbrace{\alpha(1-\alpha)\,p\,\big[\tfrac12(1-p)\,g_n''(p)-g_n'(p)\big]}_{\text{noise curvature + displacement}}\\
+&-\sum_y\alpha\pi_y(1-\alpha)\Big[g_s'(a_y)\big(\underbrace{B_y}_{\text{start-up}}+\underbrace{D_{yy}+\alpha(\pi_y-P_{yy})}_{\text{memory}}-\underbrace{a_y}_{\text{displ.}}\big)+\underbrace{\tfrac12g_s''(a_y)\,\sigma_y^2}_{\text{signal curvature}}\Big]
+\end{align*}
+\normalsize
+$p=\tfrac{1-\alpha}4$, $a_y=\alpha\pi_y$, $D=Z-I$, $B_y=(uZ)_y-\pi_y$ (start-up, $u$ uniform), $\sigma_y^2=a_y(1-a_y)+2a_yD_{yy}$.
+Two Jensen (curvature) terms dominate; start-up, memory and displacement are each $\le0.02$.
+\quad (Page 2: $P_a(T)=P_a(\infty)+\frac{2\ln2}{T}\kappa+O(\frac1{T^2})$, $Z=(I-P+\Pi)^{-1}$.)
+
+\medskip
+\textbf{Precise form proved below.} Fix $b=b_{\rm sig}>0$, $\alpha\in(0,1)$ and a table $P$ with \textbf{one} closed class (1293 of the
+1296 tables; the other 3 in Part D). Let $\pi$ be its stationary law, $\Pi=\one\pi$. Then, as the query index $i\to\infty$,
+\begin{align*}
+\mathcal N_i&=\alpha(1-\alpha)\,G_n+\frac{\kappa_N}{i}+O\big(i^{-2}\big),\qquad
+\mathcal S_i=\alpha(1-\alpha)\,G_s+\frac{\kappa_S}{i}+O\big(i^{-3/2}\log i\big),
+\end{align*}
+with $\kappa_N$ = the first line above and $\kappa_S$ = the sum in the second line, so $\kappa=\kappa_N-\kappa_S$. Consequently
+$$P_a(T)=P_a(\infty)+\kappa\cdot\operatorname{mean}_{i\in W}\tfrac1i+O\big(T^{-3/2}\log T\big)=P_a(\infty)+\frac{2\ln2}{T}\,\kappa+O\big(T^{-3/2}\log T\big).$$
+\textbf{Status.} \emph{Rigorous}, given one cited textbook fact (geometric convergence of a finite aperiodic chain, box F).
+The $O(\cdot)$ constants exist but are not explicit (they contain $b^{-3}$ and the mixing rate), so this is an \emph{asymptotic}
+statement: by itself it says nothing quantitative at $T=100$; the accuracy there is a numerical fact (worked example near the end).
+The source's remainder $O(T^{-2})$ is \emph{not} proved here (red box).
+\end{tcolorbox}
+
+\head{WORDS USED}
+{\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}X@{}}
+\toprule
+word / symbol & meaning \\ \midrule
+token, table $P$, $\alpha$ & as in \texttt{a2\_pull.pdf} page 1: signal $S=\{0,1,2,3\}$, noise $\{4,..,7\}$; $P(s,u)=\frac12$ for the 2 successors.\\
+coin $c_t$ & $c_t=1$ if position $t$ is signal (prob.\ $\alpha$), $0$ if noise; independent.\\
+chain $Y_1,Y_2,..$ & the signal tokens in order, $Y_1\sim u$ (uniform on $S$), $Y_{m+1}\sim P(Y_m,\cdot)$.\\
+query $i$, keys, target & keys $x_0..x_{i-1}$; target $x_{i+1}$; $\one_y=\one[x_{i+1}=y]$. Window $W=\{\frac T2,..,T-1\}$.\\
+$M$, $C$, $N_y(m)$ & number of signal keys; number of keys equal to token 4; number of $y$'s among $Y_1..Y_m$.\\
+$n_i$, $X_y$ & noise share $n_i=1-M/i$; share of signal token $y$ among the keys $X_y=f_i[y]=N_y(M)/i$.\\
+$g_s,g_n$, $G_s,G_n$ & $g_s(x)=\frac x{x+b}$, $g_n(x)=\frac x{x+b_{\rm noise}}$; $G_n=g_n(p)$, $G_s=\sum_y\pi_yg_s(a_y)$ (Lemma 3).\\
+$\mathcal N_i,\mathcal S_i$ & noise and signal parts of the pull at query $i$ (Lemma 2); $P_a(T)=\operatorname{mean}_{i\in W}[\mathcal N_i-\mathcal S_i]$.\\
+$p$, $a_y$ & $p=\frac{1-\alpha}4$ (long-run share of token 4); $a_y=\alpha\pi_y$ (long-run share of signal token $y$).\\
+$P_\alpha$, $Q$ & lazy matrix $(1-\alpha)I+\alpha P$; $Q=(1-\alpha)P+\alpha P^2=PP_\alpha$.\\
+$Z$, $D$ & fundamental matrix $Z=(I-P+\Pi)^{-1}$; $D=Z-I$. $D_{yy}$ measures how much a visit to $y$ makes further visits to $y$ more (+) or less ($-$) likely.\\
+$B_y$ & start-up excess: $B_y=(uZ)_y-\pi_y=\sum_{n\ge0}\big[(uP^n)_y-\pi_y\big]$ for aperiodic $P$ (extra visits to $y$ due to the uniform start).\\
+$\sigma^2_y$ & long-run variance of the count $N_y(M)$ per key (proved in B6).\\
+$O(\cdot)$, $\rho$ & $O(i^{-2})$ = at most a constant times $i^{-2}$ for all large $i$; $\rho<1$ a geometric mixing rate.\\
+delta method & expand a smooth function of an average around the long-run value; the first order picks up the \emph{bias} of the average, the second order its \emph{variance}.\\
+\bottomrule
+\end{tabularx}}
+
+\begin{idea}
+Expand each smooth function of a running share around its long-run value to second order: the first-order term picks up the $O(1/i)$ bias of
+the share (start-up, memory, displacement), the second-order term its variance (curvature = Jensen gap); every bias and variance can be
+computed exactly with one identity --- averaging $P^M$ over a binomial $M$ gives the lazy matrix $P_\alpha^i$.
+\end{idea}
+
+\head{WHAT WE TAKE FROM LEMMAS 1--3}
+\textbf{Lemma 1 (vote).} A signal target $y$ at query $i$ votes $g_s(X_y)\,(0-n_i)$; a noise target $y$ votes $g_n(f_i[y])\,(1-n_i)$.
+So $\mathcal S_i=\sum_{y\in S}\mathbb E\big[n_i\,g_s(X_y)\,\one_y\big]$ (minus the expected vote of signal targets).\\
+\textbf{Lemma 2 (noise part).} $\mathcal N_i=(1-\alpha)\mathbb E[g_n(C/i)\,M/i]$, $(C,\,i-M-C,\,M)\sim\mathrm{Mult}(i;p,3p,\alpha)$.\\
+\textbf{Target rule (Lemma 2 / Step 0 of Lemma 3).} Given the keys and the whole chain,
+$\ \mathbb E[\one_y\mid\text{keys},Y]=\alpha\,\tau_y(M)$ with $\tau_y(m)=(1-\alpha)\one[Y_{m+1}=y]+\alpha\one[Y_{m+2}=y]$
+(target $=Y_{M+1}$ if the query token is noise, $Y_{M+2}$ if it is signal; the next two coins are independent of the keys).\\
+\textbf{Lemma 3.} $\mathcal N_i\to\alpha(1-\alpha)G_n$, $\mathcal S_i\to\alpha(1-\alpha)G_s$, $g_n(p)=G_n$; Part A4 of Lemma 4: $\mathcal N_i=\frac{\alpha(1-\alpha)}{1-p}\mathbb E[g_n(\frac Ci)(1-\frac Ci)]$.
+
+%=====================================================================
+\head{PART 0. TOOLS}
+\begin{fact}{F. THE ONE CITED FACT (geometric convergence; e.g.\ Levin--Peres--Wilmer, \emph{Markov Chains and Mixing Times}, Thm.\ 4.9)}
+If a finite transition matrix $R$ has a single closed class, which is aperiodic, with stationary law $\pi_R$, then there are $C_R<\infty$ and
+$\rho<1$ with $\sum_{w'}|R^n(w,w')-\pi_R(w')|\le C_R\rho^n$ for every start $w$ and every $n\ge0$.
+(Transient states only add a geometrically small mass, so the theorem for irreducible chains extends.)
+We use it for $R=P_\alpha$ (aperiodic since $P_\alpha(s,s)\ge1-\alpha>0$) and for the position chain $K$ of B5. One $\rho$ serves both.
+\end{fact}
+
+\sub{T1. BINOMIAL THINNING: $\ \mathbb E[P^{M}]=P_\alpha^{n}$ FOR $M\sim\mathrm{Bin}(n,\alpha)$.}
+\begin{align*}
+\mathbb E[P^M]=\sum_m\binom nm\alpha^m(1-\alpha)^{n-m}P^m=\big((1-\alpha)I+\alpha P\big)^n=P_\alpha^n. \why{binomial theorem; $I$, $P$ commute}
+\end{align*}
+\sub{T2. SIZE BIAS: $\ \mathrm{Bin}(m;i,\alpha)\big(1-\frac mi\big)=(1-\alpha)\,\mathrm{Bin}(m;i-1,\alpha)$.}
+\begin{align*}
+\binom im\frac{i-m}i\alpha^m(1-\alpha)^{i-m}&=\binom{i-1}m\alpha^m(1-\alpha)^{i-m} \why{$\binom im\frac{i-m}i=\binom{i-1}m$}\\
+&=(1-\alpha)\binom{i-1}m\alpha^m(1-\alpha)^{i-1-m}. \why{take one factor $1-\alpha$ out}
+\end{align*}
+So for any function $F$ of $(M,Y)$: $\ \mathbb E[(1-\frac Mi)F(M,Y)]=(1-\alpha)\,\mathbb E[F(M',Y)]$, $M'\sim\mathrm{Bin}(i-1,\alpha)$ independent of $Y$.
+(In words: the noise share is the chance that a random key is noise; removing that noise key leaves $i-1$ keys.)
+
+\sub{T3. ALGEBRA OF $Z$ (ONE CLOSED CLASS).} Facts used: $\pi P=\pi$, $\pi\one=1$, $P\one=\one$, so $\Pi P=P\Pi=\Pi\Pi=\Pi$.
+\begin{enumerate}[leftmargin=20pt,itemsep=2pt]
+\item[(a)] \emph{$Z$ exists.} Suppose $(I-P+\Pi)v=0$. Multiply by $\pi$ on the left: $\pi v-\pi v+\pi v=\pi v=0$, so $\Pi v=\one(\pi v)=0$, so $Pv=v$,
+so $P_\alpha v=v$ and $P_\alpha^nv=v$ for all $n$; letting $n\to\infty$ (F): $\Pi v=v$, hence $v=0$. A square matrix with trivial kernel is invertible.
+\item[(b)] $(I-P+\Pi)\one=\one\Rightarrow Z\one=\one\Rightarrow Z\Pi=\Pi$. \quad $\pi(I-P+\Pi)=\pi\Rightarrow\pi Z=\pi\Rightarrow\Pi Z=\Pi$.
+\item[(c)] $Z(I-P+\Pi)=I\Rightarrow Z-ZP+Z\Pi=I\Rightarrow ZP=Z+\Pi-I$, \ and \ $Z(I-P)=I-Z\Pi=I-\Pi$.
+\item[(d)] $(Z-\Pi)P=ZP-\Pi=Z+\Pi-I-\Pi=Z-I=D$.
+\item[(e)] $(Z-\Pi)P^2=DP=ZP-P=D+\Pi-P$, so with $Q=(1-\alpha)P+\alpha P^2$:\ $(Z-\Pi)Q=(1-\alpha)D+\alpha(D+\Pi-P)=D+\alpha(\Pi-P)$.
+\end{enumerate}
+
+\sub{T4. THE LAZY SUM: $\ \sum_{n\ge0}\big(P_\alpha^n-\Pi\big)=\frac{Z-\Pi}{\alpha}$.}
+By F the series $\Sigma:=\sum_{n\ge0}(P_\alpha^n-\Pi)$ converges (terms $\le C\rho^n$). Then
+\begin{align*}
+(I-P_\alpha)\Sigma&=\lim_N\sum_{n<N}\big(P_\alpha^n-P_\alpha^{n+1}\big)=\lim_N\big(I-P_\alpha^N\big)=I-\Pi \why{$(I-P_\alpha)\Pi=0$; telescoping; F}\\
+\alpha(I-P)\Sigma&=I-\Pi \why{$I-P_\alpha=\alpha(I-P)$}\\
+\alpha\,Z(I-P)\Sigma&=Z(I-\Pi)=Z-\Pi \why{multiply by $Z$ on the left; T3(b)}\\
+\alpha\,(I-\Pi)\Sigma&=Z-\Pi \why{T3(c): $Z(I-P)=I-\Pi$}\\
+\alpha\,\Sigma&=Z-\Pi. \why{$\Pi\Sigma=\sum_n(\Pi P_\alpha^n-\Pi)=0$}
+\end{align*}
+Two consequences used below (row $u$, entry $yy$):
+$$\sum_{n\ge0}\big[(uP_\alpha^n)_y-\pi_y\big]=\frac{(uZ)_y-\pi_y}{\alpha}=\frac{B_y}\alpha,\qquad
+\sum_{n\ge0}\big[(P_\alpha^nQ)_{yy}-\pi_y\big]=\frac{\big((Z-\Pi)Q\big)_{yy}}\alpha=\frac{D_{yy}+\alpha(\pi_y-P_{yy})}{\alpha}.\eqno{\rm (T4')}$$
+(First: $u\Pi=\pi$. Second: $P_\alpha^nQ-\Pi=(P_\alpha^n-\Pi)Q$ because $\Pi Q=\Pi$; then T3(e) and $\Pi_{yy}=\pi_y$.)
+
+%=====================================================================
+\head{PART A. THE NOISE PART (RIGOROUS, REMAINDER $O(i^{-2})$)}
+Let $X=C/i$ with $C\sim\mathrm{Bin}(i,p)$ and $h(x)=g_n(x)(1-x)$, so $\mathcal N_i=\frac{\alpha(1-\alpha)}{1-p}\,\mathbb E[h(X)]$ (Lemma 4, A4).
+\sub{A1. MOMENTS OF A BINOMIAL SHARE.} Standard (cumulants of independent Bernoulli$(p)$ variables add):
+\begin{align*}
+\mathbb E[X-p]=0,\qquad \mu_2=\mathbb E(X-p)^2=\frac{p(1-p)}i,\qquad \mu_3=\frac{p(1-p)(1-2p)}{i^2},\\
+\mu_4=\frac{3p^2(1-p)^2}{i^2}+\frac{p(1-p)(1-6p(1-p))}{i^3}.
+\end{align*}
+\sub{A2. TAYLOR WITH REMAINDER.} $h$ is infinitely differentiable on $[0,1]$ ($b_{\rm noise}>0$); let $H_4=\max_{[0,1]}|h''''|$.
+\begin{align*}
+h(X)&=h(p)+h'(p)(X-p)+\tfrac12h''(p)(X-p)^2+\tfrac16h'''(p)(X-p)^3+R_4 \why{Taylor,}\\
+|R_4|&\le\tfrac{H_4}{24}(X-p)^4 \why{Lagrange remainder}\\
+\mathbb E\,h(X)&=h(p)+\tfrac12h''(p)\mu_2+\tfrac16h'''(p)\mu_3+O(\mu_4) \why{expectation; $\mathbb E[X-p]=0$}\\
+&=h(p)+\frac{h''(p)\,p(1-p)}{2i}+O(i^{-2}). \why{A1: $\mu_3,\mu_4=O(i^{-2})$}
+\end{align*}
+\sub{A3. THE DERIVATIVES OF $h$.}
+\begin{align*}
+h'(x)&=g_n'(x)(1-x)-g_n(x) \why{product rule}\\
+h''(x)&=g_n''(x)(1-x)-g_n'(x)-g_n'(x)=g_n''(x)(1-x)-2g_n'(x) \why{product rule again}
+\end{align*}
+\sub{A4. ASSEMBLE.}
+\begin{align*}
+\mathcal N_i&=\frac{\alpha(1-\alpha)}{1-p}\Big[g_n(p)(1-p)+\frac{p(1-p)}{2i}\big(g_n''(p)(1-p)-2g_n'(p)\big)\Big] \why{A2, A3}\\
+&\quad+O(i^{-2})\\
+&=\alpha(1-\alpha)\,g_n(p)+\frac{\alpha(1-\alpha)\,p}{i}\Big[\tfrac12(1-p)\,g_n''(p)-g_n'(p)\Big]+O(i^{-2}) \why{cancel $1-p$}\\
+&=\alpha(1-\alpha)\,G_n+\frac{\kappa_N}{i}+O(i^{-2}). \why{Lemma 3(b); definition of $\kappa_N$}
+\end{align*}
+Both pieces of $\kappa_N$ are negative ($g_n''<0<g_n'$): the curvature (Jensen: $\mathbb E\,g_n(X)<g_n(\mathbb EX)$) and the displacement
+(more copies of token 4 means fewer signal keys). \emph{Check} ($\alpha=0.6$): exact $\mathcal N_i$ minus $\alpha(1-\alpha)G_n+\kappa_N/i$, times $i^2$,
+stays below $0.16$ for all $i\le2000$.
+
+%=====================================================================
+\head{PART B. THE SIGNAL PART}
+\sub{B1. TRANSIENT TOKENS ARE GEOMETRICALLY NEGLIGIBLE.} If $\pi_y=0$ ($y$ transient):
+\begin{align*}
+0\le\mathbb E[n_ig_s(X_y)\one_y]&\le\Pr(x_{i+1}=y)=\alpha\,\mathbb E[\tau_y(M)] \why{$n_i,g_s\le1$; target rule}\\
+&=\alpha\big[(1-\alpha)(uP_\alpha^i)_y+\alpha(uP_\alpha^iP)_y\big] \why{$\Pr(Y_{m+1}=y)=(uP^m)_y$; T1}\\
+&\le C\rho^i. \why{F; $(u\Pi)_y=(u\Pi P)_y=\pi_y=0$}
+\end{align*}
+From now on $y$ is recurrent: $\pi_y>0$, $a_y=\alpha\pi_y\in(0,1)$.
+\sub{B2. TAYLOR EXPANSION OF $g_s$ AROUND $a=a_y$.}
+\begin{align*}
+g_s'(x)=\frac b{(x+b)^2},\quad g_s''(x)=-\frac{2b}{(x+b)^3},\quad g_s'''(x)&=\frac{6b}{(x+b)^4}\le\frac6{b^3}\ \ (x\ge0) \why{quotient rule}\\
+g_s(X)=g_s(a)+g_s'(a)(X-a)+\tfrac12g_s''(a)(X-a)^2&+R \why{Taylor}\\
+|R|&\le\tfrac16\max|g_s'''|\,|X-a|^3\le\frac{|X-a|^3}{b^3}. \why{Lagrange remainder}
+\end{align*}
+Multiply by $n_i\one_y$ and take expectations:
+$$\mathbb E[n_ig_s(X_y)\one_y]=g_s(a)\,\underbrace{\mathbb E[n_i\one_y]}_{\rm B3}+g_s'(a)\,\underbrace{\mathbb E[n_i(X_y-a)\one_y]}_{\rm B4}
++\tfrac12g_s''(a)\,\underbrace{\mathbb E[n_i(X_y-a)^2\one_y]}_{\rm B9}+\underbrace{\mathbb E[n_iR\,\one_y]}_{\rm B10}.$$
+
+\sub{B3. ZEROTH ORDER (EXACT).}
+\begin{align*}
+\mathbb E[n_i\one_y]&=\alpha\,\mathbb E\big[(1-\tfrac Mi)\tau_y(M)\big] \why{target rule}\\
+&=\alpha(1-\alpha)\,\mathbb E\big[\tau_y(M')\big],\quad M'\sim\mathrm{Bin}(i-1,\alpha) \why{T2}\\
+\mathbb E[\tau_y(m)]&=(1-\alpha)(uP^m)_y+\alpha(uP^{m+1})_y=(uP^mP_\alpha)_y \why{laws of $Y_{m+1}$, $Y_{m+2}$}\\
+\mathbb E[n_i\one_y]&=\alpha(1-\alpha)\,(uP_\alpha^{i-1}P_\alpha)_y=\alpha(1-\alpha)(uP_\alpha^i)_y \why{T1}\\
+&=\alpha(1-\alpha)\,\pi_y+O(\rho^i). \why{F; $u\Pi=\pi$}
+\end{align*}
+
+\sub{B4. FIRST ORDER (EXACT UP TO GEOMETRIC TERMS).} We compute $\mathbb E[n_iN_y(M)\one_y]$.
+\begin{align*}
+\mathbb E[n_iN_y(M)\one_y]&=\alpha\,\mathbb E\big[(1-\tfrac Mi)N_y(M)\tau_y(M)\big] \why{target rule}\\
+&=\alpha(1-\alpha)\,\mathbb E\big[N_y(M')\,\tau_y(M')\big]. \why{T2}
+\end{align*}
+Realise $M'=c'_1+\dots+c'_{i-1}$ with independent Bernoulli$(\alpha)$ coins. The $l$-th signal key sits at some position $s$ with $c'_s=1$; put
+$L_s=c'_1+..+c'_{s-1}\sim\mathrm{Bin}(s-1,\alpha)$ (signals before $s$) and $R_s=c'_{s+1}+..+c'_{i-1}\sim\mathrm{Bin}(i-1-s,\alpha)$ (after $s$);
+then $l=L_s+1$ and $M'=L_s+1+R_s$, and $c'_s,L_s,R_s$ are independent.
+\begin{align*}
+N_y(M')&=\sum_{l=1}^{M'}\one[Y_l=y]=\sum_{s=1}^{i-1}c'_s\,\one[Y_{L_s+1}=y] \why{one term per signal key}\\
+\mathbb E\big[\one[Y_l=y]\,\one[Y_{m+1+j}=y]\big]&=(uP^{l-1})_y\,(P^{m+1+j-l})_{yy} \why{Markov property ($l\le m$, $j=0,1$)}\\
+\mathbb E\big[\one[Y_{L+1}=y]\,\tau_y(L+1+R)\,\big|\,L,R\big]&=(uP^{L})_y\,\big(P^{R}\,[(1-\alpha)P+\alpha P^2]\big)_{yy} \why{previous line, $j=0,1$}\\
+&=(uP^L)_y\,(P^RQ)_{yy} \why{definition of $Q$}\\
+\mathbb E\big[N_y(M')\tau_y(M')\big]&=\sum_{s=1}^{i-1}\alpha\,(uP_\alpha^{s-1})_y\,(P_\alpha^{i-1-s}Q)_{yy} \why{$\Pr(c'_s=1)=\alpha$; T1}\\
+&=\alpha\sum_{n=0}^{i-2}(uP_\alpha^{n})_y\,(P_\alpha^{i-2-n}Q)_{yy}. \why{$n=s-1$}
+\end{align*}
+Write $(uP_\alpha^n)_y=\pi_y+\beta_n$ and $(P_\alpha^nQ)_{yy}=\pi_y+\gamma_n$; by F, $|\beta_n|,|\gamma_n|\le C\rho^n$.
+\begin{align*}
+\sum_{n=0}^{i-2}(\pi_y+\beta_n)(\pi_y+\gamma_{i-2-n})&=(i-1)\pi_y^2+\pi_y\sum_{n=0}^{i-2}\beta_n+\pi_y\sum_{n=0}^{i-2}\gamma_n \why{expand; reindex}\\
+&\quad+\sum_{n=0}^{i-2}\beta_n\gamma_{i-2-n}\\
+&=(i-1)\pi_y^2+\pi_y\,\frac{B_y+D_{yy}+\alpha(\pi_y-P_{yy})}{\alpha}+O(i\rho^i). \why{(T4'); tails $\le Ci\rho^{i}$}
+\end{align*}
+Putting the pieces together and dividing by $i$ ($X_y=N_y(M)/i$):
+\begin{align*}
+\mathbb E[n_iX_y\one_y]&=\frac{\alpha^2(1-\alpha)}i\Big[(i-1)\pi_y^2+\pi_y\tfrac{B_y+D_{yy}+\alpha(\pi_y-P_{yy})}{\alpha}\Big]+O(\rho^i) \why{three displays above}\\
+&=\alpha(1-\alpha)\Big[a_y\pi_y-\frac{a_y\pi_y}{i}+\frac{\pi_y\big(B_y+D_{yy}+\alpha(\pi_y-P_{yy})\big)}{i}\Big]+O(\rho^i) \why{$\alpha\pi_y^2=a_y\pi_y$}\\
+a_y\,\mathbb E[n_i\one_y]&=\alpha(1-\alpha)\,a_y\pi_y+O(\rho^i) \why{B3}\\
+\mathbb E[n_i(X_y-a_y)\one_y]&=\frac{\alpha(1-\alpha)\,\pi_y}{i}\Big[\underbrace{B_y}_{\text{start-up}}+\underbrace{D_{yy}+\alpha(\pi_y-P_{yy})}_{\text{memory}}-\underbrace{a_y}_{\text{displ.}}\Big]+O(\rho^i). \why{subtract}
+\end{align*}
+\emph{Meaning of the three pieces.} Start-up: the uniform start visits $y$ more or less than $\pi$ would. Memory: the target is one or two steps after
+the last signal key, and a recent visit to $y$ changes the chance that the target is $y$. Displacement: the share is taken over $i$ keys but only
+$i-1$ are ``free'' once one key is known to be noise ($\frac{i-1}i=1-\frac1i$).
+
+\sub{B5. THE POSITION CHAIN (to handle the second moment).}
+Let $s_t$ be the state after position $t$ (last signal token at or before $t$; $s_t=\varnothing$ before the first one) and $\omega_t=(c_t,s_t)$.
+The task generates $\omega_0,\omega_1,\dots$ as a Markov chain on $\{0,1\}\times(S\cup\{\varnothing\})$ with kernel
+$$K\big((c,s),(1,s')\big)=\alpha\,\tilde P(s,s'),\qquad K\big((c,s),(0,s)\big)=1-\alpha,\qquad \tilde P=P\text{ on }S,\ \ \tilde P(\varnothing,\cdot)=u,$$
+started from $\omega_{-1}=(0,\varnothing)$. Facts:
+\begin{enumerate}[leftmargin=20pt,itemsep=1pt]
+\item[(a)] A signal key equal to $y$ is exactly a position with $\omega_t=(1,y)$: \ $N_y(M)=\#\{t<i:\omega_t=(1,y)\}$; and $\one_y=\one[\omega_{i+1}=(1,y)]$.
+\item[(b)] $K$ has one closed class ($\{0,1\}\times$ the class of $P$; $\varnothing$ and transient states of $P$ are left forever) and is aperiodic
+($K((0,s),(0,s))=1-\alpha>0$). So F applies to $K$.
+\item[(c)] Its stationary law is $\pi_K(1,s)=\alpha\pi_s$, $\pi_K(0,s)=(1-\alpha)\pi_s$. Check:
+$$(\pi_KK)(1,s')=\sum_{c,s}\pi_K(c,s)\,\alpha P(s,s')=\alpha\pi_{s'},\qquad(\pi_KK)(0,s)=(1-\alpha)\sum_c\pi_K(c,s)=(1-\alpha)\pi_s.$$
+In particular $\pi_K(1,y)=a_y$.
+\end{enumerate}
+Put $h(\omega)=\one[\omega=(1,y)]-a_y$, so $\pi_K(h)=0$, $|h|\le1$, and
+$$U:=\sum_{t=0}^{i-1}h(\omega_t)=N_y(M)-a_y\,i,\qquad X_y-a_y=\frac Ui.$$
+Since $\pi_K(h)=0$: $\ |(K^nh)(\omega)|=\big|\sum_{\omega'}(K^n(\omega,\omega')-\pi_K(\omega'))h(\omega')\big|\le C\rho^n$ \ (F).
+
+\sub{B6. THE VARIANCE: $\ \mathbb E[U^2]=i\,\sigma_y^2+O(1)$ WITH $\sigma_y^2=a_y(1-a_y)+2a_yD_{yy}$.}
+Stationary covariances $c_n:=\mathbb E_{\pi_K}[h(\omega_0)h(\omega_n)]$:
+\begin{align*}
+c_0&=a_y(1-a_y) \why{variance of an indicator with mean $a_y$}\\
+K^n\big((1,y),(1,y)\big)&=\alpha\,(P_\alpha^{n-1}P)_{yy}\quad(n\ge1) \why{$n-1$ lazy steps, then a signal step onto $y$}\\
+c_n&=a_y\,\alpha(P_\alpha^{n-1}P)_{yy}-a_y^2=a_y\alpha\big((P_\alpha^{n-1}-\Pi)P\big)_{yy} \why{$a_y=\alpha\pi_y$, $(\Pi P)_{yy}=\pi_y$}\\
+\sum_{n\ge1}c_n&=a_y\alpha\,\Big(\frac{Z-\Pi}{\alpha}P\Big)_{yy}=a_y\,D_{yy} \why{T4, T3(d)}\\
+\sigma_y^2:=c_0+2\sum_{n\ge1}c_n&=a_y(1-a_y)+2a_yD_{yy}. \why{this is the $\sigma_y^2$ of the source}
+\end{align*}
+Non-stationary start: by the Markov property $\mathbb E[h(\omega_t)h(\omega_{t+n})]=\mathbb E[\phi_n(\omega_t)]$ with $\phi_n=h\cdot K^nh$, $|\phi_n|\le C\rho^n$,
+and $\pi_K(\phi_n)=c_n$. Hence
+\begin{align*}
+\big|\mathbb E[h(\omega_t)h(\omega_{t+n})]-c_n\big|&\le C\rho^n\cdot C\rho^{t+1} \why{F applied to the law of $\omega_t$}\\
+\mathbb E[U^2]&=\sum_{t<i}\mathbb E h(\omega_t)^2+2\!\!\sum_{0\le t<t'<i}\!\!\mathbb E[h(\omega_t)h(\omega_{t'})] \why{expand the square}\\
+&=i\,c_0+2\sum_{n=1}^{i-1}(i-n)\,c_n+O(1) \why{previous line; $\sum_{t,n}\rho^{t+n}<\infty$}\\
+&=i\,\sigma_y^2-2i\sum_{n\ge i}c_n-2\sum_{n=1}^{i-1}n\,c_n+O(1)=i\,\sigma_y^2+O(1). \why{$|c_n|\le C\rho^n$}
+\end{align*}
+The same bound gives $\mathbb E[U_\ell^2]\le C_2\,\ell$ for a sum $U_\ell$ of any $\ell$ consecutive terms $h(\omega_t)$ starting at $t=0$.
+
+\sub{B7. THE FOURTH MOMENT: $\ \mathbb E[U^4]\le96\,\delta^4\,i^2$ (Poisson equation + martingale).}
+Let $\hat h=\sum_{n\ge0}K^nh$ (converges, $|\hat h|\le\frac C{1-\rho}=:H$) and $\delta=2H$. Then $\hat h-K\hat h=h$ (telescoping). So
+\begin{align*}
+U=\sum_{t=0}^{i-1}\big[\hat h(\omega_t)-K\hat h(\omega_t)\big]
+&=\underbrace{\sum_{t=0}^{i-1}\big[\hat h(\omega_{t+1})-K\hat h(\omega_t)\big]}_{\mathcal M_i=\sum_{t=1}^id_t}+\hat h(\omega_0)-\hat h(\omega_i). \why{add and subtract $\hat h(\omega_{t+1})$}
+\end{align*}
+$\mathbb E[d_{t+1}\mid\omega_0..\omega_t]=K\hat h(\omega_t)-K\hat h(\omega_t)=0$ (Markov), and $|d_t|\le\delta$. Hence $\mathbb E[d_sd_t]=0$ for $s<t$ and
+$\mathbb E\mathcal M_n^2=\sum_t\mathbb Ed_t^2\le n\delta^2$. Expanding $\mathcal M_n^4=(\mathcal M_{n-1}+d_n)^4$:
+\begin{align*}
+\mathbb E\mathcal M_n^4-\mathbb E\mathcal M_{n-1}^4&=\mathbb E\big[4\mathcal M_{n-1}^3d_n+6\mathcal M_{n-1}^2d_n^2+4\mathcal M_{n-1}d_n^3+d_n^4\big] \why{binomial expansion}\\
+&\le0+6\delta^2(n-1)\delta^2+4\delta^3\cdot\delta\sqrt{n-1}+\delta^4 \why{$\mathbb E[\mathcal M^3_{n-1}d_n]=0$; $\mathbb E|\mathcal M|\le\sqrt{\mathbb E\mathcal M^2}$}\\
+&\le11\,\delta^4n \why{$\sqrt{n-1}\le n$}\\
+\mathbb E\mathcal M_i^4&\le11\delta^4\sum_{n=1}^in\le11\delta^4i^2 \why{sum over $n$}\\
+\mathbb E\,U^4&\le8\big(\mathbb E\mathcal M_i^4+\delta^4\big) \why{$(x+y)^4\le8(x^4+y^4)$; $|\hat h(\omega_0)-\hat h(\omega_i)|\le\delta$}\\
+&\le96\,\delta^4i^2. \why{$8(11+1)=96$, $i\ge1$}
+\end{align*}
+So $\mathbb E(X_y-a_y)^4\le96\delta^4/i^2$ and, by $\mathbb E|V|^3\le(\mathbb EV^4)^{3/4}$, $\ \mathbb E|X_y-a_y|^3=O(i^{-3/2})$.
+
+\sub{B8. DECORRELATION FROM THE TARGET: $\ \mathbb E[U^2\one_y]=a_y\,\mathbb E[U^2]+O(\sqrt i\,\log i)$.}
+$U$ depends on $\omega_0..\omega_{i-1}$ and $\one_y$ on $\omega_{i+1}$, so $\mathbb E[U^2\one_y]=\mathbb E[U^2k(\omega_{i-1})]$ with $k(\omega)=K^2(\omega,(1,y))\in[0,1]$.
+Fix $1\le L<i$, split $U=U_{\rm far}+U_{\rm near}$, $U_{\rm far}=\sum_{t\le i-1-L}h(\omega_t)$, $|U_{\rm near}|\le L$.
+\begin{align*}
+\mathbb E[U_{\rm far}^2\,k(\omega_{i-1})]&=\mathbb E\big[U_{\rm far}^2\,K^{L+2}(\omega_{i-1-L},(1,y))\big] \why{Markov: $\omega_{i-1}$ is $L$ steps later}\\
+&=a_y\,\mathbb E[U_{\rm far}^2]+O\big(\rho^L\,\mathbb E U_{\rm far}^2\big) \why{F; $\pi_K(1,y)=a_y$}\\
+&=a_y\,\mathbb E[U_{\rm far}^2]+O(i\rho^L) \why{B6}\\
+\big|\mathbb E[U^2k]-\mathbb E[U_{\rm far}^2k]\big|&\le\mathbb E\big|2U_{\rm far}U_{\rm near}+U_{\rm near}^2\big| \why{$0\le k\le1$}\\
+&\le2L\sqrt{C_2i}+L^2 \why{Cauchy--Schwarz; B6}
+\end{align*}
+The same bound holds for $|\mathbb EU^2-\mathbb EU_{\rm far}^2|$. Choose $L=\lceil2\ln i/\ln(1/\rho)\rceil$, so $i\rho^L\le1/i$: all errors are $O(\sqrt i\log i)$.
+
+\sub{B9. SECOND ORDER.} Write $n_i=(1-\alpha)-(\frac Mi-\alpha)$.
+\begin{align*}
+\big|\mathbb E[(\tfrac Mi-\alpha)(X_y-a)^2\one_y]\big|&\le\sqrt{\mathbb E(\tfrac Mi-\alpha)^2}\,\sqrt{\mathbb E(X_y-a)^4} \why{Cauchy--Schwarz; $\one_y\le1$}\\
+&\le\sqrt{\tfrac{\alpha(1-\alpha)}i}\cdot\frac{\sqrt{96}\,\delta^2}{i}=O(i^{-3/2}) \why{binomial variance; B7}\\
+(1-\alpha)\,\mathbb E[(X_y-a)^2\one_y]&=\frac{1-\alpha}{i^2}\,\mathbb E[U^2\one_y] \why{B5}\\
+&=\frac{1-\alpha}{i^2}\Big[a_y\big(i\sigma_y^2+O(1)\big)+O(\sqrt i\log i)\Big] \why{B8, B6}\\
+\mathbb E[n_i(X_y-a)^2\one_y]&=\frac{(1-\alpha)\,a_y\,\sigma_y^2}{i}+O\big(i^{-3/2}\log i\big) \why{combine}\\
+&=\frac{\alpha(1-\alpha)\pi_y\,\sigma_y^2}{i}+O\big(i^{-3/2}\log i\big). \why{$a_y=\alpha\pi_y$}
+\end{align*}
+\sub{B10. REMAINDER.}
+\begin{align*}
+\big|\mathbb E[n_iR\,\one_y]\big|\le\mathbb E|R|\le\frac{\mathbb E|X_y-a|^3}{b^3}\le\frac{(96\delta^4)^{3/4}}{b^3\,i^{3/2}}=O(i^{-3/2}). \why{B2, B7}
+\end{align*}
+\sub{B11. ASSEMBLE THE SIGNAL PART.} Insert B3, B4, B9, B10 into B2, then sum over recurrent $y$ (B1 for the others):
+\begin{align*}
+\mathcal S_i&=\sum_y\alpha(1-\alpha)\pi_y\,g_s(a_y)+O\big(i^{-3/2}\log i\big)\\
+&\ +\frac1i\sum_y\alpha(1-\alpha)\pi_y\Big[g_s'(a_y)\big(B_y+D_{yy}+\alpha(\pi_y-P_{yy})-a_y\big)+\tfrac12g_s''(a_y)\sigma_y^2\Big]\\
+&=\alpha(1-\alpha)\,G_s+\frac{\kappa_S}i+O\big(i^{-3/2}\log i\big). \why{definitions of $G_s$, $\kappa_S$}
+\end{align*}
+
+%=====================================================================
+\head{PART C. FROM QUERIES TO THE WINDOW}
+\begin{align*}
+\mathcal N_i-\mathcal S_i&=P_a(\infty)+\frac{\kappa_N-\kappa_S}{i}+O\big(i^{-3/2}\log i\big) \why{A4, B11, Lemma 3(a)}\\
+P_a(T)&=P_a(\infty)+\kappa\,\operatorname{mean}_{i\in W}\frac1i+O\big(T^{-3/2}\log T\big) \why{average over $W$; every $i\ge T/2$}
+\end{align*}
+and, from $\int_i^{i+1}\frac{dx}x\le\frac1i\le\int_{i-1}^i\frac{dx}x$:
+\begin{align*}
+\ln2=\ln\frac{T}{T/2}\le\sum_{i=T/2}^{T-1}\frac1i&\le\ln\frac{T-1}{T/2-1}=\ln2+\ln\frac{T-1}{T-2}\le\ln2+\frac1{T-2} \why{sum the integrals}\\
+\Rightarrow\quad\operatorname{mean}_{i\in W}\frac1i&=\frac{2\ln2}T+O(T^{-2}). \why{multiply by $\frac2T$}
+\end{align*}
+Hence $P_a(T)=P_a(\infty)+\frac{2\ln2}T\kappa+O(T^{-3/2}\log T)$. \hfill$\square$
+
+\head{PART D. THE 3 TABLES WITH TWO CLOSED CLASSES}
+These are $\mathrm{succ}(s)=\mathrm{succ}(t)=\{s,t\}$, $\mathrm{succ}(v)=\mathrm{succ}(w)=\{v,w\}$. $Y_1$ falls in $\{s,t\}$ or $\{v,w\}$ with probability $\frac12$
+each and the chain stays there; given the class $c$, the chain is the 2-state chain with all entries $\frac12$ and uniform start on $c$, and the coins
+and noise tokens are unchanged. So each conditional process is a one-class task (with $u$ replaced by $u^c$, uniform on $c$) and Parts A--C apply
+to it word for word; $\mathcal N_i$ does not depend on $c$, and
+$\mathcal S_i=\frac12\mathcal S_i^{(1)}+\frac12\mathcal S_i^{(2)}$, \ $\kappa_S=\frac12\kappa_S^{(1)}+\frac12\kappa_S^{(2)}$.
+For these classes $P_c=\Pi_c$, so $Z=I$, $D=0$, $B=u^c-\pi^c=0$ and $\pi_y=P_{yy}=\frac12$: only displacement and curvature remain.
+(This is the class mixture used by \texttt{kappa()} in \texttt{e35\_a2\_exact.py}.)
+
+%=====================================================================
+\begin{chk}{WORKED EXAMPLE BY HAND: table $0\to\{1,2\}$, $1\to\{0,2\}$, $2\to\{0,1\}$, $3\to\{0,1\}$; \ $\alpha=0.6$, $b=0.01$}
+\textbf{Chain quantities.} Class $\{0,1,2\}$, state 3 transient; on the class $P=\frac12(J-I)$ ($J$ = all-ones $3\times3$), $\pi=(\frac13,\frac13,\frac13,0)$.\\
+$Z$ on the class: $I-P+\Pi=\frac32I-\frac16J$, and $(\frac32I-\frac16J)(\frac23I+\frac19J)=I+(\frac16-\frac19-\frac1{18})J=I$ (using $J^2=3J$), so
+$Z=\frac23I+\frac19J$, $Z_{yy}=\frac79$, $\boldsymbol{D_{yy}=-\frac29}$ (a visit to $y$ forbids $y$ next step: no self-loops).\\
+Start-up by the series: $u-\pi=(-\frac1{12},-\frac1{12},-\frac1{12},\frac14)$, $uP-\pi=(\frac1{24},\frac1{24},-\frac1{12},0)$, and each further step
+multiplies a zero-sum vector on the class by $-\frac12$. So $B=(u-\pi)+\frac{1}{1+1/2}(uP-\pi)=\boldsymbol{(-\frac1{18},-\frac1{18},-\frac5{36},\frac14)}$.
+
+\smallskip
+\textbf{Ingredients} ($y\in\{0,1,2\}$): $a_y=0.2$, $g_s'(0.2)=\frac{0.01}{0.21^2}=0.22676$, $g_s''(0.2)=-\frac{0.02}{0.21^3}=-2.15959$,
+$\sigma_y^2=0.2\cdot0.8+2\cdot0.2\cdot(-\frac29)=0.07111$, memory $=-\frac29+0.6\cdot(\frac13-0)=-0.02222$, $\alpha(1-\alpha)\pi_y=0.08$.
+\begin{center}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{cccccc}\toprule
+$y$ & $B_y$ & $B_y+$memory$-a_y$ & $\times g_s'$ & $\frac12g_s''\sigma_y^2$ & sum\\ \midrule
+0, 1 & $-0.05556$ & $-0.27778$ & $-0.06299$ & $-0.07678$ & $-0.13977$\\
+2 & $-0.13889$ & $-0.36111$ & $-0.08189$ & $-0.07678$ & $-0.15867$\\ \bottomrule
+\end{tabular}
+\end{center}
+$\kappa_S=0.08\times(2\times(-0.13977)-0.15867)=-0.035057$.\quad
+Noise: $p=0.1$, $b_{\rm noise}=0.17333$, $g_n'(p)=2.32004$, $g_n''(p)=-16.9759$,
+$\kappa_N=0.024\times(0.45\times(-16.9759)-2.32004)=-0.239021$.\quad
+$\boldsymbol{\kappa=\kappa_N-\kappa_S=-0.203964}$, $\ 2\ln2\,\kappa=-0.28275$.
+(\texttt{kappa()} of \texttt{e35\_a2\_exact.py} returns the same numbers to all printed digits.)
+
+\smallskip
+\textbf{Against the exact recursion of Lemma 2} (same table, $P_a(\infty)=-0.140767$):
+\begin{center}\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{rcccc}\toprule
+$T$ & exact $P_a(T)$ & $P_a(\infty)+\kappa\,\mathrm{mean}_W\frac1i$ & $T\,(P_a(T)-P_a(\infty))$ & $T^2\,(\text{exact}-\text{asym})$\\ \midrule
+100 & $-0.1435957$ & $-0.1436146$ & $-0.28292$ & $+0.189$\\
+200 & $-0.1421823$ & $-0.1421854$ & $-0.28315$ & $+0.125$\\
+400 & $-0.1414741$ & $-0.1414747$ & $-0.28302$ & $+0.096$\\
+800 & $-0.1411202$ & $-0.1411203$ & $-0.28291$ & $+0.083$\\
+1600 & $-0.1409433$ & $-0.1409434$ & $-0.28283$ & $+0.077$\\ \bottomrule
+\end{tabular}
+\end{center}
+$T(P_a(T)-P_a(\infty))\to2\ln2\,\kappa=-0.28275$, and $T^2\times$(remainder) stays bounded --- consistent with the source's $O(T^{-2})$, which we do not prove.
+\end{chk}
+
+\begin{chk}{HOW BIG IS EACH NAMED TERM? (contribution to $\kappa$; table average, and largest $|\cdot|$ over the 1296 tables)}
+\begin{center}\renewcommand{\arraystretch}{1.1}\small
+\begin{tabular}{lcccccc}\toprule
+$\alpha$ & noise $\kappa_N$ & start-up & memory & signal curvature & displacement & $\kappa$\\ \midrule
+0.2 & $-.0356$ / .036 & $+.0142$ / .165 & $-.0008$ / .222 & $+.2692$ / .722 & $+.0188$ / .022 & $+.2658$ / .487\\
+0.4 & $-.1239$ / .124 & $+.0045$ / .068 & $-.0020$ / .099 & $+.1267$ / .343 & $+.0166$ / .020 & $+.0218$ / .139\\
+0.6 & $-.2390$ / .239 & $+.0018$ / .031 & $-.0018$ / .047 & $+.0590$ / .163 & $+.0117$ / .014 & $-.1683$ / .215\\
+0.8 & $-.3641$ / .364 & $+.0006$ / .012 & $-.0011$ / .018 & $+.0220$ / .062 & $+.0061$ / .007 & $-.3365$ / .355\\
+0.95 & $-.4588$ / .459 & $+.0001$ / .003 & $-.0003$ / .004 & $+.0045$ / .013 & $+.0015$ / .002 & $-.4529$ / .457\\ \bottomrule
+\end{tabular}
+\end{center}
+Format: table average / largest absolute value over tables. The averages agree with \texttt{runs/e35\_theory/a2/REPORT.md} \S6.
+\end{chk}
+
+\begin{gapbox}
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=1pt]
+\item \textbf{Remainder.} The source states $P_a(T)=P_a(\infty)+\frac{2\ln2}T\kappa+O(T^{-2})$. What is proved here is $O(T^{-3/2}\log T)$.
+Reaching $O(T^{-2})$ needs one more order: a third-order Taylor term with $\mathbb E[U^3]=O(i)$, and a sharper decorrelation in B8. Both are
+standard-looking but not done. Numerically the remainder behaves like $O(T^{-2})$ (table above; also the per-table checks of REPORT \S6),
+so the source's statement is very likely true, but it is currently a \emph{numerical} claim.
+\item \textbf{No explicit constants.} The $O(\cdot)$ contain $b^{-3}=10^6$ and the mixing rate $\rho$ of the table. The lemma is therefore an
+asymptotic statement; its quality at $T=100$ (error $\le2\times10^{-5}$ in the example) is a numerical fact, not a consequence of the proof.
+\item \textbf{``Start-up, memory and displacement are each $\le0.02$''} is true for the \emph{table average} at $\alpha\in\{0.2,0.4,0.6,0.8,0.95\}$
+(largest: displacement $0.0188$ at $\alpha=0.2$), but \textbf{not per table}: at $\alpha=0.2$ start-up reaches $0.165$ and memory $0.222$ for
+some tables; at $\alpha=0.6$ up to $0.031$ and $0.047$. Suggested wording: ``on average over tables, each $\le0.02$''.
+\item \textbf{Scope of the formula.} The source formula is for tables with one closed class (transient states allowed: $\pi_y=0$ kills their
+terms, and $B$, $Z$ are computed on all 4 states). The 3 two-class tables need the class mixture of Part D.
+\item \textbf{Cited, not re-proved:} geometric convergence of a finite aperiodic one-class chain (box F) and the binomial moment formulas (A1).
+\end{itemize}
+\end{gapbox}
+
+\begin{proved}
+For every table and every $\alpha\in(0,1)$, as $i\to\infty$:\quad
+$\mathcal N_i=\alpha(1-\alpha)G_n+\frac{\kappa_N}{i}+O(i^{-2})$ \ and \ $\mathcal S_i=\alpha(1-\alpha)G_s+\frac{\kappa_S}{i}+O(i^{-3/2}\log i)$,
+with $\kappa_N,\kappa_S$ exactly as in the source; hence
+$$P_a(T)=P_a(\infty)+\frac{2\ln2}{T}\,\kappa(P,\alpha)+O\big(T^{-3/2}\log T\big),\qquad\kappa=\kappa_N-\kappa_S.$$
+Zeroth- and first-order terms are computed exactly (only geometric errors): start-up $B_y$, memory $D_{yy}+\alpha(\pi_y-P_{yy})$, displacement $-a_y$.
+The second-order term is $\frac12g_s''(a_y)\sigma_y^2$ with $\sigma_y^2=a_y(1-a_y)+2a_yD_{yy}$ the long-run variance of the count of $y$.
+Asymptotic only; $O(T^{-2})$ and the size claims are numerical.
+\end{proved}
+
+\head{WHERE IT IS USED}
+Page 2 of \texttt{a2\_pull.pdf} (the $1/T$ line of the result box) and page 4 (the ``asym'' rows of the table, $T\ge17783$, computed as
+$P_a(\infty)+\kappa\,\mathrm{mean}_i\frac1i$). It explains why the finite-$T$ pull is \emph{stronger} than the limit at $\alpha\ge0.6$
+($\kappa<0$, dominated by the noise curvature $\kappa_N$) and weaker at $\alpha=0.2$ ($\kappa>0$, dominated by the signal curvature).
+
+\end{document}

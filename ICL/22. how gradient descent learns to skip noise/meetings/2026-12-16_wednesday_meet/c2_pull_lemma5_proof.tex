@@ -1,0 +1,319 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\definecolor{colA2}{HTML}{d62728}\definecolor{colB}{HTML}{2ca02c}\definecolor{colC}{HTML}{9467bd}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\step}[1]{\par\medskip{\bfseries #1}\par\nopagebreak}
+\newcommand{\MF}{\mathcal M}
+\newcommand{\Tr}{\mathcal T}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 5 OF \texttt{c2\_pull.pdf}: THE SIGN (TABLE AVERAGE)}\\[3pt]
+{\small full step-by-step proof \;$\cdot$\; 2026-12-17 \;$\cdot$\; companion of \texttt{c2\_pull.pdf} (page 4)}
+\end{center}
+
+%==================================================================== STATEMENT
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 5 --- THE SIGN (TABLE AVERAGE) \quad (copied from \texttt{c2\_pull.pdf})}]
+\large
+$$\mathbb E[\text{M1}+\text{M2}]\ \ge\ \alpha^2\big(\mathbb E[\|\pi\|^2N_{\rm tr}]-\mathbb E[\|\pi\|^2-\tfrac14]\big)=\alpha^2\cdot\tfrac{2553623}{64033200}>0$$
+\normalsize
+Exact rationals over the 1296 tables, using $(1-G_n)(1-\alpha)\le1$. M3 $=O(b_{\rm sig})$: $|\mathbb E\,\text{M3}|\le0.09\,\mathbb E[\text{M1}+\text{M2}]$ for $\alpha\ge0.2$ (numerical).
+$T=100$: exact recursion (no sampling) gives $\mathbb E P_c>0$ at all 20 grid values $\alpha\in[0.05,1]$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHAT EXACTLY IS PROVED HERE (CONDITIONS MADE EXPLICIT)}]
+The status line of \texttt{c2\_pull.pdf}: \emph{``Proved: \dots\ Lemma 5 for $b_{\rm sig}\to0$. Asymptotic step (query side frozen \dots): sketched,
+checked numerically. Per table the sign is not fixed.''} Accordingly we prove, with $\E$ = uniform average over the 1296 tables:
+\begin{enumerate}[leftmargin=18pt,itemsep=1pt,topsep=2pt]
+\item[(i)] \textbf{(proved, every $\alpha\in(0,1]$, every $b_{\rm sig}\ge0$)} \
+$\E[\text{M1}+\text{M2}]=\alpha^2\big(\cA-\kappa\,\cB\big)\ \ge\ \alpha^2(\cA-\cB)=\alpha^2\cdot\frac{2553623}{64033200}>0$, \
+where $\kappa=(1-G_n)(1-\alpha)\in[0,1)$, $\cA=\E[\|\pi\|^2N_{\rm tr}]=\frac{239}{1728}$, $\cB=\E[\|\pi\|^2-\frac14]=\frac{8403761}{85377600}$,
+and the \textbf{3 two-class tables count with value $0$} in both averages. The two rationals are computer-assisted exact arithmetic; we give
+hand-checkable subtotals.
+\item[(ii)] \textbf{(proved for the frozen-query functional, $b_{\rm sig}=0$)} \ $\beta=\text{M1}+\text{M2}$ exactly, so $\E\beta>0$ for every $\alpha$.
+\textbf{($b_{\rm sig}\to0$ at fixed $\alpha$)} \ $\E\beta\to\E[\text{M1}+\text{M2}]>0$; this uses the general expansion of \texttt{c2\_expand} Step 3 (cited).
+\item[(iii)] \textbf{(numerical only, not proved)} \ at $b_{\rm sig}=0.01$: the M3 ratio and $\E\beta>0$ on an $\alpha$-grid; and $\E P_c>0$ at $T=100$.
+\end{enumerate}
+As for Lemma 4, M1, M2, M3 are the pieces of the $1/i$ coefficient $\beta$ of the frozen-query functional $\MF_i$; the link to the true gradient $P_c$
+(Step A) is sketched and checked numerically, not proved.
+\end{tcolorbox}
+
+%==================================================================== WORDS USED
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\text{table } P & the transition rule of one sequence: each signal state $s\in\{0,1,2,3\}$ gets 2 distinct successors, each used w.p.\ $\frac12$. A new table for every sequence.\\
+1296 & the number of tables: each of the 4 states picks an unordered pair of successors among $\binom42=6$ pairs, so $6^4=1296$.\\
+\E & in this document: the \textbf{table average}, $\E[F]=\frac1{1296}\sum_{P}F(P)$ (every table equally likely, Step 1).\\
+\text{closed class},\ C & a set of states the chain can never leave, minimal with this property. \textbf{One-class} table: exactly one such set (1293 tables); \textbf{two-class}: two (3 tables).\\
+\text{transient} & a state not in a closed class. $N_{\rm tr}=\frac14\one^\top(I-P_{\tau\tau})^{-1}\one$ = expected number of transient signal tokens in a sequence (Lemma 4, F3).\\
+\pi,\ \|\pi\|^2 & stationary law of a one-class table ($\pi_s=0$ on transient states); $\|\pi\|^2=\sum_s\pi_s^2$.\\
+G_n & $=\frac{\alpha}{\alpha+1+4b_{\rm sig}}$, attention's share of a noise target.\\
+\kappa & $=(1-G_n)(1-\alpha)$: the coefficient of the brake M2. It depends on $\alpha$ and $b_{\rm sig}$ only, not on the table.\\
+\text{M1, M2} & Lemma 4: $\text{M1}=\alpha^2\|\pi\|^2N_{\rm tr}$, \ $\text{M2}=-\kappa\,\alpha^2(\|\pi\|^2-\frac14)$ (one-class tables); both $0$ on two-class tables.\\
+\text{M3} & the remaining, bias-driven piece of $\beta$: $\text{M3}=\beta[-\varepsilon^R]$, $\varepsilon^R(x)=\frac{b_{\rm sig}}{\alpha\pi_x+b_{\rm sig}}$ on recurrent tokens.\\
+\beta & the $1/i$ coefficient of the frozen-query functional; $\beta=\text{M1}+\text{M2}+\text{M3}$ (Lemma 4, Step 1.5). $T\cdot P_c\approx2\ln2\,\beta$ (page 2).\\
+\cA,\ \cB & $\cA=\frac1{1296}\sum_{\text{one-class}}\|\pi\|^2N_{\rm tr}$, \quad $\cB=\frac1{1296}\sum_{\text{one-class}}\big(\|\pi\|^2-\frac14\big)$.\\
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+The brake M2 has a table-independent coefficient $\kappa\le1$, so on average it can never exceed $\alpha^2\cB$, while the engine M1 averages to
+$\alpha^2\cA$; counting all 1296 tables exactly gives $\cA=0.1383>\cB=0.0984$.
+\end{tcolorbox}
+
+\medskip
+%==================================================================== PROOF
+{\Large\bfseries PART 1. THE INEQUALITY (EVERY $\alpha$, EVERY $b_{\rm sig}\ge0$)}
+
+\step{Step 1 \ The table law is uniform on 1296 tables.}
+The generator (\texttt{14./data\_generation.py}, \texttt{generate\_dataset}) takes, for each state, the first two entries of a uniformly random
+permutation of $\{0,1,2,3\}$: a uniformly random \emph{ordered} pair of distinct states (12 possibilities). Each unordered pair $\{a,b\}$ arises
+from 2 ordered pairs, so it has probability $\frac2{12}=\frac16$, and $P(s,\cdot)$ depends only on the unordered pair. The 4 states are drawn
+independently, so every one of the $6^4=1296$ tables has probability $\frac1{1296}$. Training averages the gradient over sequences, hence over
+tables with exactly these weights: the table average is what gradient descent sees.
+
+\step{Step 2 \ Two-class tables contribute $0$.}
+A closed class has at least 2 states (each state has 2 distinct successors, both inside its class), so two closed classes split $\{0,1,2,3\}$
+into two pairs, each state's successors being exactly its own pair. There are 3 ways to split 4 states into two pairs: 3 tables. On them the signal
+tokens are i.i.d.\ given the class, the keys are exchangeable, and $P_c=0$ exactly (Lemma 2, \texttt{c2\_pull\_lemma2\_proof.pdf}). So
+$\text{M1}=\text{M2}=\text{M3}=0$ for these tables. (Note M1 $=0$ there anyway: no transient states, $N_{\rm tr}=0$.)
+
+\step{Step 3 \ Write $\text{M1}+\text{M2}$ for one table.} For a one-class table (Lemma 4):
+\begin{align*}
+\text{M1}+\text{M2}&=\alpha^2\|\pi\|^2N_{\rm tr}-\kappa\,\alpha^2\big(\|\pi\|^2-\tfrac14\big) \why{Lemma 4; $\kappa:=(1-G_n)(1-\alpha)$}\\
+&=\alpha^2\Big[\|\pi\|^2N_{\rm tr}-\kappa\big(\|\pi\|^2-\tfrac14\big)\Big] \why{factor out $\alpha^2$}
+\end{align*}
+
+\step{Step 4 \ Average over tables.}
+\begin{align*}
+\E[\text{M1}+\text{M2}]&=\frac1{1296}\sum_{\text{all }P}\big(\text{M1}+\text{M2}\big)(P) \why{definition of $\E$ (Step 1)}\\
+&=\frac1{1296}\sum_{\text{one-class }P}\alpha^2\Big[\|\pi\|^2N_{\rm tr}-\kappa\big(\|\pi\|^2-\tfrac14\big)\Big] \why{Step 2: two-class terms are 0; Step 3}\\
+&=\alpha^2\Big[\frac1{1296}\sum_{\text{one-class}}\|\pi\|^2N_{\rm tr}\Big] \why{split the sum; $\alpha^2$ is the same}\\
+&\quad-\alpha^2\kappa\Big[\frac1{1296}\sum_{\text{one-class}}\big(\|\pi\|^2-\tfrac14\big)\Big] \why{\dots and so is $\kappa$, for every table}\\
+&=\alpha^2\big(\cA-\kappa\,\cB\big) \why{definitions of $\cA,\cB$}
+\end{align*}
+
+\step{Step 5 \ $0\le\kappa<1$.}
+\begin{align*}
+1-G_n&=1-\frac{\alpha}{\alpha+1+4b_{\rm sig}}=\frac{1+4b_{\rm sig}}{\alpha+1+4b_{\rm sig}} \why{common denominator}\\
+0&<1-G_n<1 \why{numerator positive and smaller than the denominator ($\alpha>0$)}\\
+0&\le1-\alpha<1 \why{$0<\alpha\le1$}\\
+0&\le\kappa=(1-G_n)(1-\alpha)<1 \why{product of a number in $(0,1)$ and one in $[0,1)$}
+\end{align*}
+Exactly: $\kappa=\frac{(1-\alpha)(1+4b_{\rm sig})}{1+\alpha+4b_{\rm sig}}$, which tends to $\frac{1-\alpha}{1+\alpha}$ as $b_{\rm sig}\to0$.
+
+\step{Step 6 \ $\cB\ge0$.} Each term $\|\pi\|^2-\frac14\ge0$ by Cauchy--Schwarz ($1=(\sum_s1\cdot\pi_s)^2\le4\sum_s\pi_s^2$; Lemma 4, Step 4.2). A sum of
+nonnegative terms divided by 1296 is nonnegative.
+
+\step{Step 7 \ The inequality.}
+\begin{align*}
+\kappa\,\cB&\le1\cdot\cB \why{Step 5 ($\kappa\le1$) and Step 6 ($\cB\ge0$)}\\
+\cA-\kappa\,\cB&\ge\cA-\cB \why{subtract from $\cA$ (reverses $\le$)}\\
+\E[\text{M1}+\text{M2}]=\alpha^2(\cA-\kappa\cB)&\ge\alpha^2(\cA-\cB) \why{multiply by $\alpha^2\ge0$; Step 4}
+\end{align*}
+This is the inequality of the lemma; it holds for every $\alpha\in(0,1]$ and every $b_{\rm sig}\ge0$ (M1 does not depend on $b_{\rm sig}$, and M2 only
+through $\kappa$).
+
+%==================================================================== PART 2
+{\Large\bfseries PART 2. THE TWO RATIONALS $\cA$ AND $\cB$}
+
+\step{Step 8 \ Split the 1293 one-class tables by their number of transient states.}
+A closed class has $\ge2$ states (Step 2), so a one-class table has 0, 1 or 2 transient states. Exact arithmetic over all tables (two independent
+programs: \texttt{experiments/e35\_c2\_expand\_exact.py} with \texttt{sympy}, and \texttt{check\_lemma45.py} with Python \texttt{Fraction}) gives:
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcccc}\toprule
+transient states & tables & $\sum\|\pi\|^2N_{\rm tr}$ & $\sum(\|\pi\|^2-\frac14)$ & hand check\\\midrule
+0 & 651 & $0$ & $\frac{14861599}{592900}$ & Step 11\\
+1 & 432 & $\frac{237}4$ & $50$ & Step 9\\
+2 & 210 & $120$ & $\frac{105}2$ & Step 10\\\midrule
+total & 1293 & $\frac{717}4$ & $\frac{75633849}{592900}$ & \\\bottomrule
+\end{tabular}\end{center}
+(With no transient state $N_{\rm tr}=0$, which gives the 0 in the first row. $642=432+210$ tables have a transient state.)
+
+\step{Step 9 \ Tables with exactly one transient state (432 tables) --- by hand.}
+Choose the transient state $t$ (4 ways). The other three states form the closed class: each has both successors among those three, i.e.\ picks one
+of the 3 pairs, and the three rows must make the 3 states one class (no closed pair inside). Of the $3^3=27$ choices, 18 do; their stationary laws
+have $\|\pi\|^2\in\{\frac13,\frac38,\frac7{18}\}$, 6 choices each (examples on $C=\{0,1,2\}$:
+$0\to\{0,1\},1\to\{0,2\},2\to\{1,2\}$: $\pi=(\frac13,\frac13,\frac13)$; \
+$2\to\{0,2\}$ instead: $\pi=(\frac12,\frac14,\frac14)$, $\|\pi\|^2=\frac38$; \
+$2\to\{0,1\}$ instead: $\pi=(\frac12,\frac13,\frac16)$, $\|\pi\|^2=\frac{14}{36}=\frac7{18}$).
+State $t$ picks any of the 6 pairs: the 3 pairs \emph{without} $t$ send it straight into $C$ (one transient token: $N_{\rm tr}=\frac14\cdot1$), the 3 pairs
+\emph{with} $t$ make it repeat a geometric number of times with mean 2 ($N_{\rm tr}=\frac14\cdot2=\frac12$). Every combination occurs equally often:
+$4\times3\times6=72$ tables for each $(\|\pi\|^2,N_{\rm tr})$, and $4\times18\times6=432$ in total.
+\begin{align*}
+\textstyle\sum\|\pi\|^2N_{\rm tr}&=72\Big(\tfrac13+\tfrac38+\tfrac7{18}\Big)\Big(\tfrac14+\tfrac12\Big) \why{72 tables per pair of values}\\
+&=72\cdot\tfrac{24+27+28}{72}\cdot\tfrac34=79\cdot\tfrac34=\tfrac{237}4 \why{common denominator 72}\\
+\textstyle\sum\big(\|\pi\|^2-\tfrac14\big)&=144\Big(\tfrac13+\tfrac38+\tfrac7{18}\Big)-432\cdot\tfrac14 \why{each $\|\pi\|^2$ value on $2\times72$ tables}\\
+&=144\cdot\tfrac{79}{72}-108=158-108=50 \why{arithmetic}
+\end{align*}
+
+\step{Step 10 \ Tables with two transient states (210 tables) --- by hand.}
+The closed class is a pair $\{a,b\}$ (6 ways) whose two rows are both $\{a,b\}$, so $\pi=(\frac12,\frac12)$ on it, $\|\pi\|^2=\frac12$ and
+$\|\pi\|^2-\frac14=\frac14$. Each transient state $c$ (the other is $d$) picks one of 6 pairs, of four kinds:
+\textbf{E} $\{a,b\}$ (exit; 1 pair), \textbf{S} $\{c,a\}$ or $\{c,b\}$ (self-loop $\frac12$; 2 pairs), \textbf{O} $\{d,a\}$ or $\{d,b\}$ (to the other transient
+state $\frac12$; 2 pairs), \textbf{B} $\{c,d\}$ (both; 1 pair). The pair B,B is excluded (then $\{c,d\}$ would be a second closed class): $36-1=35$ choices,
+$6\times35=210$ tables. The expected visits $v_c,v_d$ solve $v_c=1+P(c,c)v_c+P(c,d)v_d$, $v_d=1+P(d,c)v_c+P(d,d)v_d$, and $N_{\rm tr}=\frac14(v_c+v_d)$:
+\begin{center}\small\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|ccccccccccccccc}\toprule
+kinds $(c,d)$ & EE & ES & EO & EB & SE & SS & SO & SB & OE & OS & OO & OB & BE & BS & BO\\
+$(v_c,v_d)$ & 1,1 & 1,2 & 1,$\frac32$ & 1,3 & 2,1 & 2,2 & 2,2 & 2,4 & $\frac32$,1 & 2,2 & 2,2 & 4,6 & 3,1 & 4,2 & 6,4\\
+$N_{\rm tr}$ & $\frac12$ & $\frac34$ & $\frac58$ & 1 & $\frac34$ & 1 & 1 & $\frac32$ & $\frac58$ & 1 & 1 & $\frac52$ & 1 & $\frac32$ & $\frac52$\\
+pairs & 1 & 2 & 2 & 1 & 2 & 4 & 4 & 2 & 2 & 4 & 4 & 2 & 1 & 2 & 2\\\bottomrule
+\end{tabular}\end{center}
+(Check one: OB means $c\to\{d,\cdot\}$, $d\to\{c,d\}$: $v_c=1+\frac12v_d$, $v_d=1+\frac12v_c+\frac12v_d$ $\Rightarrow$ $v_d=2+v_c$, $v_c=1+1+\frac12v_c$,
+so $v_c=4$, $v_d=6$, $N_{\rm tr}=\frac{10}4=\frac52$.) Weighted by the number of pairs, the 35 choices give
+$\frac12+\frac32+\frac54+1+\frac32+4+4+3+\frac54+4+4+5+1+3+5=40$ per closed pair. Hence
+\begin{align*}
+\textstyle\sum N_{\rm tr}&=6\cdot40=240,\qquad \textstyle\sum\|\pi\|^2N_{\rm tr}=\tfrac12\cdot240=120,\qquad
+\textstyle\sum\big(\|\pi\|^2-\tfrac14\big)=210\cdot\tfrac14=\tfrac{105}2 .
+\end{align*}
+
+\step{Step 11 \ Tables with no transient state (651 tables): only $\cB$ needs them.}
+Here $N_{\rm tr}=0$, so they contribute nothing to $\cA$. The stationary laws take 16 values of $\|\pi\|^2$ (computed exactly):
+\begin{center}\small\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{c|cccccccccccccccc}\toprule
+$\|\pi\|^2$ & $\frac14$ & $\frac{19}{72}$ & $\frac{43}{162}$ & $\frac{17}{63}$ & $\frac{27}{98}$ & $\frac5{18}$ & $\frac7{25}$ & $\frac9{32}$ & $\frac{23}{81}$ & $\frac3{10}$ & $\frac{15}{49}$ & $\frac{23}{72}$ & $\frac{39}{121}$ & $\frac{11}{32}$ & $\frac{25}{72}$ & $\frac5{14}$\\
+tables & 87 & 24 & 24 & 24 & 24 & 84 & 72 & 48 & 48 & 48 & 48 & 24 & 24 & 24 & 24 & 24\\
+$\sum(\|\pi\|^2-\frac14)$ & 0 & $\frac13$ & $\frac{10}{27}$ & $\frac{10}{21}$ & $\frac{30}{49}$ & $\frac73$ & $\frac{54}{25}$ & $\frac32$ & $\frac{44}{27}$ & $\frac{12}5$ & $\frac{132}{49}$ & $\frac53$ & $\frac{210}{121}$ & $\frac94$ & $\frac73$ & $\frac{18}7$\\\bottomrule
+\end{tabular}\end{center}
+(Examples: $0\to\{0,1\},1\to\{0,2\},2\to\{1,3\},3\to\{2,3\}$ is doubly stochastic, $\pi$ uniform, $\|\pi\|^2=\frac14$ --- one of the 87; \
+$0\to\{0,1\},1\to\{0,2\},2\to\{0,3\},3\to\{0,1\}$ has $\pi=(\frac12,\frac27,\frac17,\frac1{14})$, $\|\pi\|^2=\frac{49+16+4+1}{196}=\frac5{14}$.)
+The last row sums to $\frac{14861599}{592900}\approx25.066$ ($592900=770^2$).
+
+\step{Step 12 \ Assemble $\cA$.}
+\begin{align*}
+\cA&=\tfrac1{1296}\Big(0+\tfrac{237}4+120\Big) \why{Step 8 table, middle column}\\
+&=\tfrac1{1296}\cdot\tfrac{237+480}{4}=\tfrac{717}{5184} \why{$120=\frac{480}4$; $1296\cdot4=5184$}\\
+&=\tfrac{239}{1728}\approx0.138310 \why{divide top and bottom by 3}
+\end{align*}
+
+\step{Step 13 \ Assemble $\cB$.}
+\begin{align*}
+\cB&=\tfrac1{1296}\Big(\tfrac{14861599}{592900}+50+\tfrac{105}2\Big) \why{Step 8 table, right column}\\
+&=\tfrac1{1296}\cdot\tfrac{14861599+60772250}{592900} \why{$102.5\cdot592900=60772250$}\\
+&=\tfrac{75633849}{768398400} \why{$1296\cdot592900=768398400$}\\
+&=\tfrac{8403761}{85377600}\approx0.098431 \why{divide top and bottom by 9}
+\end{align*}
+
+\step{Step 14 \ $\cA-\cB$.} $1728=2^6\cdot3^3$ and $85377600=2^6\cdot3^2\cdot5^2\cdot7^2\cdot11^2$, so the common denominator is
+$2^6\cdot3^3\cdot5^2\cdot7^2\cdot11^2=256132800$.
+\begin{align*}
+\cA&=\tfrac{239\cdot148225}{256132800}=\tfrac{35425775}{256132800} \why{$256132800/1728=148225$}\\
+\cB&=\tfrac{8403761\cdot3}{256132800}=\tfrac{25211283}{256132800} \why{$256132800/85377600=3$}\\
+\cA-\cB&=\tfrac{35425775-25211283}{256132800}=\tfrac{10214492}{256132800} \why{subtract numerators}\\
+&=\tfrac{2553623}{64033200}\approx0.039880>0 \why{divide top and bottom by 4}
+\end{align*}
+With Step 7: \ $\E[\text{M1}+\text{M2}]\ \ge\ \alpha^2\cdot\frac{2553623}{64033200}\approx0.0399\,\alpha^2>0$ for every $\alpha\in(0,1]$ and every $b_{\rm sig}\ge0$. \hfill$\square$
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={THE EXACT VALUE (NOT ONLY THE BOUND)}]
+$\E[\text{M1}+\text{M2}]=\alpha^2\big(\frac{239}{1728}-\kappa\,\frac{8403761}{85377600}\big)$; as $b_{\rm sig}\to0$, $\kappa\to\frac{1-\alpha}{1+\alpha}$:
+\begin{center}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lccc}\toprule
+$\alpha$ & 0.2 & 0.6 & 1.0\\\midrule
+$\E[\text{M1}+\text{M2}]$ ($b_{\rm sig}\to0$) & 0.002908 & 0.040933 & 0.138310\\
+$2\ln2\cdot\E[\text{M1}+\text{M2}]$ & 0.00403 & 0.05675 & 0.19174\\
+bound $\alpha^2(\cA-\cB)$ & 0.001595 & 0.014357 & 0.039880\\\bottomrule
+\end{tabular}\end{center}
+The second row is the ``$b_{\rm sig}\to0$'' leading term of $T\cdot P_c$ reported in \texttt{c2\_expand} (0.0040, 0.0567, 0.1917). The bound replaces $\kappa$ by 1: it is tight only as $\alpha\to0$ ($\kappa\to1$);
+at $\alpha=1$ ($\kappa=0$) it is 3.5 times below the exact value. It is always positive.
+\end{tcolorbox}
+
+%==================================================================== PART 3
+{\Large\bfseries PART 3. FROM $\E[\text{M1}+\text{M2}]$ TO $\E\beta$ (THE ``$b_{\rm sig}\to0$'' CLAUSE)}
+
+\step{Step 15 \ At $b_{\rm sig}=0$ exactly, $\beta=\text{M1}+\text{M2}$ (proved).}
+At $b_{\rm sig}=0$: $\varepsilon^R(x)=\frac{0}{\alpha\pi_x+0}=0$ on every recurrent token ($\pi_x>0$ there), so the exact split of Lemma 4 (Step 1.4) reads
+$\psi=G_n\one+(1-G_n)\sigma-\tau$. By Lemma 4, $i\,\MF_i[\psi]=(1-G_n)\,i\,\MF_i[\sigma]+i\,\MF_i[-\tau]\to\text{M2}+\text{M1}$. So $\Gamma=0$, $\beta=\text{M1}+\text{M2}$, and by
+Part 2, $\E\beta=\E[\text{M1}+\text{M2}]\ge0.0399\,\alpha^2>0$. No result beyond Lemma 4 is used.
+
+\step{Step 16 \ For small $b_{\rm sig}>0$ at fixed $\alpha$ (uses \texttt{c2\_expand} Step 3).}
+\texttt{c2\_expand} (Step 3, reported proved for $0<\alpha<1$, with matrix formulas) gives $\MF_i[\psi]=(\Gamma[\psi]H_{i-1}+\beta[\psi])/i+O(\ln i/i^2)$ for
+\emph{every} token function $\psi\in\mathbb R^8$, with $\beta[\cdot]$ linear. A linear function on $\mathbb R^8$ is bounded:
+$|\beta[\psi]|\le K\max_x|\psi(x)|$ with $K=\sum_x|\beta[e_x]|$ ($e_x$ = indicator of token $x$; $K$ depends on the table and $\alpha$). Hence
+\begin{align*}
+|\text{M3}|=\big|\beta[-\varepsilon^R]\big|&\le K\max_{x\in C}\varepsilon^R(x) \why{linearity bound}\\
+&\le K\,\frac{b_{\rm sig}}{\alpha\min_{x\in C}\pi_x} \why{$\alpha\pi_x+b_{\rm sig}\ge\alpha\pi_x$}\\
+&\xrightarrow[b_{\rm sig}\to0]{}0 \why{fixed table, fixed $\alpha$}
+\end{align*}
+(For $\alpha=1$ Step 3 is checked numerically in \texttt{c2\_expand}, not proved.) Averaging over the 1296 tables (a finite sum), $\E\,\text{M3}\to0$, while $\E[\text{M1}+\text{M2}]\ge0.0399\,\alpha^2$ for every $b_{\rm sig}$. So for each fixed
+$\alpha$ there is $b^*(\alpha)>0$ with $\E\beta>0$ whenever $b_{\rm sig}<b^*(\alpha)$. \textbf{This is the precise content of ``Lemma 5 for $b_{\rm sig}\to0$''.}
+
+\step{Step 17 \ The limits do not commute: M3 is $O(b_{\rm sig}/\alpha)$, not uniformly $O(b_{\rm sig})$.}
+At fixed $b_{\rm sig}=0.01$, as $\alpha\to0$ the defect $\varepsilon^R=\frac{b_{\rm sig}}{\alpha\pi_x+b_{\rm sig}}\to1$, and M3 becomes comparable to M1+M2. Numerically (matrix formulas of \texttt{c2\_expand}, all tables; file
+\texttt{runs/e35\_theory/c2\_expand/}\linebreak[0]\texttt{grid\_coefficients.json}):
+\begin{center}\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccccc}\toprule
+$\alpha$ & 0.001 & 0.005 & 0.024 & 0.12 & 0.20 & 0.37 & 0.50 & 0.75 & 1.0\\\midrule
+$\E\,\text{M3}\,/\,\E[\text{M1}+\text{M2}]$ & $-0.966$ & $-0.839$ & $-0.499$ & $-0.148$ & $-0.088$ & $-0.048$ & $-0.037$ & $-0.027$ & $-0.023$\\\bottomrule
+\end{tabular}\end{center}
+So the source's ``$|\E\,\text{M3}|\le0.09\,\E[\text{M1}+\text{M2}]$ for $\alpha\ge0.2$'' is correct on this grid (max $0.0878$, at $\alpha=0.20$), and the restriction
+$\alpha\ge0.2$ is needed. On all 200 grid points $\alpha\in[0.001,1]$ the total $\E\beta$ stays positive (min $\E\beta/\alpha^3=0.135$). This is a
+\textbf{numerical} statement (float64, no interval certificate).
+
+\step{Step 18 \ The finite-$T$ clause ($T=100$) is numerical.}
+The exact recursion of page 3 (\texttt{e35\_c2\_exact\_dp.py}, no sampling, float64) gives the table-averaged $\E P_c$ at $T=100$, positive at all 20 grid values
+$\alpha=0.05,0.10,\dots,1.00$ (file \texttt{runs/e35\_theory/c2\_exact/}\linebreak[0]\texttt{grid\_T100.json}); e.g.\ $2.31\times10^{-7}$ ($\alpha=0.05$), $1.19\times10^{-5}$ (0.2),
+$3.18\times10^{-4}$ (0.6), $1.32\times10^{-3}$ (1.0). Exact in method, but evaluated in floating point at 20 points: not a proof for all $\alpha$.
+
+%==================================================================== PART 4
+{\Large\bfseries PART 4. WHY ONLY THE AVERAGE: PER TABLE THE SIGN IS NOT FIXED}
+
+\step{Step 19 \ Which tables have $\text{M1}+\text{M2}<0$.}
+\begin{itemize}[leftmargin=16pt,itemsep=1pt,topsep=1pt]
+\item No transient state (651 tables): $\text{M1}=0$, so $\text{M1}+\text{M2}=-\kappa\alpha^2(\|\pi\|^2-\frac14)$, which is $<0$ for $\alpha<1$ unless $\pi$ is uniform.
+\textbf{$651-87=564$ tables are strictly negative} for every $\alpha<1$ (Step 11 table).
+\item With transient states (642 tables): $\text{M1}+\text{M2}=\alpha^2[\|\pi\|^2N_{\rm tr}-\kappa(\|\pi\|^2-\frac14)]$. The smallest value of
+$\|\pi\|^2N_{\rm tr}-(\|\pi\|^2-\frac14)$ over these tables is $-\frac1{24}$, so for $\kappa$ close to 1 (small $\alpha$) some are negative (222 at $\kappa\to1$);
+at $\alpha=0.6$, $b_{\rm sig}=0.01$ ($\kappa=0.2537$) none is.
+\end{itemize}
+So a single table can push $c_2$ the wrong way; the guarantee is for the average over tables, which is what training sees (Step 1).
+(With M3 and finite $T$ the counts change: \texttt{c2\_pull.pdf} reports 591/1296 negative at $\alpha=0.6$, $T=100$.)
+
+%==================================================================== GAP
+\begin{tcolorbox}[colback=red!5,colframe=red!60!black,title={GAP / CORRECTION}]
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=0pt]
+\item \textbf{Convention for $\E[\|\pi\|^2-\frac14]$.} The value $\frac{8403761}{85377600}$ is the sum over the \textbf{1293 one-class tables divided by 1296} (two-class
+tables count as $0$, because their $P_c=0$ exactly). The source box writes $\E[\|\pi\|^2-\frac14]$ without saying this; for the 3 two-class tables
+$\pi$ is not even unique. An earlier constant ($\frac{6339877}{64033200}$, \texttt{c2\_mech/REPORT.md}) used another convention and was corrected.
+\item \textbf{``M3 $=O(b_{\rm sig})$''} should read $O(b_{\rm sig}/\alpha)$ relative to M1+M2 (Step 17): at $b_{\rm sig}=0.01$ and $\alpha=0.001$, M3 cancels 97\% of M1+M2.
+The stated bound $0.09$ is numerical and only for $\alpha\ge0.2$, as the source says.
+\item \textbf{What ``for $b_{\rm sig}\to0$'' means.} At $b_{\rm sig}=0$ the result is fully proved (Step 15). For small positive $b_{\rm sig}$ it needs the
+general linear expansion of \texttt{c2\_expand} Step 3 (Step 16), which is not re-proved here. At the actual $b_{\rm sig}=0.01$ the sign of $\E\beta$ is
+numerical only.
+\item \textbf{Object.} Everything is about the frozen-query functional; the link to $P_c$ (Step A, error $O(\ln^2T/T^2)$) is sketched and numerical.
+The $T=100$ clause is a floating-point computation at 20 values of $\alpha$.
+\item \textbf{The inequality itself} (Part 1) holds for every $b_{\rm sig}\ge0$, not only $b_{\rm sig}\to0$: the source is, if anything, understating it.
+\end{enumerate}
+\end{tcolorbox}
+
+%==================================================================== WHAT WE PROVED
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+With $\E$ the uniform average over the 1296 tables (two-class tables counted as 0) and $\kappa=(1-G_n)(1-\alpha)\in[0,1)$:
+\[
+\E[\text{M1}+\text{M2}]=\alpha^2\Big(\tfrac{239}{1728}-\kappa\,\tfrac{8403761}{85377600}\Big)\ \ge\ \alpha^2\cdot\tfrac{2553623}{64033200}\approx0.0399\,\alpha^2>0
+\]
+for every $\alpha\in(0,1]$ and every $b_{\rm sig}\ge0$. At $b_{\rm sig}=0$, $\beta=\text{M1}+\text{M2}$, so the table-averaged $1/T$ coefficient of the frozen-query
+pull is positive; for $b_{\rm sig}\to0$ at fixed $\alpha$ the same holds given \texttt{c2\_expand} Step 3. At $b_{\rm sig}=0.01$ and at $T=100$: numerical only.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=16pt,itemsep=1pt,topsep=1pt]
+\item \texttt{c2\_pull.pdf} page 2, ``IN ONE LINE'': $\E\beta\ge\alpha^2(\frac{239}{1728}-\frac{8403761}{85377600})=0.0399\,\alpha^2>0$ ($b_{\rm sig}\to0$, exact rationals).
+\item The headline: at $\theta=0$ the table-averaged gradient raises $c_2$ at step 1 (Adam moves by the sign).
+\end{itemize}
+
+\end{document}

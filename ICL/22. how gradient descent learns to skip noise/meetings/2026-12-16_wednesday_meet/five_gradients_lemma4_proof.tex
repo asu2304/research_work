@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\parbox[t]{3.7cm}{\raggedright\small\itshape #1}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\allowdisplaybreaks
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 4 OF \texttt{five\_gradients.pdf}:\\[2pt] THE LINE $u=0$ AND CONSISTENCY WITH $\theta=0$}\\[3pt]
+{\small 2026-12-18 \;$\cdot$\; proof document \;$\cdot$\; status: \textbf{EXACT} on the line (in the $T\to\infty$ limit of Lemma 2); \textbf{LIMIT} $p\to0^+$ for $G_{b_2}/p$}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- THE LINE $u=0$ (LIMIT FIELD OF LEMMA 2; PER CLOSED CLASS, ABSORPTION-WEIGHTED FOR A TABLE)}]
+\textbf{(a) EXACT.} If $b_2=c_2=0$, then for every $p>0$ and every $a_1$: $A_u=\kappa$, $\Phi_u(y)=\pi_y$ and
+$$G_{a_2}=n_a(1-n_a)\Big[\alpha\sum_y\frac{\pi_y^2}{(1-n_a)\pi_y+b_{\rm sig}}-\frac{1-\alpha}{n_a+4b_{\rm noise}}\Big].$$
+At $a_2=0$ this equals $\alpha(1-\alpha)(G_s-G_n)=-P_a(\infty)$ of \texttt{a2\_pull.pdf}, \emph{for every} $p>0$ and $a_1$ (not only as $p\to0$).
+
+\textbf{(b) EXACT, and its LIMIT.} At $\theta=(p,0,a_2,0,0)$, with $\lambda=e^{-p}$, $K=(1-\alpha)I+\alpha P$, $\Pi=\one\pi$:
+$$G_{b_2}=-\alpha^3(1-n_a)\sum_{x,y}\frac{\pi_x^2P(x,y)\,M(x,y)}{(1-n_a)\pi_y+b_{\rm sig}},\qquad M=(1-\lambda)(I-\lambda K)^{-1}P-\Pi,$$
+and at $a_2=0$: $\displaystyle\lim_{p\to0^+}G_{b_2}/p=-\alpha^3S$, \ $S=\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}}$, $C_y=\sum_v\pi_v^2P(v,y)D(v,y)$, $D=(I-P+\Pi)^{-1}-I$ (as in \texttt{b2\_pull.pdf}).
+
+\textbf{(c) At $\theta=0$ itself} ($p=0$, where Lemma 2 does not apply): $G_p=G_{a_1}=0$ at every $T$ (Lemma 1(c)); $G_{b_2},G_{c_2}=O(\ln T/T)\to0$ is quoted from
+\texttt{b2\_pull.pdf}/\texttt{c2\_pull.pdf}, not re-proved here.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{u=0}{the query vector $b_2\sigma e_x+c_2r$ is 0 exactly when $b_2=c_2=0$: layer 2 then cannot tell signal keys apart}
+\term{\kappa,\ A_u,\ \Phi_u,\ n_a}{as in Lemma 2 (stationary key law, tilted attention, attention-averaged successor probability, noise share)}
+\term{\pi,\ \Pi}{stationary law of the class; $\Pi$ = matrix whose every row is $\pi$}
+\term{K}{the state chain's kernel: a noise step keeps the state (prob.\ $1-\alpha$), a signal step moves it by $P$}
+\term{G_s,\ G_n}{from \texttt{a2\_pull}: $G_s=\sum_y\pi_y\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}$, $G_n=\frac{\alpha}{\alpha+1+4b_{\rm sig}}$; $P_a(\infty)=\alpha(1-\alpha)(G_n-G_s)$}
+\term{Z,\ D}{fundamental matrix $Z=(I-P+\Pi)^{-1}$; $D=Z-I$ (\texttt{b2\_pull}): total extra chance of $y$ after $v$}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+\large With $u=0$ layer 2 weighs all signal keys equally, so it reads the long-run row $\pi$ whatever layer 1 does: the $a_2$ gradient
+cannot depend on $p$ or $a_1$; and with $a_1=0$ layer 1 is linear in the past, so the $b_2$ covariance is a geometric sum of powers of the chain.
+\end{tcolorbox}
+
+{\large\bfseries PROOF OF (a)}
+
+\textbf{Step a1. Attention.} $u=0\Rightarrow\langle u,r_k\rangle=0$ for every key, so $A_u(k)\propto\kappa(k)e^0$, i.e.\ $A_u=\kappa$.
+
+\textbf{Step a2. Readout.}
+\begin{align*}
+\Phi_u(y)&=\mathbb E_\kappa[P(z_k,y)]=\sum_z\Pr_\kappa(z_k=z)\,P(z,y) \why{Step a1}\\
+&=\sum_z\pi_zP(z,y)=(\pi P)_y=\pi_y \why{$z_k\sim\pi$ (Lemma 3, Step 1); $\pi P=\pi$}
+\end{align*}
+
+\textbf{Step a3. Target law.} A signal target is $y\sim P(z',\cdot)$ with $z'$ the state after the query token; $z'\sim\pi$ (stationarity of $K$), so $y\sim\pi P=\pi$.
+Since $\Phi_u$ and $w=1/((1-n_a)\pi_y+b_{\rm sig})$ depend on the query only through $y$:
+\begin{align*}
+\mathbb E[w\,\Phi_u(y)]&=\sum_y\pi_y\,\frac{\pi_y}{(1-n_a)\pi_y+b_{\rm sig}} \why{average over $y\sim\pi$}
+\end{align*}
+Inserting into Lemma 2's $G_{a_2}$ gives the boxed formula. Nothing in it depends on $p$ or $a_1$.
+
+\textbf{Step a4. At $a_2=0$.} Then $n_a=1-\alpha$, $1-n_a=\alpha$, $n_a(1-n_a)=\alpha(1-\alpha)$, and $b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha}$:
+\begin{align*}
+n_a+4b_{\rm noise}&=(1-\alpha)+\frac{(1-\alpha)(1+4b_{\rm sig})}{\alpha}=\frac{(1-\alpha)(\alpha+1+4b_{\rm sig})}{\alpha} \why{common denominator}\\
+\frac{1-\alpha}{n_a+4b_{\rm noise}}&=\frac{\alpha}{\alpha+1+4b_{\rm sig}}=G_n \why{cancel $1-\alpha$}\\
+\alpha\sum_y\frac{\pi_y^2}{\alpha\pi_y+b_{\rm sig}}&=\sum_y\pi_y\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}=G_s \why{rearrange}\\
+G_{a_2}&=\alpha(1-\alpha)(G_s-G_n)=-P_a(\infty) \why{\texttt{a2\_pull}, page 2}
+\end{align*}
+(For a table with several closed classes both sides are the same absorption-weighted average of class values, as in \texttt{a2\_pull}.) \hfill$\square$
+
+\begin{tcolorbox}[colback=orange!5,colframe=orange!60!black,title={WORKED EXAMPLE FOR (a)}]
+Class $0\to\{1,2\},1\to\{0,2\},2\to\{0,1\}$, $\pi=(\tfrac13,\tfrac13,\tfrac13)$, $\alpha=0.6$, $b_{\rm sig}=0.01$:
+$G_s=3\cdot\tfrac13\cdot\frac{0.2}{0.2+0.01}=0.952381$, \ $G_n=\frac{0.6}{1.64}=0.365854$, \ $\alpha(1-\alpha)(G_s-G_n)=0.24\times0.586527=0.140767$.
+The limA engine at $\theta=(1,0,0,0,0)$, $(3,0,0,0,0)$ and $(2,-4,0,0,0)$ gives $G_{a_2}=0.1407665505$ all three times \checkmark\ (independent of $p,a_1$).
+Table average: $0.111859$, $0.139680$, $0.084079$ at $\alpha=0.2,0.6,0.8$, equal to $-P_a(\infty)$ of \texttt{a2\_pull} (page 4 table).
+\end{tcolorbox}
+
+{\large\bfseries PROOF OF (b)}
+
+At $a_1=0$ the layer-1 weights are $e^{-pd}$ whatever the token, so (infinite past) $r_k=\sum_{d\ge1}(1-\lambda)\lambda^{d-1}e_{x_{k-d}}$
+(normaliser $\sum_{d\ge1}\lambda^d=\lambda/(1-\lambda)$). Also $u=0$, so $A_u=\kappa$ (Step a1).
+
+\textbf{Step b1. The covariance needed.} For a signal query token $x$ and signal target $y$:
+\begin{align*}
+\mathbb E_\kappa\big[r_k[x]\big]&=(1-\lambda)\sum_{d\ge1}\lambda^{d-1}\Pr(x_{k-d}=x)=\alpha\pi_x \why{stationary: a token is signal $x$ w.p.\ $\alpha\pi_x$}\\
+\mathbb E_\kappa\big[P(z_k,y)\one[x_{k-d}=x]\big]&=\tfrac1\alpha\Pr(x_{k-d}=x,\ x_k=y) \why{$\Pr(x_k=y\mid\text{past})=\alpha P(z_k,y)$}\\
+&=\tfrac1\alpha\,\alpha\pi_x\cdot\alpha\,(K^{d-1}P)(x,y)=\alpha\pi_x(K^{d-1}P)(x,y) \why{state $x$, $d-1$ steps of $K$, then emit $y$}\\
+\mathbb E_\kappa\big[P(z_k,y)\,r_k[x]\big]&=\alpha\pi_x(1-\lambda)\sum_{d\ge1}\lambda^{d-1}(K^{d-1}P)(x,y) \why{sum over $d$ with weights $(1-\lambda)\lambda^{d-1}$}\\
+&=\alpha\pi_x\big[(1-\lambda)(I-\lambda K)^{-1}P\big](x,y) \why{Neumann series, $\|\lambda K\|_\infty=\lambda<1$}\\
+\mathrm{Cov}_\kappa\big(P(z_k,y),r_k[x]\big)&=\alpha\pi_x\big[(1-\lambda)(I-\lambda K)^{-1}P\big](x,y)-\pi_y\,\alpha\pi_x \why{$\mathbb E_\kappa P(z_k,y)=\pi_y$}\\
+&=\alpha\pi_x\,M(x,y) \why{definition of $M$}
+\end{align*}
+
+\textbf{Step b2. Average over queries.} In Lemma 2's $G_{b_2}=-\alpha(1-n_a)\mathbb E[w\,\sigma\,\mathrm{Cov}]$: $\sigma=1$ w.p.\ $\alpha$, then $x\sim\pi$ and $y\sim P(x,\cdot)$:
+\begin{align*}
+G_{b_2}&=-\alpha(1-n_a)\cdot\alpha\sum_{x,y}\pi_xP(x,y)\,\frac{\alpha\pi_xM(x,y)}{(1-n_a)\pi_y+b_{\rm sig}} \why{Step b1; $w=1/((1-n_a)\pi_y+b_{\rm sig})$}\\
+&=-\alpha^3(1-n_a)\sum_{x,y}\frac{\pi_x^2P(x,y)M(x,y)}{(1-n_a)\pi_y+b_{\rm sig}} \why{collect $\alpha$'s and $\pi_x$'s}
+\end{align*}
+
+\textbf{Step b3. An exact identity for $M$.} Let $R(\lambda)=(I-\lambda K)^{-1}-\Pi/(1-\lambda)$. Using $K\Pi=\Pi$ (rows of $K$ sum to 1) and $\Pi K=\Pi$ ($\pi K=\pi$):
+\begin{align*}
+(I-\lambda K)\Pi&=(1-\lambda)\Pi,\quad \Pi(I-\lambda K)=(1-\lambda)\Pi \why{the two facts above}\\
+(I-\lambda K)R&=I-\Pi,\qquad \Pi R=\tfrac{\Pi}{1-\lambda}-\tfrac{\Pi}{1-\lambda}=0 \why{multiply out}\\
+(I-\lambda K+\Pi)R&=I-\Pi\ \Rightarrow\ R(\lambda)=(I-\lambda K+\Pi)^{-1}(I-\Pi) \why{add $\Pi R=0$}\\
+M&=(1-\lambda)(I-\lambda K)^{-1}P-\Pi=\Pi P+(1-\lambda)R(\lambda)P-\Pi \why{definition of $R$}\\
+&=(1-\lambda)\,R(\lambda)P \why{$\Pi P=\Pi$}
+\end{align*}
+$I-K+\Pi$ is invertible: if $(I-K+\Pi)v=0$, multiplying by $\pi$ gives $\pi v=0$, so $\Pi v=0$, so $Kv=v$, so $v$ is constant (irreducible chain), so $v=(\pi v)\one=0$.
+By continuity $(I-\lambda K+\Pi)^{-1}$ exists near $\lambda=1$ and $R(\lambda)\to R(1)=(I-K+\Pi)^{-1}(I-\Pi)=Z_K-\Pi$ with $Z_K=(I-K+\Pi)^{-1}$ ($Z_K\Pi=\Pi$).
+This holds also for periodic $K$ ($\alpha=1$).
+
+\textbf{Step b4. From $K$ back to $P$.} $I-K=\alpha(I-P)$. Claim $Z_K-\Pi=(Z-\Pi)/\alpha$ with $Z=(I-P+\Pi)^{-1}$. Check by multiplying:
+\begin{align*}
+(\alpha(I-P)+\Pi)\Big(\tfrac{Z-\Pi}\alpha+\Pi\Big)&=(I-P)(Z-\Pi)+\tfrac1\alpha\Pi(Z-\Pi)+\alpha(I-P)\Pi+\Pi^2 \why{expand}\\
+&=(I-\Pi)+0+0+\Pi=I \why{$(I-P)Z=I-\Pi$; $\Pi Z=\Pi$; $(I-P)\Pi=0$; $\Pi^2=\Pi$}
+\end{align*}
+And $(Z-\Pi)P=ZP-\Pi=Z-I=D$ (from $Z(I-P+\Pi)=I$ and $Z\Pi=\Pi$: $Z-ZP+\Pi=I$). Hence
+$$\frac{M}{1-\lambda}=R(\lambda)P\ \xrightarrow{\lambda\to1}\ (Z_K-\Pi)P=\frac{(Z-\Pi)P}{\alpha}=\frac{D}{\alpha}.$$
+
+\textbf{Step b5. The limit.} Insert into Step b2, use $1-\lambda=1-e^{-p}\sim p$ and, at $a_2=0$, $1-n_a=\alpha$:
+\begin{align*}
+\frac{G_{b_2}}{p}&\to-\alpha^3\,\alpha\sum_{x,y}\frac{\pi_x^2P(x,y)D(x,y)/\alpha}{\alpha\pi_y+b_{\rm sig}}=-\alpha^3\sum_y\frac{C_y}{\alpha\pi_y+b_{\rm sig}}=-\alpha^3S \why{definition of $C_y$, $S$}
+\end{align*}
+\hfill$\blacksquare$
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK (\texttt{five\_gradients\_lemmas\_check\_limit.py})}]
+Closed form (b) vs limA engine, class above, $\alpha=0.6$: $p=1$: $-0.0225004502$ / $-0.0225004502$; $p=3$: $-0.0327417406$ / $-0.0327417406$.
+Table average of $G_{b_2}/p$ from (b), against $-\alpha^3\mathbb E[S]$:
+
+\centering{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lrrrrr}
+\toprule
+$\alpha$ & $p=1$ & $p=0.1$ & $p=0.01$ & $p=0.001$ & $-\alpha^3\mathbb E[S]$\\ \midrule
+0.6 & $-0.027729$ & $-0.054385$ & $-0.060649$ & $-0.061395$ & $-0.061480$\\
+0.8 & $-0.061284$ & $-0.102418$ & $-0.110295$ & $-0.111190$ & $-0.111291$\\
+1.0 & $-0.111651$ & $-0.165860$ & $-0.174736$ & $-0.175716$ & $-0.175826$\\ \bottomrule
+\end{tabular}}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}]
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item Page 2 of \texttt{five\_gradients.pdf} states ``$p\to0$: $G_{a_2}\to\alpha(1-\alpha)(G_s-G_n)$''. True, but weaker than what holds: on $b_2=c_2=0$, $a_2=0$ the value is
+\emph{exactly} $-P_a(\infty)$ for every $p>0$ and $a_1$.
+\item ``$G_{b_2}\approx-p\alpha^3\mathbb E[S]$'' is proved only on the line $\theta=(p,0,0,0,0)$ ($a_1=0$, $a_2=0$, $b_2=c_2=0$) as $p\to0^+$; the convergence is slow (relative
+error $\approx p$: 0.14\% at $p=10^{-3}$, 12\% at $p=0.1$). Off this line (e.g.\ $a_1\neq0$) it is not proved.
+\item Order of limits: first $T\to\infty$ (Lemma 2, needs $p>0$), then $p\to0^+$. At $p=0$ exactly, (c) is a quote; the limit field is not continuous at $p=0^+$ in its $p$ component.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+On the line $b_2=c_2=0$ the limit $a_2$-gradient is $p$- and $a_1$-independent and at $a_2=0$ equals the $a_2$-pull of \texttt{a2\_pull} exactly; at
+$\theta=(p,0,0,0,0)$ the limit $b_2$-gradient is an explicit matrix expression whose slope at $p=0^+$ is the $b_2$-pull constant $-\alpha^3S$ of \texttt{b2\_pull}.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+
+Page 2 (``exact consequences''), page 4 (consistency table with \texttt{a2/b2/c2\_pull}).
+\end{document}

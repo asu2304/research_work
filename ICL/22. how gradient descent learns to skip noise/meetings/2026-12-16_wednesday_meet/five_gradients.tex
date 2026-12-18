@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.7cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\begin{document}
+
+%================================================================ PAGE 1
+\begin{center}
+{\LARGE\bfseries THE GRADIENT OF ALL FIVE NUMBERS AT ANY $\theta$,\\[2pt] FROM THE TABLE $P$ AND $\alpha$ ONLY}\\[3pt]
+{\small 2026-12-17 \;$\cdot$\; experiment \texttt{e36} \;$\cdot$\; companion of \texttt{b2\_pull.pdf}, \texttt{a2\_pull.pdf}, \texttt{c2\_pull.pdf}}
+\end{center}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={THE FIVE GRADIENT EXPRESSIONS \ ($T\to\infty$, any $\theta$ with $p>0$; symbols defined below)}]
+\large
+\begin{align*}
+G_{a_2}&=n_a(1-n_a)\Big[\alpha\,\mathbb E\big[w\,\Phi_u(y)\big]-\frac{1-\alpha}{n_a+4b_{\rm noise}}\Big]\\[6pt]
+G_{b_2}&=-\alpha(1-n_a)\ \mathbb E\Big[w\ \mathrm{Cov}_{A_u}\big(P(z_k,y),\ \sigma\,r_k[x]\big)\Big]\\[6pt]
+G_{c_2}&=-\alpha(1-n_a)\ \mathbb E\Big[w\ \mathrm{Cov}_{A_u}\big(P(z_k,y),\ \langle r,r_k\rangle\big)\Big]\\[6pt]
+G_{p}&=-\alpha(1-n_a)\ \mathbb E\Big[w\ \mathrm{Cov}_{A_u}\big(P(z_k,y),\ c_2\langle\partial_pr,r_k\rangle+\langle u,\partial_pr_k\rangle\big)\Big]\\[6pt]
+G_{a_1}&=+\alpha(1-n_a)\ \mathbb E\Big[w\ \mathrm{Cov}_{A_u}\big(P(z_k,y),\ c_2\,m_\nu\langle r,r_k\rangle+m_{\nu,k}\langle u,r_k\rangle\big)\Big]
+\end{align*}
+\normalsize $\mathbb E$ = over the query: state $z\sim$ stationary, token $x$ (noise w.p.\ $1-\alpha$, successor w.p.\ $\alpha P(z,x)$), target $y$. \quad
+Limit loss: $L_\infty=-(1-\alpha)\log(\tfrac{n_a}{4}+b_{\rm noise})+\alpha\,\mathbb E[-\log((1-n_a)\Phi_u(y)+b_{\rm sig})]+\text{const}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={THE OBJECTS THE FORMULAS USE (ALL COMPUTED FROM $P,\alpha,\theta$)}]
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{\linewidth}{@{}>{$\displaystyle}l<{$}@{\hspace{8pt}}X@{}}
+\kappa & stationary law of a key $(z_k,r_k)$: its state $z_k$ and its layer-1 output $r_k$ (39 closed classes, absorption-weighted)\\
+A_u(k)\propto\kappa(k)\,e^{\langle u,r_k\rangle} & layer-2 attention of a query with vector $u$ over signal keys\\
+\Phi_u(y)=\mathbb E_{A_u}\big[P(z_k,y)\big] & how much attention lands on keys followed by $y$ (``hit'')\\
+n_a=\frac{(1-\alpha)e^{a_2}}{\alpha+(1-\alpha)e^{a_2}} & attention left on noise keys (same for every query)\\
+w=\frac{1}{(1-n_a)\Phi_u(y)+b_{\rm sig}} & readout weight of the target $y$\\
+\partial_p r=-\mathrm{Cov}_{A^{(1)}}(d,e_x),\ \ \partial_{a_1}r=-m_\nu\,r & layer-1 covariance law: $d$ = distance, $m_\nu$ = layer-1 noise mass
+\end{tabularx}
+\end{tcolorbox}
+
+
+
+\newpage
+%================================================================ PAGE 2
+{\Large\bfseries WHAT THE FIVE EXPRESSIONS SAY}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={THE MODEL (FIVE NUMBERS $\theta=(p,a_1,a_2,b_2,c_2)$, SAME AS \texttt{b2\_pull.pdf})}]
+\large
+\begin{align*}
+\text{layer 1:}\quad & s^{(1)}_{tk}=-p\,(t-k)+a_1\nu_k, && r_t=\textstyle\sum_{k<t}A^{(1)}_{tk}\,e_{x_k} \quad(\text{the recovered state})\\
+\text{layer 2:}\quad & s^{(2)}_{ij}=a_2\nu_j+\langle u_i,r_j\rangle_S, && u_i=b_2\,\sigma_i\,e_{x_i}+c_2\,r_i \quad(\text{query vector})\\
+\text{readout:}\quad & q_i=(f_i+b)/(1+\one^\top b), && f_i=\textstyle\sum_{j<i}A^{(2)}_{ij}e_{x_j}
+\end{align*}
+\normalsize $\nu_k=\one[x_k\text{ noise}]$, $\sigma_i=\one[x_i\text{ signal}]$. \ Goal: $G=\mathbb E[\partial L/\partial\theta]$ (5 numbers) with \textbf{no simulation}.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={ONE IDEA BEHIND ALL FIVE}]
+\large Every gradient is \textbf{weight $\times$ attention-covariance} between ``this key is followed by the target'' and the key feature that the parameter
+pushes on. A parameter grows when its feature is \emph{higher on keys that predict the target}.
+\end{tcolorbox}
+\vspace{2pt}
+
+
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+parameter & the key feature it pushes on (in words) \\ \midrule
+$a_2$ & noise: lower $a_2$ until the noise share $n_a$ balances the noise targets \\
+$b_2$ & induction: does the key's state equal my token? \\
+$c_2$ & state: does the key's state match my state? \\
+$p$ & recency, through \emph{both} the query's and the keys' layer-1 outputs \\
+$a_1$ & noise veto in layer 1, through the layer-1 noise mass $m_\nu$ (query and keys) \\ \bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={EXACT CONSEQUENCES (READ OFF THE FORMULAS)}]
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \textbf{Gating:} $b_2=c_2=0\Rightarrow u=0\Rightarrow G_p=G_{a_1}=0$ \ (layer 1 waits for layer 2; true at every $T$).
+\item \textbf{No noise} ($\alpha=1$): $n_a=m_\nu=0\Rightarrow G_{a_1}=G_{a_2}=0$.
+\item \textbf{Noise targets train only $a_2$}; layers 1--2 are trained by signal targets (after noise too, via $c_2r$).
+\item \textbf{$p\to0$:} $G_{a_2}\to\alpha(1-\alpha)(G_s-G_n)$ (the $a_2$ result), \ $G_{b_2}\approx-p\,\alpha^3\mathbb E[S]$ (the $b_2$ result's constant).
+\end{itemize}
+\end{tcolorbox}
+
+{\small\textbf{Status.} Formulas: exact derivatives of $L_\infty$ (finite differences agree to $10^{-11}$). Limit $G_T\to G_\infty$: proved
+(Lemma 2, page 3: ergodic theorem for keys; $p>0$ makes layer 1 forget the far past); rate $O(1/T)$ asymptotic, not proved. Evaluation: deterministic enumeration of
+signal events and noise gaps (no sampling); two independent codes agree (median $6\times10^{-7}$, worst $0.7\%$ over 55 points).
+Gating and no-noise: Lemma 1(c) (every $T$). ``Noise targets train only $a_2$'': Lemma 2 (in the limit only). $p\to0$: Lemma 4 (the $G_{a_2}$ value holds at every $p>0$ on $b_2=c_2=0$, $a_2=0$).}
+
+\newpage
+%================================================================ PAGE 3: THE LEMMAS
+\newgeometry{top=0.9cm,bottom=0.9cm,left=1.3cm,right=1.3cm}
+{\Large\bfseries THE FIVE LEMMAS}\hfill{\small proof of Lemma $N$: \texttt{five\_gradients\_lemma$N$\_proof.pdf}}
+
+{\small Status words: \textbf{EXACT} = an identity, proved; \textbf{LIMIT} = proved in the stated limit; \textbf{APPROXIMATION} = terms dropped, no error bound; \textbf{VERIFIED NUMERICALLY} = computed and checked, not proved.}
+\vspace{1pt}
+
+\tcbset{lem/.style={colback=gray!4,colframe=black!60,boxsep=1pt,top=1pt,bottom=1pt,before skip=2pt,after skip=2pt}}
+\small
+\begin{tcolorbox}[lem,title={LEMMA 1 --- THE FINITE-$T$ GRADIENT LAWS \hfill EXACT (every $T$, every $\theta$, every sequence)}]
+\textbf{(a) Covariance law.} $-\partial_\theta\ell_i=w_i\,\mathrm{Cov}_{j\sim A^{(2)}_{i\cdot}}\big(\one[x_j=y],\ \partial_\theta s^{(2)}_{ij}\big)$, \ $w_i=1/(f_i[y]+b[y])$, $y=x_{i+1}$
+(the readout denominator $1+\one^\top b$ does not move because $\one^\top f_i=1$).
+\textbf{(b) Layer-1 law.} $\partial_pr_t=-\mathrm{Cov}_{k\sim A^{(1)}_{t\cdot}}(t-k,e_{x_k})$, \ $\partial_{a_1}r_t[S]=-m_\nu r_t[S]$, $m_\nu=1-\one^\top r_t[S]$ (signal coordinates only).
+Hence the score derivatives: $\nu_j$ ($a_2$), $\sigma_i r_j[x_i]$ ($b_2$), $\langle r_i,r_j\rangle_S$ ($c_2$),
+$c_2\langle\partial_pr_i,r_j\rangle+\langle u_i,\partial_pr_j\rangle$ ($p$), $-(c_2m_{\nu,i}\langle r_i,r_j\rangle+m_{\nu,j}\langle u_i,r_j\rangle)$ ($a_1$).
+\textbf{(c) Exact zeros.} $b_2=c_2=0\Rightarrow\partial_pL=\partial_{a_1}L=0$ (gating); $\alpha=1\Rightarrow\partial_{a_1}L=\partial_{a_2}L=0$; so on $\{b_2=c_2=0\}$
+$H_{pp}=H_{pa_1}=H_{pa_2}=H_{a_1a_1}=H_{a_1a_2}=0$.
+\textbf{(d) Second order.} $\ell_{ab}=-w[\mathrm{Cov}_A(\phi,s^{ab})+\kappa_3(\phi,s^a,s^b)]+w^2\mathrm{Cov}_A(\phi,s^a)\mathrm{Cov}_A(\phi,s^b)$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[lem,title={LEMMA 2 --- THE $T\to\infty$ LIMIT \hfill (a) EXACT; (b) LIMIT $T\to\infty$ (fixed $\theta$, $p>0$)}]
+\textbf{(a) Limit loss and its five derivatives.} With $\kappa,A_u,\Phi_u,n_a,w$ as on page 1: a key's noise coin is independent of $(z_k,r_k)$, and a signal key's token has law
+$P(z_k,\cdot)$ whatever $r_k$. Hence the attention on noise keys is $n_a$ for \emph{every} query, layer 2 outputs $(1-n_a)\Phi_u(y)$ on signal $y$ and $n_a/4$ on
+each noise $y$, and $\nabla L_\infty$ is exactly the five expressions of page 1 (noise targets enter only $G_{a_2}$).
+\textbf{(b) Convergence} (also needs $b_{\rm sig}>0$, and $b_{\rm noise}>0$ if $\alpha<1$). $\lim_{T\to\infty}\mathbb E[\partial L_T/\partial\theta]=\nabla L_\infty(\theta)$, per closed class; the table value is the absorption-weighted average.
+\textbf{Rigorous}, from: absorption in a closed class; geometric forgetting $\|r_t-r^{(m)}_t\|_1\le 2e^{|a_1|}e^{-pm}/(1-e^{-p})$; the ergodic theorem for
+finite Markov chains, uniform over bounded $u$; bounded convergence; Ces\`aro over the query positions (covers periodic classes at $\alpha=1$).
+\textbf{Not proved:} the rate $G_T=G_\infty+c(\theta)/T+\dots$ and its constant (numerical only, page 6).
+\end{tcolorbox}
+
+\begin{tcolorbox}[lem,title={LEMMA 3 --- PERFECT LAYER 1 \hfill EXACT if $r_j=e_{z_j}$; \ LIMIT $p\to\infty$, $|a_1|/p\to\infty$ (real layer 1)}]
+If layer 1 outputs $r_j=e_{z_j}$ ($z_j$ = last signal before $j$), then $\Phi_u=m=W^\top P$ and $G_{a_2},G_{b_2},G_{c_2}$ are the closed forms of page 4;
+$G_p=G_{a_1}=0$. For the real layer 1 this is the limit $p\to\infty$ \emph{and} $|a_1|/p\to\infty$ (horizon $H=1+|a_1|/p\to\infty$; $a_1\to-\infty$ with
+$|a_1|/p$ bounded is \emph{not} enough). Numerically the engine tends to it ($\alpha=0.6$: $G_{c_2}$ 1.50, 2.01, 2.08 $\to$ 2.10 $\times10^{-3}$ at $p=4,6,8$).
+\end{tcolorbox}
+
+\begin{tcolorbox}[lem,title={LEMMA 4 --- THE LINE $u=0$ AND $\theta=0$ \hfill EXACT on the line; \ LIMIT $p\to0^+$ for $G_{b_2}/p$}]
+(a) $b_2=c_2=0$, any $p>0$, $a_1$: $A_u=\kappa$, $\Phi_u(y)=\pi_y$, so $G_{a_2}=n_a(1-n_a)\big[\alpha\sum_y\frac{\pi_y^2}{(1-n_a)\pi_y+b_{\rm sig}}-\frac{1-\alpha}{n_a+4b_{\rm noise}}\big]$;
+at $a_2=0$ it equals $\alpha(1-\alpha)(G_s-G_n)=-P_a(\infty)$ of \texttt{a2\_pull} for \emph{every} $p>0$, $a_1$.
+(b) $\theta=(p,0,a_2,0,0)$: $G_{b_2}=-\alpha^3(1-n_a)\sum_{x,y}\frac{\pi_x^2P(x,y)M(x,y)}{(1-n_a)\pi_y+b_{\rm sig}}$, $M=(1-\lambda)(I-\lambda K)^{-1}P-\one\pi$,
+$\lambda=e^{-p}$, $K=(1-\alpha)I+\alpha P$; at $a_2=0$: $G_{b_2}/p\to-\alpha^3S$ ($S$ of \texttt{b2\_pull}). (c) At $\theta=0$: $G_p=G_{a_1}=0$ (Lemma 1(c));
+$G_{b_2},G_{c_2}=O(\ln T/T)$ is quoted from \texttt{b2/c2\_pull}, not re-proved.
+\end{tcolorbox}
+
+\begin{tcolorbox}[lem,title={LEMMA 5 --- EARLY \& LATE APPROXIMATIONS \hfill APPROXIMATION; VERIFIED NUMER.}]
+\textbf{(a) Early training.} $G(\theta)\approx G(\theta_0)+H(\theta_0)(0,a_1,a_2,b_2,c_2)^\top$: Taylor in the four non-$p$ numbers, remainder dropped (not bounded);
+$G(\theta_0),H(\theta_0)$ from an exact recursion, verified (brute force $4\times10^{-17}$). Step 1: $G_p\approx H_{pb_2}b_2+H_{pc_2}c_2$ within 0.1--1.5\%, $G_{a_1}$ within
+0.8--6\% ($\alpha=0.2$--$1$). \textbf{Correction:} $\theta=0$ is not a critical point ($G_{a_2},G_{b_2},G_{c_2}\neq0$), so not a ``saddle'': $H(0)$ is indefinite.
+\textbf{(b) First corrections (cliff model).} Last signal at distance $d$, older signals dropped: the gain is exactly $g_d=1/(1+\kappa_d-e^{a_1})$,
+$\partial_{a_1}g_d=-g_d(1-g_d)$, $\partial_pg_d=-g_d^2\kappa_d(d-1-\tfrac{\lambda}{1-\lambda})$ ($\kappa_d$ is not the key law $\kappa$); linear response gives the page-4 formulas.
+$G_{a_1}$ within $\lesssim10\%$ at 8 points; $G_p$ right in sign but $\times3$--$10$ off in size before step $\sim300$ (the two pushes cancel).
+\end{tcolorbox}
+\normalsize
+\restoregeometry
+
+\newpage
+%================================================================ PAGE 4: CLOSED FORM, PERFECT LAYER 1
+{\Large\bfseries CLOSED FORM WHEN LAYER 1 IS PERFECT, AND $\theta=0$}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={PERFECT LAYER 1 ($p\to\infty$, $|a_1|/p\to\infty$: $r_j=e_{\text{state}(j)}$) --- EXACT CLOSED FORM}]
+\large
+\[
+\zeta=\frac{\alpha}{\alpha+(1-\alpha)e^{a_2}},\qquad
+\omega_{s'}=\pi_{s'}\,e^{\,b_2\one[s'=x]+c_2\one[s'=s]},\qquad W=\frac{\omega}{\one^\top\omega},\qquad m=W^\top P
+\]
+\begin{align*}
+G_{a_2}&=\zeta(1-\zeta)\Big[\alpha\,\mathbb E\frac{m_y}{\zeta m_y+b_{\rm sig}}-\frac{1-\alpha}{1-\zeta+4b_{\rm noise}}\Big]\\[4pt]
+G_{b_2}&=-\alpha^2\ \mathbb E_{s,v,y}\Big[\frac{\zeta\,W_v\,\big(P(v,y)-m_y\big)}{\zeta m_y+b_{\rm sig}}\Big]\\[4pt]
+G_{c_2}&=-\alpha(1-\alpha)\ \mathbb E_{s,y}\Big[\frac{\zeta\,W_s\big(P(s,y)-m_y\big)}{\zeta m_y+b_{\rm sig}}\Big]_{\rm noise}-\alpha^2\ \mathbb E_{s,v,y}\Big[\,\text{same}\,\Big]_{\rm signal}\\[4pt]
+G_p&=G_{a_1}=0
+\end{align*}
+\normalsize
+$s\sim\pi$ = my state, $v\sim P(s,\cdot)$ = my token (after signal), $y$ = target. In words: $m$ = the successor row that layer 2 reads,
+a mixture of the table's rows weighted by $\pi\times e^{\text{match bonus}}$; each gradient = how much raising the bonus moves $m_y$ toward the truth.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={FIRST CORRECTIONS: WHY $p$ AND $a_1$ MOVE (ASYMPTOTIC, CHECKED NUMERICALLY)}]
+\large
+\[
+G_{a_1}\approx-\sum_d\alpha(1-\alpha)^{d-1}g_d(1-g_d)\,\Delta L'(g_d),\qquad
+G_p\;\approx\;\underbrace{\tfrac{|a_1|}{p}\,G_{a_1}}_{\text{cliff: longer horizon}}\;-\;\underbrace{\alpha e^{-p}R_{\rm rec}}_{\text{recency}}
+\]
+\normalsize
+$g_d=1/(1+\kappa_d-e^{a_1})$ = layer-1 gain $d$ tokens after the last signal, $\kappa_d=e^{a_1}e^{p(d-1)}/(1-e^{-p})$; the state is lost at the
+\emph{cliff} $d^*\approx1+|a_1|/p$ (the horizon of proof 7). Check: $\alpha=0.4$, step 1000: $G_{a_1}$ 9.88e-5 (formula) vs 9.94e-5 (engine);
+$G_p$ = $+9.7\times10^{-4}-9.9\times10^{-4}$: the two pushes nearly cancel, which is why $G_p$ is the hardest component.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={CONSISTENCY WITH THE $\theta=0$ RESULTS (\texttt{a2/b2/c2\_pull.pdf})}]
+\centering
+{\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lrrrr}
+\toprule
+$\alpha$ & limit $G_{a_2}(\theta{=}0)$ & $-P_a(\infty)$ (\texttt{a2\_pull}) & exact, $T=100$ & simulation, $T=100$\\ \midrule
+0.2 & 0.111859 & 0.11186 & 0.105833 & 0.105841\\
+0.6 & 0.139680 & 0.13968 & 0.141775 & 0.141762\\
+0.8 & 0.084079 & 0.08408 & 0.088859 & 0.088837\\ \bottomrule
+\end{tabular}}
+
+\raggedright
+At $\theta=0$: $G_p=G_{a_1}=0$ (gating), and $G_{b_2},G_{c_2}\to0$ like $\ln T/T$ (the $b_2$ and $c_2$ results). \textbf{Caveat:} the limit field
+jumps at $p=0^+$ in its $p$ component, so the first Adam steps use the exact-in-$p$ expansion of page 5 (Lemma 5), not this limit.
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 3
+{\Large\bfseries EARLY TRAINING ($p\approx0$) AND FINITE $T$}
+\vspace{2pt}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHERE THE LIMIT FAILS AND WHAT REPLACES IT}]
+At $p\le0$ layer 1 averages the whole past, so $r_k$ is the same for all keys: the $T\to\infty$ parts of $G_p,G_{a_1},G_{b_2},G_{c_2}$ vanish and
+the gradient lives at order $\ln T/T$ (the $\theta=0$ results). \textbf{Replacement (exact at $T=100$):} at $\theta_0=(p,0,0,0,0)$ every term is a
+polynomial in running counts times $w=1/(k/i+b)$, so an exact recursion (as in \texttt{c2\_pull.pdf} p.\,3) gives $G$ and the Hessian $H$:
+\large
+$$G(\theta)\approx G(\theta_0)+H(\theta_0)\,(0,a_1,a_2,b_2,c_2)^\top\qquad(\text{exact in }p;\ \text{valid for Adam steps }0\text{--}2)$$
+\normalsize
+$\ell_a=-w\,\mathrm{Cov}_A(\phi,s^a)$, \ $\ell_{ab}=-w[\mathrm{Cov}_A(\phi,s^{ab})+\kappa_3(\phi,s^a,s^b)]+w^2\mathrm{Cov}_A(\phi,s^a)\mathrm{Cov}_A(\phi,s^b)$, \ $\phi_j=\one[x_j=y]$.
+Checked against brute force over all sequences (T=4,5) to $4\times10^{-17}$. Do \emph{not} expand in $p$: the radius is $\sim1/T$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHO PUSHES WHOM FIRST: THE EXACT HESSIAN AT $\theta=0$ ($T=100$, ALL 1296 TABLES)}]
+\centering
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lrrrrr}
+\toprule
+$\alpha$ & $H_{p,b_2}$ & $H_{p,c_2}$ & $H_{a_1,b_2}$ & $H_{a_1,b_2}/((1-\alpha)P_b)$ & most negative eigenvalue\\ \midrule
+0.2 & $-1.92\times10^{-3}$ & $-5.2\times10^{-4}$ & $9.5\times10^{-5}$ & 0.70 & $-0.0020$\\
+0.4 & $-1.08\times10^{-2}$ & $-2.4\times10^{-3}$ & $5.9\times10^{-4}$ & 0.89 & $-0.011$\\
+0.6 & $-2.73\times10^{-2}$ & $-4.6\times10^{-3}$ & $1.19\times10^{-3}$ & 0.97 & $-0.028$\\
+0.8 & $-5.14\times10^{-2}$ & $-6.6\times10^{-3}$ & $1.26\times10^{-3}$ & 1.03 & $-0.052$\\
+1.0 & $-8.31\times10^{-2}$ & $-8.2\times10^{-3}$ & 0 & -- & $-0.083$\\ \bottomrule
+\end{tabular}}
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=2pt]
+\item Step 0: $G=(0,0,+,-,-)$ \ $\Rightarrow$ \ $a_2$ falls, $b_2$ and $c_2$ rise (layer 2 first).
+\item Step 1: $G_p=H_{pb_2}b_2+H_{pc_2}c_2<0$ \ $\Rightarrow$ \ recency $p$ rises; \ $G_{a_1}>0$ \ $\Rightarrow$ \ the veto $a_1$ falls.
+\item \textbf{Skip seed:} $H_{a_1b_2}\approx(1-\alpha)\,P_b$ (ratio $\to1$ as $\alpha$ grows). \ \textbf{$H(0)$ is indefinite} ($\theta=0$ is not a critical point); its most negative direction is
+$\approx(p+b_2)/\sqrt2$: recency and induction feed each other.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={FINITE $T$: HOW FAR IS $T=100$ FROM THE LIMIT?}]
+$G_T=G_\infty+c(\theta)/T+\dots$ \ with $c$ growing with the memory of layer 1, $\max(1/p,\ H=1+|a_1|/p)$.
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \textbf{Steps 2--10 (all $\alpha$):} the limit is within $\sim$10--30\% at $T=100$ with the right sign; \ $G_{a_2}$ follows it at \emph{every} step.
+\item \textbf{Late training (step $\ge50$):} the $T=100$ gradient is near 0 but $G_\infty$ is not: \emph{the $T=100$ end point is not a
+stationary point of $L_\infty$} (the limit would keep pushing $b_2$, $c_2$ up). Here $c/T$ is as large as the gradient itself.
+\item \textbf{Finite-$T$ correction (first version, no sampling):} key sums written exactly via $\mathbb E[X/Y]=\int_0^\infty\mathbb E[Xe^{-\lambda Y}]d\lambda$ and a forward
+recursion over the chain. At $\alpha=1$ it matches $T=100$ simulation for all five ($\le0.6\%$, $|z|\lesssim1$ except $p$ at step 100: $z=-4$, 0.2\%);
+with noise, $a_1,a_2,b_2$ within 0--3\% but $p,c_2$ still 10--40\% off (keys inside one noise run are treated as independent). Only 6 points done.
+\item \textbf{Sparse noise} ($\alpha=0.2$): layer 1's horizon $H\approx15$, so $T=100$ is not yet asymptotic ($G_p$ even flips sign).
+\end{itemize}
+\end{tcolorbox}
+
+\newpage
+%================================================================ PAGE 4
+{\Large\bfseries CHECK 1: SIMULATION CONVERGES TO THE FORMULA AS $T$ GROWS}
+\vspace{2pt}
+
+\includegraphics[width=\linewidth]{five_fig1_tsweep.png}
+
+{\small Six points $\theta$ from real Adam runs ($\alpha=0.6,0.8$; steps 20, 100, 1000). Simulation: exact per-sequence autograd gradient, every table equally often,
+$5.2\times10^6$ ($T=100$) to $2.6\times10^5$ ($T=1600$) sequences per point. Each curve is divided by the theory value, so the theory is the star at $1$.}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l rrrrr @{\hspace{14pt}} rrrrr}
+\toprule
+& \multicolumn{5}{c}{$z$ = (sim extrapolated to $T=\infty$ $-$ theory)/s.e.} & \multicolumn{5}{c}{relative error}\\
+point & $p$ & $a_1$ & $a_2$ & $b_2$ & $c_2$ & $p$ & $a_1$ & $a_2$ & $b_2$ & $c_2$\\ \midrule
+$\alpha$=0.6, step 20   & $-1.62$ & $-1.25$ & $+1.16$ & $-1.33$ & $+0.46$ & 0.2\% & 0.1\% & 0.1\% & 0.1\% & 0.3\%\\
+$\alpha$=0.6, step 100  & $-2.41$ & $-1.92$ & $+0.79$ & $-2.08$ & $+0.94$ & 1.5\% & 0.3\% & 0.3\% & 0.1\% & 0.9\%\\
+$\alpha$=0.6, step 1000 & $+0.89$ & $+0.58$ & $+0.72$ & $-1.19$ & $-1.32$ & 1.1\% & 0.5\% & 0.7\% & 0.1\% & 0.3\%\\
+$\alpha$=0.8, step 20   & $-0.59$ & $-1.38$ & $+0.43$ & $-0.70$ & $+0.42$ & 0.0\% & 0.1\% & 0.1\% & 0.0\% & 0.1\%\\
+$\alpha$=0.8, step 100  & $+0.29$ & $+0.46$ & $+0.82$ & $-0.11$ & $+0.42$ & 0.1\% & 0.1\% & 0.4\% & 0.0\% & 5.0\%\\
+$\alpha$=0.8, step 1000 & $-1.64$ & $-1.41$ & $-0.06$ & $-2.68$ & $+0.70$ & 3.4\% & 2.2\% & 0.1\% & 0.1\% & 3.7\%\\ \bottomrule
+\end{tabular}}
+\end{center}
+{\small Extrapolation $2G_{1600}-G_{800}$ (removes the $1/T$ term). All 30 components $|z|<2.7$, $\sum z^2=44$ over 30 (the extrapolation keeps an
+$O(1/T^2)$ remainder). Per table (66 relabelling classes) the same check gives $\chi^2/\text{dof}=0.6$--$1.5$, correlation $+1.000$.}
+
+\newpage
+%================================================================ PAGE 5
+\newgeometry{top=1.0cm,bottom=1.0cm,left=1.2cm,right=1.2cm}
+{\Large\bfseries CHECK 2: ALONG THE REAL TRAINING PATH ($T=100$)}
+
+\includegraphics[width=\linewidth]{five_fig2_trajectory.png}
+
+{\small Dots: simulated $\mathbb E[\partial L/\partial\theta]$ at the Adam iterates of \texttt{runs/main} ($5.2\times10^6$ sequences each, $\pm2$ s.e.).
+Grey dashed: the five $T\to\infty$ formulas. Blue: the exact-in-$p$ expansion (steps 0--2). Red $\times$: limit $+$ finite-$T$ correction (converged version, $\alpha=1$ only so far).
+Symmetric-log $y$ axis. \textbf{Read:} early and middle training follow the formulas; after step $\sim50$ the $T=100$ gradient drops below the limit.}
+\restoregeometry
+
+\newpage
+%================================================================ PAGE 6
+{\Large\bfseries CHECK 3: ALL POINTS, AND WHAT IS NOT YET COVERED}
+\vspace{2pt}
+
+\includegraphics[width=\linewidth]{five_fig3_scatter.png}
+
+{\small Each dot = one component at one point. Left: the 6 $T$-sweep points, simulation extrapolated to $T=\infty$ vs the formulas (on the diagonal).
+Middle: 20 random off-trajectory points at $T=100$ vs the limit (right sign, finite-$T$ gap). Right: early steps vs the exact-in-$p$ expansion.}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={SUMMARY}]
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+regime & formula & status\\ \midrule
+$T\to\infty$, any $\theta$ with $p>0$ & the five covariance expressions (page 1); closed form (page 4); Lemmas 2--3 & exact; checked to $\le5\%$, $|z|<2.7$\\
+$\theta=0$, any $T$ & $a_2$, $b_2$, $c_2$ exact recursions (\texttt{a2/b2/c2\_pull.pdf}) & exact\\
+Adam steps 0--2, $T=100$ & exact in $p$, linear in the rest (page 5) & $a_2,b_2,c_2$ within 1\%; $p,a_1$ 1--10\%\\
+steps 2--10 (and $a_2$ always), $T=100$ & the $T\to\infty$ formulas & right sign, 10--30\%\\
+late training, $T=100$ & limit $+$ finite-$T$ correction (page 5) & $\alpha=1$: done; $\alpha<1$: \textbf{open} for $p,c_2$\\ \bottomrule
+\end{tabularx}
+\end{tcolorbox}
+
+{\small Code: \texttt{experiments/e36\_limA\_core.py} (\texttt{ginf}), \texttt{e36\_limB\_*} (independent check), \texttt{e36\_small\_engine*.py} (early, exact in $p$),
+\texttt{e36\_sim\_grad.py} (simulation), \texttt{e36\_figure.py}. Reports: \texttt{runs/e36\_field/*/REPORT.md}.}
+\end{document}

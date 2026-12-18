@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\allowdisplaybreaks
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 1 OF \texttt{five\_gradients.pdf}:\\[2pt] THE PER-QUERY COVARIANCE LAW}\\[3pt]
+{\small 2026-12-17 \;$\cdot$\; proof document \;$\cdot$\; status: \textbf{EXACT} (every $T$, every $\theta$, every sequence)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- PER-QUERY COVARIANCE LAW (EXACT)}]
+\large
+Fix any sequence $x_0,\dots,x_T$, any $\theta=(p,a_1,a_2,b_2,c_2)$ and any query position $i\ge1$ with target $y=x_{i+1}$. Let
+$\ell_i=-\log q_i[y]$. Then for each of the five numbers $\theta_a$
+$$-\frac{\partial\ell_i}{\partial\theta_a}=w_i\,\mathrm{Cov}_{j\sim A^{(2)}_{i\cdot}}\big(\one[x_j=y],\ \partial_{\theta_a} s^{(2)}_{ij}\big),\qquad w_i=\frac1{f_i[y]+b[y]} .$$
+\normalsize
+Consequently $-\partial L/\partial\theta_a=\frac2T\sum_{i=T/2}^{T-1}w_i\,\mathrm{Cov}_{A^{(2)}_{i\cdot}}(\one[x_j=y_i],\partial_{\theta_a}s^{(2)}_{ij})$ for every sequence,
+and the same with $\mathbb E$ in front.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{x_0,\dots,x_T}{the tokens of one sequence; tokens $0,1,2,3$ are \emph{signal} (set $S$), tokens $4,5,6,7$ are \emph{noise}}
+\term{e_v}{the one-hot vector of token $v$ (8 entries, a 1 in place $v$)}
+\term{\text{query } i}{the position that is predicting; its target is the next token $y=x_{i+1}$}
+\term{\text{keys } j}{the earlier positions $j=0,1,\dots,i-1$ that query $i$ may look at (strictly causal mask)}
+\term{s^{(2)}_{ij}}{the layer-2 score of key $j$ for query $i$: $s^{(2)}_{ij}=a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$ (any differentiable function of $\theta$ would do)}
+\term{A^{(2)}_{ij}}{layer-2 attention: $A^{(2)}_{ij}=e^{s^{(2)}_{ij}}\big/\sum_{k<i}e^{s^{(2)}_{ik}}$, a probability over keys}
+\term{f_i}{layer-2 output: $f_i=\sum_{j<i}A^{(2)}_{ij}e_{x_j}$ (it copies key tokens; $W_{ov}=I$)}
+\term{b}{the fixed readout bias: $b[v]=b_{\rm sig}=0.01$ for signal $v$, $b[v]=b_{\rm noise}$ for noise $v$; it does not depend on $\theta$}
+\term{q_i}{the prediction: $q_i=(f_i+b)/(1+\one^\top b)$}
+\term{\ell_i,\ L}{the loss of query $i$, $\ell_i=-\log q_i[y]$; the sequence loss $L=\frac2T\sum_{i=T/2}^{T-1}\ell_i$}
+\term{\phi_j}{the ``hit'' of key $j$: $\phi_j=\one[x_j=y]$ ($=1$ if key $j$ holds the target token)}
+\term{w_i}{the readout weight $1/(f_i[y]+b[y])$; always $>0$}
+\term{\mathbb E_A[g],\ \mathrm{Cov}_A(g,h)}{for numbers $g_j,h_j$ over the keys: $\mathbb E_A[g]=\sum_jA^{(2)}_{ij}g_j$ and $\mathrm{Cov}_A(g,h)=\mathbb E_A[gh]-\mathbb E_A[g]\,\mathbb E_A[h]$}
+\term{\partial_a}{short for $\partial/\partial\theta_a$, $\theta_a$ one of $p,a_1,a_2,b_2,c_2$}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+\large A parameter lowers the loss of a query exactly when, under the current attention, the key feature it pushes on is
+\emph{higher on keys that hold the target} --- the covariance between ``hit'' and ``feature''.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PROOF}
+
+Fix the sequence, $\theta$, the query $i$ and the target $y=x_{i+1}$. To keep the notation light we write $A_j=A^{(2)}_{ij}$,
+$s_j=s^{(2)}_{ij}$, $f=f_i$, $w=w_i$, $\ell=\ell_i$. All sums over $j$ or $k$ run over the keys $0,\dots,i-1$.
+
+\textbf{Step 1. The entries of $f$ add up to 1.}
+\begin{align*}
+\one^\top f&=\sum_{v=0}^{7}f[v] \why{definition of $\one^\top$}\\
+&=\sum_{v=0}^7\sum_jA_j\,e_{x_j}[v] \why{definition of $f$}\\
+&=\sum_jA_j\sum_{v=0}^7e_{x_j}[v] \why{swap the two finite sums}\\
+&=\sum_jA_j\cdot1 \why{a one-hot vector has exactly one entry equal to 1}\\
+&=1 \why{attention is a probability: $\sum_jA_j=\sum_je^{s_j}/\sum_ke^{s_k}=1$}
+\end{align*}
+
+\textbf{Step 2. The readout denominator is a constant.}
+\begin{align*}
+\sum_{v}\big(f[v]+b[v]\big)&=\one^\top f+\one^\top b \why{split the sum}\\
+&=1+\one^\top b \why{Step 1}
+\end{align*}
+So $q[y]=(f[y]+b[y])/(1+\one^\top b)$ and the denominator contains no $\theta$.
+
+\textbf{Step 3. The loss splits into a moving part and a constant.}
+\begin{align*}
+\ell&=-\log q[y] \why{definition}\\
+&=-\log\frac{f[y]+b[y]}{1+\one^\top b} \why{Step 2}\\
+&=-\log\big(f[y]+b[y]\big)+\log\big(1+\one^\top b\big) \why{$\log(u/c)=\log u-\log c$}
+\end{align*}
+
+\textbf{Step 4. Chain rule through the logarithm.}
+\begin{align*}
+\partial_a\ell&=-\frac{1}{f[y]+b[y]}\,\partial_a\big(f[y]+b[y]\big) \why{$\tfrac{d}{du}(-\log u)=-1/u$; the constant has derivative 0}\\
+&=-\frac{1}{f[y]+b[y]}\,\partial_af[y] \why{$b[y]$ is fixed: $\partial_ab[y]=0$}\\
+&=-w\,\partial_af[y] \why{definition of $w$}
+\end{align*}
+
+\textbf{Step 5. The target entry of $f$ is an attention average of the hit.}
+\begin{align*}
+f[y]&=\sum_jA_j\,e_{x_j}[y] \why{definition of $f$, entry $y$}\\
+&=\sum_jA_j\,\one[x_j=y] \why{$e_{x_j}[y]=1$ exactly when $x_j=y$}\\
+&=\sum_jA_j\phi_j=\mathbb E_A[\phi] \why{definitions of $\phi_j$ and $\mathbb E_A$}
+\end{align*}
+
+\textbf{Step 6. Derivative of one attention weight.} Write $Z=\sum_ke^{s_k}$, so $A_j=e^{s_j}/Z$.
+\begin{align*}
+\partial_a e^{s_j}&=e^{s_j}\,\partial_as_j \why{chain rule for the exponential}\\
+\partial_aZ&=\sum_ke^{s_k}\,\partial_as_k \why{same rule, summed over $k$}\\
+\partial_aA_j&=\frac{(\partial_ae^{s_j})\,Z-e^{s_j}\,\partial_aZ}{Z^2} \why{quotient rule}\\
+&=\frac{e^{s_j}\partial_as_j}{Z}-\frac{e^{s_j}}{Z}\cdot\frac{\sum_ke^{s_k}\partial_as_k}{Z} \why{insert the two lines above, split the fraction}\\
+&=A_j\,\partial_as_j-A_j\sum_kA_k\,\partial_as_k \why{$e^{s_j}/Z=A_j$, $e^{s_k}/Z=A_k$}\\
+&=A_j\big(\partial_as_j-\mathbb E_A[\partial_as]\big) \why{definition of $\mathbb E_A$}
+\end{align*}
+
+\textbf{Step 7. Derivative of $f[y]$ is a covariance.} The hits $\phi_j$ are 0 or 1 and do not depend on $\theta$.
+\begin{align*}
+\partial_af[y]&=\sum_j\phi_j\,\partial_aA_j \why{Step 5; $\phi_j$ is a constant}\\
+&=\sum_j\phi_j\,A_j\big(\partial_as_j-\mathbb E_A[\partial_as]\big) \why{Step 6}\\
+&=\sum_jA_j\phi_j\,\partial_as_j-\Big(\sum_jA_j\phi_j\Big)\mathbb E_A[\partial_as] \why{multiply out}\\
+&=\mathbb E_A[\phi\,\partial_as]-\mathbb E_A[\phi]\,\mathbb E_A[\partial_as] \why{definition of $\mathbb E_A$}\\
+&=\mathrm{Cov}_A(\phi,\partial_as) \why{definition of $\mathrm{Cov}_A$}
+\end{align*}
+
+\textbf{Step 8. Put Steps 4 and 7 together.}
+\begin{align*}
+\partial_a\ell&=-w\,\mathrm{Cov}_A(\phi,\partial_as) \why{Step 4 with Step 7}\\
+-\partial_a\ell&=w\,\mathrm{Cov}_A\big(\one[x_j=y],\ \partial_as^{(2)}_{ij}\big) \why{multiply by $-1$; restore the names}
+\end{align*}
+This is the lemma for one query.
+
+\textbf{Step 9. The sequence loss and its expectation.}
+\begin{align*}
+-\partial_aL&=-\frac2T\sum_{i=T/2}^{T-1}\partial_a\ell_i \why{the derivative of a sum is the sum of derivatives}\\
+&=\frac2T\sum_{i=T/2}^{T-1}w_i\,\mathrm{Cov}_{A^{(2)}_{i\cdot}}\big(\one[x_j=y_i],\partial_as^{(2)}_{ij}\big) \why{Step 8 for each $i$}
+\end{align*}
+For fixed $T$ there are finitely many sequences (each token takes 8 values) and finitely many tables, so $\mathbb E[L]$ is a finite
+weighted sum; the derivative of a finite sum is the sum of the derivatives, hence $-\partial_a\mathbb E[L]=\mathbb E[-\partial_aL]$. $\qquad\blacksquare$
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={THREE READINGS OF THE LAW (EACH IS ONE LINE FROM STEP 8)}]
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=0pt]
+\item \textbf{Sign.} $w_i>0$, so the sign of $-\partial_a\ell_i$ is the sign of the covariance: the weight grows when its feature is higher on hits.
+\item \textbf{No hit, no gradient.} If no key holds $y$, then $\phi_j=0$ for all $j$, so $\mathbb E_A[\phi\,\partial_as]=0$ and $\mathbb E_A[\phi]=0$: the covariance is 0.
+The same happens if \emph{every} key holds $y$ ($\phi_j=1$ for all $j$: $\mathbb E_A[\partial_as]-1\cdot\mathbb E_A[\partial_as]=0$).
+\item \textbf{Shift invariance.} Adding the same number $c$ to $\partial_as_j$ for all keys does not change $\mathrm{Cov}_A(\phi,\partial_as)$, because
+$\mathrm{Cov}_A(\phi,c)=c\,\mathbb E_A[\phi]-\mathbb E_A[\phi]\,c=0$.
+\end{itemize}
+\end{tcolorbox}
+
+\newpage
+\begin{tcolorbox}[colback=orange!5,colframe=orange!60!black,title={WORKED EXAMPLE ($T=6$, $\theta=0$, CHECK BY HAND)}]
+Table: $0\to\{1,2\}$, $1\to\{0,3\}$, $2\to\{1,3\}$, $3\to\{0,2\}$. Sequence $x_0..x_6=(0,1,4,0,2,1,0)$ (token 4 is noise; $0\to1$, noise,
+$1\to0$, $0\to2$, $2\to1$, $1\to0$). $\alpha=0.6$. Query $i=5$ (token $x_5=1$, signal, so $\sigma_5=1$); target $y=x_6=0$.
+
+At $\theta=0$ every score is 0, so $A_j=\tfrac15$ for the five keys $j=0..4$ with tokens $(0,1,4,0,2)$.
+\begin{align*}
+\phi&=(1,0,0,1,0),\qquad \mathbb E_A[\phi]=f[0]=\tfrac25,\qquad w=\frac1{0.4+0.01}=\frac1{0.41}.
+\end{align*}
+Layer 1 at $\theta=0$ averages all earlier tokens uniformly ($r_0=e_{x_0}$ by the position-0 rule). Signal parts:
+$r_0[S]=r_1[S]=(1,0,0,0)$, $r_2[S]=(\tfrac12,\tfrac12,0,0)$, $r_3[S]=(\tfrac13,\tfrac13,0,0)$, $r_4[S]=(\tfrac12,\tfrac14,0,0)$, $r_5[S]=(\tfrac25,\tfrac15,\tfrac15,0)$.
+
+{\small\renewcommand{\arraystretch}{1.4}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c c l l@{}}
+\toprule
+par. & feature $\partial_as_j$ ($j=0..4$) & $\mathbb E_A[\phi\,\partial_as]$ & $\mathbb E_A[\partial_as]$ & Cov & $\partial_a\ell=-w\,$Cov\\ \midrule
+$a_2$ & $\nu_j=(0,0,1,0,0)$ & $0$ & $\tfrac15$ & $-\tfrac25\cdot\tfrac15=-0.08$ & $+0.195122$\\
+$b_2$ & $r_j[1]=(0,0,\tfrac12,\tfrac13,\tfrac14)$ & $\tfrac1{15}$ & $\tfrac{13}{60}$ & $\tfrac1{15}-\tfrac25\cdot\tfrac{13}{60}=-0.02$ & $+0.048780$\\
+$c_2$ & $\langle r_5,r_j\rangle_S=(\tfrac25,\tfrac25,\tfrac3{10},\tfrac15,\tfrac14)$ & $0.12$ & $0.31$ & $0.12-0.4\cdot0.31=-0.004$ & $+0.009756$\\
+$p,a_1$ & $0$ (as $b_2=c_2=0$; Lemma 3) & 0 & 0 & 0 & 0\\ \bottomrule
+\end{tabular}}
+
+\smallskip
+($\mathbb E_A[\phi\,r[1]]=\tfrac15(0+\tfrac13)$, $\mathbb E_A[r[1]]=\tfrac15(\tfrac12+\tfrac13+\tfrac14)$, $\mathbb E_A[\phi c]=\tfrac15(\tfrac25+\tfrac15)$,
+$\mathbb E_A[c]=\tfrac15\cdot1.55$; $\partial_a\ell=-\mathrm{Cov}/0.41$.) Autograd on the same sequence (float64, script below):
+$$(\partial_p,\partial_{a_1},\partial_{a_2},\partial_{b_2},\partial_{c_2})\,\ell_5=(0,\ 0,\ 0.19512195,\ 0.04878049,\ 0.00975610)\quad\checkmark$$
+
+\emph{Reading.} The noise key ($j=2$) is a miss, so raising $a_2$ hurts ($+$): gradient descent lowers $a_2$. The induction feature $r_j[1]$ is
+\emph{lower} on the two hits ($0$ and $\tfrac13$) than on average ($\tfrac{13}{60}$), so at this particular query $b_2$ is pushed down; the
+sign over many queries is the subject of \texttt{b2\_pull.pdf}.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK (CPU, float64; \texttt{five\_gradients\_lemmas\_check\_exact.py})}]
+A float64 copy of \texttt{src/five.py} (agrees with \texttt{five.forward} to $5\times10^{-8}$, the float32 precision of \texttt{five.py}).
+At $\theta=(0.7,-1.5,-0.8,1.2,0.9)$, $\alpha=0.6$, on the sequence above, for every query $i=1..5$: autograd gradient vs.\ the law
+$-w_i\,\mathrm{Cov}_A(\phi,\partial_\theta s_{i\cdot})$ (score Jacobian by autograd): largest difference $1.4\times10^{-16}$.
+The simulation of \texttt{runs/e36\_field/sim} uses autograd directly; the $\theta=0$ per-sequence pulls of \texttt{e35} are this law and agree with it to $2.8\times10^{-16}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large
+For every sequence, query, $T$ and $\theta$: \quad $-\partial_a\ell_i=w_i\,\mathrm{Cov}_{A^{(2)}_{i\cdot}}\big(\one[x_j=y],\partial_as^{(2)}_{ij}\big)$, $\ w_i=1/(f_i[y]+b[y])>0$.\\[2pt]
+\normalsize Only two facts were used: (i) layer 2 copies key tokens, so $\one^\top f_i=1$ and the readout denominator is constant;
+(ii) the softmax derivative $\partial_aA_j=A_j(\partial_as_j-\mathbb E_A[\partial_as])$. Nothing about the data, the table or $T$ was used.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+
+Lemma 2 supplies the five features $\partial_as^{(2)}_{ij}$; Lemma 3 (gating) is ``feature $=0\Rightarrow$ gradient $=0$''; Lemmas 4--5 take $T\to\infty$ in this
+formula; Lemma 8 differentiates it once more (Hessian). The same law is Lemma 1 of \texttt{a2\_pull.pdf} and \texttt{b2\_pull.pdf} at $\theta=0$.
+\end{document}

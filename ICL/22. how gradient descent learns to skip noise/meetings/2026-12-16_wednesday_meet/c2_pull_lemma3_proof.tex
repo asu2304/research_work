@@ -1,0 +1,382 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\newcommand{\cls}{\mathcal C}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 3 OF \texttt{c2\_pull}: THE $b_2$ TERM CANCELS}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{c2\_pull.pdf} (page 4, Lemma 3; $\Gamma$ on page 2)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- THE $b_2$ TERM CANCELS (EXACT IDENTITY) \quad(as in \texttt{c2\_pull.pdf})}]
+\large
+$$\sum_{y}\mathrm{Cov}_{j}\big(\one[x_j=y],\langle h_i,h_j\rangle_S\big)=0\quad\Longrightarrow\quad\Gamma=-\alpha^2\sum_y\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}\sum_s\pi_s^2D(s,y)$$
+\normalsize
+The hits of all targets sum to 1 (and $D\one=0$), so the $\ln T/T$ engine of $b_2$ survives only through the bias $b_{\rm sig}$.
+
+\medskip
+\textbf{Precise form proved here} (three exact parts):
+\begin{enumerate}[label=\textbf{(\Alph*)},leftmargin=22pt,itemsep=1pt,topsep=2pt]
+\item \emph{Per sequence, per query, any attention weights $A_j$, any feature $\phi_j$:} \
+$\sum_{y=0}^{7}\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\phi_j\big)=0$; in particular $\sum_{y=0}^{7}X_i(s,y)=0$ for every $s$.
+The sum must run over \textbf{all 8} targets (the signal-only sum is not zero).
+\item \emph{Every table with one closed class} (1293 of the 1296): $I-P+\Pi$ is invertible and $D\one=0$; hence
+$\sum_{y\in S}C'_y=0$, where $C'_y:=\sum_{s\in S}\pi_s^2D(s,y)$. Moreover $C'_y=0$ for every transient $y$.
+\item \emph{Algebra:} with $\Gamma$ \emph{defined} as on page 2, $\Gamma=\alpha^2\sum_{y\in S}\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}C'_y
+=-\alpha^2\sum_{y\in S}\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}C'_y$, and $|\Gamma|\le\alpha\,b_{\rm sig}\sum_{y\in\cls}|C'_y|/\pi_y=O(b_{\rm sig})$.
+\end{enumerate}
+\textbf{Not proved here (nor in the source):} that this $\Gamma$ is the coefficient of $\ln T$ in $T\cdot P_c$. That comes from the asymptotic
+step ``freeze the query side'' (\texttt{c2\_pull} status line: sketched, checked numerically). See the GAP box.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token, } S}{8 tokens; signal $S=\{0,1,2,3\}$, noise $\{4,5,6,7\}$}
+\term{\text{query } i,\ \text{key } j}{query position $i$; the earlier positions $j<i$ it attends to}
+\term{y}{a possible target (any of the 8 tokens); the actual target is $x_{i+1}$}
+\term{h_j}{histogram of the tokens before $j$ ($h_0=e_{x_0}$); \ $\langle u,v\rangle_S=\sum_{s\in S}u[s]v[s]$}
+\term{\phi_j}{a ``feature'' of key $j$: any number attached to key $j$, e.g.\ $\langle h_i,h_j\rangle_S$ or $h_j[s]$}
+\term{\mathrm{Cov}_{j\sim A}(u_j,v_j)}{$\sum_jA_ju_jv_j-(\sum_jA_ju_j)(\sum_jA_jv_j)$, weights $A_j\ge0$, $\sum_jA_j=1$ (at $\theta=0$: $A_j=1/i$, written $\mathrm{Cov}_j$)}
+\term{X_i(s,y)}{$=\mathrm{Cov}_{j<i}(\one[x_j=y],h_j[s])=\frac1i\sum_{j<i}\one[x_j=y]h_j[s]-f_i[y]\frac1i\sum_{j<i}h_j[s]$}
+\term{P}{the table, a $4\times4$ matrix: $P(s,u)=\tfrac12$ if $u$ is a successor of $s$, else $0$; every row adds to $1$}
+\term{\one,\ I}{the all-ones column vector (length 4); the identity matrix}
+\term{\text{closed class } \cls}{a set of signal states the chain never leaves (closed: all successors of members are members), with no
+smaller closed set inside it. ``One closed class'' = there is exactly one such set}
+\term{\text{transient}}{a state outside $\cls$; it can be visited only at the start}
+\term{\pi}{the stationary law: row vector, $\pi P=\pi$, $\pi\one=1$, $\pi_s\ge0$. Standard fact: with one closed class, $\pi$ is unique,
+$\pi_s>0$ for $s\in\cls$ and $\pi_s=0$ for transient $s$}
+\term{\Pi}{$=\one\pi$, the $4\times4$ matrix whose every row is $\pi$}
+\term{Z,\ D}{$Z=(I-P+\Pi)^{-1}$; \ $D=Z-I$ (page 2 of \texttt{b2\_pull}: ``total extra chance of $y$ after an $s$'')}
+\term{C'_y}{$=\sum_{s\in S}\pi_s^2D(s,y)$ (called $C'_y$ in the \texttt{c2\_expand} report; page 2 writes $\sum_s\pi_s^2D(s,y)$)}
+\term{r_y,\ \varepsilon_y}{$r_y=\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}$ (readout weight $\times$ long-run share of target $y$); \
+$\varepsilon_y=\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}$; \ $r_y+\varepsilon_y=1$}
+\term{\Gamma}{page 2 of \texttt{c2\_pull}: $\Gamma=\alpha^2\sum_{y\in S}r_y\,C'_y$, the coefficient of the $\ln T$ term}
+\term{c_\ell(s,y)}{$=\mathrm{Cov}\big(\one[x_t=y],\one[x_{t-\ell}=s]\big)$ in the stationary chain (\texttt{b2\_pull}, Lemma 1)}
+\term{\text{harmonic}}{a vector $v$ with $Pv=v$: each entry equals the average of the entries of its two successors}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+Every key holds exactly one of the 8 tokens, so the 8 hit indicators add up to the constant $1$, and a constant has no covariance with
+anything; in the long-run limit the same fact reads $D\one=0$, so in $\Gamma$ the part of each target's weight that is \emph{common to all
+targets} (the ``$1$'' in $r_y=1-\varepsilon_y$) drops out and only the bias part $\varepsilon_y$ is left.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PROOF, PART A --- THE PER-SEQUENCE IDENTITY (EXACT)}
+
+Fix any sequence, any query, any weights $A_j\ge0$ with $\sum_jA_j=1$, and any feature $\phi_j$.
+
+\step{A1 --- THE HITS OF ALL TARGETS ADD TO ONE}
+\begin{align*}
+\sum_{y=0}^{7}\one[x_j=y]&=1\quad\text{for every key }j.\why{$x_j$ equals exactly one of the 8 tokens}
+\end{align*}
+
+\step{A2 --- SUM OF THE 8 COVARIANCES}
+\begin{align*}
+\sum_{y=0}^{7}\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\phi_j\big)
+&=\sum_{y=0}^{7}\Big[\sum_jA_j\one[x_j=y]\phi_j-\Big(\sum_jA_j\one[x_j=y]\Big)\Big(\sum_kA_k\phi_k\Big)\Big]\why{definition of Cov}\\
+&=\sum_jA_j\Big(\sum_{y=0}^{7}\one[x_j=y]\Big)\phi_j-\Big(\sum_jA_j\sum_{y=0}^{7}\one[x_j=y]\Big)\Big(\sum_kA_k\phi_k\Big)\why{swap finite sums}\\
+&=\sum_jA_j\cdot1\cdot\phi_j-\Big(\sum_jA_j\cdot1\Big)\Big(\sum_kA_k\phi_k\Big)\why{A1}\\
+&=\sum_jA_j\phi_j-1\cdot\sum_kA_k\phi_k\why{$\sum_jA_j=1$}\\
+&=0.\why{same sum, renamed index}
+\end{align*}
+With $A_j=1/i$ and $\phi_j=\langle h_i,h_j\rangle_S$ this is the left side of Lemma 3. With $\phi_j=h_j[s]$ it reads
+\begin{align*}
+\sum_{y=0}^{7}X_i(s,y)&=0\quad\text{for every token }s.\why{$X_i(s,y)=\mathrm{Cov}_{j<i}(\one[x_j=y],h_j[s])$}
+\end{align*}
+
+\step{A3 --- A CONSTANT PER-TARGET WEIGHT CANNOT VOTE}
+For any 8 numbers $\kappa_0,\dots,\kappa_7$ and any constant $\bar\kappa$:
+\begin{align*}
+\sum_{y=0}^{7}\kappa_y\,\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j)
+&=\sum_{y=0}^{7}(\kappa_y-\bar\kappa)\,\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j)+\bar\kappa\sum_{y=0}^{7}\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j)\why{add and subtract}\\
+&=\sum_{y=0}^{7}(\kappa_y-\bar\kappa)\,\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j).\why{A2}
+\end{align*}
+Only the \emph{differences} between the per-target weights matter. This is the mechanism behind the whole lemma.
+
+\step{A4 --- THE SIGNAL TARGETS ALONE DO NOT CANCEL}
+\begin{align*}
+\sum_{y\in S}\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j)&=\mathrm{Cov}_{j\sim A}\Big(\sum_{y\in S}\one[x_j=y],\phi_j\Big)\why{same steps as A2, sum over $S$ only}\\
+&=\mathrm{Cov}_{j\sim A}\big(\one[x_j\in S],\phi_j\big),\why{a key is signal iff it equals one of the 4 signal tokens}
+\end{align*}
+and $\one[x_j\in S]$ is not constant when the keys contain both signal and noise, so this is not zero in general (example below:
+$\tfrac{31}{540}$). In the long-run limit the noise part vanishes for a separate reason (Step D2), not because of A2.
+
+\medskip
+\textbf{Example (the sequence of the Lemma 1 proof).} Keys $x_0..x_5=0,1,5,0,1,6$, query $i=6$, slot $s=0$.
+Pasts: $h_j[0]=1,1,\tfrac12,\tfrac13,\tfrac12,\tfrac25$ for $j=0..5$; average $\tfrac16\sum_jh_j[0]=\tfrac{28}{45}$.
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{c|cccccccc|c}
+\toprule
+$y$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & sum\\ \midrule
+hits at $j=$ & 0,3 & 1,4 & -- & -- & -- & 2 & 5 & -- & \\
+$\tfrac16\sum_j\text{hit}\cdot h_j[0]$ & $\tfrac29$ & $\tfrac14$ & 0 & 0 & 0 & $\tfrac1{12}$ & $\tfrac1{15}$ & 0 & $\tfrac{28}{45}$\\
+$f_6[y]\cdot\tfrac{28}{45}$ & $\tfrac13\cdot\tfrac{28}{45}$ & $\tfrac13\cdot\tfrac{28}{45}$ & 0 & 0 & 0 & $\tfrac16\cdot\tfrac{28}{45}$ & $\tfrac16\cdot\tfrac{28}{45}$ & 0 & $\tfrac{28}{45}$\\
+$X_6(0,y)$ & $\tfrac{8}{540}$ & $\tfrac{23}{540}$ & 0 & 0 & 0 & $-\tfrac{11}{540}$ & $-\tfrac{20}{540}$ & 0 & $\mathbf 0$\\
+\bottomrule
+\end{tabular}\end{center}
+Each row of the first two lines adds to $\tfrac{28}{45}$ (the hits of all targets cover every key exactly once), so the $X$ row adds to $0$
+\checkmark. The signal targets alone give $\tfrac{8+23}{540}=\tfrac{31}{540}\ne0$; the noise targets give $-\tfrac{31}{540}$.
+
+\bigskip
+{\large\bfseries PROOF, PART B --- $D\one=0$ (EXACT, ONE CLOSED CLASS)}
+
+Assume the table has exactly one closed class $\cls$. Let $\pi$ be its stationary law ($\pi P=\pi$, $\pi\one=1$).
+
+\step{B1 --- THREE ONE-LINE FACTS}
+\begin{align*}
+P\one&=\one\why{each row of $P$ is two entries $\tfrac12$}\\
+\Pi\one&=\one(\pi\one)=\one\why{$\Pi=\one\pi$; $\pi$ adds to 1}\\
+\pi\Pi&=(\pi\one)\pi=\pi\why{same reason}
+\end{align*}
+
+\step{B2 --- $\one$ IS FIXED BY $I-P+\Pi$, AND $\pi$ TOO}
+\begin{align*}
+(I-P+\Pi)\one&=\one-P\one+\Pi\one=\one-\one+\one=\one\why{B1}\\
+\pi(I-P+\Pi)&=\pi-\pi P+\pi\Pi=\pi-\pi+\pi=\pi\why{$\pi P=\pi$, B1}
+\end{align*}
+
+\step{B3 --- $I-P+\Pi$ IS INVERTIBLE: REDUCTION TO HARMONIC VECTORS}
+Suppose $(I-P+\Pi)v=0$ for some vector $v$. We show $v=0$.
+\begin{align*}
+0&=\pi(I-P+\Pi)v=\pi v\why{multiply on the left by $\pi$; B2}\\
+\Pi v&=\one(\pi v)=0\why{line above}\\
+0&=(I-P+\Pi)v=(I-P)v+\Pi v=(I-P)v\why{line above}\\
+Pv&=v.\why{rearrange: $v$ is harmonic}
+\end{align*}
+
+\step{B4 --- A HARMONIC VECTOR IS CONSTANT (MAXIMUM PRINCIPLE)}
+Let $m^*=\max_sv_s$ and $\mathcal M=\{s:v_s=m^*\}$ (not empty). Take $s\in\mathcal M$ with successors $u,u'$:
+\begin{align*}
+m^*=v_s&=(Pv)_s=\tfrac12v_u+\tfrac12v_{u'}\why{$v$ harmonic; definition of $P$}\\
+&\le\tfrac12m^*+\tfrac12m^*=m^*\why{$m^*$ is the maximum}
+\end{align*}
+The two ends are equal, so the inequality is an equality, which forces $v_u=v_{u'}=m^*$: \textbf{both successors of $s$ are in $\mathcal M$}.
+So $\mathcal M$ is a non-empty set closed under successors. Among its non-empty closed subsets take a smallest one: it is a closed class,
+hence it is $\cls$ (there is only one). So $\cls\subseteq\mathcal M$. The same argument with the minimum $m_*$ gives
+$\cls\subseteq\{s:v_s=m_*\}$. Take any $s\in\cls$: $m^*=v_s=m_*$, so the maximum equals the minimum and
+\begin{align*}
+v&=\kappa\one\ \ \text{for some number }\kappa .\why{all entries between $m_*$ and $m^*=m_*$}
+\end{align*}
+
+\step{B5 --- CONCLUDE INVERTIBILITY}
+\begin{align*}
+0=\pi v&=\kappa\,\pi\one=\kappa\why{B3 and B4; $\pi\one=1$}\\
+v&=0\cdot\one=0 .\why{so the only solution is $v=0$: $I-P+\Pi$ is invertible}
+\end{align*}
+So $Z=(I-P+\Pi)^{-1}$ and $D=Z-I$ exist. (For the 3 two-class tables, $\pi$ is not unique and $D$ is not defined; those tables have
+$P_c=0$ exactly by Lemma 2, and are left out.)
+
+\step{B6 --- $D\one=0$}
+\begin{align*}
+Z\one&=Z(I-P+\Pi)\one\why{B2: $\one=(I-P+\Pi)\one$}\\
+&=\one\why{$Z(I-P+\Pi)=I$}\\
+D\one&=Z\one-I\one=\one-\one=0 .\why{definition of $D$}
+\end{align*}
+In words: each row of $D$ adds to zero, $\sum_{y\in S}D(s,y)=0$ for every $s$.
+
+\step{B7 --- THE COLUMN SUMS NEEDED FOR $\Gamma$}
+\begin{align*}
+\sum_{y\in S}C'_y&=\sum_{y\in S}\sum_{s\in S}\pi_s^2D(s,y)\why{definition of $C'_y$}\\
+&=\sum_{s\in S}\pi_s^2\sum_{y\in S}D(s,y)\why{swap finite sums}\\
+&=\sum_{s\in S}\pi_s^2\cdot0=0 .\why{B6}
+\end{align*}
+
+\step{B8 --- TRANSIENT TARGETS: $C'_y=0$}
+Let $y$ be transient ($y\notin\cls$, so $\pi_y=0$). First, $\pi Z=\pi$:
+\begin{align*}
+\pi&=\pi(I-P+\Pi)Z\why{$(I-P+\Pi)Z=I$}\\
+&=\pi Z .\why{B2: $\pi(I-P+\Pi)=\pi$}
+\end{align*}
+Now read the entry $(s,y)$ of $(I-P+\Pi)Z=I$, for a state $s\in\cls$, and write $z_u:=Z(u,y)$:
+\begin{align*}
+z_s-\sum_uP(s,u)\,z_u+\sum_u\pi_u\,z_u&=\one[s=y]\why{entry $(s,y)$; row $s$ of $\Pi$ is $\pi$}\\
+z_s-\sum_uP(s,u)\,z_u+\pi_y&=0\why{$\sum_u\pi_uZ(u,y)=(\pi Z)_y=\pi_y$; \ $s\in\cls$, $y\notin\cls$ so $s\ne y$}\\
+z_s&=\sum_uP(s,u)\,z_u .\why{$\pi_y=0$}
+\end{align*}
+So $z$ is harmonic \emph{on $\cls$}, and the successors of $s\in\cls$ lie in $\cls$. Repeat B4 inside $\cls$: the maximisers of $z$ within $\cls$
+form a non-empty closed subset of $\cls$, which by minimality is all of $\cls$; so $z_s=\kappa$ for every $s\in\cls$. Then
+\begin{align*}
+0=\pi_y=(\pi Z)_y&=\sum_u\pi_uz_u=\sum_{u\in\cls}\pi_u\,\kappa=\kappa\why{$\pi_u=0$ off $\cls$; $\pi$ adds to 1}
+\end{align*}
+so $Z(s,y)=0$ and $D(s,y)=Z(s,y)-\one[s=y]=0$ for every $s\in\cls$. Finally
+\begin{align*}
+C'_y=\sum_{s\in\cls}\pi_s^2\cdot D(s,y)+\sum_{s\notin\cls}0\cdot D(s,y)=0 .\why{$D(s,y)=0$ on $\cls$; $\pi_s=0$ off $\cls$}
+\end{align*}
+
+\newpage
+{\large\bfseries PROOF, PART C --- THE $b_{\rm sig}$ FORM OF $\Gamma$ (EXACT ALGEBRA)}
+
+\step{C1 --- SPLIT EACH TARGET WEIGHT INTO ``ONE MINUS BIAS PART''}
+For every signal $y$:
+\begin{align*}
+r_y=\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}&=\frac{(\alpha\pi_y+b_{\rm sig})-b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}\why{add and subtract $b_{\rm sig}$}\\
+&=1-\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}=1-\varepsilon_y .\why{split the fraction}
+\end{align*}
+
+\step{C2 --- INSERT INTO $\Gamma$}
+\begin{align*}
+\Gamma&=\alpha^2\sum_{y\in S}r_y\,C'_y\why{definition, page 2}\\
+&=\alpha^2\sum_{y\in S}(1-\varepsilon_y)\,C'_y\why{C1}\\
+&=\alpha^2\sum_{y\in S}C'_y-\alpha^2\sum_{y\in S}\varepsilon_y\,C'_y\why{expand}\\
+&=\alpha^2\cdot0-\alpha^2\sum_{y\in S}\varepsilon_y\,C'_y\why{B7}\\
+&=-\alpha^2\sum_{y\in S}\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}\sum_{s\in S}\pi_s^2D(s,y).\why{\textbf{the formula of Lemma 3}}
+\end{align*}
+
+\step{C3 --- SIZE: $\Gamma=O(b_{\rm sig})$}
+\begin{align*}
+\Gamma&=-\alpha^2\sum_{y\in\cls}\varepsilon_y\,C'_y\why{B8: $C'_y=0$ for transient $y$ (there $\varepsilon_y=1$, but it is multiplied by 0)}\\
+|\Gamma|&\le\alpha^2\sum_{y\in\cls}\frac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}|C'_y|\why{triangle inequality}\\
+&\le\alpha^2\sum_{y\in\cls}\frac{b_{\rm sig}}{\alpha\pi_y}|C'_y|=\alpha\,b_{\rm sig}\sum_{y\in\cls}\frac{|C'_y|}{\pi_y}.\why{drop $b_{\rm sig}\ge0$ from the denominator; $\pi_y>0$ on $\cls$}
+\end{align*}
+So $\Gamma\to0$ linearly as $b_{\rm sig}\to0$: the $\ln T$ term would vanish without the readout bias. (The minus sign does \emph{not} make
+$\Gamma$ negative: $C'_y$ has both signs. Table averages are positive: $\mathbb E\,\Gamma=3.5\times10^{-5},\,1.5\times10^{-4},\,2.6\times10^{-4}$
+at $\alpha=0.2,0.6,1$; single tables range from $-1.9\times10^{-4}$ to $1.1\times10^{-3}$ at $\alpha=0.6$.)
+
+\bigskip
+{\large\bfseries PART D --- WHERE $\Gamma$ COMES FROM, AND WHY THE ``$\Longrightarrow$'' HOLDS}
+
+This part explains the link between (A) and (B)--(C). Two ingredients are \textbf{imported}, not proved here; they are marked.
+
+\step{D0 --- THE ASYMPTOTIC REDUCTION} \textbf{[imported; Step 1 is a sketch, not a proof]}\\
+In \texttt{runs/e35\_theory/c2\_expand/REPORT.md}, $\mathbb E[\text{vote}_i]$ is replaced (Step 1, ``freeze the query side'',
+error $O(\ln^2i/i^2)$, \emph{sketched and checked numerically}) by $M_i=\mathbb E\big[\mathrm{Cov}_{j<i}(r(x_j),G_j)\big]$ with the token score
+$r(x)=\mu_x/(\mu_x+b_x)$, the label $G_j=\frac1j\sum_{k<j}g(x_k)$, $g(x)=\mu_x\one[x\in S]$, and $\mu_x$ = long-run share of token $x$
+($\alpha\pi_x$ for signal, $\frac{1-\alpha}4$ for noise). Then (Step 3 there, proved for $0<\alpha<1$) $M_i=(\Gamma H_{i-1}+\beta)/i+O(\ln i/i^2)$ with
+\begin{align*}
+\Gamma&=\sum_{\ell\ge1}\mathrm{Cov}\big(r(x_t),\,g(x_{t-\ell})\big)\quad\text{(stationary chain)}.\why{definition used by \texttt{c2\_expand}}
+\end{align*}
+For signal $y$, $r(y)=\frac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}=r_y$: the readout weight of target $y$ times its long-run probability.
+
+\step{D1 --- OPEN THE COVARIANCE BY TARGET AND BY PAST TOKEN}
+\begin{align*}
+r(x_t)&=\sum_{y=0}^{7}r(y)\,\one[x_t=y],\qquad g(x_{t-\ell})=\sum_{s=0}^{7}g(s)\,\one[x_{t-\ell}=s]\why{a function of one token}\\
+\mathrm{Cov}\big(r(x_t),g(x_{t-\ell})\big)&=\sum_{y=0}^{7}\sum_{s=0}^{7}r(y)\,g(s)\,c_\ell(s,y).\why{covariance is linear in each argument}
+\end{align*}
+
+\step{D2 --- NOISE TARGETS HAVE ZERO COVARIANCE WITH THE PAST (EXACT)}
+For noise $y$, whatever happened before $t$: $x_t=y$ requires the step to be a noise step (probability $1-\alpha$, decided independently of the past)
+and the uniform choice to be $y$ (probability $\tfrac14$). So
+\begin{align*}
+\Pr\big(x_t=y\mid x_0,\dots,x_{t-1}\big)&=\tfrac{1-\alpha}4\why{generation rule}\\
+c_\ell(s,y)=\Pr(x_t=y,x_{t-\ell}=s)-\Pr(x_t=y)\Pr(x_{t-\ell}=s)&=\tfrac{1-\alpha}4\Pr(x_{t-\ell}=s)-\tfrac{1-\alpha}4\Pr(x_{t-\ell}=s)=0.\why{condition on the past}
+\end{align*}
+
+\step{D3 --- THE LAG SUM} \textbf{[imported: \texttt{b2\_pull}, Lemma 2]}
+For signal $s,y$: $\sum_{\ell\ge1}c_\ell(s,y)=\alpha\,\pi_s\,D(s,y)$. Also $g(s)=\alpha\pi_s$ for signal $s$ and $g(s)=0$ for noise $s$.
+
+\step{D4 --- PAGE 2's FORMULA FOR $\Gamma$}
+\begin{align*}
+\Gamma&=\sum_{\ell\ge1}\sum_{y=0}^{7}\sum_{s=0}^{7}r(y)\,g(s)\,c_\ell(s,y)\why{D0, D1}\\
+&=\sum_{y\in S}\sum_{s\in S}r_y\,\alpha\pi_s\sum_{\ell\ge1}c_\ell(s,y)\why{D2 removes noise $y$; $g=0$ on noise $s$}\\
+&=\sum_{y\in S}\sum_{s\in S}r_y\,\alpha\pi_s\cdot\alpha\pi_sD(s,y)=\alpha^2\sum_{y\in S}r_y\,C'_y .\why{D3; definition of $C'_y$}
+\end{align*}
+
+\step{D5 --- THE SAME CANCELLATION IN THE LONG-RUN LIMIT}
+The population version of A1--A2: for every lag $\ell$ and every $s$,
+\begin{align*}
+\sum_{y=0}^{7}c_\ell(s,y)&=\mathrm{Cov}\Big(\sum_{y=0}^{7}\one[x_t=y],\ \one[x_{t-\ell}=s]\Big)=\mathrm{Cov}\big(1,\one[x_{t-\ell}=s]\big)=0\why{linearity; A1; a constant has no covariance}\\
+\sum_{y\in S}c_\ell(s,y)&=0\why{D2: the noise terms are 0}\\
+\alpha\pi_s\sum_{y\in S}D(s,y)&=\sum_{\ell\ge1}\sum_{y\in S}c_\ell(s,y)=0\why{sum over $\ell$; D3}
+\end{align*}
+So for every $s$ with $\pi_s>0$, row $s$ of $D$ adds to $0$ --- the per-sequence identity (A), averaged and summed over lags, \emph{is}
+$D\one=0$. (Part B proves $D\one=0$ directly, for every row, without D3.) Then A3 explains the result: the weights $r_y=1-\varepsilon_y$
+differ from the constant $1$ only by $\varepsilon_y$, so only $\varepsilon_y$ can vote.
+
+\textbf{Why $b_2$ does not cancel.} In \texttt{b2\_pull} the target $y$ enters through
+$C_y=\sum_v\pi_v^2\,P(v,y)\,D(v,y)$, with the extra factor $P(v,y)$: the target law depends on the \emph{query token} $v$.
+That factor makes every $C_y\ge0$ (\texttt{b2\_pull}, Lemma 4), so there is nothing to cancel. For $c_2$ the query side is the whole
+past, $h_i\approx$ the long-run histogram, the same for every target; the weight of target $y$ collapses to $r_y\,C'_y$, and
+$\sum_yC'_y=0$.
+
+\newpage
+{\large\bfseries WORKED EXAMPLE (PARTS B AND C BY HAND)}
+
+Table: $0\to\{1,2\}$, $1\to\{0,1\}$, $2\to\{0,1\}$, $3\to\{0,1\}$. Nobody leads to $3$, so $3$ is transient; $\cls=\{0,1,2\}$.
+\begin{align*}
+\pi&=\big(\tfrac13,\tfrac12,\tfrac16,0\big)\qquad\text{check: }\pi P=\big(\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac16,\ \tfrac12\cdot\tfrac13+\tfrac12\cdot\tfrac12+\tfrac12\cdot\tfrac16,\ \tfrac12\cdot\tfrac13,\ 0\big)=\big(\tfrac13,\tfrac12,\tfrac16,0\big)\ \checkmark\\[3pt]
+I-P+\Pi&=\begin{pmatrix}\tfrac43&0&-\tfrac13&0\\[1pt]-\tfrac16&1&\tfrac16&0\\[1pt]-\tfrac16&0&\tfrac76&0\\[1pt]-\tfrac16&0&\tfrac16&1\end{pmatrix}\ \ (\text{rows add to }1\ \checkmark\text{ B2}),\qquad
+Z=\begin{pmatrix}\tfrac79&0&\tfrac29&0\\[1pt]\tfrac19&1&-\tfrac19&0\\[1pt]\tfrac19&0&\tfrac89&0\\[1pt]\tfrac19&0&-\tfrac19&1\end{pmatrix}\\[3pt]
+D=Z-I&=\begin{pmatrix}-\tfrac29&0&\tfrac29&0\\[1pt]\tfrac19&0&-\tfrac19&0\\[1pt]\tfrac19&0&-\tfrac19&0\\[1pt]\tfrac19&0&-\tfrac19&0\end{pmatrix}
+\qquad\text{every row adds to }0\ \checkmark\ \text{(B6)};\quad\text{column 3 is 0 on }\cls\ \checkmark\ \text{(B8)}
+\end{align*}
+(Check $Z$: row 0 of $(I-P+\Pi)Z$ is $\big(\tfrac43\cdot\tfrac79-\tfrac13\cdot\tfrac19,\ 0,\ \tfrac43\cdot\tfrac29-\tfrac13\cdot\tfrac89,\ 0\big)=(1,0,0,0)$ \checkmark.)
+\begin{align*}
+C'_0&=\tfrac19\cdot\big(-\tfrac29\big)+\tfrac14\cdot\tfrac19+\tfrac1{36}\cdot\tfrac19=\tfrac{-8+9+1}{324}=\tfrac1{162},\qquad C'_1=0,\\
+C'_2&=\tfrac19\cdot\tfrac29-\tfrac14\cdot\tfrac19-\tfrac1{36}\cdot\tfrac19=-\tfrac1{162},\qquad C'_3=0
+\end{align*}
+$\sum_yC'_y=0$ \checkmark\ (B7). Now $\alpha=0.6$, $b_{\rm sig}=0.01$: $\alpha\pi=(0.2,0.3,0.1,0)$, so
+$r=\big(\tfrac{20}{21},\tfrac{30}{31},\tfrac{10}{11},0\big)$ and $\varepsilon=\big(\tfrac1{21},\tfrac1{31},\tfrac1{11},1\big)$.
+\begin{align*}
+\Gamma\ (\text{page 2})&=\tfrac{9}{25}\Big(\tfrac{20}{21}\cdot\tfrac1{162}-\tfrac{10}{11}\cdot\tfrac1{162}\Big)=\tfrac{9}{25}\cdot\tfrac1{162}\cdot\tfrac{220-210}{231}=\tfrac1{10395}\\
+\Gamma\ (\text{Lemma 3})&=-\tfrac{9}{25}\Big(\tfrac{1}{21}\cdot\tfrac1{162}-\tfrac{1}{11}\cdot\tfrac1{162}\Big)=-\tfrac{9}{25}\cdot\tfrac1{162}\cdot\tfrac{11-21}{231}=\tfrac1{10395}\ \checkmark
+\end{align*}
+$\Gamma=9.62\times10^{-5}$; the matrix formula $\pi M_{\tilde g}\tilde Z e_{\tilde r}$ of \texttt{e35\_c2\_expand\_theory.py} gives $9.620\times10^{-5}$ \checkmark.
+Without the cancellation the two terms would have size $\alpha^2\sum_y r_y|C'_y|\approx4.1\times10^{-3}$: the cancellation removes a factor $\approx43$.
+Note $\varepsilon_3=1$ for the transient token $3$, harmless because $C'_3=0$ (B8).
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={NUMERICAL CHECKS (CPU, \texttt{float64}, NO SAMPLING)}]
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item (A) random 60-token sequence, $i=40$: $\sum_{y=0}^7X_i(s,y)$ is $\le4\times10^{-17}$ for all 4 slots; signal-only sums
+$(0.0124,\,-0.0010,\,-0.0027,\,-0.0112)$.
+\item (B) $\max|D\one|=5.6\times10^{-16}$ over the 1293 one-class tables; $D(s,y)=0$ for $s\in\cls$, $y$ transient, and $C'_y=0$, in all 642 tables
+with transient states.
+\item (C) over 1293 tables $\times$ $\alpha\in\{0.2,0.6,1\}$: page-2 $\Gamma$, the $b_{\rm sig}$ form, and the independent matrix formula
+$\Gamma=\pi M_{\tilde g}\tilde Ze_{\tilde r}$ (\texttt{c2\_expand}) agree to $1.0\times10^{-16}$.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}]
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=0pt]
+\item \textbf{The ``$\Longrightarrow$'' is not a pure deduction.} The per-sequence identity (A) does not by itself imply the formula for $\Gamma$.
+What makes the formula true is $D\one=0$ (Part B, proved directly). The identity and $D\one=0$ are the same fact at two levels (D5), but
+going from one to the other uses the imported lag lemma (\texttt{b2\_pull}, Lemma 2). Nothing is missing for the formula itself: (B) and
+(C) are complete.
+\item \textbf{What is \emph{not} proved:} that $\Gamma$ (page-2 definition) is the coefficient of $\ln T$ in $T\cdot P_c$. This rests on
+Step 1 of the \texttt{c2\_expand} analysis (``freeze the query side'', error $O(\ln^2T/T^2)$), which is sketched and numerically checked
+only --- as the \texttt{c2\_pull} status line says. So ``the $\ln T/T$ engine of $b_2$ survives only through $b_{\rm sig}$'' is exact
+\emph{given} that step.
+\item \textbf{All 8 targets.} The identity needs the noise targets too (A4: the signal-only sum is $\tfrac{31}{540}\ne0$ in the example).
+Restricting $\Gamma$ to signal $y$ is legitimate only because the noise covariances vanish in the long-run limit (D2), not per sequence.
+\item \textbf{Condition:} one closed class (1293 tables). For the 3 two-class tables $D$ is undefined; they contribute $P_c=0$ (Lemma 2).
+\item \textbf{Side correction (page 2 of \texttt{c2\_pull}, outside the Lemma 3 box):} ``$\Gamma$ \dots\ $\le0.3\%$ of $TP_c$'' does not hold as
+written. Table averages: the $\Gamma$ term $\Gamma[2\ln2(\ln T+\gamma_E)-\ln^22]$ is $0.9\%$ ($\alpha=1$) to $6.1\%$ ($\alpha=0.2$) of the
+closed-form $TP_c$ at $T=100$, and $2.2\%$ to $13.7\%$ at $T=10^5$. The ratio $\Gamma/(2\ln2\,\beta)$ is $0.14\%$--$0.97\%$ ($0.27\%$ at
+$\alpha=0.6$, probably the source of ``$0.3\%$''). Since the $\Gamma$ term grows like $\ln T$, no fixed percentage bound holds for all $T$.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large
+\textbf{(A)} For every sequence and query, $\sum_{y=0}^{7}\mathrm{Cov}_j(\one[x_j=y],\phi_j)=0$ for any feature, so a per-target weight that
+is the same for all 8 targets never votes. \textbf{(B)} For every one-class table, $D\one=0$ and $C'_y=0$ for transient $y$.
+\textbf{(C)} Hence, exactly,
+$$\Gamma=\alpha^2\sum_{y\in S}\tfrac{\alpha\pi_y}{\alpha\pi_y+b_{\rm sig}}C'_y=-\alpha^2\sum_{y\in S}\tfrac{b_{\rm sig}}{\alpha\pi_y+b_{\rm sig}}C'_y,
+\qquad|\Gamma|\le\alpha\,b_{\rm sig}\sum_{y\in\cls}\tfrac{|C'_y|}{\pi_y}.$$
+That $\Gamma$ is the $\ln T$ coefficient of $TP_c$ is inherited from the (sketched) asymptotic step.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \texttt{c2\_pull} page 2: the $\Gamma$ term of the closed form, and the reading ``$c_2$ is not yet a state detector'': the induction-type
+($b_2$-type) $\ln T$ signal is cancelled, so the $1/T$ term $2\ln2\,\beta$ (Lemmas 4--5) carries the sign.
+\item Lemmas 4--5 argue the sign from $\beta$ alone; $\Gamma$ is set aside as the small $b_{\rm sig}$ remainder. C3 is why it is small for
+small $b_{\rm sig}$ (but see correction 5 for its actual share at $b_{\rm sig}=0.01$).
+\end{itemize}
+
+\end{document}

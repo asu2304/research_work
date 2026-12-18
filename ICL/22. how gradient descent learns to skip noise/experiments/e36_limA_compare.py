@@ -73,7 +73,7 @@ def main():
         out['tsweep'][base] = rec
     # limB, if available
     lb = {}
-    for f in glob.glob(os.path.join(E36, 'limB', '*.json')):
+    for f in glob.glob(os.path.join(E36, 'limB', 'ginf_points*.json')):
         try:
             d = json.load(open(f))
         except Exception:

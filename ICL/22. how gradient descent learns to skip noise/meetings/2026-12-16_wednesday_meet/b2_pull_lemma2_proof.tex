@@ -1,0 +1,436 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 2 OF THE $b_2$ PULL: THE LAG LEMMA}\\[3pt]
+{\large\bfseries the noise cancels --- every step written out}\\[3pt]
+{\small companion to \texttt{b2\_pull.pdf} (page ``THE FOUR LEMMAS'') \;$\cdot$\; 2026-12-17}
+\end{center}
+
+%=====================================================================
+\section*{1. THE LEMMA, AS STATED IN \texttt{b2\_pull.pdf}}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- LAG LEMMA (EXACT): THE NOISE CANCELS}]
+\large
+$$\sum_{\ell\ge1}c_\ell(v,y)=\alpha\,\pi_v\,D(v,y)$$
+\normalsize
+Noise only \emph{delays} the next signal token, never changes it. Summed over all gaps the delay drops out;
+$D$ depends on the table only.\\[2pt]
+(From Lemma 1 and page 3: $c_\ell(v,y)=\mathrm{Cov}\big(\one[x_t=y],\one[x_{t-\ell}=v]\big)$, \ $D=(I-P+\Pi)^{-1}-I$.)
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT EXACTLY IS PROVED BELOW (THE CONDITIONS MADE EXPLICIT)}]
+Fix one table $P$. Let $\mathcal C$ be the closed group of states (recurrent class) that the sequence lives in, and
+let $P$, $\pi$, $\Pi$, $D$ be computed \textbf{on $\mathcal C$}. Let $v,y\in\mathcal C$ be signal tokens. Assume
+\begin{enumerate}[leftmargin=2em,itemsep=0pt,topsep=2pt]
+\item[(S)] \textbf{stationary law}: the hidden state before position $0$ is drawn with probabilities $\pi$;
+\item[(M)] \textbf{mixing}: $0<\alpha<1$ (any table), \emph{or} $\alpha=1$ and the class $\mathcal C$ is aperiodic.
+\end{enumerate}
+Then $c_\ell(v,y)$ does not depend on $t$, the series $\sum_{\ell\ge1}c_\ell(v,y)$ converges absolutely, and
+$$\sum_{\ell\ge1}c_\ell(v,y)=\alpha\,\pi_v\,D(v,y)\qquad\text{exactly.}$$
+Outside these conditions the statement needs care: see the GAP box (Section 9). In particular it is \textbf{false}
+as a convergent sum for 3 of the 1296 tables at $\alpha=1$.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same notation as pages 1--3 of \texttt{b2\_pull.pdf}.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+\text{token } x_t & the symbol at position $t=0,1,2,\dots$; signal ($0$--$3$) or noise ($4$--$7$).\\
+\text{table } P & $P(s,u)=\tfrac12$ if $u$ is one of the two successors of $s$, else $0$. Rows add to $1$.\\
+\alpha & signal density. Each step: w.p.\ $\alpha$ emit a successor of the current state (drawn from $P$), which becomes
+   the new state; w.p.\ $1-\alpha$ emit a uniform noise token, state unchanged. Fresh coins every step.\\
+\text{state } s_t & the last signal token at or before $t$ (it generates $x_{t+1}$). $s_{-1}$ = the state before position 0.\\
+\text{noise run} & a stretch of consecutive noise tokens. During a run the state does not move.\\
+\text{table move} & one signal step: the state moves from $u$ to a successor drawn from $P(u,\cdot)$.\\
+Q & the state's \textbf{one-step matrix} (noise included): $Q=\alpha P+(1-\alpha)I$, i.e.\ $Q(u,w)=\alpha P(u,w)+(1-\alpha)\one[u=w]$.\\
+\text{closed group / class } \mathcal C & a set of states that the table never leaves and inside which every state can reach every other.
+   Every sequence ends up in one class. (642 tables also have \emph{transient} states, visited only at the start;
+   3 tables have two classes.) We restrict $P$ to $\mathcal C$; it is still a table whose rows add to $1$.\\
+\text{irreducible} & every state of $\mathcal C$ can reach every other by table moves (true on a class, by definition).\\
+\text{aperiodic} & returns to a state are not forced to happen only at multiples of some $d\ge2$ steps.\\
+\pi,\ \pi_v & long-run shares on $\mathcal C$: $\sum_s\pi_sP(s,u)=\pi_u$, $\sum_s\pi_s=1$, all $\pi_s>0$. As a row vector, $\pi^\top P=\pi^\top$.\\
+\one & the column vector of ones.\\
+\Pi & $\one\pi^\top$: the matrix whose every row is $\pi$. So $\Pi(u,w)=\pi_w$.\\
+Z,\ D & $Z=(I-P+\Pi)^{-1}$ (the ``fundamental matrix''); \ $D=Z-I$.\\
+\text{stationary law} & the sequence law in which $s_{-1}$ is drawn with probabilities $\pi$.\\
+\ell & a \textbf{lag}: a distance back, $\ell=1,2,\dots$\\
+c_\ell(v,y) & $\mathrm{Cov}\big(\one[x_t=y],\one[x_{t-\ell}=v]\big)$ over the random sequence ($t\ge\ell$).\\
+\mathrm{Cov}(U,V) & $\E[UV]-\E[U]\E[V]$; for indicators, $\Pr(\text{both})-\Pr(\text{first})\Pr(\text{second})$.\\
+\bottomrule
+\end{tabularx}}
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black]
+Noise does not change \emph{what} the state does, only \emph{how long} it takes: the state's step matrix is
+$Q=\alpha P+(1-\alpha)I$, so $I-Q=\alpha(I-P)$ --- one table move costs on average $1/\alpha$ steps --- and when the
+extra chance of $y$ after $v$ is summed over all lags, this stretch factor $1/\alpha$ cancels one of the two
+factors $\alpha$ in $c_\ell$, leaving $\alpha\,\pi_v\,D(v,y)$ with $D$ a property of the table alone.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{4. SEVEN SMALL MATRIX FACTS}
+Throughout, $P$ is the table restricted to the class $\mathcal C$ (an $n\times n$ matrix, $n\in\{2,3,4\}$), irreducible,
+rows adding to $1$, with long-run shares $\pi$.
+
+\textbf{F1. $P\Pi=\Pi$.}
+\begin{align*}
+P\Pi&=P\one\pi^\top \why{definition of $\Pi$}\\
+&=\one\pi^\top \why{$P\one=\one$: each row of $P$ adds to $1$}\\
+&=\Pi \why{definition of $\Pi$}
+\end{align*}
+\textbf{F2. $\Pi P=\Pi$.}
+\begin{align*}
+\Pi P&=\one\,\pi^\top P \why{definition of $\Pi$}\\
+&=\one\,\pi^\top=\Pi \why{$\pi^\top P=\pi^\top$ (long-run shares)}
+\end{align*}
+\textbf{F3. $\Pi\Pi=\Pi$.}
+\begin{align*}
+\Pi\Pi&=\one\,(\pi^\top\one)\,\pi^\top \why{regroup the product}\\
+&=\one\cdot1\cdot\pi^\top=\Pi \why{$\pi^\top\one=\sum_s\pi_s=1$}
+\end{align*}
+\textbf{F4. The same for $Q$: $Q\one=\one$, $\pi^\top Q=\pi^\top$, hence $Q^k\Pi=\Pi Q^k=\Pi$ for every $k\ge0$.}
+\begin{align*}
+Q\one&=\alpha P\one+(1-\alpha)\one=\alpha\one+(1-\alpha)\one=\one \why{$P\one=\one$}\\
+\pi^\top Q&=\alpha\pi^\top P+(1-\alpha)\pi^\top=\alpha\pi^\top+(1-\alpha)\pi^\top=\pi^\top \why{$\pi^\top P=\pi^\top$}
+\end{align*}
+So $Q\Pi=Q\one\pi^\top=\one\pi^\top=\Pi$ and $\Pi Q=\one\pi^\top Q=\one\pi^\top=\Pi$ (as in F1, F2). Applying this $k$ times:
+$Q^k\Pi=\Pi$ and $\Pi Q^k=\Pi$. (For $k=0$, $Q^0=I$ and both are trivially $\Pi$.)
+
+\textbf{F5. For $R=P$ and for $R=Q$, the matrix $M_R:=I-R+\Pi$ is invertible.} $R$ is a square matrix, so it is
+enough to show that $M_Rx=0$ forces $x=0$. Suppose $M_Rx=0$.
+\begin{align*}
+0&=\pi^\top M_Rx \why{multiply $M_Rx=0$ on the left by $\pi^\top$}\\
+&=\pi^\top x-\pi^\top Rx+\pi^\top\Pi x \why{expand $M_R$}\\
+&=\pi^\top x-\pi^\top x+\pi^\top x \why{$\pi^\top R=\pi^\top$ (F2/F4); $\pi^\top\Pi=(\pi^\top\one)\pi^\top=\pi^\top$}\\
+&=\pi^\top x \why{cancel}
+\end{align*}
+So $\Pi x=\one(\pi^\top x)=0$, and $M_Rx=0$ becomes $x-Rx=0$, i.e.\ $Rx=x$. Let $u^\ast$ be a state where $x$ is largest.
+\begin{align*}
+x_{u^\ast}&=\textstyle\sum_wR(u^\ast,w)\,x_w \why{row $u^\ast$ of $Rx=x$}\\
+&\le\textstyle\sum_wR(u^\ast,w)\,x_{u^\ast} \why{$x_w\le x_{u^\ast}$ and $R(u^\ast,w)\ge0$}\\
+&=x_{u^\ast} \why{row of $R$ adds to $1$}
+\end{align*}
+The two ends are equal, so the ``$\le$'' is an equality term by term: $x_w=x_{u^\ast}$ for every $w$ with
+$R(u^\ast,w)>0$. Repeating from each such $w$, and using that every state of $\mathcal C$ can be reached
+($R=P$ is irreducible on $\mathcal C$; $R=Q$ has every move of $P$ when $\alpha>0$), we get $x_w=x_{u^\ast}$ for all $w$:
+$x=c\one$. Then $0=\pi^\top x=c\,\pi^\top\one=c$, so $x=0$. \quad In particular $Z=M_P^{-1}$ exists.
+
+\textbf{F6. $Z\Pi=\Pi$ and $\Pi Z=\Pi$.}
+\begin{align*}
+M_P\Pi&=\Pi-P\Pi+\Pi\Pi=\Pi-\Pi+\Pi=\Pi \why{F1, F3}\\
+\Pi&=ZM_P\Pi=Z\Pi \why{multiply on the left by $Z=M_P^{-1}$}\\
+\Pi M_P&=\Pi-\Pi P+\Pi\Pi=\Pi-\Pi+\Pi=\Pi \why{F2, F3}\\
+\Pi&=\Pi M_PZ=\Pi Z \why{multiply on the right by $Z$}
+\end{align*}
+\textbf{F7. $ZP=Z+\Pi-I$.}
+\begin{align*}
+I&=Z\,M_P=Z(I-P+\Pi) \why{$Z$ is the inverse of $M_P$}\\
+&=Z-ZP+Z\Pi \why{multiply out}\\
+&=Z-ZP+\Pi \why{F6}\\
+ZP&=Z+\Pi-I \why{move $ZP$ to the left and $I$ to the right}
+\end{align*}
+
+%=====================================================================
+\section*{5. THE PROOF}
+
+\subsection*{Step 1 --- the state moves by $Q$}
+Given the whole past and $s_{t-1}=u$, step $t$ uses fresh coins:
+\begin{align*}
+\Pr(s_t=w\mid s_{t-1}=u,\ \text{past})&=(1-\alpha)\one[w=u]+\alpha P(u,w) \why{noise keeps the state; signal moves it by $P$}\\
+&=Q(u,w) \why{definition of $Q$}
+\end{align*}
+The right side depends on the past only through $u$, so $(s_t)$ is a Markov chain with step matrix $Q$. Chaining $m$
+steps (sum over the intermediate states, one step at a time) gives
+$\Pr(s_{t+m}=w\mid s_t=u,\ \text{past})=Q^m(u,w)$, with $Q^0=I$.
+
+\subsection*{Step 2 --- under the stationary law the state always has law $\pi$}
+\begin{align*}
+\Pr(s_{t}=w)&=\textstyle\sum_u\Pr(s_{t-1}=u)\,Q(u,w) \why{Step 1, summed over $u$}\\
+&=\textstyle\sum_u\pi_u\,Q(u,w) \why{if $\Pr(s_{t-1}=u)=\pi_u$}\\
+&=(\pi^\top Q)_w=\pi_w \why{F4}
+\end{align*}
+Since $\Pr(s_{-1}=u)=\pi_u$ (assumption (S)), induction gives $\Pr(s_t=u)=\pi_u$ for every $t\ge-1$.
+
+\subsection*{Step 3 --- probability of one signal token}
+For a signal token $y$ and $t\ge0$: $x_t=y$ happens exactly when step $t$ is a signal step (prob.\ $\alpha$) and the
+table move from $s_{t-1}$ lands on $y$.
+\begin{align*}
+\Pr(x_t=y)&=\textstyle\sum_u\Pr(s_{t-1}=u)\cdot\alpha\,P(u,y) \why{sum over the state before step $t$}\\
+&=\alpha\textstyle\sum_u\pi_u\,P(u,y) \why{Step 2}\\
+&=\alpha\,\pi_y \why{long-run shares: $\pi^\top P=\pi^\top$}
+\end{align*}
+
+\subsection*{Step 4 --- probability of two signal tokens $\ell$ apart}
+Let $\ell\ge1$ and $t\ge\ell$, so $t-\ell\ge0$.
+\begin{align*}
+\Pr(x_{t-\ell}=v,\ x_t=y)&=\Pr(x_{t-\ell}=v)\cdot\Pr(x_t=y\mid x_{t-\ell}=v) \why{definition of conditional probability}\\
+&=\alpha\pi_v\cdot\Pr(x_t=y\mid x_{t-\ell}=v) \why{Step 3 with $v$ at $t-\ell$}
+\end{align*}
+Now the conditional probability. A signal token becomes the state, so $x_{t-\ell}=v$ means $s_{t-\ell}=v$. From
+$t-\ell+1$ on, every step uses fresh coins and the current state only, so the past before $t-\ell$ does not matter
+once $s_{t-\ell}=v$ is known:
+\begin{align*}
+\Pr(x_t=y\mid x_{t-\ell}=v)&=\textstyle\sum_w\Pr(s_{t-1}=w\mid s_{t-\ell}=v)\cdot\alpha P(w,y) \why{sum over the state just before step $t$}\\
+&=\textstyle\sum_wQ^{\ell-1}(v,w)\cdot\alpha P(w,y) \why{Step 1 with $m=\ell-1$}\\
+&=\alpha\,(Q^{\ell-1}P)(v,y) \why{definition of the matrix product}
+\end{align*}
+Hence $\Pr(x_{t-\ell}=v,x_t=y)=\alpha^2\pi_v\,(Q^{\ell-1}P)(v,y)$.
+
+\subsection*{Step 5 --- the lag covariance}
+\begin{align*}
+c_\ell(v,y)&=\Pr(x_{t-\ell}=v,\,x_t=y)-\Pr(x_{t-\ell}=v)\Pr(x_t=y) \why{covariance of two indicators}\\
+&=\alpha^2\pi_v(Q^{\ell-1}P)(v,y)-\alpha\pi_v\cdot\alpha\pi_y \why{Steps 3, 4}\\
+&=\alpha^2\pi_v\big[(Q^{\ell-1}P)(v,y)-\Pi(v,y)\big] \why{factor; $\Pi(v,y)=\pi_y$}\\
+&=\alpha^2\pi_v\big[(Q^{\ell-1}P-\Pi P)(v,y)\big] \why{F2: $\Pi=\Pi P$}\\
+&=\alpha^2\pi_v\big[(Q^{\ell-1}-\Pi)P\big](v,y) \why{factor $P$ on the right}
+\end{align*}
+Nothing here depends on $t$: \textbf{$c_\ell$ depends on the lag only}, as Lemma 1 assumed.
+
+\subsection*{Step 6 --- the terms shrink geometrically, so the sum exists}
+$Q$ is irreducible on $\mathcal C$ (it contains every move of $P$) and, under (M), aperiodic: if $\alpha<1$ then
+$Q(u,u)\ge1-\alpha>0$, so the state can stay put for any number of steps; if $\alpha=1$ then $Q=P$ and aperiodicity is
+assumed. The \textbf{convergence theorem for finite Markov chains} (textbook; e.g.\ Levin, Peres \& Wilmer,
+\emph{Markov Chains and Mixing Times}, Thm.~4.9) then gives constants $K$ and $\rho<1$ with
+$$\big|Q^k(u,w)-\pi_w\big|\le K\rho^k\qquad\text{for all }u,w\in\mathcal C,\ k\ge0 .$$
+\begin{align*}
+|c_\ell(v,y)|&=\alpha^2\pi_v\Big|\textstyle\sum_w\big(Q^{\ell-1}(v,w)-\pi_w\big)P(w,y)\Big| \why{Step 5, matrix product written out}\\
+&\le\alpha^2\pi_v\textstyle\sum_w\big|Q^{\ell-1}(v,w)-\pi_w\big|\,P(w,y) \why{triangle inequality; $P\ge0$}\\
+&\le\alpha^2\pi_v\,K\rho^{\ell-1}\textstyle\sum_wP(w,y)\ \le\ 2\alpha^2K\rho^{\ell-1} \why{the bound above; a column of $P$ adds to at most $2$}
+\end{align*}
+$\sum_{\ell\ge1}\rho^{\ell-1}=1/(1-\rho)<\infty$, so $\sum_{\ell\ge1}c_\ell(v,y)$ converges absolutely. Likewise the matrix series
+$G:=\sum_{k\ge0}(Q^k-\Pi)$ converges entry by entry (each entry is bounded by $K\rho^k$).
+
+\subsection*{Step 7 --- the sum of the deviations solves a linear equation}
+Let $G_N=\sum_{k=0}^{N}(Q^k-\Pi)$ (a finite sum).
+\begin{align*}
+(I-Q)G_N&=\textstyle\sum_{k=0}^{N}\big(Q^k-\Pi-Q^{k+1}+Q\Pi\big) \why{multiply each term by $I-Q$}\\
+&=\textstyle\sum_{k=0}^{N}\big(Q^k-Q^{k+1}\big) \why{F4: $Q\Pi=\Pi$}\\
+&=I-Q^{N+1} \why{telescoping: neighbours cancel; $Q^0=I$}\\
+\Pi\,G_N&=\textstyle\sum_{k=0}^{N}\big(\Pi Q^k-\Pi\Pi\big)=\textstyle\sum_{k=0}^{N}(\Pi-\Pi)=0 \why{F4, F3}\\
+M_QG_N&=(I-Q)G_N+\Pi G_N=I-Q^{N+1} \why{$M_Q=(I-Q)+\Pi$; add the two lines}
+\end{align*}
+Let $N\to\infty$: $G_N\to G$ (Step 6) and $Q^{N+1}\to\Pi$ (Step 6). A fixed matrix times a convergent sequence of
+matrices converges to the matrix times the limit (each entry is a finite combination), so
+\begin{align*}
+M_Q\,G&=I-\Pi \why{limit of both sides}\\
+G&=M_Q^{-1}(I-\Pi) \why{F5: $M_Q$ is invertible}
+\end{align*}
+
+\subsection*{Step 8 --- the noise cancels}
+This is the heart of the lemma. First,
+\begin{align*}
+I-Q&=I-\alpha P-(1-\alpha)I \why{definition of $Q$}\\
+&=\alpha I-\alpha P=\alpha(I-P) \why{collect the $I$ terms}
+\end{align*}
+\emph{In words: a noise step is a step on which nothing happens, so the ``net movement'' $I-Q$ of one step is exactly
+$\alpha$ times the net movement $I-P$ of one table move.} Hence $M_Q=\alpha(I-P)+\Pi$. Now test the candidate
+$G'=\tfrac1\alpha(Z-\Pi)$:
+\begin{align*}
+M_QG'&=\big(\alpha(I-P)+\Pi\big)\tfrac1\alpha(Z-\Pi) \why{the two definitions}\\
+&=(I-P)(Z-\Pi)+\tfrac1\alpha\Pi(Z-\Pi) \why{multiply out}\\
+&=(I-P)(Z-\Pi)+\tfrac1\alpha(\Pi Z-\Pi\Pi) \why{multiply out the second term}\\
+&=(I-P)(Z-\Pi)+\tfrac1\alpha(\Pi-\Pi) \why{F6, F3}\\
+&=(I-P)Z-(I-P)\Pi \why{the second term is $0$; multiply out}\\
+&=(I-P)Z-(\Pi-P\Pi) \why{multiply out}\\
+&=(I-P)Z-0 \why{F1: $P\Pi=\Pi$}\\
+&=(I-P+\Pi)Z-\Pi Z \why{add and subtract $\Pi Z$}\\
+&=I-\Pi \why{$M_PZ=I$; F6: $\Pi Z=\Pi$}
+\end{align*}
+So $G'$ solves the same equation as $G$ in Step 7. The solution is unique ($M_Q$ is invertible, F5), hence
+$$G=\sum_{k\ge0}\big(Q^k-\Pi\big)=\frac{1}{\alpha}\,(Z-\Pi).$$
+\emph{In words: with noise, the total deviation of the state from its long-run shares, summed over all steps, is
+exactly $1/\alpha$ times the noiseless one. Noise stretches time by $1/\alpha$ and does nothing else.}
+
+\subsection*{Step 9 --- add up the lags}
+\begin{align*}
+\sum_{\ell\ge1}c_\ell(v,y)&=\sum_{\ell\ge1}\alpha^2\pi_v\big[(Q^{\ell-1}-\Pi)P\big](v,y) \why{Step 5}\\
+&=\alpha^2\pi_v\Big[\Big(\sum_{k\ge0}(Q^{k}-\Pi)\Big)P\Big](v,y) \why{rename $k=\ell-1$; pull the fixed $P$ out (Step 7 remark)}\\
+&=\alpha^2\pi_v\,\big[G\,P\big](v,y) \why{definition of $G$}\\
+&=\alpha^2\pi_v\cdot\tfrac1\alpha\big[(Z-\Pi)P\big](v,y) \why{Step 8}\\
+&=\alpha\,\pi_v\,\big[ZP-\Pi P\big](v,y) \why{$\alpha^2/\alpha=\alpha$; multiply out}\\
+&=\alpha\,\pi_v\,\big[(Z+\Pi-I)-\Pi\big](v,y) \why{F7 and F2}\\
+&=\alpha\,\pi_v\,(Z-I)(v,y) \why{cancel $\Pi$}\\
+&=\alpha\,\pi_v\,D(v,y) \why{definition of $D$}
+\end{align*}
+\hfill$\square$
+
+\subsection*{Two remarks used in \texttt{b2\_pull}}
+\textbf{(R1) Noise targets give nothing.} If $y$ is a noise token, $\one[x_t=y]$ is decided by the step-$t$ coins alone
+(probability $(1-\alpha)/4$, whatever happened before), so it is independent of $x_{t-\ell}$ and $c_\ell(v,y)=0$ for every
+$\ell$. This is why only signal $y$ appear in $S$.
+
+\textbf{(R2) What $D$ means.} Take $\alpha=1$ in Steps 7--8 for an aperiodic class ($Q=P$): $\sum_{k\ge0}(P^k-\Pi)=Z-\Pi$.
+Remove the $k=0$ term $I-\Pi$:
+\begin{align*}
+\sum_{n\ge1}\big(P^n-\Pi\big)&=(Z-\Pi)-(I-\Pi)=Z-I=D \why{Step 8 with $\alpha=1$}\\
+D(v,y)&=\sum_{n\ge1}\big(P^n(v,y)-\pi_y\big) \why{entry $(v,y)$; $\Pi(v,y)=\pi_y$}
+\end{align*}
+So $D(v,y)$ is the \textbf{total extra chance of $y$ after a $v$, summed over all later table moves} --- the wording of
+\texttt{b2\_pull}. It involves $P$ only: no $\alpha$.
+
+%=====================================================================
+\section*{6. A SECOND VIEW: ``NOISE ONLY DELAYS'' (VALID FOR APERIODIC CLASSES)}
+This is the argument behind the sentence of the lemma. It is correct for every aperiodic class, but \textbf{not} for
+the three periodic tables (Section 9), which is why Section 5 uses the matrix route instead.
+
+\textbf{V1. Count the table moves between the two tokens.} $P$ and $I$ commute, so the binomial theorem applies:
+\begin{align*}
+Q^{\ell-1}&=\big(\alpha P+(1-\alpha)I\big)^{\ell-1}=\sum_{m=0}^{\ell-1}\binom{\ell-1}{m}\alpha^m(1-\alpha)^{\ell-1-m}P^m \why{binomial theorem}
+\end{align*}
+$m$ is the number of signal steps among the $\ell-1$ tokens strictly between $t-\ell$ and $t$; the coefficient is the
+binomial probability of exactly $m$. Write $\beta_{\ell-1}(m)$ for it; $\sum_m\beta_{\ell-1}(m)=1$.
+\begin{align*}
+(Q^{\ell-1}-\Pi)P&=\textstyle\sum_{m}\beta_{\ell-1}(m)P^{m+1}-\Pi P \why{V1 times $P$}\\
+&=\textstyle\sum_{m}\beta_{\ell-1}(m)\big(P^{m+1}-\Pi\big) \why{$\Pi P=\Pi$ (F2) and $\sum_m\beta_{\ell-1}(m)=1$}
+\end{align*}
+\emph{Noise only delays:} after $m$ in-between table moves plus the one at $t$, the chance of $y$ is $P^{m+1}(v,y)$ ---
+the same as without noise. Noise only changes \emph{how many} lags it takes to make those $m+1$ moves.
+
+\textbf{V2. Regroup by $m$ instead of by $\ell$.} With $n=\ell-1$:
+\begin{align*}
+\sum_{\ell\ge1}c_\ell(v,y)&=\alpha^2\pi_v\sum_{n\ge0}\sum_{m=0}^{n}\beta_n(m)\big(P^{m+1}-\Pi\big)(v,y) \why{Step 5 and V1}\\
+&=\alpha^2\pi_v\sum_{m\ge0}\big(P^{m+1}-\Pi\big)(v,y)\sum_{n\ge m}\beta_n(m) \why{swap the order of summation (*)}
+\end{align*}
+\textbf{V3. Each $m$ is counted $1/\alpha$ times.} $\alpha\cdot\beta_n(m)=\binom nm\alpha^m(1-\alpha)^{n-m}\cdot\alpha$ is the probability
+that, in a row of independent steps each signal w.p.\ $\alpha$, the $(m+1)$-th signal step is step number $n+1$ (exactly $m$
+signal steps among the first $n$, then a signal step). Since $\alpha>0$, the $(m+1)$-th signal step happens at some
+finite step with probability $1$, so these probabilities add up to $1$ over $n\ge m$:
+\begin{align*}
+\alpha\sum_{n\ge m}\beta_n(m)&=1\qquad\Longrightarrow\qquad\sum_{n\ge m}\beta_n(m)=\frac1\alpha \why{divide by $\alpha>0$}
+\end{align*}
+\textbf{V4. Finish.}
+\begin{align*}
+\sum_{\ell\ge1}c_\ell(v,y)&=\alpha^2\pi_v\cdot\frac1\alpha\sum_{m\ge0}\big(P^{m+1}-\Pi\big)(v,y) \why{V2, V3}\\
+&=\alpha\,\pi_v\sum_{n\ge1}\big(P^{n}-\Pi\big)(v,y)=\alpha\,\pi_v\,D(v,y) \why{rename $n=m+1$; remark (R2)}
+\end{align*}
+\textbf{(*) When is the swap allowed?} Swapping the order of an infinite double sum is safe when the sum of
+absolute values is finite. Here that is $\sum_m\big|(P^{m+1}-\Pi)(v,y)\big|\cdot\frac1\alpha$, which is finite when the
+class is aperiodic (then $P^m\to\Pi$ geometrically). For the periodic tables $P^m$ never settles (Section 9): every entry
+of $P^{m+1}-\Pi$ keeps size $\tfrac14$, the swap is not justified, and the series in V4 does not even converge. Section 5 needs only that $Q^k$ settles,
+which holds for \emph{every} table once $\alpha<1$.
+
+%=====================================================================
+\section*{7. WORKED EXAMPLE (CHECK BY HAND)}
+Table: $0\to\{0,1\}$, $1\to\{2,3\}$, $2\to\{0,1\}$, $3\to\{2,3\}$ (the one used in the Lemma 1 document). Every state is a
+successor of exactly two states, so $\pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$. Rows of $P$ are $(\tfrac12,\tfrac12,0,0)$ for
+states $0,2$ and $(0,0,\tfrac12,\tfrac12)$ for states $1,3$; each state has one successor of each kind, so
+$P^2(u,\cdot)=\tfrac12(\tfrac12,\tfrac12,0,0)+\tfrac12(0,0,\tfrac12,\tfrac12)=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$: $P^2=\Pi$, and $P^m=\Pi$ for all $m\ge2$.
+\begin{align*}
+D&=\textstyle\sum_{n\ge1}(P^n-\Pi)=(P-\Pi)+0+0+\dots=P-\Pi \why{(R2); $P^n=\Pi$ for $n\ge2$}\\
+D(0,1)&=\tfrac12-\tfrac14=\tfrac14,\qquad D(0,2)=0-\tfrac14=-\tfrac14 \why{entries of $P-\Pi$}
+\end{align*}
+(Exact check with sympy: $Z=(I-P+\Pi)^{-1}$ has row $0$ equal to $(\tfrac54,\tfrac14,-\tfrac14,-\tfrac14)$, so $D$'s row $0$ is
+$(\tfrac14,\tfrac14,-\tfrac14,-\tfrac14)$. \checkmark)
+
+\textbf{The lag covariances.} In V1 only $m=0$ survives, because $P^{m+1}-\Pi=0$ for $m\ge1$; and $\beta_{\ell-1}(0)=(1-\alpha)^{\ell-1}$
+(all $\ell-1$ in-between tokens are noise):
+\begin{align*}
+c_\ell(v,y)&=\alpha^2\pi_v\,(1-\alpha)^{\ell-1}\,(P-\Pi)(v,y) \why{Step 5 and V1}\\
+c_\ell(0,1)&=\tfrac{\alpha^2}{16}(1-\alpha)^{\ell-1} \why{$\pi_0=\tfrac14$, $(P-\Pi)(0,1)=\tfrac14$}
+\end{align*}
+\emph{In words: $v=0$ helps predict $y=1$ only if no table move happened in between; any move scrambles the state
+completely. Noise runs keep the state, so the memory survives a whole noise run --- and a longer run is less likely.}
+\begin{center}\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{c|ccccc|c|c|c}\toprule
+$\alpha$ & $c_1$ & $c_2$ & $c_3$ & $c_4$ & $\cdots$ & $\sum_\ell c_\ell$ & $\alpha\pi_0D(0,1)$ & $\sum_\ell c_\ell/\alpha$\\\midrule
+$1$ & $\tfrac1{16}$ & $0$ & $0$ & $0$ & $\cdots$ & $\tfrac1{16}$ & $1\cdot\tfrac14\cdot\tfrac14=\tfrac1{16}$ & $\tfrac1{16}$\\
+$\tfrac12$ & $\tfrac1{64}$ & $\tfrac1{128}$ & $\tfrac1{256}$ & $\tfrac1{512}$ & $\cdots$ & $\tfrac1{64}\cdot2=\tfrac1{32}$ & $\tfrac12\cdot\tfrac14\cdot\tfrac14=\tfrac1{32}$ & $\tfrac1{16}$\\
+$\tfrac14$ & $\tfrac1{256}$ & $\tfrac3{1024}$ & $\tfrac9{4096}$ & $\tfrac{27}{16384}$ & $\cdots$ & $\tfrac1{256}\cdot4=\tfrac1{64}$ & $\tfrac14\cdot\tfrac14\cdot\tfrac14=\tfrac1{64}$ & $\tfrac1{16}$\\\bottomrule
+\end{tabular}
+\end{center}
+(Sums: $\sum_{\ell\ge1}(1-\alpha)^{\ell-1}=1/\alpha$, a geometric series; so $\sum_\ell c_\ell=\tfrac{\alpha^2}{16}\cdot\tfrac1\alpha=\tfrac\alpha{16}$.)
+The individual $c_\ell$ change completely with the noise density --- one spike at $\alpha=1$, a long geometric tail at
+$\alpha=\tfrac14$ --- but the total divided by $\alpha$ is $\tfrac1{16}=\pi_0D(0,1)$ every time. \textbf{That is the noise cancelling.}
+
+%=====================================================================
+\section*{8. NUMERICAL CHECKS}
+\begin{numcheck}[CHECKS (CPU, numpy/sympy; scripts in \texttt{\textasciitilde/.cache/ashu\_tmp/lemproof/check.py})]
+\textbf{(a) Steps 3--5 against brute force.} For 25 random (table, $\alpha$) pairs, $\ell=1..4$ and all $v,y$:
+$\Pr(x_{t-\ell}=v,x_t=y)-\Pr\Pr$ computed by enumerating \emph{every} token string of length $\ell+1$ from a stationary
+start, vs.\ $\alpha^2\pi_v[(Q^{\ell-1}P)(v,y)-\pi_y]$: largest difference $1.9\times10^{-16}$.\\[2pt]
+\textbf{(b) The lemma on every table.} All $1296$ tables, every class ($1299$ table--class pairs, including the 3
+periodic ones), $\alpha\in\{0.1,0.2,0.4,0.6,0.8,0.9,0.99\}$: partial sum $\sum_{\ell=1}^{2000}c_\ell$ (direct powers of $Q$)
+vs.\ $\alpha\pi_vD(v,y)$, all $v,y$: largest difference $2.0\times10^{-12}$.\\[2pt]
+\textbf{(c) $\alpha=1$.} The 1296 aperiodic pairs: $\sum_{\ell=1}^{400}\pi_v(P^\ell-\Pi)(v,y)$ vs.\ $\pi_vD(v,y)$: largest difference $3.8\times10^{-13}$.
+The 3 periodic tables: partial sums alternate forever (Section 9).
+\end{numcheck}
+
+%=====================================================================
+\section*{9. GAPS AND CORRECTIONS FOUND}
+\begin{gap}
+\textbf{1. ``Exact'' needs the stationary law (S).} The box says ``EXACT'' but not under which law. The proof needs
+the hidden state to start with probabilities $\pi$; then $c_\ell$ depends on the lag only (Step 5). The real data
+(folder-14 generator) start with \emph{no} state until the first signal token, which is uniform on $\{0,1,2,3\}$. Under
+the real law $\mathrm{Cov}(\one[x_t=y],\one[x_{t-\ell}=v])$ depends on $t$ too; it approaches $c_\ell$ geometrically fast in $t$
+(the chain forgets its start), but that is a Lemma 3 statement, not proved here.
+
+\textbf{2. $\pi$ and $D$ are per class.} 642 of the 1296 tables have transient states and 3 have two classes. Then
+$I-P+\Pi$ on all four states is only meaningful with $\pi$ of the class the chain is in (for a table with two
+classes it is singular). The lemma holds with $P,\pi,\Pi,D$ restricted to that class; if $v$ is transient,
+$\pi_v=0$ and both sides are $0$. The averaged formula must therefore weight each class by the probability of
+ending in it --- \texttt{e34\_formula\_vs\_simulation.py} does exactly this; the page-3 box of \texttt{b2\_pull} does not say so.
+
+\textbf{3. $\alpha=1$: false as a convergent sum for 3 tables.} The tables with two sides $\{A,B\}$, every state of $A$
+going to the two states of $B$ and vice versa ($\{0,3\}\leftrightarrow\{1,2\}$, $\{0,2\}\leftrightarrow\{1,3\}$,
+$\{0,1\}\leftrightarrow\{2,3\}$), are periodic. At $\alpha=1$ ($Q=P$) the state alternates sides forever, $P^{\ell}$ alternates between
+$P$ and $P^2$, and $P+P^2=2\Pi$. So the partial sums of $\sum_\ell c_\ell$ alternate between $\pi_v(P-\Pi)(v,y)$ and $0$ and
+never converge (computed: for $\{0,3\}\leftrightarrow\{1,2\}$, $v=0$: row $(-\tfrac1{16},\tfrac1{16},\tfrac1{16},-\tfrac1{16})$, then $0$, then the
+row again, \dots). The right side $\pi_vD(v,y)=(-\tfrac1{32},\tfrac1{32},\tfrac1{32},-\tfrac1{32})$ is only the \emph{average} of the two
+values (the Ces\`aro sum). \texttt{b2\_pull} reports $\alpha=1.0$ with these tables included. For $0<\alpha<1$ the same tables
+are fine: a noise step lets the state stay on its side, so $Q$ is aperiodic (checked in (b) above).
+Whether the $b_2$ main term at $\alpha=1$ survives through the Ces\`aro average is a Lemma 3 question, not settled here
+(3 tables of 1296, so the numerical effect on $\E[S]$ is small).
+
+\textbf{4. The older proof route.} \texttt{proofs/7\_complete\_theorem.tex} proves the lemma by the regrouping of Section 6,
+which needs $\sum_m|P^m-\Pi|<\infty$ and so fails for the 3 periodic tables even when $\alpha<1$. This was already
+flagged there (correction (a), 2026-12-14). Section 5 here is the repaired proof, valid for every table when $\alpha<1$.
+
+\textbf{What is fully correct as stated:} under (S) and (M), the identity is exact (no approximation, no large-$T$
+limit), and $D$ depends on the table only. The sentence ``noise only delays the next signal token, never changes it''
+is exactly Step 8 ($I-Q=\alpha(I-P)$) and V1.
+\end{gap}
+
+%=====================================================================
+\section*{10. WHAT WE PROVED}
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+For a fixed table, under the stationary law, with $v,y$ signal tokens in the class $\mathcal C$ the sequence lives in,
+and with $0<\alpha<1$ (any table) or $\alpha=1$ (aperiodic class):
+\large
+$$c_\ell(v,y)=\alpha^2\pi_v\big[(Q^{\ell-1}-\Pi)P\big](v,y),\qquad Q=\alpha P+(1-\alpha)I,$$
+$$\sum_{k\ge0}\big(Q^k-\Pi\big)=\frac1\alpha\,(Z-\Pi),\qquad
+\sum_{\ell\ge1}c_\ell(v,y)=\alpha\,\pi_v\,D(v,y),\quad D=(I-P+\Pi)^{-1}-I,$$
+\normalsize
+the series converging absolutely and geometrically fast. For a noise target $y$, every $c_\ell(v,y)=0$.
+\end{tcolorbox}
+
+\section*{11. WHERE IT IS USED}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \textbf{Lemma 1, Part B} writes $\mathrm{Cov}(\one[x_j=y],h_j[v])=\frac1j\sum_{\ell\le j}c_\ell$. With Lemma 2 and the geometric tail of
+   Step 6, this is $\alpha\pi_vD(v,y)/j+O(\rho^j/j)$.
+\item \textbf{Lemma 3} averages $1/j$ over the keys $j<i$ to get $H_{i-1}/i$, then multiplies by
+   $\Pr(x_i=v)\Pr(x_{i+1}=y\mid x_i=v)\approx\alpha\pi_v\cdot\alpha P(v,y)$ and $w_i\approx1/(\alpha\pi_y+b_{\rm sig})$: this produces the
+   $\alpha^3\pi_v^2P(v,y)D(v,y)$ inside $C_y$ and $S$ of the boxed closed form.
+\item \textbf{Lemma 4} (sign of $C_y$) is a statement about $D$ alone --- possible only because Lemma 2 removed $\alpha$ from it.
+\item The recency part of \texttt{proofs/7}, Part (iii), uses $\sum_\ell c_\ell$ and $\sum_\ell\ell\,|c_\ell|<\infty$ (Step 6).
+\end{itemize}
+
+\end{document}

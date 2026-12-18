@@ -99,8 +99,38 @@ if __name__ == '__main__':
                        G_linp=pr['linp'].tolist(), G_lin0=pr['lin0'].tolist(), L_base=pr['L_base'],
                        G_base=pr['G_base'].tolist(), H_base=pr['H_base'].tolist(), p_base=pr['p_base'],
                        grad_main=q.get('grad_main'))
+            # ---- refinements (e36_small_refine.py): exact in (p, a2) and second order for the p, a1 rows
+            th = np.array(q['theta'])
+            Hfill = np.array(pr['H_base'])
+            fe2 = os.path.join(OUT, 'e2', sid + '.npz')
+            fs = os.path.join(OUT, 'second', sid + '.npz')
+            est = {'linp': pr['linp'], 'lin0': pr['lin0']}
+            if os.path.exists(fe2):
+                d2 = np.load(fe2)
+                G2, H2 = avg(d2['G'], d2['sizes']), avg(d2['H'], d2['sizes'])
+                H2 = np.where(np.isnan(H2), Hfill, H2)            # (b2,b2),(b2,c2),(c2,c2) from a2 = 0
+                dd = th.copy(); dd[0] = 0; dd[2] = 0
+                est['e2'] = G2 + H2 @ dd
+                ent['e2_trunc_max'] = float(np.abs(avg(d2['trunc_G'], d2['sizes'])).max())
+            if os.path.exists(fs):
+                d3 = np.load(fs)
+                Tm = dict(zip([str(x) for x in d3['names']], avg(d3['T'].T, d3['sizes'])))
+                a1, b2, c2 = th[1], th[3], th[4]
+                corr = np.zeros(5)
+                for row, i in (('p', 0), ('a', 1)):
+                    corr[i] = 0.5 * (Tm[f'T_{row}bb'] * b2 * b2 + 2 * Tm[f'T_{row}bc'] * b2 * c2 + Tm[f'T_{row}cc'] * c2 * c2
+                                     + 2 * Tm[f'T_{row}ab'] * a1 * b2 + 2 * Tm[f'T_{row}ac'] * a1 * c2)
+                ent['T_second'] = {k: float(v) for k, v in Tm.items()}
+                est['linp_s'] = pr['linp'] + corr
+                if 'e2' in est:
+                    est['e2s'] = est['e2'] + corr
+            ent['estimates'] = {k: np.asarray(v).tolist() for k, v in est.items()}
+            best = [k for k in ('e2s', 'e2', 'linp_s', 'linp') if k in est][0]
+            ent['G_best'] = np.asarray(est[best]).tolist(); ent['best'] = best
             if sid in sim:
                 m, se = np.array(sim[sid]['mean']), np.array(sim[sid]['se'])
+                ent['z'] = {k: np.nan_to_num((np.asarray(v) - m) / np.where(se > 0, se, np.nan)).tolist() for k, v in est.items()}
+                ent['relerr'] = {k: (np.abs(np.asarray(v) - m) / np.maximum(np.abs(m), 1e-12)).tolist() for k, v in est.items()}
                 sez = np.where(se > 0, se, np.nan)
                 ent.update(sim_mean=m.tolist(), sim_se=se.tolist(), sim_N=sim[sid]['N'],
                            z_linp=np.nan_to_num((pr['linp'] - m) / sez).tolist(),
@@ -109,8 +139,12 @@ if __name__ == '__main__':
             outp[sid] = ent
         json.dump(outp, open(os.path.join(OUT, 'gsmall_points.json'), 'w'), indent=1)
         for sid, e in sorted(outp.items(), key=lambda kv: (kv[1]['alpha'], kv[1]['step'])):
-            print(f"{sid:16s}", 'linp', np.array2string(np.array(e['G_linp']), precision=5, suppress_small=False))
+            print(f"{sid:16s} theta {np.round(e['theta'], 3)}")
             if 'sim_mean' in e:
-                print(' ' * 16, 'sim ', np.array2string(np.array(e['sim_mean']), precision=5),
+                print(' ' * 4, f"{'sim':7s}", np.array2string(np.array(e['sim_mean']), precision=5),
                       ' se', np.array2string(np.array(e['sim_se']), precision=1))
-                print(' ' * 16, 'z_linp', np.round(e['z_linp'], 1), ' z_lin0', np.round(e['z_lin0'], 1))
+            for k, v in e['estimates'].items():
+                line = ' ' * 4 + f"{k:7s} " + np.array2string(np.array(v), precision=5)
+                if 'z' in e:
+                    line += '  z ' + np.array2string(np.round(e['z'][k], 1)) + '  rel ' + np.array2string(np.round(e['relerr'][k], 3))
+                print(line)

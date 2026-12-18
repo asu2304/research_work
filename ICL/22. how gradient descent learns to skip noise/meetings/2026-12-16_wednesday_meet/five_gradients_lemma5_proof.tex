@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\parbox[t]{3.7cm}{\raggedright\small\itshape #1}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\allowdisplaybreaks
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 5 OF \texttt{five\_gradients.pdf}:\\[2pt] THE TWO APPROXIMATIONS (EARLY AND LATE TRAINING)}\\[3pt]
+{\small 2026-12-18 \;$\cdot$\; proof document \;$\cdot$\; status: \textbf{APPROXIMATION} (no error bound) + \textbf{VERIFIED NUMERICALLY}; the algebra inside each is exact}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 5 --- EARLY- AND LATE-TRAINING APPROXIMATIONS}]
+\textbf{(a) Early training, $T=100$ (page 5).} With $\theta_0=(p,0,0,0,0)$ and $\delta=(0,a_1,a_2,b_2,c_2)$,
+$$G(\theta)\approx G(\theta_0)+H(\theta_0)\,\delta\qquad\text{(exact in $p$, first order in $\delta$; remainder $O(\|\delta\|^2)$, not bounded).}$$
+$G(\theta_0)$, $H(\theta_0)$ are exact (Lemma 1(a,d) + an exact recursion; verified against brute force). At Adam step 1 ($\theta_0=0$) the zeros of
+Lemma 1(c) leave $G_p\approx H_{pb_2}b_2+H_{pc_2}c_2$ and $G_{a_1}\approx H_{a_1b_2}b_2+H_{a_1c_2}c_2$ (checked below, 0.1--6\%).
+\textbf{Correction:} $\theta=0$ is \emph{not} a critical point ($G_{a_2},G_{b_2},G_{c_2}\neq0$), so ``saddle'' must read ``indefinite Hessian''.
+
+\textbf{(b) Late training, near a perfect layer 1 (page 4).} In the \emph{cliff model} (a key whose last signal is $d$ back; older signals treated like noise)
+the layer-1 output is exactly $r[S]=g_d\,e_{s_1}$ with
+$$g_d=\frac1{1+\kappa_d-e^{a_1}},\quad \kappa_d=\frac{e^{a_1}e^{p(d-1)}}{1-e^{-p}},\qquad \partial_{a_1}g_d=-g_d(1-g_d),\qquad \partial_pg_d=-g_d^2\kappa_d\Big(d-1-\frac{\lambda}{1-\lambda}\Big).$$
+Linear response then gives $G_{a_1}\approx-\sum_d\alpha(1-\alpha)^{d-1}g_d(1-g_d)\,\Delta L'(g_d)$ and $G_p\approx\frac{|a_1|}p\,G_{a_1}-\alpha e^{-p}R_{\rm rec}$.
+($\kappa_d$ is not the key law $\kappa$.) $G_{a_1}$: within 0--10\% of the engine at 8 test points; $G_p$: right sign, but off by $\times$3--10 in mid training.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{G(\theta),\ H(\theta)}{expected gradient and Hessian of the $T=100$ loss over sequences and the 1296 tables (Lemma 1)}
+\term{\theta_0}{base point $(p,0,0,0,0)$: layer 2 attends uniformly; layer 1 is a fixed geometric average}
+\term{\text{Adam step } n}{the $n$-th iterate of the real training run \texttt{runs/main}; step 1 is $\theta=(0,0,-0.0962,0.0962,0.0962)$ at $\alpha=0.6$}
+\term{\text{critical point}}{a $\theta$ with $G(\theta)=0$; a saddle is a critical point whose Hessian has both signs}
+\term{d,\ s_1}{distance from a position back to its last signal, and that signal; $\Pr(d)=\alpha(1-\alpha)^{d-1}$}
+\term{\lambda,\ \eta}{$\lambda=e^{-p}$, $\eta=e^{a_1}$}
+\term{g_d}{layer-1 \emph{gain}: how much of the state survives at distance $d$ ($g_d\approx1$ before the cliff, $\approx0$ after it)}
+\term{\text{cliff},\ d^*}{the distance where $\kappa_d\approx1$: $d^*=1+(|a_1|+\ln(1-\lambda))/p\approx1+|a_1|/p$ (the horizon $H$)}
+\term{\Delta L'(g)}{derivative, w.r.t.\ $g$, of the limit loss change per unit mass of positions whose layer-1 output is $g\,e_{s_1}$ instead of $e_{s_1}$}
+\term{R_{\rm rec}}{$\frac1\alpha\partial L/\partial\varepsilon$ at $\varepsilon=0$, when positions whose previous token is a signal $s_2$ get $r=e_{s_1}+\varepsilon(e_{s_2}-e_{s_1})$}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+\large Early on, expand only in the numbers that are still small (never in $p$, whose radius is $\sim1/T$); late, expand around the perfect layer 1 of
+Lemma 3 and keep only the two ways layer 1 is imperfect --- losing the state at the cliff, and leaking the previous signal.
+\end{tcolorbox}
+
+{\large\bfseries PART (a): EARLY TRAINING}
+
+\textbf{Step a1. Exact Taylor identity.} For fixed $T$, $\mathbb E[L]$ is $C^\infty$ (finite sum, Lemma 1(a)). Along $t\mapsto\theta_0+t\delta$:
+\begin{align*}
+G(\theta_0+\delta)&=G(\theta_0)+\int_0^1H(\theta_0+t\delta)\,\delta\,dt \why{fundamental theorem of calculus for $t\mapsto G(\theta_0+t\delta)$}\\
+&=G(\theta_0)+H(\theta_0)\delta+\int_0^1\big[H(\theta_0+t\delta)-H(\theta_0)\big]\delta\,dt \why{add and subtract $H(\theta_0)\delta$}
+\end{align*}
+The last term is at most $\tfrac12\sup\|\nabla H\|\,\|\delta\|^2$; we have no bound on $\sup\|\nabla H\|$, so dropping it is an \textbf{approximation}. Because
+$\delta$ has no $p$ component, the base point carries $p$ exactly. (A plain expansion at $\theta=0$ also in $p$ fails from step 2, where $pT\approx7$:
+the small agent's runs; the expansion radius in $p$ is of order $1/T$ --- numerical observation, not proved.)
+
+\textbf{Step a2. Why $G(\theta_0)$ and $H(\theta_0)$ are exact.} At $\theta_0$ layer 2 is uniform ($w=1/(k/i+b_y)$, $k$ = count of the target among the $i$ keys), and
+layer 1 is the deterministic average $r_t=\sum_{k<t}e^{-p(t-k)}e_{x_k}/\sum_{k<t}e^{-p(t-k)}$. By Lemma 1(a,d), every entry of $G$ and $H$ is $w^m$ times a
+polynomial in running sums of the sequence, and these are propagated exactly by a recursion over (state, count) --- \texttt{experiments/e36\_small\_engine*.py}.
+That recursion is \textbf{verified numerically}, not proved here: against brute-force enumeration of all sequences at $T=4,5$ (difference $\le4\times10^{-17}$),
+and against finite differences of simulation at $\alpha=0.6$ (all 25 entries $|z|\le1.3$).
+
+\textbf{Step a3. Step 1 uses only two Hessian entries.} At step 1, $p=0$ and $a_1=0$, so $\theta_0=0$ and $\delta=(0,0,a_2,b_2,c_2)$:
+\begin{align*}
+G_p(\theta_1)&\approx G_p(0)+H_{pa_2}a_2+H_{pb_2}b_2+H_{pc_2}c_2 \why{row $p$ of Step a1}\\
+&=0+0+H_{pb_2}b_2+H_{pc_2}c_2 \why{Lemma 1(c): $G_p=0$ and $H_{pa_2}=0$ on $b_2=c_2=0$}
+\end{align*}
+and in the same way $G_{a_1}(\theta_1)\approx H_{a_1b_2}b_2+H_{a_1c_2}c_2$ ($G_{a_1}(0)=0$, $H_{a_1a_2}=0$).
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK OF STEP a3 ($H(0)$ from \texttt{runs/e36\_field/small}, simulation from \texttt{runs/e36\_field/sim}, $T=100$)}]
+\centering{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lrrrrrr}
+\toprule
+$\alpha$ & $H_{pb_2}b_2+H_{pc_2}c_2$ & simulated $G_p$ & error & $H_{a_1b_2}b_2+H_{a_1c_2}c_2$ & simulated $G_{a_1}$ & error\\ \midrule
+0.2 & $-2.344\times10^{-4}$ & $-2.380\times10^{-4}$ & 1.5\% & $8.00\times10^{-6}$ & $8.51\times10^{-6}$ & 6.0\%\\
+0.4 & $-1.273\times10^{-3}$ & $-1.279\times10^{-3}$ & 0.4\% & $6.87\times10^{-5}$ & $6.92\times10^{-5}$ & 0.8\%\\
+0.6 & $-3.068\times10^{-3}$ & $-3.065\times10^{-3}$ & 0.1\% & $1.521\times10^{-4}$ & $1.492\times10^{-4}$ & 1.9\%\\
+0.8 & $-5.577\times10^{-3}$ & $-5.549\times10^{-3}$ & 0.5\% & $1.702\times10^{-4}$ & $1.630\times10^{-4}$ & 4.4\%\\
+1.0 & $-8.784\times10^{-3}$ & $-8.711\times10^{-3}$ & 0.8\% & $0$ & $0$ & exact\\ \bottomrule
+\end{tabular}}
+
+\raggedright
+Step 1: $b_2=0.0962$, $c_2=0.0962$ ($0.0954$ at $\alpha=0.2$, $0.0961$ at $\alpha=0.4$). The 0.1--6\% gaps are the dropped second-order terms.
+\end{tcolorbox}
+
+\textbf{Step a4. The ``saddle'' wording.} At $\theta=0$, $T=100$, $\alpha=0.6$, the simulation gives $G=(0,\ 0,\ +0.1418,\ -0.003045,\ -0.000319)$ (s.e.\ $\le2\times10^{-5}$),
+and \texttt{a2/b2/c2\_pull} prove the signs of the last three for every table. So $G(0)\neq0$: $\theta=0$ is not a critical point and cannot be a saddle.
+What the Hessian table does show: on the $(p,b_2)$ plane $H(0)$ is $\begin{pmatrix}0&H_{pb_2}\\H_{pb_2}&H_{b_2b_2}\end{pmatrix}$ ($H_{pp}=0$ by Lemma 1(c)), with
+$|H_{b_2b_2}|\ll|H_{pb_2}|$, so its eigenvalues are $\approx\pm|H_{pb_2}|$ and, because $H_{pb_2}<0$, the negative one has eigenvector $\approx(1,1)/\sqrt2$:
+\emph{the loss curves downward when recency $p$ and induction $b_2$ grow together}. Correct statement: ``$H(0)$ is indefinite; its most negative direction is
+$\approx(p+b_2)/\sqrt2$''.
+
+\newpage
+{\large\bfseries PART (b): LATE TRAINING --- THE CLIFF MODEL AND ITS LINEAR RESPONSE}
+
+\textbf{Step b1. The cliff model's layer-1 output (exact within the model).} A position whose last signal $s_1$ is $d$ back; the $d-1$ newer positions are noise
+(weight $\eta\lambda^{d'}$ at distance $d'$); the \emph{model} also gives every older position the noise weight $\eta\lambda^{d'}$ (this is the approximation:
+older signals really have weight $\lambda^{d'}$). The normaliser is the sum over all $d'\ge1$ plus the correction at $d$:
+\begin{align*}
+\text{weight sum}&=\lambda^d+\eta\Big(\sum_{d'\ge1}\lambda^{d'}-\lambda^d\Big)=\lambda^d+\eta\Big(\frac{\lambda}{1-\lambda}-\lambda^d\Big) \why{geometric series}\\
+r[S]&=\frac{\lambda^d}{\lambda^d+\eta\big(\frac{\lambda}{1-\lambda}-\lambda^d\big)}\,e_{s_1}=\frac{e_{s_1}}{1+\frac{\eta\lambda^{1-d}}{1-\lambda}-\eta}=g_d\,e_{s_1} \why{divide by $\lambda^d$; $\kappa_d=\eta\lambda^{1-d}/(1-\lambda)$}
+\end{align*}
+
+\textbf{Step b2. Its derivatives (exact).} $1/g_d=1+\kappa_d-\eta$, $\ \partial_{a_1}\kappa_d=\kappa_d$, $\ \partial_{a_1}\eta=\eta$:
+\begin{align*}
+\partial_{a_1}g_d&=-g_d^2\,(\kappa_d-\eta)=-g_d^2\Big(\frac1{g_d}-1\Big)=-g_d(1-g_d) \why{derivative of $1/x$}\\
+\partial_p\log\kappa_d&=\partial_p\big[a_1+p(d-1)-\log(1-e^{-p})\big]=d-1-\frac{e^{-p}}{1-e^{-p}}=d-1-\frac{\lambda}{1-\lambda} \why{$\log\kappa_d$ written out}\\
+\partial_pg_d&=-g_d^2\,\partial_p\kappa_d=-g_d^2\kappa_d\Big(d-1-\frac{\lambda}{1-\lambda}\Big) \why{$\eta$ has no $p$}
+\end{align*}
+$g_d(1-g_d)$ is largest where $\kappa_d\approx1$, i.e.\ at $d^*=1+(|a_1|+\ln(1-\lambda))/p$: the cliff.
+
+\textbf{Step b3. Linear response (approximation).} Assume (i) the loss depends on layer 1 only through the gains $g_d$ of the positions, (ii) contributions of
+different $d$ add (first order in the perturbed mass), (iii) a fraction $\alpha(1-\alpha)^{d-1}$ of positions have distance $d$. Then by the chain rule
+\begin{align*}
+G_{a_1}&\approx\sum_d\alpha(1-\alpha)^{d-1}\,\partial_{a_1}g_d\,\Delta L'(g_d)=-\sum_d\alpha(1-\alpha)^{d-1}g_d(1-g_d)\,\Delta L'(g_d) \why{Step b2}\\
+G_p^{\rm cliff}&\approx-\sum_d\alpha(1-\alpha)^{d-1}g_d^2\kappa_d\Big(d-1-\frac\lambda{1-\lambda}\Big)\Delta L'(g_d)\approx\frac{|a_1|}p\,G_{a_1} \why{$g^2\kappa\approx g(1-g)$ when $\eta\ll1$; $d-1\approx|a_1|/p$ at the cliff}
+\end{align*}
+The last ``$\approx$'' is an extra approximation: it replaces $d-1-\frac\lambda{1-\lambda}$ by its value $\approx|a_1|/p$ at the cliff (at $\alpha=0.4$, step 1000: exact sum $+9.70\times10^{-4}$, $\frac{|a_1|}pG_{a_1}=+9.55\times10^{-4}$).
+
+\textbf{Step b4. Recency (approximation).} If the position just before $s_1$ is also signal, $s_2$ (prob.\ $\alpha$), it has weight $\lambda$ relative to $s_1$:
+$r\approx(e_{s_1}+\lambda e_{s_2})/(1+\lambda)=e_{s_1}+\lambda(e_{s_2}-e_{s_1})+O(\lambda^2)$, i.e.\ $\varepsilon=\lambda$, $\partial_p\varepsilon=-\lambda$, so
+$G_p^{\rm rec}\approx\partial_\varepsilon L\cdot(-\lambda)=-\alpha\lambda R_{\rm rec}$, dropping $O(\lambda^2)$ and signals further back. Total: $G_p\approx\frac{|a_1|}pG_{a_1}-\alpha e^{-p}R_{\rm rec}$.
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK OF PART (b) (\texttt{runs/e36\_field/limB/local\_traj.log}; engine = exact limit field)}]
+\centering{\footnotesize\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+point & $G_{a_1}$ cliff formula & $G_{a_1}$ cliff+recency & $G_{a_1}$ engine & $G_p$ model & $G_p$ engine\\ \midrule
+$\alpha=0.4$, step 1000 & $9.88\times10^{-5}$ & $9.94\times10^{-5}$ & $9.94\times10^{-5}$ & $-1.7\times10^{-5}$ & $-1.67\times10^{-4}$\\
+$\alpha=0.6$, step 50 & $3.03\times10^{-3}$ & $3.18\times10^{-3}$ & $3.19\times10^{-3}$ & $-1.04\times10^{-3}$ & $-2.92\times10^{-3}$\\
+$\alpha=0.6$, step 100 & $9.04\times10^{-4}$ & $9.95\times10^{-4}$ & $1.00\times10^{-3}$ & $-3.29\times10^{-4}$ & $-1.01\times10^{-3}$\\
+$\alpha=0.6$, step 300 & $2.41\times10^{-4}$ & $2.47\times10^{-4}$ & $2.48\times10^{-4}$ & $+3.86\times10^{-4}$ & $+2.98\times10^{-4}$\\
+$\alpha=0.6$, step 1000 & $7.84\times10^{-5}$ & $7.87\times10^{-5}$ & $7.87\times10^{-5}$ & $+3.33\times10^{-4}$ & $+3.26\times10^{-4}$\\
+$\alpha=0.8$, step 50 & $1.540\times10^{-3}$ & $1.549\times10^{-3}$ & $1.549\times10^{-3}$ & $-1.63\times10^{-3}$ & $-1.93\times10^{-3}$\\
+$\alpha=0.8$, step 1000 & $2.709\times10^{-5}$ & $2.700\times10^{-5}$ & $2.700\times10^{-5}$ & $+7.99\times10^{-5}$ & $+7.96\times10^{-5}$\\
+random\_04 ($\alpha=0.8$) & $-6.62\times10^{-3}$ & $-6.24\times10^{-3}$ & $-6.24\times10^{-3}$ & $+1.22\times10^{-2}$ & $+1.28\times10^{-2}$\\ \bottomrule
+\end{tabular}}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}]
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \textbf{``$\theta=0$ is a saddle''} (page 5) is wrong as worded: $G(0)\neq0$. Replace by ``$H(0)$ is indefinite; most negative direction $\approx(p+b_2)/\sqrt2$''.
+\item \textbf{No error bounds} for either expansion: (a) drops $\int_0^1[H(\theta_0+t\delta)-H(\theta_0)]\delta\,dt$; (b) drops older signals in the gain, interactions between
+distances, and $O(e^{-2p})$ in recency. Both are justified only by the checks above.
+\item \textbf{$G_p$ in (b) is not quantitatively predicted:} its two terms nearly cancel and the residual is set by what was dropped. At $\alpha=0.4$, step 1000 the model gives
+$-1.7\times10^{-5}$ against the engine's $-1.67\times10^{-4}$ ($\times10$); in mid training ($\alpha=0.6$, steps 50--100) $\times3$. Sign right at all 8 points; size right only late
+(steps $\ge300$). Page 4's numbers ``$+9.7\times10^{-4}-9.9\times10^{-4}$'' are correct, but the reader should be told the sum misses the engine value by $\times10$.
+\item The exact recursion for $G(\theta_0)$, $H(\theta_0)$ (Step a2) is verified (brute force $T=4,5$; simulation FD), not proved line by line here.
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+(a) The early expansion is exact Taylor with the remainder dropped; at step 1 only $H_{pb_2},H_{pc_2}$ (resp.\ $H_{a_1b_2},H_{a_1c_2}$) can contribute, because the
+other entries vanish exactly; this predicts $G_p$ to $\le1.5\%$ and $G_{a_1}$ to $\le6\%$. (b) Inside the cliff model the gain $g_d$ and its derivatives are exact;
+the resulting $G_{a_1}$ is accurate to $\lesssim10\%$, $G_p$ only in sign until late training. $\theta=0$ is not a saddle.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+
+Page 5 (early training, $H(0)$ table, ``who pushes whom first''), page 4 (``first corrections'' box), page 8 (summary rows ``Adam steps 0--2'').
+\end{document}

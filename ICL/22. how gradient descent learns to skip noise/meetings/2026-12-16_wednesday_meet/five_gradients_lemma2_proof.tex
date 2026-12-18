@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\parbox[t]{3.7cm}{\raggedright\small\itshape #1}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\allowdisplaybreaks
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 2 OF \texttt{five\_gradients.pdf}:\\[2pt] THE $T\to\infty$ LIMIT --- FIVE EXPRESSIONS AND CONVERGENCE}\\[3pt]
+{\small 2026-12-18 \;$\cdot$\; proof document \;$\cdot$\; status: (a) \textbf{EXACT} (calculus on $L_\infty$); (b) \textbf{LIMIT $T\to\infty$}, proved; (c) rate \textbf{NOT PROVED}}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- THE $T\to\infty$ LIMIT (CONDITIONS: $\theta$ FIXED, $p>0$, $b_{\rm sig}>0$, $b_{\rm noise}>0$ IF $\alpha<1$)}]
+Work on one closed class $C$ of the table (transition $P$ on $C$, stationary law $\pi$), $\alpha\in(0,1]$.
+
+\textbf{(a) Limit objects and their derivatives (EXACT).} Let $\kappa$ be the stationary law of a key's past, $(z_k,r_k)$ its state and
+infinite-past layer-1 output, $A_u(k)\propto\kappa(k)e^{\langle u,r_k\rangle}$, $\Phi_u(y)=\mathbb E_{A_u}[P(z_k,y)]$,
+$n_a=\frac{(1-\alpha)e^{a_2}}{\alpha+(1-\alpha)e^{a_2}}$, $w=1/((1-n_a)\Phi_u(y)+b_{\rm sig})$. Then the layer-2 output of a query with vector $u$, with keys drawn from the
+stationary law, is $(1-n_a)\Phi_u(y)$ on each signal $y$ and $n_a/4$ on each noise $y$, for every $u$;
+$$L_\infty=-(1-\alpha)\log\big(\tfrac{n_a}4+b_{\rm noise}\big)+\alpha\,\mathbb E\big[-\log((1-n_a)\Phi_u(y)+b_{\rm sig})\big]+\log(1+4b_{\rm sig}+4b_{\rm noise}),$$
+and $\nabla_\theta L_\infty$ is exactly the five expressions of page 1 ($G_{a_2},G_{b_2},G_{c_2},G_p,G_{a_1}$). Noise targets contribute only to $G_{a_2}$.
+
+\textbf{(b) Convergence (LIMIT $T\to\infty$, proved).} $\displaystyle\lim_{T\to\infty}\mathbb E\big[\nabla_\theta L_T\,\big|\,\text{the chain ends in }C\big]=\nabla_\theta L_\infty^{C}(\theta)$;
+for a table, $\lim_T\mathbb E[\nabla L_T]=\sum_C\Pr(C)\,\nabla L^C_\infty$ (absorption-weighted).
+
+\textbf{(c) Not proved.} The rate $G_T=G_\infty+c(\theta)/T+o(1/T)$ and the constant $c$; also the convergence is not uniform as $p\to0^+$.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{state } z_t}{the last signal token at or before $t$ (the Markov state); the next token is a successor of $z_t$ w.p.\ $\alpha$, else uniform noise}
+\term{Y_t=(z_t,x_t)}{the pair (state, token): a Markov chain with at most 20 values; $z_{t+1}=x_{t+1}$ if signal, else $z_t$}
+\term{\text{closed class } C}{a set of states the table never leaves and in which every state reaches every other; each sequence ends in one, a.s.}
+\term{\text{past } \mathcal H_k}{the tokens before key $k$: $x_{k-1},x_{k-2},\dots$; $z_k$ = last signal in it; $r_k$ = layer-1 output computed from it}
+\term{\kappa}{the stationary law of $\mathcal H_k$ (law of the past of a key far into a stationary sequence); it does \emph{not} depend on $\theta$}
+\term{r_k^\infty}{infinite-past layer 1: $r_k^\infty=\sum_{d\ge1}e^{-pd+a_1\nu_{k-d}}e_{x_{k-d}}\big/\sum_{d\ge1}e^{-pd+a_1\nu_{k-d}}$}
+\term{u}{query vector $b_2\sigma e_x+c_2r$ (query token $x$, query's own $r$); $s=a_2\nu_k+\langle u,r_k\rangle$ the key's score}
+\term{A_u,\ \Phi_u(y)}{attention over (signal) keys tilted by $e^{\langle u,r_k\rangle}$; the attention-average of ``key followed by $y$''}
+\term{n_a}{share of layer-2 attention on noise keys; $\eta_\pm=\max/\min(1,e^{a_1})$, so $\eta_+/\eta_-=e^{|a_1|}$; $\lambda=e^{-p}$}
+\term{\text{query law}}{query past $\sim\kappa$ with state $z$; token $x$ = noise w.p.\ $1-\alpha$, successor $s$ w.p.\ $\alpha P(z,s)$; $z'$ = state after $x$; target $y$ = noise w.p.\ $1-\alpha$, else $y\sim P(z',\cdot)$}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+\large Layer 2 has no position term, so a deep query's attention is a ratio of \emph{averages over keys}; for $p>0$ each key's features depend
+on its past only up to a geometrically small error, so by the ergodic theorem these averages become expectations under the stationary key
+law $\kappa$ --- and the limit of the per-query covariance law of Lemma 1 is the gradient of $L_\infty$.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PART (a): THE LIMIT OBJECTS AND THEIR DERIVATIVES (EXACT)}
+
+Here keys are drawn from the stationary law, independently of the query (Part (b) shows this is the limit). The layer-1 map $r(\mathcal H)$ is any
+fixed function of the past; for the model it is $r^\infty$.
+
+\textbf{Step a1. Two independence facts.} (i) Whether key $k$ is noise is decided by a fresh coin (prob.\ $1-\alpha$), independent of $\mathcal H_k$, hence
+of $(z_k,r_k)$. (ii) Given $\mathcal H_k$, the token $x_k$ depends on $\mathcal H_k$ only through $z_k$ (Markov property):
+$\Pr(x_k=y\mid\mathcal H_k)=\alpha P(z_k,y)$ for signal $y$ and $(1-\alpha)/4$ for noise $y$. In particular, given $z_k$, $x_k$ does not depend on $r_k$.
+
+\textbf{Step a2. Normaliser.} With $g_k=\langle u,r_k\rangle$:
+\begin{align*}
+\mathbb E\big[e^{a_2\nu_k+g_k}\big]&=\mathbb E_\kappa\big[e^{g_k}\,\mathbb E[e^{a_2\nu_k}\mid\mathcal H_k]\big] \why{tower rule; $g_k$ is a function of $\mathcal H_k$}\\
+&=\big(\alpha+(1-\alpha)e^{a_2}\big)\,\mathbb E_\kappa[e^{g}] \why{a1(i): $\nu_k$ is 1 w.p.\ $1-\alpha$, independent of $\mathcal H_k$}
+\end{align*}
+
+\textbf{Step a3. Output on a noise token $n$.}
+\begin{align*}
+\mathbb E\big[e^{a_2\nu_k+g_k}\one[x_k=n]\big]&=\mathbb E_\kappa\big[e^{g}\,e^{a_2}\,\tfrac{1-\alpha}4\big] \why{a1(ii); $x_k=n$ forces $\nu_k=1$}\\
+F_u[n]&=\frac{\tfrac{1-\alpha}4e^{a_2}\mathbb E_\kappa[e^g]}{(\alpha+(1-\alpha)e^{a_2})\mathbb E_\kappa[e^g]}=\frac{n_a}4 \why{divide by a2; $\mathbb E_\kappa[e^g]$ cancels}
+\end{align*}
+The factor $\mathbb E_\kappa[e^g]$ cancels for every $u$: the noise share is $n_a$ for \emph{every} query.
+
+\textbf{Step a4. Output on a signal token $y$.}
+\begin{align*}
+\mathbb E\big[e^{a_2\nu_k+g_k}\one[x_k=y]\big]&=\mathbb E_\kappa\big[e^{g}\,\alpha P(z_k,y)\big] \why{a1(ii); $x_k=y$ forces $\nu_k=0$}\\
+F_u[y]&=\frac{\alpha}{\alpha+(1-\alpha)e^{a_2}}\cdot\frac{\mathbb E_\kappa[e^gP(z_k,y)]}{\mathbb E_\kappa[e^g]} \why{divide by a2}\\
+&=(1-n_a)\,\Phi_u(y) \why{$1-n_a=\frac{\alpha}{\alpha+(1-\alpha)e^{a_2}}$; definition of $A_u$}
+\end{align*}
+Check: $\sum_yF_u[y]=(1-n_a)\sum_y\Phi_u(y)+4\cdot\tfrac{n_a}4=(1-n_a)+n_a=1$, since $\sum_yP(z,y)=1$.
+
+\textbf{Step a5. The limit loss.} The target is noise w.p.\ $1-\alpha$ whatever the query (fresh coin), and then $F[y]+b[y]=\tfrac{n_a}4+b_{\rm noise}$; otherwise
+$y\sim P(z',\cdot)$ and $F[y]+b[y]=(1-n_a)\Phi_u(y)+b_{\rm sig}$. The readout denominator is $1+\one^\top b=1+4b_{\rm sig}+4b_{\rm noise}$ (Lemma 1, A1--A2).
+Averaging $-\log q[y]$ over the query law gives the $L_\infty$ of the box.
+
+\textbf{Step a6. Derivative in $a_2$.} Write $c=1-\alpha$.
+\begin{align*}
+\partial_{a_2}n_a&=\frac{ce^{a_2}(\alpha+ce^{a_2})-ce^{a_2}\cdot ce^{a_2}}{(\alpha+ce^{a_2})^2} \why{quotient rule}\\
+&=\frac{ce^{a_2}}{\alpha+ce^{a_2}}\cdot\frac{\alpha}{\alpha+ce^{a_2}}=n_a(1-n_a) \why{cancel $ce^{a_2}\cdot ce^{a_2}$}\\
+\partial_{a_2}\big[-\log(\tfrac{n_a}4+b_{\rm noise})\big]&=-\frac{n_a(1-n_a)/4}{n_a/4+b_{\rm noise}}=-\frac{n_a(1-n_a)}{n_a+4b_{\rm noise}} \why{chain rule; multiply by 4/4}\\
+\partial_{a_2}\big[-\log((1-n_a)\Phi_u(y)+b_{\rm sig})\big]&=\frac{n_a(1-n_a)\Phi_u(y)}{(1-n_a)\Phi_u(y)+b_{\rm sig}} \why{$\partial_{a_2}(1-n_a)=-n_a(1-n_a)$; $\Phi_u$ has no $a_2$}\\
+&=n_a(1-n_a)\,w\,\Phi_u(y) \why{definition of $w$}\\
+G_{a_2}&=n_a(1-n_a)\Big[\alpha\,\mathbb E[w\Phi_u(y)]-\frac{1-\alpha}{n_a+4b_{\rm noise}}\Big] \why{weights $1-\alpha$ and $\alpha$ of Step a5}
+\end{align*}
+(Differentiating inside $\mathbb E$ is allowed: the integrand's derivative is bounded by $1/b_{\rm sig}$, so dominated convergence applies.)
+
+\textbf{Step a7. Derivative of $\Phi_u$ in $\theta_a\in\{b_2,c_2,p,a_1\}$.} $\kappa$ is the law of the past and does not move; only $g=\langle u,r_k\rangle$ moves
+(through $u$ on the query side and $r_k$ on the key side).
+\begin{align*}
+\partial_a\Phi_u(y)&=\frac{\mathbb E_\kappa[e^g\partial_ag\,P]}{\mathbb E_\kappa[e^g]}-\frac{\mathbb E_\kappa[e^gP]\,\mathbb E_\kappa[e^g\partial_ag]}{\mathbb E_\kappa[e^g]^2} \why{quotient rule, $P=P(z_k,y)$}\\
+&=\mathbb E_{A_u}[P\,\partial_ag]-\mathbb E_{A_u}[P]\,\mathbb E_{A_u}[\partial_ag]=\mathrm{Cov}_{A_u}\big(P(z_k,y),\partial_ag\big) \why{definition of $A_u$}
+\end{align*}
+(Differentiation under $\mathbb E_\kappa$: $|\partial_ag|$ is bounded uniformly in the past, see (b) Step B2; dominated convergence.)
+
+\textbf{Step a8. The four layer-1/layer-2 gradients.} $n_a$ does not depend on these $\theta_a$, so the noise term has derivative 0: \emph{noise targets train only $a_2$}. For a signal target:
+\begin{align*}
+\partial_a\big[-\log((1-n_a)\Phi_u(y)+b_{\rm sig})\big]&=-w\,(1-n_a)\,\mathrm{Cov}_{A_u}\big(P(z_k,y),\partial_a\langle u,r_k\rangle\big) \why{chain rule, Step a7}\\
+G_a&=-\alpha(1-n_a)\,\mathbb E\big[w\,\mathrm{Cov}_{A_u}(P(z_k,y),\ \partial_a\langle u,r_k\rangle)\big] \why{weight $\alpha$}
+\end{align*}
+The features $\partial_a\langle u,r_k\rangle$ are those of Lemma 1(b), which holds verbatim for $r^\infty$ (it is the same softmax with countably many keys; the
+series and their $p$-derivatives converge uniformly for $p$ in compacts of $(0,\infty)$, so termwise differentiation is allowed):
+$\sigma r_k[x]$ ($b_2$), $\langle r,r_k\rangle$ ($c_2$), $c_2\langle\partial_pr,r_k\rangle+\langle u,\partial_pr_k\rangle$ ($p$), and
+$-(c_2m_\nu\langle r,r_k\rangle+m_{\nu,k}\langle u,r_k\rangle)$ ($a_1$; the minus sign turns $-\alpha(1-n_a)$ into $+\alpha(1-n_a)$). These are the five expressions
+of page 1. \hfill$\square$
+
+\begin{tcolorbox}[colback=orange!5,colframe=orange!60!black,title={WORKED EXAMPLE FOR (a): THE NOISE SHARE DOES NOT DEPEND ON THE QUERY}]
+Toy key law with two pasts, each with prob.\ $\tfrac12$: past 1 has $z=0$, $r=(1,0,0,0)$; past 2 has $z=1$, $r=(0,1,0,0)$. Table rows $0\to\{1,2\}$, $1\to\{0,3\}$.
+$\alpha=0.6$, $a_2=-1.5$, query vector $u=(2,0,0,0)$.
+\begin{align*}
+\mathbb E_\kappa[e^g]&=\tfrac12(e^2+1)=4.19453,\qquad A_u=\big(\tfrac{e^2}{e^2+1},\tfrac1{e^2+1}\big)=(0.880797,\ 0.119203)\\
+\text{signal-key mass}&=0.6\times4.19453=2.51672,\qquad \text{noise-key mass}=0.4\,e^{-1.5}\times4.19453=0.37437\\
+\text{noise share}&=\frac{0.37437}{2.51672+0.37437}=0.12949=\frac{0.4e^{-1.5}}{0.6+0.4e^{-1.5}}=n_a\quad\checkmark\\
+\Phi_u&=0.880797\,P(0,\cdot)+0.119203\,P(1,\cdot)=(0.059601,\ 0.440399,\ 0.440399,\ 0.059601)\\
+F_u[S]&=(1-0.12949)\,\Phi_u=(0.051883,\ 0.383375,\ 0.383375,\ 0.051883)\\
+F_u[n]&=0.12949/4=0.032373\ \text{ on each noise } n.
+\end{align*}
+Sum: $2(0.051883+0.383375)+4(0.032373)=1.000008$ (rounding) \checkmark. The noise share is the same for $u=0$ or any other $u$: $\mathbb E_\kappa[e^g]$ cancels.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PART (b): CONVERGENCE $G_T\to\nabla L_\infty$ FOR $p>0$}
+
+Fix $\theta$ with $p>0$, the table, and a closed class $C$. $L_T=\frac2T\sum_{i=T/2}^{T-1}\ell_i$; $g_i=\nabla\ell_i$ (5-vector) given by Lemma 1(a,b).
+
+\textbf{Step B1. Absorption.} $Y_t$ is a finite Markov chain. A finite chain enters its recurrent states in a finite time $\tau$ with $\Pr(\tau>n)\le C_0\rho^n$,
+$\rho<1$, and then stays in one closed class. After $\tau$, on the event ``ends in $C$'', $Y_t$ moves on $E_C=\{(z,x):z\in C\}$ and is \emph{irreducible} there:
+from any $(z,x)$ the chain reaches $(s,s)$ for every $s\in C$ (signal steps inside the closed class $C$) and from $(s,s)$ reaches $(s,n)$ for every noise $n$ (if $\alpha<1$).
+
+\textbf{Step B2. Every per-query gradient is bounded, uniformly in $T$, $i$ and the sequence.}
+\begin{align*}
+\Sigma:=\sum_kA^{(1)}_{tk}(t-k)&\le\frac{\eta_+\sum_{d\ge1}d\,\lambda^d}{\eta_-\lambda}=\frac{e^{|a_1|}}{(1-\lambda)^2}=:D \why{weights $\le\eta_+\lambda^d$; denominator $\ge$ the $d=1$ term $\ge\eta_-\lambda$}\\
+\|\partial_pr_t\|_1&=\Big\|\sum_kA^{(1)}_{tk}(d_k-\Sigma)e_{x_k}\Big\|_1\le\sum_kA^{(1)}_{tk}|d_k-\Sigma|\le2\Sigma\le2D \why{Lemma 1(b); triangle inequality}\\
+|\partial_ps^{(2)}_{ij}|&\le|c_2|\,\|\partial_pr_i\|_1+\|u_i\|_\infty\|\partial_pr_j\|_1\le2D(|b_2|+2|c_2|) \why{$|\langle a,b\rangle|\le\|a\|_1\|b\|_\infty$, $\|r\|_\infty\le1$}
+\end{align*}
+Likewise $|\partial_{a_2}s|\le1$, $|\partial_{b_2}s|\le1$, $|\partial_{c_2}s|\le1$, $|\partial_{a_1}s|\le|b_2|+2|c_2|$ ($m_\nu\le1$, $\langle r,r'\rangle\le1$), and
+$|s^{(2)}_{ij}|\le|a_2|+|b_2|+|c_2|=:M$. For $\phi\in\{0,1\}$, $|\mathrm{Cov}_A(\phi,h)|=|\mathbb E_A[(\phi-\bar\phi)h]|\le\sup|h|$. And
+$w_i\le1/b_{\min}$ with $b_{\min}=\min(b_{\rm sig},b_{\rm noise})>0$ (at $\alpha=1$ noise targets never occur and $b_{\rm sig}$ suffices). So $\|g_i\|\le B$, a constant.
+
+\textbf{Step B3. Geometric forgetting.} Let $r^{(m)}_t$ be layer 1 computed from the last $m$ keys only. With head weight $a=\sum_{d\le m}a_d$ and tail $b=\sum_{d>m}a_d$,
+\begin{align*}
+r_t-r_t^{(m)}&=\frac{\mathcal A+\mathcal B}{a+b}-\frac{\mathcal A}{a}=\frac{a\mathcal B-b\mathcal A}{a(a+b)} \why{$\mathcal A,\mathcal B$ = weighted token sums, $\|\mathcal A\|_1=a$, $\|\mathcal B\|_1=b$}\\
+\|r_t-r_t^{(m)}\|_1&\le\frac{ab+ba}{a(a+b)}\le\frac{2b}{a} \why{triangle inequality; $a+b\ge a$}\\
+&\le\frac{2\eta_+\lambda^{m+1}/(1-\lambda)}{\eta_-\lambda}=\frac{2e^{|a_1|}e^{-pm}}{1-e^{-p}}=:\varepsilon_m \why{tail of a geometric series; $a\ge$ the $d=1$ term}
+\end{align*}
+The same ratio argument with $d\,a_d$ in place of $a_d$ gives $\|\partial_pr_t-\partial_pr^{(m)}_t\|_1\le C_1(m+1)e^{-pm}$, and $|m_\nu-m^{(m)}_\nu|\le\varepsilon_m$
+(Lemma 1(b): $m_\nu=1-\one^\top r[S]$). All tend to 0 as $m\to\infty$, uniformly in $t$ and the sequence; the same bounds compare $r^{(m)}$ with $r^\infty$.
+
+\textbf{Step B4. The per-query gradient is a fixed continuous function of key averages.} For query $i$, the query enters the key scores only through the
+\emph{query vector} $q_i=(u_i,\ c_2\partial_pr_i[S],\ c_2m_{\nu,i}r_i[S])$, which lies in a compact set $Q$ (Step B2). For each target $y$ and each of finitely many
+bounded functions $h$ of $(q,\text{key features }\xi_j=(x_j,r_j,\partial_pr_j,m_{\nu,j}))$, namely $e^{s}$, $e^{s}\phi$, $e^{s}\partial_as$, $e^{s}\phi\,\partial_as$, let
+$\bar h_i(q)=\frac1i\sum_{j<i}h(q,\xi_j)$. Lemma 1(a) is $g_i=\Psi\big(\bar h_i(q_i)\big)$ with $\Psi(Z,N,M,MN)=-\frac{MN/Z-(N/Z)(M/Z)}{N/Z+b_y}$, continuous on $Z\ge e^{-M}$.
+
+\textbf{Step B5. Ergodic averages, uniform in $q$.} Claim: on $\{C\}$, almost surely, $\sup_{q\in Q}|\bar h_i(q)-\mathbb E_\kappa[h(q,\xi)]|\to0$.
+\begin{enumerate}[leftmargin=16pt,itemsep=1pt,topsep=1pt]
+\item Replace $\xi_j$ by its window-$m$ version $\xi^{(m)}_j$ (a function of $Y_{j-m},\dots,Y_j$): error $\le L_h\varepsilon'_m$, uniformly (each $h$ is Lipschitz on the bounded domain; $\varepsilon'_m\to0$ by B3).
+\item The window process $W_j=(Y_{j-m},\dots,Y_j)$ is a finite Markov chain with a single recurrent class on $\{C\}$ (B1). By the \textbf{ergodic theorem for finite Markov chains}
+(any initial law; periodicity allowed), for each fixed $q$: $\frac1i\sum_{j<i}h(q,\xi^{(m)}_j)\to\mathbb E_{\rm stat}[h(q,\xi^{(m)})]$ a.s. The first $m$ keys and the keys before $\tau$ are $O((m+\tau)/i)\to0$.
+\item Uniformity: take a countable dense $Q_0\subset Q$; the a.s.\ convergence holds simultaneously on $Q_0$. Both sides are $L$-Lipschitz in $q$ (uniformly in the keys), so for an $\epsilon$-net of $Q_0$:
+$\sup_Q|\cdot|\le\max_{\rm net}|\cdot|+2L\epsilon\to2L\epsilon$; let $\epsilon\to0$.
+\item $|\mathbb E_{\rm stat}[h(q,\xi^{(m)})]-\mathbb E_\kappa[h(q,\xi^\infty)]|\le L_h\varepsilon'_m$ (B3). Hence $\limsup_i\sup_q|\bar h_i(q)-\mathbb E_\kappa h(q,\cdot)|\le2L_h\varepsilon'_m$ for every $m$, i.e.\ $=0$.
+\end{enumerate}
+
+\textbf{Step B6. Per query.} Define $\Gamma(q,y)=\Psi(\mathbb E_\kappa[h(q,\cdot)])$ (the limit integrand). By B4, B5 and uniform continuity of $\Psi$ on the compact range,
+$\Delta_i=g_i-\Gamma(q_i,y_i)\to0$ a.s.\ on $\{C\}$. $|\Delta_i|\le2B$ (B2), so by \textbf{bounded convergence} $\mathbb E[|\Delta_i|\one_C]\to0$, and so does its
+Ces\`aro mean $\frac2T\sum_{i=T/2}^{T-1}\mathbb E[|\Delta_i|\one_C]$.
+
+\textbf{Step B7. The query side.} $(q_i,y_i)$ is a function of the past of $i$, $x_i$ and $x_{i+1}$. Replace $q_i$ by its window version (error $\le L\varepsilon'_m$, $\Gamma$ is Lipschitz).
+For a finite chain, the \textbf{Ces\`aro averages} of the law of $W_{i+1}$ over $i\in[T/2,T)$ converge to the stationary law of the recurrent class (also for
+periodic classes, e.g.\ at $\alpha=1$). So $\frac2T\sum_i\mathbb E[\Gamma(q_i,y_i)\one_C]\to\Pr(C)\,\mathbb E_{\rm stat}[\Gamma(q,y)]$, after $m\to\infty$ as in B5.4.
+
+\textbf{Step B8. Identify the limit.} Under the stationary query law, $\Gamma(q,y)$ is Lemma 1(a) with key averages replaced by $\mathbb E_\kappa$, i.e.\ the per-query
+law with keys drawn from the stationary law. For $\theta_a\in\{b_2,c_2,p,a_1\}$ and signal $y$, using a1: $\mathbb E[\phi\,\partial_as]=(1-n_a)\mathbb E_{A_u}[P\,\partial_ag]$,
+$\mathbb E[\phi]=(1-n_a)\Phi_u(y)$, $\mathbb E[\partial_as]=\mathbb E_{A_u}[\partial_ag]$ (the noise coin is independent of the past), so the covariance over \emph{all} keys is
+$(1-n_a)\mathrm{Cov}_{A_u}(P(z_k,y),\partial_ag)$; for noise $y$ it is $\tfrac{n_a}4\mathbb E_{A_u}\partial_ag-\tfrac{n_a}4\mathbb E_{A_u}\partial_ag=0$. For $a_2$
+($\partial_{a_2}s=\nu_k$): signal $y$: $\mathrm{Cov}=0-(1-n_a)\Phi_u\,n_a$; noise $y$: $\mathrm{Cov}=\tfrac{n_a}4-\tfrac{n_a}4n_a$. Multiplying by $-w$ reproduces Steps a6--a8.
+Hence $\lim_TG_T^C=\nabla L^C_\infty$; summing over classes with $\Pr(C)$ gives the table statement. \hfill$\blacksquare$
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHICH STEPS ARE RIGOROUS}]
+{\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+step & tool & status\\ \midrule
+a1--a8 & independence of the noise coin; Markov property; calculus; dominated convergence & rigorous\\
+B1 & absorption of a finite chain; irreducibility on $E_C$ & rigorous\\
+B2, B3 & explicit bounds; need $p>0$ (constants $\sim e^{|a_1|}/(1-e^{-p})^2$) & rigorous\\
+B5 & ergodic theorem for finite Markov chains + Lipschitz/equicontinuity in $q$ & rigorous (standard theorem cited)\\
+B6, B7 & bounded convergence; Ces\`aro limit of a finite chain's law & rigorous\\
+rate $c/T$ & --- & \textbf{not proved}\\ \bottomrule
+\end{tabularx}}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECKS}]
+\textbf{(a)} \texttt{five\_gradients\_lemmas\_check\_limit.py}: class $0\to\{1,2\},1\to\{0,2\},2\to\{0,1\}$, $\alpha=0.6$, $\theta=(2,-4,-1.5,3,1.5)$, limA engine:
+analytic $G=(-0.00852495,\ 0.00395866,\ 0.02081348,\ -0.03098655,\ -0.00426393)$; central finite differences of $L_\infty$ on the same atoms agree to $1.6\times10^{-11}$.
+\textbf{(b)} \texttt{five\_gradients.pdf} page 6: simulation at $T=100..1600$ extrapolated to $T=\infty$ meets the formulas, all 30 components $|z|<2.7$;
+independent engine limB agrees at 55 points (median $6\times10^{-7}$).
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=red!4,colframe=red!60!black,title={GAP / CORRECTION}]
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \textbf{The rate is not proved.} ``$G_T=G_\infty+c(\theta)/T$'' (page 5) is a numerical observation (T-sweep), not a consequence of this proof; nothing here gives the
+constant $c$. (The simulation report's remark that $G_{b_2}$ converges ``like $T^{-1.6}$'' is inferred from differences to the $T=1600$ value, which for a pure
+$c/T$ law also shrink by factors 2.1, 2.3, 3.0; it does not establish a faster rate.)
+\item \textbf{Not uniform at $p\to0^+$:} the bounds of B2--B3 blow up like $(1-e^{-p})^{-2}$; consistently, the limit field jumps at $p=0^+$ in its $p$ component.
+At $p\le0$ the lemma does not apply (layer 1 does not forget).
+\item \textbf{The evaluation of $\nabla L_\infty$} by the engines (atom enumeration, merging, truncation) is deterministic but carries no rigorous error bound
+(error estimate = fine minus coarse resolution).
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+For every fixed $\theta$ with $p>0$: the noise share of layer-2 attention in the limit is $n_a$ for every query, the limit loss is $L_\infty$, its gradient is exactly
+the five covariance expressions of page 1 (noise targets train only $a_2$), and the expected finite-$T$ gradient converges to it as $T\to\infty$
+(per closed class; absorption-weighted for a table). The speed of convergence is not proved.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+
+Page 1 (the five expressions), page 2 (status and exact consequences), pages 6--8 (all ``theory'' curves). Lemmas 3 and 4 specialise (a) to a perfect layer 1 and to the line $u=0$.
+\end{document}

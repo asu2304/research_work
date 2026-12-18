@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\allowdisplaybreaks
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 2 OF \texttt{five\_gradients.pdf}:\\[2pt] THE LAYER-1 DERIVATIVE LAW}\\[3pt]
+{\small 2026-12-17 \;$\cdot$\; proof document \;$\cdot$\; status: \textbf{EXACT} (every position $t$, every $\theta$; the $a_1$ law on the signal coordinates)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- LAYER-1 DERIVATIVE LAW (EXACT)}]
+\large
+For every position $t\ge1$ of every sequence, with $d_k=t-k$ the distance of key $k$:
+$$\partial_pr_t=-\mathrm{Cov}_{k\sim A^{(1)}_{t\cdot}}\big(d_k,\ e_{x_k}\big),\qquad
+\partial_{a_1}r_t[S]=-m_{\nu}\,r_t[S],\qquad m_\nu=\sum_kA^{(1)}_{tk}\nu_k=1-\one^\top r_t[S].$$
+\normalsize
+Consequently, with $u_i=b_2\sigma_ie_{x_i}[S]+c_2r_i[S]$ so that $s^{(2)}_{ij}=a_2\nu_j+\langle u_i,r_j\rangle_S$, the five score derivatives are
+$$\partial_{a_2}s^{(2)}_{ij}=\nu_j,\quad \partial_{b_2}s^{(2)}_{ij}=\sigma_ir_j[x_i],\quad \partial_{c_2}s^{(2)}_{ij}=\langle r_i,r_j\rangle_S,$$
+$$\partial_ps^{(2)}_{ij}=c_2\langle\partial_pr_i,r_j\rangle_S+\langle u_i,\partial_pr_j\rangle_S,\qquad
+\partial_{a_1}s^{(2)}_{ij}=-\big(c_2\,m_{\nu,i}\langle r_i,r_j\rangle_S+m_{\nu,j}\langle u_i,r_j\rangle_S\big).$$
+At $t=0$ ($r_0=e_{x_0}$, one key) all derivatives are 0 and the formulas hold trivially. On the \emph{noise} coordinates the $a_1$ law is
+different ($\partial_{a_1}r_t[n]=(1-m_\nu)r_t[n]$); layer 2 never reads them.
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\nu_k,\ \sigma_k}{$\nu_k=1$ if token $x_k$ is noise (4..7), else 0; $\sigma_k=1-\nu_k$ ($=1$ if signal)}
+\term{s^{(1)}_{tk}}{layer-1 score of key $k<t$ for position $t$: $s^{(1)}_{tk}=-p\,(t-k)+a_1\nu_k$ ($p$ = recency slope, $a_1$ = noise veto)}
+\term{A^{(1)}_{tk}}{layer-1 attention $e^{s^{(1)}_{tk}}/\sum_{k'<t}e^{s^{(1)}_{tk'}}$}
+\term{r_t}{layer-1 output $\sum_{k<t}A^{(1)}_{tk}e_{x_k}$ (8 entries); $r_t[S]$ = its 4 signal entries. When layer 1 is perfect, $r_t[S]=e_{\text{state}}$}
+\term{d_k}{distance $t-k\ge1$ of key $k$ from position $t$}
+\term{m_\nu}{layer-1 noise mass at $t$: the attention layer 1 puts on noise keys; $m_{\nu,i}$, $m_{\nu,j}$ = the same at positions $i$, $j$}
+\term{\mathrm{Cov}_A(g,e_x)}{a vector: entry $v$ is $\mathrm{Cov}_A(g,\one[x_k=v])$; $\mathbb E_A$, $\mathrm{Cov}_A$ as in Lemma 1 but over layer-1 keys}
+\term{\langle a,b\rangle_S}{$\sum_{v\in S}a[v]b[v]$, the inner product on the 4 signal coordinates}
+\term{u_i}{the layer-2 query vector $b_2\sigma_ie_{x_i}[S]+c_2r_i[S]$ (4 entries)}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+\large Layer 1 is a softmax too, so each of its parameters moves $r_t$ by a covariance: $p$ by ``how far is the key'', $a_1$ by ``is the key
+noise'' --- and a noise key never carries a signal coordinate, which turns the second covariance into $-m_\nu r_t[S]$.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PROOF}
+
+Fix a sequence, $\theta$ and a position $t\ge1$. Write $A_k=A^{(1)}_{tk}$, $s_k=s^{(1)}_{tk}$; sums over $k$ run over $0,\dots,t-1$.
+
+\textbf{Step 1. A softmax average moves by a covariance.} Exactly as in Lemma 1, Step 6 (quotient rule on $e^{s_k}/\sum_{k'}e^{s_{k'}}$):
+\begin{align*}
+\partial_aA_k&=A_k\big(\partial_as_k-\mathbb E_A[\partial_as]\big) \why{softmax derivative, Lemma 1 Step 6}\\
+\partial_ar_t&=\sum_k(\partial_aA_k)\,e_{x_k} \why{$r_t=\sum_kA_ke_{x_k}$; $e_{x_k}$ does not depend on $\theta$}\\
+&=\sum_kA_k\big(\partial_as_k-\mathbb E_A[\partial_as]\big)e_{x_k} \why{insert line 1}\\
+&=\mathbb E_A[\partial_as\;e_x]-\mathbb E_A[\partial_as]\,\mathbb E_A[e_x] \why{multiply out; $\sum_kA_ke_{x_k}=\mathbb E_A[e_x]$}\\
+&=\mathrm{Cov}_A(\partial_as,\ e_x) \why{definition (entry by entry)}
+\end{align*}
+
+\textbf{Step 2. The recency slope $p$.}
+\begin{align*}
+\partial_ps_k&=\partial_p\big(-p\,d_k+a_1\nu_k\big)=-d_k \why{$d_k$ and $\nu_k$ do not depend on $p$}\\
+\partial_pr_t&=\mathrm{Cov}_A(-d,\ e_x) \why{Step 1 with $\partial_as=-d$}\\
+&=-\mathrm{Cov}_A(d,\ e_x) \why{a covariance is linear in each argument}
+\end{align*}
+This holds on all 8 coordinates.
+
+\textbf{Step 3. The noise veto $a_1$: the general covariance.}
+\begin{align*}
+\partial_{a_1}s_k&=\nu_k \why{only the term $a_1\nu_k$ contains $a_1$}\\
+\partial_{a_1}r_t&=\mathrm{Cov}_A(\nu,\ e_x)=\mathbb E_A[\nu\,e_x]-\mathbb E_A[\nu]\,\mathbb E_A[e_x] \why{Step 1}\\
+&=\mathbb E_A[\nu\,e_x]-m_\nu\,r_t \why{$\mathbb E_A[\nu]=\sum_kA_k\nu_k=m_\nu$; $\mathbb E_A[e_x]=r_t$}
+\end{align*}
+
+\textbf{Step 4. On a signal coordinate the first term vanishes.} Take $v\in S$ (a signal token).
+\begin{align*}
+\nu_k\,e_{x_k}[v]&=\nu_k\,\one[x_k=v] \why{definition of the one-hot vector}\\
+&=0 \why{if $\nu_k=1$, $x_k$ is noise, so $x_k\neq v$; if $\nu_k=0$ the product is 0}\\
+\mathbb E_A[\nu\,e_x][v]&=\sum_kA_k\cdot0=0 \why{average of zeros}\\
+\partial_{a_1}r_t[v]&=0-m_\nu\,r_t[v]=-m_\nu\,r_t[v] \why{Step 3, entry $v$}
+\end{align*}
+
+\textbf{Step 5. On a noise coordinate the first term is $r_t$ itself.} Take $n$ a noise token.
+\begin{align*}
+\nu_k\,\one[x_k=n]&=\one[x_k=n] \why{if $x_k=n$ then $x_k$ is noise and $\nu_k=1$}\\
+\partial_{a_1}r_t[n]&=r_t[n]-m_\nu r_t[n]=(1-m_\nu)\,r_t[n] \why{Step 3, entry $n$}
+\end{align*}
+So the $a_1$ law of the lemma is a statement about the 4 signal coordinates only.
+
+\textbf{Step 6. The noise mass in terms of $r_t$.}
+\begin{align*}
+\one^\top r_t[S]&=\sum_{v\in S}\sum_kA_k\one[x_k=v] \why{definition of $r_t$}\\
+&=\sum_kA_k\,\one[x_k\in S]=\sum_kA_k(1-\nu_k) \why{a token is either signal or noise}\\
+&=1-m_\nu \why{$\sum_kA_k=1$, $\sum_kA_k\nu_k=m_\nu$}
+\end{align*}
+Hence $m_\nu=1-\one^\top r_t[S]$: layer 1's noise mass is the part of $r_t$ that is missing from the signal coordinates.
+
+\textbf{Step 7. Position $t=0$.} By the mask rule position 0 attends only to itself: $A_{00}=1$, $r_0=e_{x_0}$. A covariance under a
+probability concentrated on one key is 0, so $\partial_pr_0=0=-\mathrm{Cov}$; and $m_\nu r_0[S]=0$ (if $x_0$ is noise, $r_0[S]=0$; if it is signal,
+$m_\nu=0$), so $\partial_{a_1}r_0[S]=0=-m_\nu r_0[S]$.
+
+\textbf{Step 8. Rewrite the layer-2 score with the query vector.}
+\begin{align*}
+b_2\sigma_ir_j[x_i]&=b_2\sigma_i\langle e_{x_i}[S],r_j\rangle_S \why{if $x_i\in S$: $\langle e_{x_i},r_j\rangle_S=r_j[x_i]$; if not, $\sigma_i=0$}\\
+s^{(2)}_{ij}&=a_2\nu_j+\langle b_2\sigma_ie_{x_i}[S]+c_2r_i[S],\ r_j\rangle_S \why{collect the two inner products}\\
+&=a_2\nu_j+\langle u_i,r_j\rangle_S \why{definition of $u_i$}
+\end{align*}
+
+\textbf{Step 9. The three layer-2 parameters.} $r_i$, $r_j$, $\nu_j$, $\sigma_i$ do not depend on $a_2,b_2,c_2$:
+\begin{align*}
+\partial_{a_2}s^{(2)}_{ij}&=\nu_j,\qquad \partial_{b_2}s^{(2)}_{ij}=\sigma_ir_j[x_i],\qquad \partial_{c_2}s^{(2)}_{ij}=\langle r_i,r_j\rangle_S \why{each term is linear in its parameter}
+\end{align*}
+
+\textbf{Step 10. $p$ through both sides.} $p$ enters through $r_i$ (query side) and $r_j$ (key side):
+\begin{align*}
+\partial_ps^{(2)}_{ij}&=b_2\sigma_i\,\partial_pr_j[x_i]+c_2\big(\langle\partial_pr_i,r_j\rangle_S+\langle r_i,\partial_pr_j\rangle_S\big) \why{product rule on $c_2\langle r_i,r_j\rangle$}\\
+&=c_2\langle\partial_pr_i,r_j\rangle_S+\big\langle b_2\sigma_ie_{x_i}[S]+c_2r_i[S],\ \partial_pr_j\big\rangle_S \why{regroup the two terms with $\partial_pr_j$}\\
+&=c_2\langle\partial_pr_i,r_j\rangle_S+\langle u_i,\partial_pr_j\rangle_S \why{definition of $u_i$}
+\end{align*}
+
+\textbf{Step 11. $a_1$ through both sides.} Same product rule, then Step 4 on both $r_i[S]$ and $r_j[S]$:
+\begin{align*}
+\partial_{a_1}s^{(2)}_{ij}&=c_2\langle\partial_{a_1}r_i,r_j\rangle_S+\langle u_i,\partial_{a_1}r_j\rangle_S \why{as in Step 10}\\
+&=c_2\langle-m_{\nu,i}r_i,r_j\rangle_S+\langle u_i,-m_{\nu,j}r_j\rangle_S \why{Step 4 (only signal coordinates enter)}\\
+&=-\big(c_2\,m_{\nu,i}\langle r_i,r_j\rangle_S+m_{\nu,j}\langle u_i,r_j\rangle_S\big) \why{pull out the scalars $m_\nu$}
+\end{align*}
+$\blacksquare$
+
+\begin{tcolorbox}[colback=orange!5,colframe=orange!60!black,title={WORKED EXAMPLE (CHECK BY HAND): POSITION $t=3$, $p=1$, $a_1=-1$}]
+Sequence $(0,1,4,0,2,1,0)$ as in Lemma 1. Position $t=3$ sees keys $k=0,1,2$ with tokens $(0,1,4)$ and distances $d=(3,2,1)$.
+\begin{align*}
+s&=(-3,\ -2,\ -1-1)=(-3,-2,-2) \why{$-p\,d+a_1\nu$, key 2 is noise}\\
+A&=\frac{(e^{-3},e^{-2},e^{-2})}{e^{-3}+2e^{-2}}=\frac{(1,e,e)}{1+2e}=(0.155362,\ 0.422319,\ 0.422319) \why{softmax; multiply by $e^3$}\\
+r_3[S]&=(0.155362,\ 0.422319,\ 0,\ 0),\qquad r_3[4]=0.422319,\qquad m_\nu=0.422319=1-(0.155362+0.422319) \why{Step 6 \checkmark}\\
+\mathbb E_A[d]&=3(0.155362)+2(0.422319)+1(0.422319)=1.733043 \why{weighted mean distance}\\
+\partial_pr_3[0]&=-A_0(d_0-\mathbb E_Ad)=-0.155362\times1.266957=-0.196837 \why{entry 0 of $-\mathrm{Cov}(d,e_x)$}\\
+\partial_pr_3[1]&=-0.422319\times(2-1.733043)=-0.112741,\qquad \partial_pr_3[4]=-0.422319\times(1-1.733043)=+0.309578\\
+\partial_{a_1}r_3[S]&=-0.422319\times(0.155362,\,0.422319,\,0,\,0)=(-0.065613,\ -0.178353,\ 0,\ 0) \why{Step 4}\\
+\partial_{a_1}r_3[4]&=(1-0.422319)\times0.422319=+0.243966 \why{Step 5: noise coordinate, different law}
+\end{align*}
+Autograd (float64): $\partial_pr_3=(-0.19683739,-0.1127407,0,0,0.30957809,0,0,0)$, $\partial_{a_1}r_3=(-0.06561246,-0.17835317,0,0,0.24396563,0,0,0)$. \checkmark
+
+\emph{Reading.} Raising $p$ moves attention to the nearer keys: the old token 0 ($d=3$) and token 1 ($d=2$) lose, the nearest key (noise, $d=1$) gains.
+Raising $a_1$ moves attention to the noise key, and every signal coordinate shrinks in proportion to its size.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={NUMERICAL CHECK (\texttt{five\_gradients\_lemmas\_check\_exact.py})}]
+At $\theta=(0.7,-1.5,-0.8,1.2,0.9)$ on the same sequence, all positions $t=0..6$: $\max|\partial_pr_t+\mathrm{Cov}_A(d,e_x)|=2.2\times10^{-16}$,
+$\max|\partial_{a_1}r_t[S]+m_\nu r_t[S]|=0$, and $m_\nu=1-\one^\top r_t[S]$ to $10^{-14}$. The full score derivatives of Steps 9--11 are what
+Lemma 1's check used (autograd Jacobian of $s^{(2)}$), which matched the gradient to $1.4\times10^{-16}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large
+$\partial_pr_t=-\mathrm{Cov}_{A^{(1)}}(d,e_x)$ on all coordinates; $\partial_{a_1}r_t[S]=-m_\nu r_t[S]$ on the signal coordinates, with
+$m_\nu=1-\one^\top r_t[S]$; and the five layer-2 score derivatives listed in the box. Exact, at every position, every $\theta$, every sequence.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+
+The features $\partial_\theta s^{(2)}_{ij}$ go into Lemma 1 (finite $T$) and Lemma 4 (the limit, page 1 of \texttt{five\_gradients.pdf}: $G_p$ and
+$G_{a_1}$ are these features averaged over queries and keys). Lemma 3 (gating) reads off that $\partial_ps^{(2)}$ and $\partial_{a_1}s^{(2)}$ are
+multiples of $b_2,c_2$. Lemma 9 uses $\partial_{a_1}$ of the layer-1 gain.
+\end{document}

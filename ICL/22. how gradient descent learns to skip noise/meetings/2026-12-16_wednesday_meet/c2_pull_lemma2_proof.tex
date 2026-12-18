@@ -1,0 +1,269 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 2 OF \texttt{c2\_pull}: EXCHANGEABILITY}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{c2\_pull.pdf} (page 4, Lemma 2)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- EXCHANGEABILITY: $c_2$ ONLY SEES ORDER (EXACT) \quad(as in \texttt{c2\_pull.pdf})}]
+\large
+$$\text{keys exchangeable given their counts}\ \Rightarrow\  \mathbb E\big[X_i(s,y)\,\big|\,\text{counts},y\big]=0\quad\Longrightarrow\quad\mathbb E[\text{vote}_i]=0$$
+\normalsize
+(Needs $h_0=e_{x_0}$: key 0's self-term cancels the ``$f\times$ avg past'' term exactly.) So i.i.d.\ tokens give $P_c=0$;
+the 3 tables with two closed classes give $P_c=0$ exactly. $c_2$ responds only to the \emph{start} of the chain and to Markov memory.
+
+\medskip
+\textbf{Precise form proved here.} Fix a query $i\ge1$. Let $C=(C_0,\dots,C_7)$ be the counts of the 8 tokens among the keys
+$x_0,\dots,x_{i-1}$, and $Y=x_{i+1}$ the target. \textbf{Hypothesis (E):} there is a random variable $K$ (possibly constant) such that,
+conditionally on $(C,Y,K)$, the key word $(x_0,\dots,x_{i-1})$ is uniformly distributed over all words with counts $C$. Then
+\begin{enumerate}[label=(\alph*),leftmargin=18pt,itemsep=0pt,topsep=2pt]
+\item $\mathbb E[X_i(s,Y)\mid C,Y,K]=0$ for every token $s$; \quad (b) $\mathbb E[\text{vote}_i]=0$; \quad (c) if (E) holds for every $i$ in the window, $P_c=0$.
+\setcounter{enumi}{3}
+\item (E) holds, with $K$ constant, for i.i.d.\ tokens (any token law);
+\item (E) holds, with $K$ = the closed class, for each of the 3 tables with two closed classes, at every $\alpha\in(0,1]$ and every $T$.
+\end{enumerate}
+Exact: no limit, no approximation, any $b>0$. Needs the convention $h_0=e_{x_0}$ (Step 8 shows it fails without it).
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token, signal, noise}}{8 tokens; signal $S=\{0,1,2,3\}$, noise $\{4,5,6,7\}$}
+\term{\text{query } i,\ \text{keys } j<i}{query position $i$ attends (layer 2) to the earlier positions $j=0,\dots,i-1$, the keys}
+\term{Y=x_{i+1}}{the target. The query token $x_i$ itself is \emph{not} a key and does not enter the vote at all}
+\term{h_j}{histogram of the tokens before $j$: $h_j[s]=\frac1j\#\{l<j:x_l=s\}$ for $j\ge1$; \ $h_0=e_{x_0}$ (key 0 ``sees itself'')}
+\term{\text{word}}{the ordered list of key tokens $(x_0,\dots,x_{i-1})$}
+\term{C_t}{count of token $t$ in the word; $\sum_tC_t=i$. ``Counts'' = the vector $C$}
+\term{\text{arrangement}}{a word with the same counts, in a different order}
+\term{\text{uniform over arrangements}}{every arrangement of the counts $C$ has the same probability}
+\term{\text{exchangeable}}{the probability of a word does not change when its letters are permuted}
+\term{X_i(s,y)}{$=\frac1i\sum_{j<i}\one[x_j=y]h_j[s]-f_i[y]\cdot\frac1i\sum_{j<i}h_j[s]$, \ $f_i[y]=\frac1i\sum_{j<i}\one[x_j=y]=C_y/i$}
+\term{w_i,\ \text{vote}_i}{$w_i=1/(f_i[y]+b[y])$; \ $\text{vote}_i=w_i\sum_{s\in S}h_i[s]X_i(s,y)$ (Lemma 1, at $\theta=0$)}
+\term{P_c}{$=\mathbb E\big[\frac2T\sum_{i=T/2}^{T-1}\text{vote}_i\big]$ (Lemma 1)}
+\term{\mathbb E[\,\cdot\mid Z\,]}{conditional expectation: the average over everything except $Z$, which is held fixed}
+\term{\text{tower rule}}{$\mathbb E\big[\mathbb E[V\mid Z]\big]=\mathbb E[V]$: averaging the conditional averages gives the average}
+\term{\text{i.i.d.}}{independent and identically distributed: every token drawn independently from the same law $p$}
+\term{\text{closed class}}{a set of signal states that the chain can never leave (all successors of its members are members),
+with no smaller such set inside it}
+\term{\text{transient state}}{a state outside every closed class: the chain visits it at most during its start}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+Everything in the vote except $X_i$ depends on the keys only through their counts, and $X_i$ measures how the hits line up
+\emph{in time} with the keys' pasts; if every time-order of the same keys is equally likely, that alignment averages to exactly zero
+--- provided key 0 is counted as seeing its own token, which supplies precisely the term every other key is missing.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PROOF}
+
+Fix a query $i\ge1$. Throughout Steps 1--7 we condition on $(C,Y,K)$, so $C$ and $Y$ are fixed numbers and, by (E), the word is a
+uniformly random arrangement of the counts $C$. Write $y$ for the fixed value of $Y$ and $s$ for any token.
+
+\step{1 --- ONLY $X_i$ SEES THE ORDER}
+\begin{align*}
+f_i[y]&=\frac1i\sum_{j<i}\one[x_j=y]=\frac{C_y}{i}\why{counting the hits}\\
+w_i&=\frac{1}{C_y/i+b[y]}\why{definition of $w_i$}\\
+h_i[s]&=\frac{C_s}{i}\why{$h_i$ is the histogram of the keys $x_0..x_{i-1}$}
+\end{align*}
+So $w_i$, $h_i$ and $f_i[y]$ are functions of $(C,y)$ alone: they are \emph{constants} once we condition on $(C,Y,K)$.
+
+\step{2 --- TWO COUNTING FACTS ABOUT A UNIFORM ARRANGEMENT}
+Picture the $i$ key tokens as $i$ balls: $C_t$ balls of colour $t$, each ball with its own name. Shuffling the named balls into positions
+$0,\dots,i-1$ uniformly at random (all $i!$ orders equally likely) gives each word with counts $C$ the same probability, because every word
+arises from exactly $\prod_tC_t!$ orders of the named balls --- the same number for every word. So we may compute with the shuffled balls.
+
+\textbf{(F1)} For every position $j$ and token $t$:
+\begin{align*}
+\Pr(x_j=t)&=\frac{C_t}{i}.\why{position $j$ receives one of the $i$ balls, each with chance $1/i$; $C_t$ of them have colour $t$}
+\end{align*}
+\textbf{(F2)} For two different positions $l\ne j$ (needs $i\ge2$):
+\begin{align*}
+\Pr(x_j=y,\ x_l=s)&=\Pr(x_j=y)\cdot\Pr(x_l=s\mid x_j=y)\why{multiplication rule}\\
+&=\frac{C_y}{i}\cdot\frac{C_s-\one[s=y]}{i-1}.\why{(F1); then $l$ gets one of the other $i-1$ balls, of which $C_s-\one[s=y]$ have colour $s$}
+\end{align*}
+
+\step{3 --- THE AVERAGE OF THE ``HIT $\times$ PAST'' SUM}
+We need $\mathbb E\big[\sum_{j<i}\one[x_j=y]\,h_j[s]\big]$. Split off key $0$.
+
+\emph{Key $j=0$} (it sees itself, $h_0[s]=\one[x_0=s]$):
+\begin{align*}
+\mathbb E\big[\one[x_0=y]\,h_0[s]\big]&=\mathbb E\big[\one[x_0=y]\,\one[x_0=s]\big]\why{$h_0=e_{x_0}$}\\
+&=\one[s=y]\cdot\Pr(x_0=y)\why{both indicators are 1 only if $s=y$ and $x_0=y$}\\
+&=\one[s=y]\,\frac{C_y}{i}.\why{(F1)}
+\end{align*}
+\emph{A key $j\ge1$} (it sees only the tokens strictly before it):
+\begin{align*}
+\mathbb E\big[\one[x_j=y]\,h_j[s]\big]&=\mathbb E\Big[\one[x_j=y]\cdot\frac1j\sum_{l<j}\one[x_l=s]\Big]\why{definition of $h_j$, $j\ge1$}\\
+&=\frac1j\sum_{l<j}\Pr(x_j=y,\ x_l=s)\why{linearity of $\mathbb E$; $\mathbb E[\one[A]\one[B]]=\Pr(A\text{ and }B)$}\\
+&=\frac1j\sum_{l<j}\frac{C_y\,(C_s-\one[s=y])}{i(i-1)}\why{(F2), since every $l<j$ differs from $j$}\\
+&=\frac1j\cdot j\cdot\frac{C_y\,(C_s-\one[s=y])}{i(i-1)}\why{the $j$ terms are equal}\\
+&=\frac{C_y\,(C_s-\one[s=y])}{i(i-1)}.\why{cancel $j$}
+\end{align*}
+\emph{All keys together} (there are $i-1$ keys with $j\ge1$):
+\begin{align*}
+\mathbb E\Big[\sum_{j<i}\one[x_j=y]\,h_j[s]\Big]&=\one[s=y]\frac{C_y}{i}+(i-1)\cdot\frac{C_y\,(C_s-\one[s=y])}{i(i-1)}\why{key 0 plus the $i-1$ equal terms}\\
+&=\one[s=y]\frac{C_y}{i}+\frac{C_y\,C_s}{i}-\one[s=y]\frac{C_y}{i}\why{cancel $i-1$; expand}\\
+&=\frac{C_y\,C_s}{i}.\why{key 0's self-term cancels the missing ``$-\one[s=y]$''}
+\end{align*}
+
+\step{4 --- THE AVERAGE OF THE ``PAST'' SUM}
+\begin{align*}
+\mathbb E\big[h_0[s]\big]&=\Pr(x_0=s)=\frac{C_s}{i}\why{$h_0=e_{x_0}$, (F1)}\\
+\mathbb E\big[h_j[s]\big]&=\frac1j\sum_{l<j}\Pr(x_l=s)=\frac1j\cdot j\cdot\frac{C_s}{i}=\frac{C_s}{i}\quad(j\ge1)\why{definition of $h_j$, (F1)}\\
+\mathbb E\Big[\sum_{j<i}h_j[s]\Big]&=i\cdot\frac{C_s}{i}=C_s.\why{$i$ keys, each with the same average}
+\end{align*}
+
+\step{5 --- $X_i$ AVERAGES TO ZERO}
+\begin{align*}
+\mathbb E\big[X_i(s,y)\mid C,Y,K\big]&=\frac1i\,\mathbb E\Big[\sum_{j<i}\one[x_j=y]h_j[s]\Big]-f_i[y]\cdot\frac1i\,\mathbb E\Big[\sum_{j<i}h_j[s]\Big]\why{definition of $X_i$; $f_i[y]$ is fixed (Step 1)}\\
+&=\frac1i\cdot\frac{C_yC_s}{i}-\frac{C_y}{i}\cdot\frac1i\cdot C_s\why{Steps 3, 4 and $f_i[y]=C_y/i$}\\
+&=\frac{C_yC_s}{i^2}-\frac{C_yC_s}{i^2}=0.\why{\textbf{claim (a)}}
+\end{align*}
+(For $i=1$ there is only key $0$: $X_1(s,y)=\one[x_0=y]\one[x_0=s]-\one[x_0=y]\one[x_0=s]=0$ for every word, so (a) holds trivially.)
+
+\step{6 --- THE VOTE AVERAGES TO ZERO}
+\begin{align*}
+\mathbb E\big[\text{vote}_i\mid C,Y,K\big]&=\mathbb E\Big[w_i\sum_{s\in S}h_i[s]\,X_i(s,Y)\ \Big|\ C,Y,K\Big]\why{Lemma 1}\\
+&=w_i\sum_{s\in S}h_i[s]\ \mathbb E\big[X_i(s,Y)\mid C,Y,K\big]\why{$w_i,h_i$ are fixed given $(C,Y)$ (Step 1); linearity}\\
+&=w_i\sum_{s\in S}h_i[s]\cdot0=0.\why{Step 5}\\
+\mathbb E\big[\text{vote}_i\big]&=\mathbb E\Big[\mathbb E\big[\text{vote}_i\mid C,Y,K\big]\Big]=\mathbb E[0]=0.\why{tower rule; \textbf{claim (b)}}
+\end{align*}
+(All quantities are bounded --- $0<w_i\le1/b[Y]$ with $b[Y]>0$ for every target that can occur, and $|X_i|\le1$ since both of its terms lie in $[0,1]$ --- so every expectation exists.)
+
+\step{7 --- $P_c=0$}
+\begin{align*}
+P_c&=\frac2T\sum_{i=T/2}^{T-1}\mathbb E[\text{vote}_i]\why{Lemma 1, linearity of $\mathbb E$}\\
+&=\frac2T\sum_{i=T/2}^{T-1}0=0.\why{Step 6 for each $i$; \textbf{claim (c)}}
+\end{align*}
+
+\step{8 --- WHY KEY 0 MUST SEE ITSELF}
+Suppose instead $h_0=0$ (key 0 sees nothing). Then the key-0 terms of Steps 3 and 4 disappear:
+\begin{align*}
+\mathbb E\Big[\sum_{j<i}\one[x_j=y]h_j[s]\Big]&=(i-1)\cdot\frac{C_y(C_s-\one[s=y])}{i(i-1)}=\frac{C_y(C_s-\one[s=y])}{i}\why{Step 3 without key 0}\\
+\mathbb E\Big[\sum_{j<i}h_j[s]\Big]&=(i-1)\frac{C_s}{i}\why{Step 4 without key 0}\\
+\mathbb E[X_i(s,y)]&=\frac{C_y(C_s-\one[s=y])}{i^2}-\frac{C_y}{i}\cdot\frac{(i-1)C_s}{i^2}\why{definition of $X_i$}\\
+&=\frac{C_y}{i^2}\Big(C_s-\one[s=y]-C_s+\frac{C_s}{i}\Big)=\frac{C_y}{i^2}\Big(\frac{C_s}{i}-\one[s=y]\Big),\why{collect}
+\end{align*}
+which is not zero in general. Reason: every key $j\ge1$ is blind to its \emph{own} token (strict mask), which removes
+$\one[s=y]$ from the hit$\times$past sum; key 0 is the one key whose past \emph{is} its own token, and it puts exactly
+$\one[s=y]\,C_y/i$ back (Step 3).
+
+\newpage
+\step{9 --- CLAIM (d): I.I.D.\ TOKENS SATISFY (E)}
+Let $x_0,x_1,x_2,\dots$ be independent, each with law $p$ on the 8 tokens. For a word $a=(a_0,\dots,a_{i-1})$ with counts $C$:
+\begin{align*}
+\Pr\big(x_{0..i-1}=a,\ Y=y\big)&=\sum_{v}\Pr\big(x_{0..i-1}=a,\ x_i=v,\ x_{i+1}=y\big)\why{sum out the query token $x_i$}\\
+&=\sum_v\Big(\prod_{j<i}p(a_j)\Big)p(v)\,p(y)\why{independence}\\
+&=\Big(\prod_{t=0}^{7}p(t)^{C_t}\Big)\,p(y).\why{$\sum_vp(v)=1$; group equal factors}
+\end{align*}
+The right-hand side depends on the word $a$ only through its counts $C$. Hence, given $(C,Y)$, every arrangement has the same probability:
+(E) holds with $K$ constant. By (c), $P_c=0$ for i.i.d.\ tokens.
+
+\step{10 --- CLAIM (e): THE THREE TABLES WITH TWO CLOSED CLASSES}
+\emph{(i) Which tables.} Every state has two \emph{different} successors, so a closed class has at least 2 states. Two disjoint closed classes
+inside $\{0,1,2,3\}$ must therefore each have exactly 2 states, $\{u,v\}$ and $\{u',v'\}$, and every state of $\{u,v\}$ must have successors
+exactly $\{u,v\}$ (two different successors, both inside a 2-element set). There are exactly 3 ways to split $\{0,1,2,3\}$ into two pairs:
+\begin{center}
+$\{0,1\}|\{2,3\}$: \ $0,1\to\{0,1\}$, $2,3\to\{2,3\}$;\qquad $\{0,2\}|\{1,3\}$;\qquad $\{0,3\}|\{1,2\}$.
+\end{center}
+\emph{(ii) A second way to generate the same sequences.} Take one of these tables, classes $\mathcal K_1,\mathcal K_2$. Consider the process:
+draw $K\in\{\mathcal K_1,\mathcal K_2\}$ with probability $\tfrac12$ each; then draw every token independently:
+noise token $n$ w.p.\ $\tfrac{1-\alpha}4$ each, signal token $u\in K$ w.p.\ $\tfrac\alpha2$ each, signal token outside $K$ w.p.\ $0$.
+We check that this gives every finite sequence $(x_0,\dots,x_m)$ the same probability as the Markov chain. Let $N$ be its number of noise tokens and
+$m+1-N$ its number of signal tokens.
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=1pt]
+\item \emph{No signal token.} Markov: $\big(\tfrac{1-\alpha}4\big)^{m+1}$ (each step is noise w.p.\ $1-\alpha$, uniform). New process:
+$\tfrac12\big(\tfrac{1-\alpha}4\big)^{m+1}+\tfrac12\big(\tfrac{1-\alpha}4\big)^{m+1}$, the same.
+\item \emph{All signal tokens in one class $\mathcal K_1$.} Markov: noise steps give $\big(\tfrac{1-\alpha}4\big)^N$; the first signal token
+has probability $\tfrac\alpha4$ (no state yet: uniform over 4); every later signal token is a successor of the current state,
+which lies in $\mathcal K_1$, so has probability $\tfrac\alpha2$. Total $\big(\tfrac{1-\alpha}4\big)^N\cdot\tfrac\alpha4\cdot\big(\tfrac\alpha2\big)^{m-N}$.
+New process: only $K=\mathcal K_1$ contributes: $\tfrac12\big(\tfrac{1-\alpha}4\big)^N\big(\tfrac\alpha2\big)^{m+1-N}$. Since
+$\tfrac12\cdot\tfrac\alpha2=\tfrac\alpha4$, the two are equal.
+\item \emph{Signal tokens from both classes.} Markov: impossible (a class is never left), probability 0. New process: each $K$ forbids
+some token, probability 0. Equal.
+\end{itemize}
+So the two processes have the same law, and we may compute $P_c$ with the new one.
+
+\emph{(iii) Apply (d) given $K$.} Given $K$, the tokens are i.i.d.\ (law depending on $K$). Repeating Step 9 with $p=p_K$:
+$\Pr(x_{0..i-1}=a,\ Y=y\mid K)=\big(\prod_tp_K(t)^{C_t}\big)p_K(y)$, a function of $(C,y,K)$ only. So given $(C,Y,K)$ every arrangement is equally
+likely: (E) holds. By (c), $P_c=0$ for these 3 tables, at every $\alpha\in(0,1]$ and every $T$. \hfill$\square$
+
+\bigskip
+{\large\bfseries WORKED EXAMPLE (CHECK BY HAND)}
+
+$i=3$ keys with counts $C_0=2$, $C_1=1$ (the word contains two 0's and one 1); target $y=0$, signal slot $s=0$. The three arrangements:
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{c|ccc|ccc|c|c|c}
+\toprule
+word & $h_0[0]$ & $h_1[0]$ & $h_2[0]$ & \multicolumn{3}{c|}{hits $\one[x_j=0]$} & $\tfrac13\sum_j\text{hit}\cdot h_j[0]$ & $\tfrac13\sum_jh_j[0]$ & $X_3(0,0)=\cdot-\tfrac23\cdot$\\ \midrule
+$(0,0,1)$ & 1 & 1 & 1 & 1&1&0 & $\tfrac23$ & $1$ & $\tfrac23-\tfrac23=0$\\
+$(0,1,0)$ & 1 & 1 & $\tfrac12$ & 1&0&1 & $\tfrac12$ & $\tfrac56$ & $\tfrac12-\tfrac59=-\tfrac1{18}$\\
+$(1,0,0)$ & 0 & 0 & $\tfrac12$ & 0&1&1 & $\tfrac16$ & $\tfrac16$ & $\tfrac16-\tfrac19=+\tfrac1{18}$\\
+\bottomrule
+\end{tabular}\end{center}
+$f_3[0]=\tfrac23$ in every row. Average of the last column: $\tfrac13\big(0-\tfrac1{18}+\tfrac1{18}\big)=0$ \checkmark\ (Step 5).
+With $h_0=0$ instead, the three values become $-\tfrac19,\,-\tfrac16,\,+\tfrac1{18}$, average $-\tfrac2{27}$, which is exactly
+Step 8's $\tfrac{C_y}{i^2}\big(\tfrac{C_s}{i}-1\big)=\tfrac29\big(\tfrac23-1\big)=-\tfrac2{27}$. \checkmark\
+(Same table for $s=1$: $0,+\tfrac1{18},-\tfrac1{18}$, average $0$.)
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={NUMERICAL CHECKS (CPU, NO SAMPLING)}]
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \textbf{I.i.d.:} exact enumeration of all $8^6$ sequences ($i=4$ keys, query, target), non-uniform law
+$p=(.3,.1,.05,.15,.1,.1,.1,.1)$, $b=(0.01^{\times4},0.2^{\times4})$: $\mathbb E[\text{vote}_4]=-2.4\times10^{-17}$ (zero up to rounding);
+with $h_0=0$ instead: $-5.2\times10^{-3}$.
+\item \textbf{Two-class tables:} exact recursion \texttt{e35\_c2\_formula.py} ($T=100$): $\max_{i<100}|\mathbb E\,\text{vote}_i|\le9.2\times10^{-17}$
+at $\alpha=0.2,0.6,1.0$, for all 3 tables; for comparison, one-closed-class tables reach $|\mathbb E\,\text{vote}_i|$ up to $1.75\times10^{-2}$.
+\item The script finds exactly 3 tables with two closed classes among the 1296, the three listed in Step 10(i).
+\end{itemize}
+\end{tcolorbox}
+
+\begin{tcolorbox}[enhanced,colback=red!4,colframe=red!60!black,title={PRECISIONS (NOT ERRORS) --- WHAT THE SOURCE STATEMENT LEAVES IMPLICIT}]
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=0pt]
+\item \textbf{The target must be in the conditioning.} ``Keys exchangeable given their counts'' is not enough on its own: the word must be
+uniform over arrangements given the counts \emph{and} the target $Y$ (and, if used, $K$). Example: keys i.i.d.\ but the target a copy of
+the last key $x_{i-1}$ --- the keys alone are exchangeable, yet given $Y$ the last position is pinned, so (E) fails. In a Markov chain the
+target likewise depends on the \emph{most recent} keys. The source formula writes
+$\mathbb E[\,\cdot\mid\text{counts},y]$, so this is what it means; the hypothesis (E) states it explicitly.
+\item \textbf{No table of the task has i.i.d.\ tokens.} Even a table where all four states share the same two successors has a uniform first
+signal token (from ``no state yet''), so its tokens are not i.i.d.; ``i.i.d.\ tokens give $P_c=0$'' is a statement about a hypothetical
+data law, used as a reference point. The only tables of the task covered by the lemma are the 3 two-class tables (claim (e)).
+\item \textbf{``$c_2$ responds only to the start of the chain and to Markov memory'' is a reading, not a proved statement.} What is
+proved is the contrapositive: if $\mathbb E[\text{vote}_i]\neq0$, then (E) fails, i.e.\ the time-order of the keys carries information
+beyond their counts and the target. In this task the two sources of such order are the start (first signal uniform; transient states)
+and the Markov dependence. The lemma says nothing about the \emph{sign} or \emph{size} of $P_c$ when (E) fails --- that is Lemmas 4--5.
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large
+If, given the counts of the keys and the target (and possibly a hidden label $K$), every time-order of the keys is equally likely, then
+$$\mathbb E[X_i(s,Y)\mid C,Y,K]=0\ \ \forall s,\qquad \mathbb E[\text{vote}_i]=0,\qquad P_c=0,$$
+exactly, at every $T$ and every bias $b>0$. This holds for i.i.d.\ tokens and for the 3 two-closed-class tables. It relies on key 0 seeing
+its own token ($h_0=e_{x_0}$); with $h_0=0$ the average would be $\frac{C_y}{i^2}\big(\frac{C_s}{i}-\one[s=y]\big)\ne0$.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \texttt{c2\_pull} page 4 (Lemma 2) and the c2\_expand analysis: the 3 two-class tables are removed from all formulas ($P_c=0$ exactly),
+which is why the table averages are over the 1293 one-class tables with weight $1/1296$ each.
+\item The same key-0 effect reappears in Lemma 4 (M2: ``key 0 sees itself ($-\tfrac14$)''), where it is one of the two parts of the noise brake.
+\end{itemize}
+
+\end{document}

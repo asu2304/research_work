@@ -1,0 +1,196 @@
+% ICML 2027 draft. Placeholder layout mimicking icml20xx.sty (Times, \Large bold title between
+% 1pt rules, abstract in the first column) until the official icml2027.sty is released
+% (submission opens 2027-01-08); then switch to \usepackage{icml2027}.
+% Authors are withheld on purpose (anonymous submission).
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb,enumitem}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]   % Times clone, as in ICML/NeurIPS/ICLR
+
+% Title candidates (keep one before submission):
+%   A: How Gradient Descent Builds a Noise-Skipping Induction Head
+%   B: How Gradient Descent Learns to Skip over Noise by Forming a Noise-Skipping Induction Head in Transformers
+\newcommand{\icmltitleline}[1]{{\Large\bfseries #1\par}}
+
+\begin{document}
+\twocolumn[
+\vspace*{0.1in}
+\hrule height 1pt
+\vskip 0.25in
+\begin{center}
+\icmltitleline{How Gradient Descent Builds a Noise-Skipping Induction Head}
+\vskip 0.08in
+{\large\itshape or\par}
+\vskip 0.08in
+\icmltitleline{How Gradient Descent Learns to Skip over Noise by Forming a Noise-Skipping Induction Head in Transformers}
+\end{center}
+\vskip 0.22in
+\hrule height 1pt
+\vskip 0.3in
+]
+
+\begin{center}{\large\bfseries Abstract}\end{center}
+\vspace{-0.4em}
+\begin{list}{}{\leftmargin=0.25in\rightmargin=0.25in}\item[]
+Induction heads let transformers infer structure from context, but existing analyses assume the
+relevant token sits next to the query or at a fixed distance. We study in-context learning of Markov
+chains interleaved with noise tokens, so that the token carrying the current state can lie arbitrarily
+far back. Solving this task requires a noise-skipping induction head: one layer skips back over the
+noise to recover the state, and the next performs induction on it. We reduce the trained transformer
+to an interpretable form that preserves this circuit, and analyse how gradient descent builds it. The
+layers are learned in reverse order of computation. Starting from zero initialisation, the first layer
+receives no gradient at all, so the second layer must move first and switch on induction. Once
+induction is on, it supplies the first layer's only learning signal, pushing it toward skipping noise
+in proportion to how often noise occurs. Training then settles not at the hand construction but at a
+predictable compromise between the two layers. Our theoretical predictions are validated
+experimentally, against gradient-descent training of both the reduced model and the unreduced
+two-layer attention model.
+\end{list}
+
+% =====================================================================================
+% OUTLINE: what each section must mention (points only, not prose). Page budget in [ ].
+% =====================================================================================
+\newcommand{\budget}[1]{\hfill{\normalsize\mdseries\itshape [#1]}}
+\setlist{leftmargin=1.2em,itemsep=1pt,topsep=2pt}
+
+\section{Introduction \budget{$\sim$1 page}}
+\begin{itemize}
+\item Induction heads are understood when the relevant token is adjacent or at a fixed distance; real context has irrelevant material in between.
+\item Our task: Markov chains with noise tokens; the state can be arbitrarily far back.
+\item The question: how does gradient descent build a head that skips noise?
+\item \textbf{Figure 1:} the task, the two-layer circuit, and the learning order (layer 2, then layer 1).
+\item \textbf{Contributions} (3--4 bullets):
+  \begin{enumerate}
+  \item a task and a circuit (the noise-skipping induction head) that prior constructions cannot express;
+  \item a reduction of the trained model to five interpretable parameters, with justification;
+  \item the learning mechanism: reverse order of computation; induction teaches skipping with a push $\propto(1-\alpha)$; the final compromise $c_2^\star$;
+  \item validation against training.
+  \end{enumerate}
+\end{itemize}
+
+\section{Related Work \budget{$\sim$0.5--0.75 page}}
+\begin{itemize}
+\item \emph{Induction heads and circuits:} Elhage et al.\ 2021; Olsson et al.\ 2022.
+\item \emph{In-context learning of Markov chains:} Edelman et al.\ 2024; Selective Induction Heads (2509.08184). Their lags are adjacent or fixed; ours is unbounded.
+\item \emph{Training-dynamics theory:} Nichani, Damian \& Lee 2024; Unveiling Induction Heads (2409.10559); Bietti et al.\ 2023 (Birth of a Transformer). They cover adjacent-token or $n$-gram parents; we add state recovery.
+\item \emph{Staged and ordered learning:} saddle-to-saddle dynamics; why some layers move first.
+\end{itemize}
+
+\section{Setup \budget{$\sim$1 page}}
+\begin{itemize}
+\item Data: a new transition table per sequence; noise rate $1-\alpha$; noise leaves the state unchanged.
+\item Model: two-layer attention-only transformer, causal mask, copy readout ($W_{ov}=I$), readout bias and its formula.
+\item Loss and training: Adam and plain GD, zero initialisation.
+\end{itemize}
+
+\section{The Noise-Skipping Induction Head \budget{$\sim$0.75 page}}
+\begin{itemize}
+\item The construction: layer 1 recovers the state, layer 2 performs induction on it.
+\item Why a previous-token head or a fixed-lag selector cannot do this.
+\item The reduction to five numbers $(p,a_1,a_2,b_2,c_2)$, each with its role.
+\item Justification: ablations, relabelling symmetry, loss change of 0.0013 nats.
+\end{itemize}
+
+\section{How Gradient Descent Builds It \budget{$\sim$2.5 pages, the core}}
+\begin{itemize}
+\item Every subsection has the same shape: statement, one-line intuition, small plot of prediction vs training.
+\end{itemize}
+\subsection{Layer 2 moves first}
+\begin{itemize}\item Layer 1 has exactly zero gradient at zero initialisation.\end{itemize}
+\subsection{Induction switches on for every transition table}
+\begin{itemize}\item Stays off only for uninformative tables.\end{itemize}
+\subsection{Induction teaches layer 1 to skip}
+\begin{itemize}\item The first push toward recency and the noise veto is $(1-\alpha)\times$ the induction pull.\end{itemize}
+\subsection{The veto keeps strengthening}
+\begin{itemize}\item Holds as training continues (while $c_2\le c_2^\star$).\end{itemize}
+\subsection{Where training settles}
+\begin{itemize}
+\item The $c_2^\star$ compromise: the tug-of-war (figure f4).
+\item When $b_2$ settles.
+\end{itemize}
+
+\section{Experiments \budget{$\sim$1.25 pages}}
+\begin{itemize}
+\item Reduced model across $\alpha$, with seeds and error bars.
+\item Unreduced two-layer attention model (folder 18): same learning order, same $c_2$ compromise (figure f8).
+\item Robustness: Adam vs plain GD.
+\end{itemize}
+
+\section{Limitations and Discussion \budget{$\sim$0.5 page}}
+\begin{itemize}
+\item The middle of training is not covered; its path is Adam-specific.
+\item Parts of the reduction are assumed: copy readout, linear position ramp, one shared veto.
+\item Several results are long-context limits.
+\item Small vocabulary, one table family, no MLP or LayerNorm, zero or small initialisation only.
+\end{itemize}
+
+\section{Conclusion \budget{a few lines}}
+\begin{itemize}\item One paragraph: the learning order and the compromise, in plain words.\end{itemize}
+
+% ----------------------------------------------------------- outside the page limit
+\section*{Impact Statement}
+This paper presents foundational work on how gradient descent forms in-context learning circuits in
+transformers, studied in a controlled synthetic setting. Understanding how models learn to locate
+relevant information behind irrelevant context contributes to interpretability, which may in the
+longer term help in auditing and controlling model behaviour. Our work involves no human data,
+deployed systems, or large-scale training, and we do not foresee specific negative societal
+consequences.
+
+\section*{AI Disclosure Statement}
+\begin{itemize}\item Required by ICML 2027; does not count toward the page limit. State how AI tools were used.\end{itemize}
+
+\section*{References}
+\begin{itemize}\item To be added (BibTeX).\end{itemize}
+
+% ----------------------------------------------------------- appendix
+\appendix
+\section{Setup Details}
+\begin{itemize}
+\item A.1 Data generation: table law, noise process, dataset sizes and seeds. (folder 14 generator, \texttt{e0b\_make\_data})
+\item A.2 Model and training: architecture, readout-bias derivation, optimiser settings, units of the five numbers. (\texttt{src/five.py})
+\end{itemize}
+
+\section{The Reduction to Five Parameters}
+\begin{itemize}
+\item B.1 Ablations that remove dead entries: 10{,}060 of 93{,}312 entries remain. (folder 18)
+\item B.2 Relabelling symmetry: why GD from zero keeps tied entries equal. (folder 19, proof 1)
+\item B.3 Faithfulness: projection loses 0.0013 nats, same circuit, capped-ramp position profile. (E1, E1b)
+\item B.4 What is assumed rather than derived.
+\end{itemize}
+
+\section{Proofs for Section 5}
+\begin{itemize}
+\item Source: \texttt{proofs/7\_complete\_theorem}, reorganised in the order of Section 5, with the step-by-step versions.
+\item C.1 The covariance law: per-query gradient as a covariance. (proof 1, E5)
+\item C.2 Layer 2 moves first: the exact gating argument.
+\item C.3 Induction switches on for every table: exact enumeration over all 1296 tables. (proof 4, E18/E19)
+\item C.4 The skip seed: veto $=(1-\alpha)\times$ induction pull. (proof 3, E16/E17)
+\item C.5 The veto keeps strengthening. (E22--E22f)
+\item C.6 Where training settles: $c_2^\star$ formula, constant $0.514$; when $b_2$ settles. (proof 2, E8--E12)
+\end{itemize}
+
+\section{Exact Gradients without Simulation}
+\begin{itemize}
+\item D.1 Exact first-step pulls on $a_2,b_2,c_2$ at any $T$, from the table and $\alpha$ alone. (\texttt{a2\_pull}, \texttt{b2\_pull}, \texttt{c2\_pull})
+\item D.2 Expected gradient at any parameter value in the long-context limit, with checks against simulation. (\texttt{five\_gradients})
+\item Supports Section 5; not a headline.
+\end{itemize}
+
+\section{Additional Experiments}
+\begin{itemize}
+\item E.1 Seeds and error bars across $\alpha$.
+\item E.2 Unreduced two-layer attention model: transfer of the learning order and the $c_2$ compromise. (E7, figure f8)
+\item E.3 Plain GD vs Adam: which conclusions survive. (E21)
+\item E.4 Readout bias: a learnable bias gives the same circuit. (E24)
+\item E.5 Layer-2 noise veto $a_2$: necessary but separable. (E15)
+\item E.6 Layer 1 leaks noise beyond a cliff at its horizon. (E13/E14)
+\end{itemize}
+
+\section{Extended Limitations}
+\begin{itemize}
+\item The middle of training is Adam-specific (proof 5).
+\item Finite-$T$ error; details behind Section 7.
+\end{itemize}
+
+\end{document}

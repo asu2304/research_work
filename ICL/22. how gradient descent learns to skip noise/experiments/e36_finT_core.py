@@ -50,7 +50,12 @@ def _merge(s, prob, U, V, dU, dV, cu, cv):
         return s, prob, U, V, dU, dV
     key = np.column_stack([s, np.floor(U / cu + 0.5).astype(np.int64),
                            np.floor(np.minimum(V / cv, 4e15) + 0.5).astype(np.int64)])
-    _, inv = np.unique(key, axis=0, return_inverse=True)
+    # 1-D hash of the 6 integer cell coordinates (deterministic; collisions ~ n^2/2^64)
+    hk = np.zeros(len(key), np.uint64)
+    for c, mlt in enumerate((0x9E3779B97F4A7C15, 0xC2B2AE3D27D4EB4F, 0x165667B19E3779F9, 0xD6E8FEB86659FD93,
+                             0xFF51AFD7ED558CCD, 0xC4CEB9FE1A85EC53)):
+        hk = (hk ^ (key[:, c].astype(np.uint64) + np.uint64(0x9E37 + c))) * np.uint64(mlt)
+    _, inv = np.unique(hk, return_inverse=True)
     inv = inv.ravel()
     n = inv.max() + 1
     pw = np.bincount(inv, prob, n)
@@ -66,7 +71,7 @@ def _merge(s, prob, U, V, dU, dV, cu, cv):
     return tuple(o[ok] for o in out)
 
 
-def mark_law(succ, alpha, p, tmax, cu, cv, pmin=1e-15):
+def mark_law(succ, alpha, p, tmax, cu, cv, pmin=1e-15, amax=3000):
     """M[t] = atoms of the JOINT law of (x_t = s is a signal, mark (U,V,dU/dp,dV/dp)).  M[0]: x_0 uniform, mark 0."""
     eye = np.eye(4)
     gmax = tmax if alpha >= 1 else int(min(tmax, math.ceil(math.log(1e-13) / math.log(max(1 - alpha, 1e-300))) + 1))
@@ -94,7 +99,11 @@ def mark_law(succ, alpha, p, tmax, cu, cv, pmin=1e-15):
         cat = [np.concatenate([q[k] for q in parts]) for k in range(6)]
         keep = cat[1] > pmin
         cat = [c[keep] for c in cat]
-        M.append(_merge(*cat, cu, cv))
+        mm = _merge(*cat, cu, cv)
+        while len(mm[1]) > amax:          # bounded cost: coarsen the grid (only bites at small p)
+            cu *= 1.5; cv *= 1.5
+            mm = _merge(*mm, cu, cv)
+        M.append(mm)
     return M
 
 
@@ -347,13 +356,13 @@ def kmeans_w(X, w, K, iters=30):
 def table_gT(tab, theta, alpha, T, opts=None, verbose=False):
     """expected per-query gradient g[i] (5) and loss l[i] for i in [T/2, T) for ONE table (no sampling).
     Returns dict(g=(T,5), loss=(T,), ...) with rows i < T/2 zero."""
-    o = dict(cu=None, A=24, K=8, h=0.75, tcap=100, Gmax=None, eps_score=0.01, tlo=14.0, thi=6.0, lz=1e-6, lb=1e6, center=True)
+    o = dict(ilo=None, cu=None, A=24, K=8, h=0.75, tcap=100, Gmax=None, eps_score=0.01, tlo=14.0, thi=6.0, lz=1e-6, lb=1e6, center=True)
     if opts:
         o.update(opts)
     p, a1, a2, b2, c2 = [float(v) for v in theta]
     succ = succ_of(tab)
     bs, bn = bvec(alpha)
-    ilo = T // 2
+    ilo = T // 2 if o['ilo'] is None else o['ilo']
     scale = abs(b2) + abs(c2) + 1e-3
     cu = o['cu'] if o['cu'] else max(1e-4, min(0.05, o['eps_score'] / scale))
     cv = cu / max(math.exp(a1), 1e-12)
@@ -680,11 +689,11 @@ def _fk1(f1, f2, f10, f20, tcmap, dmap, succ, alpha, G, T, ilo, sq, out):
 def table_M1(tab, theta, alpha, T, opts=None):
     """the finite-T FIRST-MOMENT model: per query configuration c = (s', D, cluster, x_i, y) the ratio of the exact
     conditional means, E[X|c]/E[Y|c] (no fluctuation of the key sums).  Same chain, marks and clusters as table_gT."""
-    o = dict(cu=None, A=24, K=8, tcap=100, eps_score=0.01, stationary=False)
+    o = dict(ilo=None, cu=None, A=24, K=8, tcap=100, eps_score=0.01, stationary=False)
     if opts:
         o.update(opts)
     p, a1, a2, b2, c2 = [float(v) for v in theta]
-    succ = succ_of(tab); bs, bn = bvec(alpha); ilo = T // 2
+    succ = succ_of(tab); bs, bn = bvec(alpha); ilo = T // 2 if o['ilo'] is None else o['ilo']
     scale = abs(b2) + abs(c2) + 1e-3
     cu = o['cu'] if o['cu'] else max(1e-4, min(0.05, o['eps_score'] / scale)); cv = cu / max(math.exp(a1), 1e-12)
     tmax = min(T, o['tcap'])

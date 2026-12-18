@@ -1,0 +1,354 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\head}[1]{\par\medskip{\large\bfseries #1}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\bfseries #1}\par}
+\newcommand{\term}[2]{#1 & #2\\}
+\newtcolorbox{idea}{colback=blue!3,colframe=blue!50!black,title={IDEA IN ONE SENTENCE}}
+\newtcolorbox{proved}{colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}}
+\newtcolorbox{gapbox}{colback=red!5,colframe=red!60!black,title={GAP / CORRECTION}}
+\newtcolorbox{chk}[1]{colback=yellow!5,colframe=orange!60!black,title={#1},breakable}
+\newtcolorbox{fact}[1]{colback=gray!2,colframe=gray!50!black,title={#1},breakable}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 3 OF \texttt{a2\_pull}: THE LIMIT $T\to\infty$ AND ITS SIGN}\\[3pt]
+{\small full proof, every step written out \;$\cdot$\; 2026-12-17 \;$\cdot$\; companion of \texttt{a2\_pull.pdf} (page 3)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 3 --- THE LIMIT AND ITS SIGN (BY HAND) \quad [as in \texttt{a2\_pull.pdf}]}]
+\large
+$$G_s=\sum_y\frac{\alpha\pi_y^2}{\alpha\pi_y+b}\ \ge\ \frac{\alpha\,(\sum_y\pi_y)^2}{\sum_y(\alpha\pi_y+b)}=\frac{\alpha}{\alpha+kb}\ \ge\ \frac{\alpha}{\alpha+4b}\ >\ \frac{\alpha}{\alpha+1+4b}=G_n$$
+\normalsize
+Cauchy--Schwarz (Engel form) on the class of size $k\le4$. Equality iff $\pi$ uniform on all 4 states (87 tables): the bound is sharp.
+$g_n\big(\tfrac{1-\alpha}{4}\big)=G_n$ exactly because of the choice of $b_{\rm noise}$.
+
+\medskip
+\textbf{Precise form proved below.} Fix any $b=b_{\rm sig}>0$, any $\alpha\in(0,1)$ and any of the 1296 tables $P$.
+\begin{enumerate}[leftmargin=18pt,itemsep=1pt,topsep=2pt]
+\item[(a)] \textbf{Limit.} $\displaystyle\lim_{T\to\infty}P_a(T)=P_a(\infty):=\alpha(1-\alpha)\,\big[G_n-G_s\big]$, where
+$G_n=\frac{\alpha}{\alpha+1+4b}$ and $G_s=\sum_{c}a_c\sum_{y\in c}\pi^c_y\,g_s(\alpha\pi^c_y)$ (sum over the closed classes $c$ of $P$;
+with one closed class this is $\sum_y\pi_y\,g_s(\alpha\pi_y)=\sum_y\frac{\alpha\pi_y^2}{\alpha\pi_y+b}$, the source formula).
+\item[(b)] \textbf{Noise value.} $g_n\big(\frac{1-\alpha}4\big)=G_n$.
+\item[(c)] \textbf{Sign.} $G_s\ge\frac{\alpha}{\alpha+4b}>G_n$, hence
+$P_a(\infty)\le-\frac{\alpha^2(1-\alpha)}{(\alpha+1+4b)(\alpha+4b)}<0$.
+\item[(d)] \textbf{Sharpness.} Equality in (c) holds exactly for the tables that are irreducible on all 4 states with uniform $\pi$
+(equivalently: every signal token is a successor of exactly two states). There are exactly 87 of them.
+\end{enumerate}
+\textbf{Conditions.} (a) is a statement about the \emph{expected} pull $P_a(T)$ as $T\to\infty$ with $(P,\alpha,b)$ fixed. It uses
+four standard facts about finite Markov chains (box F, page 3), cited and not re-proved. (b), (c), (d) are pure algebra.
+\end{tcolorbox}
+
+\head{WORDS USED}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}X@{}}
+\toprule
+word / symbol & meaning \\ \midrule
+token & one of 8 symbols. \textbf{Signal} tokens $S=\{0,1,2,3\}$, \textbf{noise} tokens $\{4,5,6,7\}$.\\
+table $P$ & a $4\times4$ matrix with $P(s,u)=\tfrac12$ for the two \emph{successors} $u$ of state $s$ (two different signal tokens, possibly $s$ itself), $0$ otherwise. A new table for every sequence; $6^4=1296$ possible tables.\\
+$\alpha$ & signal density, $0<\alpha<1$. At each position: with probability $\alpha$ the next token is a successor of the current state, with probability $1-\alpha$ it is a uniform noise token.\\
+coin $c_t$ & $c_t=1$ if position $t$ is signal, $0$ if noise. The coins $c_0,c_1,\dots$ are independent, each $=1$ w.p.\ $\alpha$.\\
+state & the last signal token so far. Before the first signal token there is no state; the first signal token is uniform on $S$.\\
+chain $Y_1,Y_2,\dots$ & the signal tokens of the sequence, read in order, ignoring the noise. $Y_1\sim u$ (uniform on $S$), $Y_{m+1}\sim P(Y_m,\cdot)$.\\
+query $i$, keys & query $i$ looks at the $i$ earlier positions $0,1,\dots,i-1$ (the \textbf{keys}). Its \textbf{target} is $y=x_{i+1}$.\\
+window $W$, $T$ & the loss uses the queries $i\in W=\{T/2,\dots,T-1\}$ ($T$ even, $|W|=T/2$). $\operatorname{mean}_i=\frac2T\sum_{i\in W}$.\\
+$M$ & number of signal keys of query $i$: $M=c_0+\dots+c_{i-1}\sim\mathrm{Bin}(i,\alpha)$.\\
+$C$ & number of keys equal to one fixed noise token (say token 4).\\
+$N_y(m)$ & number of times $y$ appears among $Y_1,\dots,Y_m$. The number of keys of query $i$ equal to signal $y$ is $N_y(M)$.\\
+$n_i$, $f_i[y]$ & noise share of the keys, $n_i=1-M/i$; share of $y$ among the keys, $f_i[y]$ (at $\theta=0$ attention is uniform).\\
+$b$, $b_{\rm noise}$ & readout bias: $b=b_{\rm sig}$ on signal tokens (0.01 in the source), $b_{\rm noise}=\frac{(1-\alpha)(1+4b)}{4\alpha}$ on noise tokens.\\
+$g_s,\ g_n$ & $g_s(x)=\frac{x}{x+b}$, $g_n(x)=\frac{x}{x+b_{\rm noise}}$: the share of the predicted probability that comes from attention.\\
+$P_a(T)$ & the $a_2$ pull: $P_a=-\partial L/\partial a_2$ at $\theta=0$, averaged over sequences and tables fixed.\\
+$\mathcal N_i,\ \mathcal S_i$ & noise part and signal part of the pull at query $i$ (Lemma 2, restated below): $P_a(T)=\operatorname{mean}_i[\mathcal N_i-\mathcal S_i]$.\\
+closed class & a set $c$ of states that the chain never leaves and inside which every state reaches every other. A state in no closed class is \textbf{transient}. Here: 1 closed class (1293 tables) or 2 (3 tables).\\
+$\pi^c$ & the stationary law of class $c$: $\pi^cP=\pi^c$, $\sum_y\pi^c_y=1$, $\pi^c_y>0$ on $c$, $=0$ off $c$. One class: write $\pi$.\\
+$k$ & size of a closed class, $k\le4$.\\
+$a_c$ & probability that the chain (started from $Y_1\sim u$) ends up in class $c$. $\sum_ca_c=1$.\\
+$P_\alpha$ & the \textbf{lazy} matrix $P_\alpha=(1-\alpha)I+\alpha P$ (stay w.p.\ $1-\alpha$, move w.p.\ $\alpha$).\\
+$Q$ & $Q=(1-\alpha)P+\alpha P^2$: one or two chain steps (the query token itself may be signal).\\
+\bottomrule
+\end{tabularx}}
+
+\begin{chk}{SMALL EXAMPLE OF THE SYMBOLS (one sequence, 10 tokens)}
+Table: $0\to\{0,1\}$, $1\to\{0,2\}$, $2\to\{0,3\}$, $3\to\{0,1\}$. \ Sequence $x_0,\dots,x_9$ \,=\, $1,\,5,\,0,\,0,\,7,\,1,\,2,\,4,\,3,\,0$.\\
+Query $i=8$ (token $x_8=3$), keys $x_0..x_7=1,5,0,0,7,1,2,4$; target $y=x_9=0$.\\
+Coins of the keys $1,0,1,1,0,1,1,0$ $\Rightarrow$ $M=5$, $n_8=3/8$. \ $C$ (copies of token 4) $=1$.\\
+Chain so far $Y_1..Y_5=1,0,0,1,2$ $\Rightarrow$ $N_0(5)=2$, $N_1(5)=2$, $N_2(5)=1$, $N_3(5)=0$; $f_8[0]=2/8$.\\
+The query token is signal ($x_8=3=Y_6$), so the target is two chain steps on: $y=Y_7=0=Y_{M+2}$.
+\end{chk}
+
+\begin{idea}
+When $T$ is huge every share in the exact formula settles at its long-run value (noise share $\to1-\alpha$, share of a signal $y\to\alpha\pi_y$),
+so the pull becomes $\alpha(1-\alpha)[G_n-G_s]$; and attention covers at least $\frac{\alpha}{\alpha+4b}$ of a signal target's probability
+but only $\frac{\alpha}{\alpha+1+4b}$ of a noise target's, so the pull is negative.
+\end{idea}
+
+%=====================================================================
+\head{WHAT WE TAKE FROM LEMMAS 1 AND 2 (proved in \texttt{a2\_pull\_lemma1\_proof} / \texttt{a2\_pull\_lemma2\_proof})}
+\textbf{Lemma 1 (the vote).} At $\theta=0$, query $i$ with target $y$ contributes $-\partial\ell_i/\partial a_2=g_y(f_i[y])\,(\nu(y)-n_i)$,
+$\nu(y)=1$ if $y$ is noise, $0$ if signal; $g_y=g_n$ for a noise target and $g_s$ for a signal target.
+
+\textbf{Lemma 2 (exact formula).} $P_a(T)=\operatorname{mean}_{i\in W}\big[\mathcal N_i-\mathcal S_i\big]$ with
+\begin{align*}
+\mathcal N_i&=(1-\alpha)\,\mathbb E\Big[g_n\big(\tfrac Ci\big)\tfrac Mi\Big],\qquad
+\mathcal S_i=\alpha\sum_{m=0}^{i}\mathrm{Bin}(m;i,\alpha)\Big(1-\frac mi\Big)\,\mathbb E\Big[\sum_{y\in S}g_s\big(\tfrac{N_y(m)}{i}\big)\,Q(Y_m,y)\Big],
+\end{align*}
+where the coins are independent of the chain $Y$, and the $m=0$ term is $0$ (because $N_y(0)=0$ and $g_s(0)=0$).
+
+\sub{STEP 0. THE SIGNAL PART IN ``TARGET FORM''.}
+Fix $m\ge1$. Given the past $Y_1,\dots,Y_m$, the next chain token $Y_{m+1}$ equals $y$ with probability $P(Y_m,y)$, and $Y_{m+2}$
+equals $y$ with probability $\sum_zP(Y_m,z)P(z,y)=P^2(Y_m,y)$. The counts $N_y(m)$ are fixed by the past. Therefore
+\begin{align*}
+\mathbb E\Big[\sum_yg_s\big(\tfrac{N_y(m)}i\big)P(Y_m,y)\,\Big|\,Y_1..Y_m\Big]
+&=\sum_yg_s\big(\tfrac{N_y(m)}i\big)P(Y_m,y) \why{the sum is already a function of the past}\\
+&=\mathbb E\Big[g_s\big(\tfrac{N_{Y_{m+1}}(m)}i\big)\,\Big|\,Y_1..Y_m\Big] \why{average of $g_s(N_{Y_{m+1}}(m)/i)$ over $Y_{m+1}$}\\
+\mathbb E\Big[\sum_yg_s\big(\tfrac{N_y(m)}i\big)P^2(Y_m,y)\,\Big|\,Y_1..Y_m\Big]&=\mathbb E\Big[g_s\big(\tfrac{N_{Y_{m+2}}(m)}i\big)\,\Big|\,Y_1..Y_m\Big]
+\why{same, two steps ahead}
+\end{align*}
+Since $Q=(1-\alpha)P+\alpha P^2$, taking expectations and adding with weights $1-\alpha$ and $\alpha$:
+\begin{align*}
+\mathbb E\Big[\sum_yg_s\big(\tfrac{N_y(m)}i\big)Q(Y_m,y)\Big]
+&=\mathbb E\Big[(1-\alpha)\,g_s\big(\tfrac{N_{Y_{m+1}}(m)}i\big)+\alpha\,g_s\big(\tfrac{N_{Y_{m+2}}(m)}i\big)\Big].
+\end{align*}
+For $m=0$ both sides are $0$ ($N_\cdot(0)=0$, $g_s(0)=0$). Summing over $m$ with the weights of Lemma 2, and recalling that $M\sim\mathrm{Bin}(i,\alpha)$ is independent of $Y$:
+\begin{tcolorbox}[colback=white,colframe=black!40,boxrule=0.5pt]
+\vspace{-6pt}
+\begin{align}
+\mathcal S_i=\alpha\,\mathbb E\Big[\Big(1-\frac Mi\Big)\Big\{(1-\alpha)\,g_s\big(\tfrac{N_{Y_{M+1}}(M)}i\big)+\alpha\,g_s\big(\tfrac{N_{Y_{M+2}}(M)}i\big)\Big\}\Big].\tag{TF}
+\end{align}
+\vspace{-12pt}
+\end{tcolorbox}
+In words: the signal target is the next chain token ($Y_{M+1}$, when the query token is noise) or the one after ($Y_{M+2}$, when the
+query token is signal), exactly as in the example above.
+
+\sub{STEP 0'. ONE INFINITE SEQUENCE FOR ALL $T$.}
+Draw once an infinite sequence of coins $c_0,c_1,\dots$, an infinite chain $Y_1,Y_2,\dots$ and infinitely many noise identities,
+all independent. Its first $T+1$ tokens have exactly the law of the task, for every $T$. So $M=M_i$, $C=C_i$, $N_y(M_i)$ are now defined
+for all $i$ on one probability space. This changes no expectation, so it changes neither $\mathcal N_i$ nor $\mathcal S_i$.
+
+\begin{fact}{F. FOUR STANDARD FACTS ABOUT A FINITE MARKOV CHAIN (CITED, NOT RE-PROVED)}
+\begin{enumerate}[leftmargin=20pt,itemsep=1pt,topsep=1pt]
+\item[F1] \textbf{Absorption.} With probability 1 the chain enters one closed class and never leaves it. Call that random class $\mathcal C$; $\Pr(\mathcal C=c)=a_c$.
+\item[F2] \textbf{Stationary law.} Each closed class $c$ has exactly one stationary law $\pi^c$; it is $>0$ on $c$ and $0$ off $c$.
+\item[F3] \textbf{Ergodic theorem (law of large numbers for chains).} With probability 1, $N_y(m)/m\to\pi^{\mathcal C}_y$ for every $y$, as $m\to\infty$.
+(True also for periodic classes.)
+\item[F4] \textbf{Convergence of an aperiodic chain.} If $R$ is a transition matrix with $R(s,s)>0$ for every $s$, then
+$R^n(s,y)\to h_c(s)\,\pi^c_y$ for $y$ in a closed class $c$ ($h_c(s)$ = probability to end in $c$ from $s$), and $R^n(s,y)\to0$ for transient $y$.
+\end{enumerate}
+\end{fact}
+
+%=====================================================================
+\head{PART A. THE NOISE PART: $\mathcal N_i\to\alpha(1-\alpha)G_n$ \quad and claim (b)}
+Write $p=\frac{1-\alpha}4$. Each key is token 4 with probability $(1-\alpha)\cdot\frac14=p$, independently of the other keys.
+\begin{align*}
+\frac{C_i}{i}&=\frac1i\sum_{t<i}\one[x_t=4]\ \longrightarrow\ p\quad\text{a.s.} \why{strong law of large numbers, i.i.d.\ Bernoulli$(p)$}\\
+\frac{M_i}{i}&=\frac1i\sum_{t<i}c_t\ \longrightarrow\ \alpha\quad\text{a.s.} \why{strong law of large numbers, i.i.d.\ Bernoulli$(\alpha)$}\\
+g_n\big(\tfrac{C_i}i\big)\,\frac{M_i}i&\ \longrightarrow\ g_n(p)\,\alpha\quad\text{a.s.} \why{$g_n$ is continuous; product of limits}\\
+0\ \le\ g_n\big(\tfrac{C_i}i\big)\,\frac{M_i}i&\ \le\ 1 \why{$0\le g_n<1$ and $0\le M_i/i\le1$}\\
+\mathbb E\Big[g_n\big(\tfrac{C_i}i\big)\frac{M_i}i\Big]&\ \longrightarrow\ \alpha\,g_n(p) \why{bounded convergence theorem}\\
+\mathcal N_i&\ \longrightarrow\ \alpha(1-\alpha)\,g_n(p). \why{multiply by $1-\alpha$}
+\end{align*}
+\textbf{Claim (b): the value of $g_n(p)$.}
+\begin{align*}
+b_{\rm noise}&=\frac{(1-\alpha)(1+4b)}{4\alpha} \why{definition}\\
+&=p\cdot\frac{1+4b}{\alpha} \why{$\frac{1-\alpha}4=p$}\\
+g_n(p)&=\frac{p}{p+b_{\rm noise}} \why{definition of $g_n$}\\
+&=\frac{p}{p+p\,\frac{1+4b}{\alpha}} \why{insert $b_{\rm noise}$}\\
+&=\frac{1}{1+\frac{1+4b}{\alpha}} \why{divide top and bottom by $p>0$}\\
+&=\frac{\alpha}{\alpha+1+4b}=G_n. \why{multiply top and bottom by $\alpha$}
+\end{align*}
+So $\mathcal N_i\to\alpha(1-\alpha)G_n$. The bias $b_{\rm noise}$ was chosen precisely so that $p/(p+b_{\rm noise})$ has this clean form.
+
+%=====================================================================
+\head{PART B. THE SIGNAL PART: $\mathcal S_i\to\alpha(1-\alpha)G_s$}
+\sub{B1. AVERAGING $P^M$ OVER THE BINOMIAL $M$ GIVES THE LAZY MATRIX.}
+\begin{align*}
+\mathbb E\big[P^M\big]&=\sum_{m=0}^{i}\binom im\alpha^m(1-\alpha)^{i-m}P^m \why{definition of expectation, $M\sim\mathrm{Bin}(i,\alpha)$}\\
+&=\sum_{m=0}^{i}\binom im(\alpha P)^m\big((1-\alpha)I\big)^{i-m} \why{$I^{i-m}=I$}\\
+&=\big((1-\alpha)I+\alpha P\big)^i=P_\alpha^i. \why{binomial theorem; allowed because $I$ and $P$ commute}
+\end{align*}
+\sub{B2. THE LAW OF THE TARGET TOKEN.}
+\begin{align*}
+\Pr(Y_{m+1}=y)&=(uP^{m})_y \why{$Y_1\sim u$, then $m$ chain steps}\\
+\Pr(Y_{M+1}=y)&=\sum_m\Pr(M=m)\,(uP^m)_y=\big(u\,\mathbb E[P^M]\big)_y=(uP_\alpha^i)_y \why{$M$ independent of $Y$; B1}\\
+\Pr(Y_{M+2}=y)&=\big(u\,\mathbb E[P^{M}]\,P\big)_y=(uP_\alpha^iP)_y. \why{one more step}
+\end{align*}
+\sub{B3. THE LAZY MATRIX HAS THE SAME CLASSES AND THE SAME $\pi^c$, AND IT IS APERIODIC.}
+\begin{align*}
+P_\alpha(s,s)&\ge1-\alpha>0 \why{diagonal of $(1-\alpha)I$}\\
+\pi^cP_\alpha&=(1-\alpha)\pi^c+\alpha\,\pi^cP=(1-\alpha)\pi^c+\alpha\pi^c=\pi^c \why{$\pi^cP=\pi^c$}
+\end{align*}
+The lazy chain visits the same states in the same order as the chain of $P$ (it only pauses), so it has the same closed classes and the same
+absorption probabilities $h_c(s)$. By F4 applied to $R=P_\alpha$:
+\begin{align*}
+(uP_\alpha^i)_y&=\sum_su_s\,P_\alpha^i(s,y) \why{definition of a row vector times a matrix}\\
+&\longrightarrow\ \sum_su_s\,h_c(s)\,\pi^c_y=a_c\,\pi^c_y\qquad(y\in c) \why{F4; $\sum_su_sh_c(s)=a_c$}\\
+(uP_\alpha^i)_y&\longrightarrow0\qquad(y\text{ transient}) \why{F4}\\
+\lim_i\,uP_\alpha^i&=\sum_ca_c\,\pi^c\ \ \text{(a row vector)} \why{the previous line, for all $y$ at once}\\
+\lim_i\,uP_\alpha^iP&=\sum_ca_c\,\pi^cP=\sum_ca_c\,\pi^c. \why{multiply by the fixed matrix $P$; $\pi^cP=\pi^c$}
+\end{align*}
+So both $\Pr(Y_{M+1}=y)$ and $\Pr(Y_{M+2}=y)$ tend to $a_c\pi^c_y$ for $y\in c$ (this also handles the 3 periodic tables: we never need
+$P^m$ itself to converge, only its binomial average).
+
+\sub{B4. PATHWISE LIMITS OF THE SHARES.}
+\begin{align*}
+M_i&\to\infty \quad\text{and}\quad \frac{M_i}i\to\alpha\quad\text{a.s.} \why{strong law, Part A}\\
+\frac{N_y(M_i)}{M_i}&\to\pi^{\mathcal C}_y\quad\text{a.s.} \why{F3 along the subsequence $m=M_i\to\infty$}\\
+\frac{N_y(M_i)}{i}=\frac{N_y(M_i)}{M_i}\cdot\frac{M_i}{i}&\to\alpha\,\pi^{\mathcal C}_y\quad\text{a.s., each }y \why{product of limits}
+\end{align*}
+\sub{B5. REPLACE THE SHARES BY THEIR LIMITS INSIDE (TF).}
+Let $\varepsilon_i=\max_{y\in S}\big|g_s(N_y(M_i)/i)-g_s(\alpha\pi^{\mathcal C}_y)\big|$. Then
+\begin{align*}
+\varepsilon_i&\to0\quad\text{a.s.} \why{B4, $g_s$ continuous, maximum of 4 terms}\\
+\Big|g_s\big(\tfrac{N_{Y_{M+1}}(M)}i\big)-g_s\big(\alpha\pi^{\mathcal C}_{Y_{M+1}}\big)\Big|&\le\varepsilon_i \why{$Y_{M+1}$ is one of the 4 tokens}\\
+\Big|g_s\big(\tfrac{N_{Y_{M+2}}(M)}i\big)-g_s\big(\alpha\pi^{\mathcal C}_{Y_{M+2}}\big)\Big|&\le\varepsilon_i \why{same}
+\end{align*}
+Every quantity in (TF) lies in $[0,1]$ and $1-M_i/i\to1-\alpha$. By the bounded convergence theorem,
+\begin{align*}
+\mathcal S_i-\alpha(1-\alpha)\,\mathbb E\Big[(1-\alpha)\,g_s\big(\alpha\pi^{\mathcal C}_{Y_{M+1}}\big)+\alpha\,g_s\big(\alpha\pi^{\mathcal C}_{Y_{M+2}}\big)\Big]\ \longrightarrow\ 0.
+\end{align*}
+\sub{B6. COMPUTE THE REMAINING EXPECTATION.}
+\begin{align*}
+\mathbb E\big[g_s(\alpha\pi^{\mathcal C}_{Y_{M+1}})\big]&=\sum_c\sum_{y\in S}g_s(\alpha\pi^c_y)\,\Pr(\mathcal C=c,\ Y_{M+1}=y) \why{split by the class and the token}\\
+&=\sum_c\sum_{y\in c}g_s(\alpha\pi^c_y)\,\Pr(\mathcal C=c,\ Y_{M+1}=y) \why{$y\notin c$: $\pi^c_y=0$ and $g_s(0)=0$}\\
+&=\sum_c\sum_{y\in c}g_s(\alpha\pi^c_y)\,\Pr(Y_{M+1}=y) \why{$y\in c$ closed: being at $y$ forces $\mathcal C=c$}\\
+&\longrightarrow\sum_c\sum_{y\in c}g_s(\alpha\pi^c_y)\,a_c\pi^c_y \why{B2 and B3}\\
+&=\sum_ca_c\sum_{y\in c}\pi^c_y\,g_s(\alpha\pi^c_y)=G_s. \why{definition of $G_s$}
+\end{align*}
+The same five lines with $Y_{M+2}$ in place of $Y_{M+1}$ give the same limit $G_s$ (B2, B3 again). Therefore
+\begin{align*}
+\mathcal S_i&\longrightarrow\alpha(1-\alpha)\big[(1-\alpha)G_s+\alpha G_s\big]=\alpha(1-\alpha)\,G_s. \why{B5 + B6; $(1-\alpha)+\alpha=1$}
+\end{align*}
+
+%=====================================================================
+\head{PART C. FROM QUERIES TO THE WINDOW AVERAGE: CLAIM (a)}
+Put $d_i=\mathcal N_i-\mathcal S_i$ and $L=\alpha(1-\alpha)[G_n-G_s]$. Parts A and B give $d_i\to L$.
+Take any $\varepsilon>0$. There is $i_0$ with $|d_i-L|<\varepsilon$ for all $i\ge i_0$. If $T\ge2i_0$, every query of the window has $i\ge T/2\ge i_0$, so
+\begin{align*}
+|P_a(T)-L|&=\Big|\frac2T\sum_{i\in W}(d_i-L)\Big| \why{Lemma 2; $\frac2T\sum_{i\in W}L=L$ since $|W|=T/2$}\\
+&\le\frac2T\sum_{i\in W}|d_i-L| \why{triangle inequality}\\
+&<\frac2T\cdot\frac T2\cdot\varepsilon=\varepsilon. \why{each term $<\varepsilon$}
+\end{align*}
+Hence $P_a(T)\to\alpha(1-\alpha)[G_n-G_s]=P_a(\infty)$. \hfill$\square$(a)
+
+%=====================================================================
+\head{PART D. THE SIGN: CLAIM (c)}
+\sub{D1. ENGEL FORM OF CAUCHY--SCHWARZ, WITH ITS PROOF.}
+For real $x_1,\dots,x_k$ and $w_1,\dots,w_k>0$, put $X=\sum_yx_y$ and $W=\sum_yw_y$. Then
+\begin{align*}
+\sum_yw_y\Big(\frac{x_y}{w_y}-\frac XW\Big)^2&=\sum_y\frac{x_y^2}{w_y}-2\frac XW\sum_yx_y+\frac{X^2}{W^2}\sum_yw_y \why{expand the square}\\
+&=\sum_y\frac{x_y^2}{w_y}-2\frac{X^2}{W}+\frac{X^2}{W} \why{$\sum x_y=X$, $\sum w_y=W$}\\
+&=\sum_y\frac{x_y^2}{w_y}-\frac{X^2}{W}. \why{collect}
+\end{align*}
+The left side is a sum of terms $w_y(\cdot)^2\ge0$. Therefore
+$$\sum_y\frac{x_y^2}{w_y}\ \ge\ \frac{(\sum_yx_y)^2}{\sum_yw_y},\qquad\text{with equality iff }\ \frac{x_y}{w_y}=\frac XW\ \text{ for every }y.\eqno{\rm (E)}$$
+
+\sub{D2. ONE CLOSED CLASS $c$ OF SIZE $k$.} Take $x_y=\pi^c_y$ and $w_y=\alpha\pi^c_y+b>0$ for $y\in c$.
+\begin{align*}
+\sum_{y\in c}\pi^c_y\,g_s(\alpha\pi^c_y)&=\sum_{y\in c}\pi^c_y\frac{\alpha\pi^c_y}{\alpha\pi^c_y+b} \why{definition of $g_s$}\\
+&=\alpha\sum_{y\in c}\frac{(\pi^c_y)^2}{\alpha\pi^c_y+b} \why{pull out $\alpha$}\\
+&\ge\alpha\,\frac{(\sum_{y\in c}\pi^c_y)^2}{\sum_{y\in c}(\alpha\pi^c_y+b)} \why{(E)}\\
+&=\alpha\,\frac{1^2}{\alpha\cdot1+k\,b} \why{$\sum_{y\in c}\pi^c_y=1$; $k$ terms equal to $b$}\\
+&=\frac{\alpha}{\alpha+kb}. \why{simplify}
+\end{align*}
+\sub{D3. FROM $k$ TO 4.}
+\begin{align*}
+k\le4\ \Rightarrow\ kb\le4b\ \Rightarrow\ \alpha+kb\le\alpha+4b\ \Rightarrow\ \frac{\alpha}{\alpha+kb}\ge\frac{\alpha}{\alpha+4b}. \why{$b>0$; $x\mapsto\alpha/x$ decreasing}
+\end{align*}
+\sub{D4. AVERAGE OVER THE CLASSES.}
+\begin{align*}
+G_s=\sum_ca_c\sum_{y\in c}\pi^c_y\,g_s(\alpha\pi^c_y)\ \ge\ \sum_ca_c\,\frac{\alpha}{\alpha+4b}=\frac{\alpha}{\alpha+4b}. \why{D2, D3; $a_c\ge0$, $\sum_ca_c=1$}
+\end{align*}
+\sub{D5. COMPARE WITH THE NOISE SIDE.}
+\begin{align*}
+\alpha+4b<\alpha+1+4b\ \Rightarrow\ \frac{\alpha}{\alpha+4b}>\frac{\alpha}{\alpha+1+4b}=G_n. \why{$\alpha>0$}
+\end{align*}
+\sub{D6. THE EXPLICIT NEGATIVE BOUND.}
+\begin{align*}
+P_a(\infty)&=\alpha(1-\alpha)\,(G_n-G_s) \why{claim (a)}\\
+&\le\alpha(1-\alpha)\Big(\frac{\alpha}{\alpha+1+4b}-\frac{\alpha}{\alpha+4b}\Big) \why{D4, and $\alpha(1-\alpha)>0$}\\
+&=\alpha(1-\alpha)\cdot\alpha\,\frac{(\alpha+4b)-(\alpha+1+4b)}{(\alpha+1+4b)(\alpha+4b)} \why{common denominator}\\
+&=-\frac{\alpha^2(1-\alpha)}{(\alpha+1+4b)(\alpha+4b)}\ <\ 0. \why{the bracket in the numerator is $-1$}
+\end{align*}
+\hfill$\square$(c)
+
+%=====================================================================
+\head{PART E. WHEN IS THE BOUND ATTAINED: CLAIM (d)}
+Equality in D6 $\iff$ $G_s=\frac{\alpha}{\alpha+4b}$ $\iff$ equality in D2 and in D3 for every class $c$ (each class has $a_c>0$, because
+$u$ puts mass $\frac14$ on every state, so $a_c\ge u(c)>0$).
+\begin{itemize}[leftmargin=18pt,itemsep=2pt]
+\item \textbf{Equality in D3} $\iff kb=4b\iff k=4$: one closed class containing all 4 states, i.e.\ $P$ is irreducible (no transient state,
+no second class). Tables with two classes have $k=2$ and tables with transient states have $k\le3$: strict inequality.
+\item \textbf{Equality in D2} $\iff$ by (E), $\frac{\pi_y}{\alpha\pi_y+b}$ is the same for all $y$. The map $t\mapsto\frac{t}{\alpha t+b}$ has
+derivative $\frac{b}{(\alpha t+b)^2}>0$, so it is one-to-one; hence $\pi_y$ is the same for all 4 states: $\pi=(\frac14,\frac14,\frac14,\frac14)$.
+\item \textbf{Uniform $\pi$} $\iff\frac14\one^\top P=\frac14\one^\top\iff$ every column of $P$ sums to 1 $\iff$ every signal token is a successor
+of exactly two states (entries are $\frac12$).
+\end{itemize}
+\textbf{Counting the 87 tables.} Write $A=2P$: a $4\times4$ matrix of 0/1 with every row sum 2 and (now) every column sum 2.
+\begin{enumerate}[leftmargin=18pt,itemsep=1pt]
+\item Row 1 picks 2 of the 4 columns: $\binom42=6$ ways. Say it picks columns $\{1,2\}$. Rows 2--4 must then put 1 more one in each of
+columns 1, 2 and 2 more ones in each of columns 3, 4 (6 ones, 2 per row).
+\item Let $x$ = rows picking $\{3,4\}$, $y$ = rows picking one of $\{3,4\}$ and one of $\{1,2\}$, $z$ = rows picking $\{1,2\}$.
+Columns 3,4 need $2x+y=4$; columns 1,2 need $y+2z=2$; and $x+y+z=3$. The solutions are $(x,y,z)=(2,0,1)$ and $(1,2,0)$.
+\item $(2,0,1)$: choose the $z$-row: 3 ways; the rest is forced. \ $(1,2,0)$: choose the $x$-row (3 ways); give columns 1 and 2 to the two
+$y$-rows (2 ways) and columns 3 and 4 (2 ways): 12 ways. Total $3+12=15$.
+\item All such matrices: $6\times15=90$. Among them the reducible ones split the states into two pairs $\{s,t\},\{v,w\}$ with
+$\mathrm{succ}(s)=\mathrm{succ}(t)=\{s,t\}$ and $\mathrm{succ}(v)=\mathrm{succ}(w)=\{v,w\}$: one table per pairing, 3 pairings.
+(A closed class of size 1 or 3 is impossible here: size 1 needs $P(s,s)=1$, and size 3 would leave a single state that must also be closed.)
+\item Irreducible with uniform $\pi$: $90-3=87$. \hfill$\square$(d)
+\end{enumerate}
+
+%=====================================================================
+\begin{chk}{WORKED EXAMPLE ($\alpha=0.6$, $b=0.01$): $G_n=0.6/1.64=0.36585$, \ bound $=-0.13720$}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{5.3cm}p{3.6cm}p{4.2cm}r@{}}
+table (successors of 0,1,2,3) & $\pi$ & $G_s$ & $P_a(\infty)$\\ \hline
+$\{1,2\},\{2,3\},\{0,3\},\{0,1\}$ (uniform $\pi$, $k=4$) & $(\frac14,\frac14,\frac14,\frac14)$ & $g_s(0.15)=\frac{0.15}{0.16}=0.93750$ \,(=bound) & $-0.13720$\\
+$\{0,1\},\{0,2\},\{0,3\},\{0,1\}$ (irreducible) & $(\frac12,\frac27,\frac17,\frac1{14})$ & $0.48387+0.26997+0.12793+0.05791=0.93968$ & $-0.13772$\\
+$\{1,2\},\{0,2\},\{0,1\},\{0,1\}$ (3 transient, $k=3$) & $(\frac13,\frac13,\frac13,0)$ & $g_s(0.2)=\frac{0.2}{0.21}=0.95238=\frac{\alpha}{\alpha+3b}$ & $-0.14077$\\
+\end{tabular}
+
+\smallskip
+\emph{By hand for the second table:} every state goes to 0 w.p.\ $\frac12$, so $\pi_0=\frac12$; $\pi_2=\frac12\pi_1$, $\pi_3=\frac12\pi_2$,
+$\pi_1=\frac12\pi_0+\frac12\pi_3=\frac14+\frac18\pi_1$, so $\pi_1=\frac27$, $\pi_2=\frac17$, $\pi_3=\frac1{14}$. \
+$P_a(\infty)=0.24\times(0.36585-0.93968)=-0.13772$.
+\end{chk}
+
+\begin{chk}{NUMERICAL CHECK (CPU, float64, all 1296 tables)}
+$\alpha\in\{0.01,0.2,0.6,0.95,0.999\}$: $\min_P\big(G_s-\frac{\alpha}{\alpha+4b}\big)=-1.1\times10^{-15}$ (rounding), and exactly \textbf{87} tables have
+$|G_s-\frac{\alpha}{\alpha+4b}|<10^{-13}$. Class structure: 651 irreducible, 642 with transient states (432 with $k=3$, 210 with $k=2$), 3 with two classes.
+The limit (a) is also the $T\to\infty$ column of the theory-vs-simulation table on page 4 of \texttt{a2\_pull.pdf}.
+\end{chk}
+
+\begin{proved}
+For every table $P$, every $\alpha\in(0,1)$ and every $b>0$:
+$$\lim_{T\to\infty}P_a(T)=\alpha(1-\alpha)\big[G_n-G_s\big]\ \le\ -\frac{\alpha^2(1-\alpha)}{(\alpha+1+4b)(\alpha+4b)}\ <\ 0,$$
+with $G_n=g_n(\frac{1-\alpha}4)=\frac{\alpha}{\alpha+1+4b}$ and $G_s\ge\frac{\alpha}{\alpha+kb}\ge\frac{\alpha}{\alpha+4b}$.
+Equality exactly for the 87 irreducible tables with uniform $\pi$. The limit uses the standard Markov-chain facts F1--F4; the sign and the
+equality case are pure algebra (Engel form of Cauchy--Schwarz).
+\end{proved}
+
+\begin{tcolorbox}[colback=blue!2,colframe=blue!40!black,title={REMARKS ON THE SOURCE STATEMENT (no error found)}]
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=1pt]
+\item The source writes $G_s$ for one closed class. For the 3 tables with two closed classes (two pairs, each with $\pi=(\frac12,\frac12)$),
+$G_s$ is the $a_c$-weighted mixture used above; it equals $\frac{\alpha}{\alpha+2b}$ for both classes, so it is still deterministic, and
+the bound holds (strictly).
+\item The limit is the limit of the \emph{expected} pull at fixed $(P,\alpha)$; nothing here is uniform in $\alpha$ (see Lemma 4 for finite $T$).
+\end{itemize}
+\end{tcolorbox}
+
+\head{WHERE IT IS USED}
+Page 2 of \texttt{a2\_pull.pdf} (``what we proved'', the $T=\infty$ line and the bound ``every table''); Lemma 4 reuses claim (b)
+and the target form (TF); Lemma 5 expands $\mathcal N_i$ and $\mathcal S_i$ around exactly these limits.
+
+\end{document}

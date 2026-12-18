@@ -1,0 +1,448 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\definecolor{colA2}{HTML}{d62728}\definecolor{colB}{HTML}{2ca02c}\definecolor{colC}{HTML}{9467bd}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\step}[1]{\par\medskip{\bfseries #1}\par\nopagebreak}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Mult}{\mathrm{Mult}}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cS}{\mathcal S}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 2 OF \texttt{a2\_pull.pdf}: THE EXACT FORMULA}\\[3pt]
+{\small full step-by-step proof \;$\cdot$\; 2026-12-17 \;$\cdot$\; companion of \texttt{a2\_pull.pdf} (page 3)}
+\end{center}
+
+%==================================================================== STATEMENT
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 2 --- THREE INDEPENDENCES $\Rightarrow$ EXACT FORMULA AT EVERY $T$ \quad (copied)}]
+\large
+$$P_a(T)=\operatorname*{mean}_{i}\Big[\underbrace{(1-\alpha)\,\mathbb E\big[g_n(\tfrac Ci)\tfrac Mi\big]}_{\text{noise targets}}-\underbrace{\alpha\sum_m\Bin(m;i,\alpha)\big(1-\tfrac mi\big)\mathbb E\Big[\sum_{y}g_s\big(\tfrac{N_y(m)}{i}\big)Q(Y_m,y)\Big]}_{\text{signal targets}}\Big]$$
+\normalsize
+(i) the signal/noise coin is i.i.d.\ $\Rightarrow$ $M$ = number of signal keys $\sim\Bin(i,\alpha)$;
+(ii) noise identities are uniform $\Rightarrow$ $C$ = keys equal to one noise token, multinomial;
+(iii) signal tokens alone form the chain $Y_1,Y_2,\dots$ of $P$; $N_y(m)$ = count of $y$ in $Y_1..Y_m$; $Q=(1-\alpha)P+\alpha P^2$.
+An $O(T^2)$ recursion over (state, count) --- matches brute-force enumeration to $10^{-17}$.
+
+\medskip
+\textbf{Conditions, made explicit} (all true for the setup of \texttt{a2\_pull.pdf}; see the red box at the end):
+\begin{itemize}[leftmargin=14pt,itemsep=0pt,topsep=2pt]
+\item at the start $\theta=0$; for \emph{one fixed table} $P$ (the table average is the average of the formula); $\alpha\in(0,1)$;
+\item $T$ even, $\operatorname{mean}_i=\frac2T\sum_{i=T/2}^{T-1}$ (the $T/2$ scored queries); $\mathbb E$ = over the data law of the generator;
+\item $Y_1$ is \textbf{uniform on $S$} (the first signal token) --- this is not written in (iii) but the finite-$T$ value needs it;
+\item $(C,\ i-M-C,\ M)\sim\Mult\big(i;\ p,\ 3p,\ \alpha\big)$ with $p=\frac{1-\alpha}{4}$; the sum is over $m=0,\dots,i$ and the $m=0$ term is $0$.
+\end{itemize}
+\end{tcolorbox}
+
+%==================================================================== WORDS USED
+\newpage
+{\large\bfseries WORDS USED} \quad{\small(same notation as pages 1--2 of \texttt{a2\_pull.pdf}; Lemma 1's table is not repeated)}
+
+{\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+S=\{0,1,2,3\},\ \{4,5,6,7\} & signal tokens, noise tokens.\\
+P & the transition table of this sequence: $P(s,u)=\frac12$ for the 2 distinct successors $u$ of state $s$, else $0$. Fixed throughout.\\
+\alpha & probability that a position carries a signal token.\\
+x_0,\dots,x_T & the tokens of one sequence ($T+1$ tokens; $T=100$ in training).\\
+\text{query } i,\ \text{keys } j<i & as in Lemma 1: query $i$ sees the $i$ keys $x_0,\dots,x_{i-1}$; its target is $y=x_{i+1}$.\\
+W=\{T/2,\dots,T-1\} & the scored queries; $|W|=T/2$. \ $\operatorname{mean}_i(\cdot)=\frac1{|W|}\sum_{i\in W}(\cdot)$.\\
+\sigma_t,\ \nu_t=1-\sigma_t & the \textbf{coin} of position $t$: $\sigma_t=1$ if $x_t$ is signal, $\nu_t=1$ if $x_t$ is noise.\\
+Z_t & the \textbf{noise identity} drawn for position $t$ (a uniform element of $\{4,5,6,7\}$).\\
+Y_1,Y_2,\dots & the \textbf{signal chain}: the signal tokens of the sequence, read in order, with the noise removed.\\
+K_t=\sigma_0+\dots+\sigma_t & number of signal tokens among positions $0,\dots,t$.\\
+M=\sum_{j<i}\sigma_j & number of \textbf{signal keys} of query $i$.\ \ $n_i=1-\frac Mi$ = noise share of the keys.\\
+C & number of keys holding one fixed noise token (below: the target's noise token).\\
+N_y(m)=\#\{k\le m:\,Y_k=y\} & how often the signal token $y$ appears among the first $m$ signal tokens. $N_y(0)=0$.\\
+f_i[y]=\frac1i\#\{j<i:\,x_j=y\} & share of the keys holding $y$ (layer 2's output at $\theta=0$).\\
+b_{\rm sig},\ b_{\rm noise} & readout bias: $b_{\rm sig}=0.01$, $b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha}$; both $>0$ for $\alpha\in(0,1)$.\\
+g_n(f)=\frac{f}{f+b_{\rm noise}},\ g_s(f)=\frac{f}{f+b_{\rm sig}} & attention's share of a noise / signal target's probability. Note $g_n(0)=g_s(0)=0$.\\
+\text{vote}_i & $-\partial\ell_i/\partial a_2$ at $\theta=0$. By Lemma 1: $\text{vote}_i=g_y(f_i[y])\,(\nu(y)-n_i)$.\\
+P_a(T) & the pull: $\mathbb E\big[-\partial L/\partial a_2\big|_{\theta=0}\big]=\mathbb E\big[\frac2T\sum_{i\in W}\text{vote}_i\big]$ (Lemma 1, Step 13).\\
+P^2,\ Q=(1-\alpha)P+\alpha P^2 & two-step table $P^2(s,u)=\sum_zP(s,z)P(z,u)$; $Q$ = law of the target given the last signal key (Part D).\\
+\Bin(m;i,\alpha) & $\binom im\alpha^m(1-\alpha)^{i-m}$: probability of $m$ successes in $i$ independent trials of success probability $\alpha$.\\
+\Mult(i;\,q_1,q_2,q_3) & counts of three outcomes in $i$ independent trials with outcome probabilities $q_1+q_2+q_3=1$: $\Pr(c_1,c_2,c_3)=\frac{i!}{c_1!c_2!c_3!}q_1^{c_1}q_2^{c_2}q_3^{c_3}$.\\
+p=\frac{1-\alpha}4 & probability that a position is noise \emph{and} carries one particular noise token.\\
+\cN_i,\ \cS_i & the expected noise-target part and signal-target part of $\text{vote}_i$ (defined in Step B4).\\
+\bottomrule
+\end{tabularx}}
+
+%==================================================================== IDEA
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+The vote only looks at \emph{counts} among the keys, and the data are three independent random sources glued
+together --- coins (signal or noise?), noise symbols (which noise?), and a Markov chain (which signal?) --- so the
+expectation splits into a binomial over coins, a multinomial over noise symbols, and a chain expectation over counts.
+\end{tcolorbox}
+
+\newpage
+%==================================================================== PART A
+{\Large\bfseries THE PROOF}
+
+{\large\bfseries PART A. THE DATA LAW AND THE THREE INDEPENDENCES}
+
+\step{STEP A1. WHAT THE GENERATOR DOES.}
+The data generator (\texttt{14.\ elimination\dots/data\_generation.py}, \texttt{generate\_dataset}; re-implemented in
+\texttt{experiments/e34\_\dots py}, \texttt{generate}) builds $x_0,\dots,x_T$ left to right. At every position $t$ it makes
+\emph{fresh} random draws, independent of everything drawn before:
+\begin{enumerate}[leftmargin=18pt,itemsep=1pt]
+\item a coin: signal with probability $\alpha$, noise with probability $1-\alpha$;
+\item if noise: $x_t$ is uniform on $\{4,5,6,7\}$, and the state does not change;
+\item if signal and no signal token has appeared yet: $x_t$ is uniform on $S$;
+\item if signal and the last signal token so far is $s$: $x_t=u$ with probability $P(s,u)$ (a fair choice between the two successors of $s$).
+\end{enumerate}
+
+\step{STEP A2. THE PROBABILITY OF ONE GIVEN SEQUENCE UNDER THE GENERATOR.}
+Fix any sequence $x=(x_0,\dots,x_T)$. Let $m$ be the number of its signal tokens and $u_1,\dots,u_m$ those tokens in order.
+\begin{align*}
+\Pr\nolimits_{\rm gen}(x)&=\prod_{t=0}^{T}\Pr\big(x_t\mid x_0,\dots,x_{t-1}\big) \why{chain rule of probability}\\
+\Pr(x_t\mid\text{past})&=\begin{cases}(1-\alpha)\cdot\frac14 & x_t\text{ noise}\\ \alpha\cdot\frac14 & x_t\text{ the first signal token}\\ \alpha\cdot P(u_{k-1},u_k) & x_t=u_k\text{ the $k$-th signal token},\ k\ge2\end{cases} \why{Step A1, items 1--4}\\
+\Pr\nolimits_{\rm gen}(x)&=\alpha^{m}(1-\alpha)^{T+1-m}\cdot\Big(\tfrac14\Big)^{T+1-m}\cdot\tfrac14\prod_{k=2}^{m}P(u_{k-1},u_k) \why{collect the factors}
+\end{align*}
+(If $m=0$ the factor $\frac14\prod_k$ is replaced by $1$.)
+
+\step{STEP A3. THE SAME DATA BUILT FROM THREE INDEPENDENT SOURCES.}
+Take three \emph{mutually independent} families of random variables:
+\begin{enumerate}[leftmargin=18pt,itemsep=1pt]
+\item[(i)] coins $\sigma_0,\dots,\sigma_T$, i.i.d., $\Pr(\sigma_t=1)=\alpha$;
+\item[(ii)] noise identities $Z_0,\dots,Z_T$, i.i.d.\ uniform on $\{4,5,6,7\}$;
+\item[(iii)] a Markov chain $Y_1,Y_2,\dots,Y_{T+1}$ with $Y_1$ uniform on $S$ and $\Pr(Y_{k+1}=u\mid Y_1,\dots,Y_k)=P(Y_k,u)$.
+\end{enumerate}
+Define the tokens by
+\[
+x_t=\begin{cases}Y_{K_t} & \text{if }\sigma_t=1\\ Z_t&\text{if }\sigma_t=0\end{cases},\qquad K_t=\sigma_0+\dots+\sigma_t ,
+\]
+i.e.\ the $K_t$-th signal token of the sequence is the $K_t$-th element of the chain.
+
+\step{STEP A4. THE PROBABILITY OF THE SAME SEQUENCE UNDER THE CONSTRUCTION.}
+Given $x$, the construction produces $x$ exactly when: $\sigma_t=\one[x_t\in S]$ for all $t$; $Z_t=x_t$ at the $T+1-m$ noise positions
+($Z_t$ free at the signal positions); $(Y_1,\dots,Y_m)=(u_1,\dots,u_m)$ ($Y_{m+1},\dots$ free).
+\begin{align*}
+\Pr\nolimits_{\rm con}(x)&=\Pr(\text{coins})\cdot\Pr(\text{noise identities})\cdot\Pr(\text{chain}) \why{the three families are independent}\\
+\Pr(\text{coins})&=\alpha^m(1-\alpha)^{T+1-m} \why{$m$ coins equal 1, $T+1-m$ equal 0, i.i.d.}\\
+\Pr(\text{noise identities})&=\Big(\tfrac14\Big)^{T+1-m}\cdot1 \why{fixed $Z_t$: $\frac14$ each; free $Z_t$: sum to $1$}\\
+\Pr(\text{chain})&=\tfrac14\prod_{k=2}^mP(u_{k-1},u_k)\cdot1 \why{Markov chain law; free $Y_k$ sum to $1$}
+\end{align*}
+\step{STEP A5. THE TWO LAWS ARE EQUAL.}
+The product in Step A4 is term by term the product in Step A2. Hence $\Pr_{\rm con}(x)=\Pr_{\rm gen}(x)$ for every
+sequence $x$: the data have exactly the law of the construction, and from now on we use the construction.
+
+\step{STEP A6. THE THREE INDEPENDENCES OF THE LEMMA, READ OFF.}
+\begin{enumerate}[leftmargin=18pt,itemsep=1pt]
+\item[(i)] $\nu_t=1-\sigma_t$ is i.i.d.\ over \emph{all} positions (also before the first signal token). In particular
+$M=\sum_{j<i}\sigma_j$ is a sum of $i$ independent Bernoulli($\alpha$) coins, so $\Pr(M=m)=\Bin(m;i,\alpha)$.
+\item[(ii)] the noise identities $Z_t$ are uniform and independent of the coins and of the chain.
+\item[(iii)] the signal tokens, read in order, are $Y_1,Y_2,\dots$, a $P$-chain started \emph{uniformly}, independent of the coins.
+\end{enumerate}
+
+%==================================================================== PART B
+{\large\bfseries PART B. THE VOTE IN TERMS OF THE THREE SOURCES}
+
+\step{STEP B1. LEMMA 1 AT $\theta=0$.}
+\begin{align*}
+\text{vote}_i&=g_y\big(f_i[y]\big)\big(\nu(y)-n_i\big),\qquad y=x_{i+1} \why{Lemma 1 (Step 11 there)}\\
+n_i&=\frac1i\sum_{j<i}\nu_j=\frac1i\sum_{j<i}(1-\sigma_j)=\frac{i-M}{i}=1-\frac Mi \why{$\nu_j=1-\sigma_j$, definition of $M$}\\
+1-n_i&=\frac Mi \why{subtract from $1$}
+\end{align*}
+
+\step{STEP B2. SPLIT ON THE TYPE OF THE TARGET.}
+The target $x_{i+1}$ is noise exactly when $\nu_{i+1}=1$; then $\nu(y)=1$ and $b[y]=b_{\rm noise}$, so $g_y=g_n$. It is signal exactly when
+$\sigma_{i+1}=1$; then $\nu(y)=0$ and $g_y=g_s$. Since $\nu_{i+1}+\sigma_{i+1}=1$:
+\begin{align*}
+\text{vote}_i&=\nu_{i+1}\,g_n\big(f_i[y]\big)\,(1-n_i)+\sigma_{i+1}\,g_s\big(f_i[y]\big)\,(0-n_i) \why{exactly one of the two terms is active}\\
+&=\nu_{i+1}\,g_n\big(f_i[y]\big)\,\frac Mi-\sigma_{i+1}\,g_s\big(f_i[y]\big)\Big(1-\frac Mi\Big) \why{Step B1}
+\end{align*}
+
+\step{STEP B3. TAKE THE EXPECTATION.}
+\begin{align*}
+\mathbb E[\text{vote}_i]&=\cN_i-\cS_i,\qquad
+\cN_i:=\mathbb E\Big[\nu_{i+1}\,g_n\big(f_i[y]\big)\,\tfrac Mi\Big],\quad
+\cS_i:=\mathbb E\Big[\sigma_{i+1}\,g_s\big(f_i[y]\big)\big(1-\tfrac Mi\big)\Big] \why{linearity of $\mathbb E$}
+\end{align*}
+All expectations here are finite sums (finitely many sequences), so they always exist.
+
+%==================================================================== PART C
+{\large\bfseries PART C. NOISE TARGETS: $\cN_i=(1-\alpha)\,\mathbb E\big[g_n(\frac Ci)\frac Mi\big]$}
+
+\step{STEP C1. WHICH KEYS EQUAL A NOISE TARGET.}
+On the event $\{\nu_{i+1}=1\}$ the target is $y=Z_{i+1}$ (Step A3). A signal key holds a signal token, never $y$; a noise key
+$j$ holds $Z_j$. Define, on \emph{every} outcome,
+\[
+C:=\#\{\,j<i:\ \sigma_j=0\ \text{and}\ Z_j=Z_{i+1}\,\}.
+\]
+\begin{align*}
+\nu_{i+1}=1\ \Rightarrow\ \#\{j<i:\ x_j=y\}&=C,\qquad f_i[y]=\frac Ci \why{the two sentences above; definition of $f_i$}\\
+\nu_{i+1}\,g_n\big(f_i[y]\big)\,\frac Mi&=\nu_{i+1}\,g_n\Big(\frac Ci\Big)\,\frac Mi \why{equal if $\nu_{i+1}=1$; both $0$ if $\nu_{i+1}=0$}
+\end{align*}
+
+\step{STEP C2. THE TARGET'S COIN FACTORS OUT.}
+$(C,M)$ is a function of $(\sigma_0,\dots,\sigma_{i-1},Z_0,\dots,Z_{i-1},Z_{i+1})$; $\nu_{i+1}=1-\sigma_{i+1}$ is independent of all of these (Step A6 (i),(ii)).
+\begin{align*}
+\cN_i&=\mathbb E\Big[\nu_{i+1}\,g_n\Big(\frac Ci\Big)\frac Mi\Big] \why{Step C1}\\
+&=\mathbb E[\nu_{i+1}]\cdot\mathbb E\Big[g_n\Big(\frac Ci\Big)\frac Mi\Big] \why{$\mathbb E[UV]=\mathbb E U\,\mathbb E V$ for independent $U,V$}\\
+&=(1-\alpha)\,\mathbb E\Big[g_n\Big(\frac Ci\Big)\frac Mi\Big] \why{$\Pr(\nu_{i+1}=1)=1-\alpha$}
+\end{align*}
+This is the noise term of the lemma.
+
+\step{STEP C3. THE LAW OF $(C,M)$ IS MULTINOMIAL (INDEPENDENCE (ii) OF THE LEMMA).}
+Condition on $Z_{i+1}=z$ (any fixed noise token). Each key $j<i$ falls into exactly one of three categories:
+\begin{align*}
+\text{``signal'' } (\sigma_j=1)&:\quad \alpha \why{coin}\\
+\text{``noise, equal to }z\text{'' } (\sigma_j=0,\,Z_j=z)&:\quad(1-\alpha)\cdot\tfrac14=p \why{coin and noise identity independent}\\
+\text{``other noise'' } (\sigma_j=0,\,Z_j\neq z)&:\quad(1-\alpha)\cdot\tfrac34=3p \why{same}\\
+\alpha+p+3p&=\alpha+(1-\alpha)=1 \why{the three categories exhaust all cases}
+\end{align*}
+The category of key $j$ depends only on $(\sigma_j,Z_j)$; these pairs are independent across $j$ and independent of $Z_{i+1}$. So the $i$ keys are
+$i$ independent trials with outcome probabilities $(p,3p,\alpha)$, and the counts are
+\[
+(C,\ i-M-C,\ M)\ \sim\ \Mult(i;\ p,\ 3p,\ \alpha)\qquad\text{given }Z_{i+1}=z .
+\]
+The right side does not depend on $z$, so the same law holds without conditioning.
+
+\step{STEP C4. AN EXPLICIT ONE-DIMENSIONAL SUM (HOW THE CODE EVALUATES $\cN_i$).}
+Write $r=i-c-m$. For the multinomial probability:
+\begin{align*}
+\frac{i!}{c!\,r!\,m!}&=\frac{i!}{c!\,(i-c)!}\cdot\frac{(i-c)!}{r!\,m!} \why{multiply and divide by $(i-c)!$}\\
+p^c(3p)^r\alpha^m&=p^c(1-p)^{i-c}\cdot\Big(\frac{3p}{1-p}\Big)^r\Big(\frac{\alpha}{1-p}\Big)^m \why{$r+m=i-c$}\\
+\frac{3p}{1-p}&=1-\frac{\alpha}{1-p} \why{$3p+\alpha=1-p$}\\
+\Pr(C=c,M=m)&=\Bin(c;\,i,\,p)\cdot\Bin\Big(m;\,i-c,\,\frac{\alpha}{1-p}\Big) \why{the three lines above}\\
+\mathbb E[M\mid C=c]&=(i-c)\,\frac{\alpha}{1-p} \why{mean of a binomial = trials $\times$ success prob.}\\
+\cN_i&=(1-\alpha)\sum_{c=0}^{i}\Bin(c;\,i,\,p)\;g_n\Big(\frac ci\Big)\;\frac{(i-c)\,\alpha}{(1-p)\,i} \why{tower rule: $\mathbb E[h(C)M]=\mathbb E[h(C)\,\mathbb E[M|C]]$}
+\end{align*}
+(Here $\frac{\alpha}{1-p}=\frac{4\alpha}{3+\alpha}$, as in \texttt{e35\_a2\_exact.py}, \texttt{noise\_part}.)
+
+%==================================================================== PART D
+{\large\bfseries PART D. SIGNAL TARGETS}
+
+\step{STEP D1. WHERE A SIGNAL TARGET COMES FROM.}
+On $\{\sigma_{i+1}=1\}$ the target is a signal token. The number of signal tokens among positions $0,\dots,i+1$ is
+\begin{align*}
+K_{i+1}&=\underbrace{\textstyle\sum_{j<i}\sigma_j}_{=M}+\sigma_i+\sigma_{i+1}=M+\sigma_i+1 \why{definition of $K_t$; $\sigma_{i+1}=1$}\\
+y=x_{i+1}&=Y_{K_{i+1}}=Y_{M+\sigma_i+1} \why{Step A3: the $K$-th signal token is $Y_K$}
+\end{align*}
+In words: if the query token $x_i$ is noise ($\sigma_i=0$) the target is the \emph{next} chain element after the last signal key; if $x_i$ is
+signal ($\sigma_i=1$), $x_i=Y_{M+1}$ and the target is the one \emph{after} it, $Y_{M+2}$.
+
+\step{STEP D2. WHICH KEYS EQUAL A SIGNAL TARGET.}
+The signal keys ($j<i$, $\sigma_j=1$) carry $K_j=1,2,\dots,M$ in order, so they hold exactly $Y_1,\dots,Y_M$. The noise keys hold noise
+tokens, never the signal token $y$.
+\begin{align*}
+\#\{j<i:\ x_j=y\}&=\#\{k\le M:\ Y_k=y\}=N_y(M) \why{the two sentences above; definition of $N_y$}\\
+\sigma_{i+1}\,g_s\big(f_i[y]\big)\Big(1-\frac Mi\Big)&=\sigma_{i+1}\Big(1-\frac Mi\Big)\,g_s\Big(\frac{N_{Y_{M+\sigma_i+1}}(M)}{i}\Big) \why{Step D1 and $f_i[y]=\frac1i\#\{\cdot\}$}
+\end{align*}
+
+\step{STEP D3. CONDITION ON THE COINS.}
+The event $\{M=m,\ \sigma_i=e,\ \sigma_{i+1}=1\}$ ($m\in\{0,\dots,i\}$, $e\in\{0,1\}$) depends only on coins; on it, the integrand of Step D2 equals
+$(1-\frac mi)\,g_s\big(N_{Y_{m+e+1}}(m)/i\big)$, a function of the chain only.
+\begin{align*}
+\Pr(M=m,\sigma_i=e,\sigma_{i+1}=1)&=\Bin(m;i,\alpha)\cdot\alpha^{e}(1-\alpha)^{1-e}\cdot\alpha \why{coins i.i.d.\ (Step A6 (i))}\\
+\cS_i&=\sum_{m=0}^{i}\sum_{e=0}^{1}\Bin(m;i,\alpha)\,\alpha^{e}(1-\alpha)^{1-e}\,\alpha\,\Big(1-\frac mi\Big) \why{total expectation over}\\
+&\qquad\qquad\times\ \mathbb E\Big[g_s\Big(\frac{N_{Y_{m+e+1}}(m)}{i}\Big)\Big] \why{the coins; chain $\perp$ coins}
+\end{align*}
+
+\step{STEP D4. THE $m=0$ TERM IS ZERO.}
+\begin{align*}
+N_y(0)&=0\ \text{for every }y \why{no signal token counted yet}\\
+g_s\big(N_{Y_{e+1}}(0)/i\big)&=g_s(0)=\frac{0}{0+b_{\rm sig}}=0 \why{$b_{\rm sig}>0$}
+\end{align*}
+So only $m\ge1$ contributes, and $Y_m$ below is always a well-defined chain element ($Y_0$ is never needed). Also the $m=i$ term
+has the factor $1-\frac ii=0$.
+
+\step{STEP D5. ONE CHAIN STEP: REPLACE THE NEXT ELEMENT BY THE TABLE.}
+Let $m\ge1$ and let $h(Y_1,\dots,Y_m)$ be any function of the first $m$ chain elements. Write $Y_{1:m}=(Y_1,\dots,Y_m)$ and
+$u=(u_1,\dots,u_m)$ for a path in $S^m$. For a fixed $y\in S$:
+\begin{align*}
+\mathbb E\big[\one[Y_{m+1}=y]\,h\big]&=\sum_{u\in S^m}\Pr(Y_{1:m}=u)\,\Pr(Y_{m+1}=y\mid Y_{1:m}=u)\,h(u) \why{sum over all paths $u$}\\
+&=\sum_{u\in S^m}\Pr(Y_{1:m}=u)\,P(u_m,y)\,h(u) \why{Markov property (Step A3 (iii))}\\
+&=\mathbb E\big[P(Y_m,y)\,h\big] \why{the same sum read backwards}
+\end{align*}
+
+\step{STEP D6. TWO CHAIN STEPS.}
+\begin{align*}
+\mathbb E\big[\one[Y_{m+2}=y]\,h\big]&=\sum_{z\in S}\mathbb E\big[\one[Y_{m+1}=z]\,\one[Y_{m+2}=y]\,h\big] \why{$\sum_z\one[Y_{m+1}=z]=1$}\\
+&=\sum_{z\in S}\mathbb E\big[\one[Y_{m+1}=z]\,P(z,y)\,h\big] \why{Step D5 at $m{+}1$, $h'=\one[Y_{m+1}=z]h$}\\
+&=\sum_{z\in S}P(z,y)\,\mathbb E\big[P(Y_m,z)\,h\big] \why{Step D5 at $m$; $P(z,y)$ is a number}\\
+&=\mathbb E\Big[\Big(\sum_{z\in S}P(Y_m,z)P(z,y)\Big)h\Big] \why{linearity of $\mathbb E$}\\
+&=\mathbb E\big[P^2(Y_m,y)\,h\big] \why{definition of $P^2$}
+\end{align*}
+
+\step{STEP D7. APPLY TO THE COUNT.}
+Write the target's count as a sum over the possible target values: for $k\in\{m+1,m+2\}$,
+\begin{align*}
+g_s\Big(\frac{N_{Y_k}(m)}{i}\Big)&=\sum_{y\in S}\one[Y_k=y]\,g_s\Big(\frac{N_y(m)}{i}\Big) \why{exactly one $y$ equals $Y_k$}\\
+\mathbb E\Big[g_s\Big(\frac{N_{Y_{m+1}}(m)}{i}\Big)\Big]&=\sum_{y\in S}\mathbb E\Big[P(Y_m,y)\,g_s\Big(\frac{N_y(m)}{i}\Big)\Big] \why{Step D5 with $h=g_s(N_y(m)/i)$}\\
+\mathbb E\Big[g_s\Big(\frac{N_{Y_{m+2}}(m)}{i}\Big)\Big]&=\sum_{y\in S}\mathbb E\Big[P^2(Y_m,y)\,g_s\Big(\frac{N_y(m)}{i}\Big)\Big] \why{Step D6, same $h$}
+\end{align*}
+($h=g_s(N_y(m)/i)$ is allowed: $N_y(m)$ is a function of $Y_1,\dots,Y_m$.)
+
+\step{STEP D8. ADD THE TWO CASES OF THE QUERY TOKEN.}
+\begin{align*}
+&\sum_{e=0}^1\alpha^e(1-\alpha)^{1-e}\,\mathbb E\Big[g_s\Big(\frac{N_{Y_{m+e+1}}(m)}{i}\Big)\Big]\\
+&\qquad=(1-\alpha)\sum_y\mathbb E\big[P(Y_m,y)\,g_s(\cdot)\big]+\alpha\sum_y\mathbb E\big[P^2(Y_m,y)\,g_s(\cdot)\big] \why{Step D7 ($e=0$, $e=1$)}\\
+&\qquad=\mathbb E\Big[\sum_{y\in S}g_s\Big(\frac{N_y(m)}{i}\Big)\big((1-\alpha)P+\alpha P^2\big)(Y_m,y)\Big] \why{linearity}\\
+&\qquad=\mathbb E\Big[\sum_{y\in S}g_s\Big(\frac{N_y(m)}{i}\Big)\,Q(Y_m,y)\Big] \why{definition of $Q$}
+\end{align*}
+
+\step{STEP D9. THE SIGNAL TERM.}
+\begin{align*}
+\cS_i&=\alpha\sum_{m=0}^{i}\Bin(m;i,\alpha)\Big(1-\frac mi\Big)\,\mathbb E\Big[\sum_{y\in S}g_s\Big(\frac{N_y(m)}{i}\Big)Q(Y_m,y)\Big] \why{Step D3, sum over $e$ by Step D8}
+\end{align*}
+with the $m=0$ term equal to $0$ (Step D4). This is the signal term of the lemma.
+
+%==================================================================== PART E
+{\large\bfseries PART E. ASSEMBLE}
+\begin{align*}
+P_a(T)&=\mathbb E\Big[\frac2T\sum_{i\in W}\text{vote}_i\Big] \why{Lemma 1, Step 13}\\
+&=\frac2T\sum_{i\in W}\mathbb E[\text{vote}_i] \why{linearity of $\mathbb E$}\\
+&=\frac1{|W|}\sum_{i\in W}\big(\cN_i-\cS_i\big) \why{Step B3; $|W|=T/2$ since $T$ is even}\\
+&=\operatorname*{mean}_i\Big[(1-\alpha)\,\mathbb E\big[g_n(\tfrac Ci)\tfrac Mi\big] \why{insert Step C2 and Step D9}\\
+&\quad-\alpha\sum_m\Bin(m;i,\alpha)\big(1-\tfrac mi\big)\mathbb E\Big[\sum_yg_s\big(\tfrac{N_y(m)}{i}\big)Q(Y_m,y)\Big]\Big]
+\end{align*}
+which is Lemma 2. Nothing was approximated: every step is an identity. \hfill$\square$
+
+%==================================================================== PART F
+{\large\bfseries PART F. THE $O(T^2)$ RECURSION OVER (STATE, COUNT)}
+
+The only non-explicit piece is the chain expectation $E_m(i):=\mathbb E\big[\sum_yg_s(N_y(m)/i)\,Q(Y_m,y)\big]$. Fix one $y\in S$ and define the table
+\[
+p^{(y)}_m(s,c):=\Pr\big(Y_m=s,\ N_y(m)=c\big),\qquad s\in S,\ c\in\{0,\dots,m\}.
+\]
+\step{STEP F1. START ($m=1$).}
+\begin{align*}
+p^{(y)}_1(s,c)&=\tfrac14\,\one\big[c=\one[s=y]\big] \why{$Y_1$ uniform; $N_y(1)=\one[Y_1=y]$}
+\end{align*}
+\step{STEP F2. ONE STEP OF THE RECURSION.}
+\begin{align*}
+N_y(m+1)&=N_y(m)+\one[Y_{m+1}=y] \why{definition of $N_y$}\\
+p^{(y)}_{m+1}(t,c)&=\Pr\big(Y_{m+1}=t,\ N_y(m)=c-\one[t=y]\big) \why{previous line, on $\{Y_{m+1}=t\}$}\\
+&=\sum_{s\in S}\Pr\big(Y_m=s,\ N_y(m)=c-\one[t=y]\big)\,P(s,t) \why{Step D5 with $h=\one[Y_m=s,N_y(m)=c']$}\\
+&=\sum_{s\in S}p^{(y)}_m\big(s,\ c-\one[t=y]\big)\,P(s,t) \why{definition of $p^{(y)}_m$ (zero if $c'<0$)}
+\end{align*}
+\step{STEP F3. READ-OUT.}
+\begin{align*}
+E_m(i)&=\sum_{y\in S}\sum_{s\in S}\sum_{c=0}^{m}p^{(y)}_m(s,c)\,g_s\Big(\frac ci\Big)\,Q(s,y) \why{expectation of a function of $(Y_m,N_y(m))$}
+\end{align*}
+\step{STEP F4. COST.}
+For each of the 4 values of $y$ and each $m\le T$, Step F2 updates $4\times(m+1)$ entries with a 4-term sum: $O(16\,m)$ work. Summing over
+$m=1,\dots,T$ gives $O(4\cdot16\cdot T^2/2)=O(T^2)$ per table. The query index $i$ enters only through the numbers $\Bin(m;i,\alpha)(1-\frac mi)$
+and $g_s(c/i)$; \texttt{e35\_a2\_exact.py} folds them once into the table-free matrix $W[m,c]=\operatorname{mean}_i\Bin(m;i,\alpha)(1-\frac mi)g_s(\frac ci)$
+(an $O(T^3)$ precomputation shared by all 1296 tables), so the signal part is $\alpha\sum_{m,c}W[m,c]\sum_{y,s}p^{(y)}_m(s,c)Q(s,y)$: one $O(T^2)$ pass per table.
+The noise part is the explicit sum of Step C4: $O(T)$ per query, $O(T^2)$ in all.
+
+%==================================================================== EXAMPLE
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WORKED EXAMPLE 1 --- THE SMALLEST QUERY, $i=2$, BY HAND ($\alpha=0.6$)}]
+Table: $0\to\{0,1\}$, $1\to\{2,3\}$, $2\to\{1,3\}$, $3\to\{0,2\}$, i.e.
+\[
+P=\begin{pmatrix}.5&.5&0&0\\0&0&.5&.5\\0&.5&0&.5\\.5&0&.5&0\end{pmatrix},\quad
+P^2=\begin{pmatrix}.25&.25&.25&.25\\.25&.25&.25&.25\\.25&0&.5&.25\\.25&.5&0&.25\end{pmatrix},\quad
+\mathrm{tr}\,Q=0.4\cdot\underbrace{0.5}_{\mathrm{tr}P}+0.6\cdot\underbrace{1.25}_{\mathrm{tr}P^2}=0.95 .
+\]
+Query $i=2$: keys $x_0,x_1$, query token $x_2$, target $x_3$. $b_{\rm noise}=\frac{13}{75}$, $p=0.1$, $g_n(\frac12)=\frac{1/2}{1/2+13/75}=\frac{75}{101}$, $g_s(\frac12)=\frac{1/2}{0.51}=\frac{50}{51}$.
+
+\smallskip
+\textbf{Direct case analysis} (vote $=g_y(f)(\nu(y)-n_2)$):\par\smallskip
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}l c c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+keys & $\Pr$ & $M$ & $n_2$ & noise target (prob.\ $1-\alpha$) & signal target (prob.\ $\alpha$)\\\midrule
+noise, noise & $(1-\alpha)^2$ & 0 & 1 & $1-n_2=0\Rightarrow$ vote $0$ & no signal key: $f=0\Rightarrow0$\\
+one signal, one noise & $2\alpha(1-\alpha)$ & 1 & $\frac12$ & equals the noise key w.p.\ $\frac14$: vote $+g_n(\frac12)\cdot\frac12$ & equals $Y_1$ w.p.\ $Q(Y_1,Y_1)$: vote $-g_s(\frac12)\cdot\frac12$\\
+signal, signal & $\alpha^2$ & 2 & 0 & no noise key: $f=0\Rightarrow0$ & $n_2=0\Rightarrow$ vote $0$\\\bottomrule
+\end{tabularx}}
+\begin{align*}
+\mathbb E[\text{vote}_2]&=2\alpha(1-\alpha)\Big[(1-\alpha)\tfrac14\,g_n(\tfrac12)\tfrac12-\alpha\,\tfrac{\mathrm{tr}Q}{4}\,g_s(\tfrac12)\tfrac12\Big]
+\qquad(\mathbb E[Q(Y_1,Y_1)]=\tfrac14\mathrm{tr}\,Q,\ Y_1\text{ uniform})\\
+&=\underbrace{0.024\cdot\tfrac{75}{101}}_{0.0178218}-\underbrace{0.036\cdot0.95\cdot\tfrac{50}{51}}_{0.0335294}=-0.0157076 .
+\end{align*}
+\textbf{Lemma 2 formula.} Noise: only $(C,M)=(1,1)$ gives $g_n(\frac C2)\frac M2\ne0$; $\Pr=\frac{2!}{1!\,0!\,1!}\,p\,\alpha=0.12$, so
+$\cN_2=0.4\cdot0.12\cdot\frac{75}{101}\cdot\frac12=0.0178218$ \checkmark.
+Signal: only $m=1$ survives ($m=0$: Step D4; $m=2$: $1-\frac22=0$); $N_y(1)=\one[Y_1=y]$, so
+$\cS_2=0.6\cdot\underbrace{2\cdot0.6\cdot0.4}_{\Bin(1;2,.6)}\cdot\frac12\cdot g_s(\frac12)\cdot\frac{\mathrm{tr}Q}{4}=0.0335294$ \checkmark.
+\textbf{Brute force} over all $8^4$ sequences $x_0..x_3$ (\texttt{check\_lemma2.py example}): noise $0.017821782178$, signal $0.033529411765$, total $-0.015707629586$ --- identical to 12 digits.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WORKED EXAMPLE 2 --- ONE STEP OF THE RECURSION (same table, $y=0$)}]
+Step F1: $p_1^{(0)}(0,1)=\frac14$, \ $p_1^{(0)}(1,0)=p_1^{(0)}(2,0)=p_1^{(0)}(3,0)=\frac14$. \quad Step F2 ($c'=c-\one[t=0]$):
+\begin{align*}
+p_2^{(0)}(0,2)&=p_1^{(0)}(0,1)P(0,0)=\tfrac14\cdot\tfrac12=\tfrac18 &\text{(path }0\to0\text{: two 0's)}\\
+p_2^{(0)}(0,1)&=\tfrac14\big(P(1,0)+P(2,0)+P(3,0)\big)=\tfrac14(0+0+\tfrac12)=\tfrac18 &\text{(path }3\to0\text{)}\\
+p_2^{(0)}(1,1)&=p_1^{(0)}(0,1)P(0,1)=\tfrac14\cdot\tfrac12=\tfrac18 &\text{(path }0\to1\text{)}\\
+p_2^{(0)}(1,0)&=\tfrac14\big(P(1,1)+P(2,1)+P(3,1)\big)=\tfrac14(0+\tfrac12+0)=\tfrac18 &\text{(path }2\to1\text{)}\\
+p_2^{(0)}(2,0)&=\tfrac14\big(P(1,2)+P(2,2)+P(3,2)\big)=\tfrac14(\tfrac12+0+\tfrac12)=\tfrac14 &\text{(paths }1\to2,\ 3\to2\text{)}\\
+p_2^{(0)}(3,0)&=\tfrac14\big(P(1,3)+P(2,3)+P(3,3)\big)=\tfrac14(\tfrac12+\tfrac12+0)=\tfrac14 &\text{(paths }1\to3,\ 2\to3\text{)}
+\end{align*}
+Also $p_2^{(0)}(2,1)=p_2^{(0)}(3,1)=0$, because $P(0,2)=P(0,3)=0$.
+Total: $4\cdot\frac18+2\cdot\frac14=1$ \checkmark. Each entry equals the probability of the 2-step paths listed next to it \checkmark.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={NUMERICAL CHECKS (CPU)}]
+Script: \texttt{\textasciitilde/.cache/ashu\_tmp/a2\_lemma\_proofs/check\_lemma2.py}.\par
+\textbf{1. Full enumeration, $T=6$} (window $i\in\{3,4,5\}$; all 543\,488 sequences of positive probability, $\sum\Pr=1$ to 15 digits).
+``direct'' = Lemma 2 with the chain expectation summed over all $4^m$ paths (no recursion); ``recursion'' = Part F; ``e35'' = the code behind \texttt{a2\_pull.pdf};
+``autograd'' = $-\partial L/\partial a_2$ of \texttt{src/five.py} on all sequences weighted by probability (float32 model).
+Tables (successors of $0,1,2,3$): \ T1 $=\{0,1\},\{2,3\},\{1,3\},\{0,2\}$ (the example's table, one self-loop);
+T2 $=\{1,2\},\{2,3\},\{0,3\},\{0,1\}$ (no self-loop); T3 $=\{0,1\},\{0,1\},\{2,3\},\{2,3\}$ (two closed classes).
+{\small
+\[
+\begin{array}{lcrrrc}
+\text{table} & \alpha & \text{brute force} & \text{recursion} & \text{autograd} & \max|\text{formula}-\text{brute}|\\\hline
+\text{T1} & 0.3 & -0.005884992219961 & -0.005884992219961 & -0.00588499 & 1.6\times10^{-17}\\
+\text{T1} & 0.6 & -0.051158646938755 & -0.051158646938755 & -0.05115865 & 0\\
+\text{T2} & 0.3 & +0.004688736665041 & +0.004688736665041 & +0.00468874 & 1.1\times10^{-17}\\
+\text{T2} & 0.6 & -0.049606602844869 & -0.049606602844869 & -0.04960660 & 2.8\times10^{-17}\\
+\text{T3} & 0.3 & -0.047839760239128 & -0.047839760239128 & -0.04783976 & 2.1\times10^{-17}\\
+\text{T3} & 0.6 & -0.110496113574133 & -0.110496113574133 & -0.11049612 & 4.2\times10^{-17}
+\end{array}
+\]}
+All three formula implementations agree with brute force to $\le4.2\times10^{-17}$ (the source's ``$10^{-17}$'' claim is confirmed).
+The positive value (T2, $T=6$, $\alpha=0.3$) is the small-$\alpha T$ exception of the source's Caveat --- the formula captures it.
+
+\smallskip
+\textbf{2. Simulation, $T=100$} (T1, $\alpha=0.6$, $2\times10^5$ sequences, per-sequence Lemma-1 votes):
+recursion $-0.139284$, simulation $-0.139375\pm0.000090$, $z=-1.01$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=red!3,colframe=red!60!black,title={GAP / CORRECTION --- CHECK OF THE SOURCE STATEMENT}]
+\textbf{The formula is correct and exact} (Parts A--E; confirmed by enumeration). What the box in \texttt{a2\_pull.pdf} does \emph{not} say:
+\begin{enumerate}[leftmargin=16pt,itemsep=1pt]
+\item \textbf{Missing hypothesis --- the start of the chain.} (iii) says only that the signal tokens form ``the chain of $P$''. The finite-$T$
+value depends on the \emph{initial law}: the formula is exact because the generator draws the first signal token \textbf{uniformly on $S$}
+(Step A1, item 3). With another start (e.g.\ a fixed first state) the same derivation holds with that start in Step F1, but the numbers change.
+(The $T\to\infty$ limit of Lemma 3 does not depend on the start: for the 3 tables with two closed classes, both classes have the same stationary law $(\frac12,\frac12)$.)
+\item \textbf{What ``multinomial'' means.} $C$ counts the keys equal to the \emph{target's} noise token; jointly
+$(C,\,i-M-C,\,M)\sim\Mult(i;\frac{1-\alpha}4,\frac{3(1-\alpha)}4,\alpha)$ (Step C3). Both $C$ and $M$ are random inside one expectation --- they are \emph{not} independent.
+\item \textbf{Range of $m$.} $\sum_m$ runs over $m=0,\dots,i$; at $m=0$ the symbol $Y_0$ is undefined, but the term is $0$ because $g_s(0)=0$ (Step D4).
+\item \textbf{Scope.} Exact at $\theta=0$ only (it uses the uniform attention of Lemma 1), for one fixed table, for $\alpha\in(0,1)$, with
+$\operatorname{mean}_i=\frac2T\sum_{i=T/2}^{T-1}$ ($T$ even). At $\alpha=1$ both terms vanish and $P_a=0$.
+\item \textbf{Cost.} ``$O(T^2)$'' is per table, after a table-independent $O(T^3)$ precomputation of the weights $W[m,c]$ (Step F4).
+\end{enumerate}
+None of these changes any number in \texttt{a2\_pull.pdf}: the code (\texttt{e35\_a2\_exact.py}) uses exactly the conditions above.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+For one fixed table $P$, $\alpha\in(0,1)$, $T$ even, at $\theta=0$, with the data of the generator (coins i.i.d., noise identities uniform,
+signal chain of $P$ started uniformly):
+\[
+P_a(T)=\frac2T\sum_{i=T/2}^{T-1}\Big[(1-\alpha)\,\mathbb E\big[g_n(\tfrac Ci)\tfrac Mi\big]-\alpha\sum_{m=1}^{i}\Bin(m;i,\alpha)\big(1-\tfrac mi\big)
+\,\mathbb E\Big[\sum_{y\in S}g_s\big(\tfrac{N_y(m)}{i}\big)Q(Y_m,y)\Big]\Big]
+\]
+\emph{exactly}, with $(C,i-M-C,M)\sim\Mult(i;p,3p,\alpha)$, $Q=(1-\alpha)P+\alpha P^2$; the chain expectations are computed exactly by the
+(state, count) recursion of Part F in $O(T^2)$ per table.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=14pt,itemsep=1pt]
+\item \textbf{Lemma 3} (limit and sign): lets $T\to\infty$ in the two terms ($C/i\to p$, $M/i\to\alpha$, $N_y(m)/i\to\alpha\pi_y$), giving $P_a(\infty)=\alpha(1-\alpha)[G_n-G_s]$.
+\item \textbf{Lemma 4} (every finite $T$): bounds the noise term (Jensen) and the signal term (counting) separately; it starts from this split.
+\item \textbf{Lemma 5} ($1/T$ correction): a second-order expansion of exactly these two expectations.
+\item \textbf{Page 4} of \texttt{a2\_pull.pdf}: the ``theory, DP'' column is this formula, evaluated by the recursion, for $T\le3162$.
+\end{itemize}
+
+\end{document}

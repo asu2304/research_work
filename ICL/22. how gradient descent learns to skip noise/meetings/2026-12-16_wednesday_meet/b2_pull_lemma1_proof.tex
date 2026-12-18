@@ -1,0 +1,474 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\E}{\mathbb E}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newtcolorbox{gap}[1][]{breakable,colback=red!4,colframe=red!60!black,title={GAP / CORRECTION #1}}
+\newtcolorbox{plainbox}[1][]{breakable,colback=blue!3,colframe=blue!50!black,title={#1}}
+\newtcolorbox{numcheck}[1][]{breakable,colback=yellow!5,colframe=orange!60!black,title={#1}}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 1 OF THE $b_2$ PULL: THE COVARIANCE LAW}\\[3pt]
+{\large\bfseries every step written out}\\[3pt]
+{\small companion to \texttt{b2\_pull.pdf} (page ``THE FOUR LEMMAS'') \;$\cdot$\; 2026-12-17}
+\end{center}
+
+%=====================================================================
+\section*{1. THE LEMMA, AS STATED IN \texttt{b2\_pull.pdf}}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- COVARIANCE LAW (EXACT)}]
+\large
+$$-\frac{\partial\ell}{\partial\kappa}=w\cdot\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\ \phi_j\big),\qquad w=\frac1{f[y]+b[y]}>0$$
+\normalsize
+A score feature $\phi_j$ is pushed up iff the keys it favours hold the right answer more than average.
+For $b_2$: $\phi_j=\sigma_ih_j[v]$, $A_j=1/i$ $\Rightarrow$ the vote $\sigma_iw_iX_i$. Opening $h_j$:
+\large
+$$\mathrm{Cov}\big(\one[x_j=y],h_j[v]\big)=\frac1j\sum_{\ell=1}^{j}c_\ell(v,y),\qquad c_\ell:=\mathrm{Cov}\big(\one[x_t=y],\one[x_{t-\ell}=v]\big)$$
+\end{tcolorbox}
+
+The lemma has \textbf{two different claims}, and they use the word ``Cov'' in two different senses. We prove
+them separately, with the exact conditions under which each one holds.
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT EXACTLY IS PROVED BELOW}]
+\textbf{Part A (exact, no conditions).} Fix any parameter values $\theta=(p,a_1,a_2,b_2,c_2)$, any sequence of
+tokens, and any query position $i\ge1$. Let $\kappa$ be one of the layer-2 weights $a_2,b_2,c_2$ and
+$\phi_j=\partial s^{(2)}_{ij}/\partial\kappa$. Then, for the loss $\ell_i=-\log q_i[y_i]$ of this one query,
+$$-\frac{\partial\ell_i}{\partial\kappa}=w_i\cdot\mathrm{Cov}_{j\sim A}\big(\one[x_j=y_i],\ \phi_j\big),\qquad w_i=\frac{1}{f_i[y_i]+b[y_i]}>0,$$
+where $\mathrm{Cov}_{j\sim A}$ is the covariance over the \textbf{keys $j<i$ of this one sequence}, each key weighted by
+its attention $A_j=A^{(2)}_{ij}$. Nothing is random here; it is an identity between numbers.
+
+\textbf{Part A$'$ (exact).} At $\theta=0$ and $\kappa=b_2$: $\phi_j=\sigma_ih_j[v]$, $A_j=1/i$, and $-\partial\ell_i/\partial b_2=\sigma_iw_iX_i$
+with $X_i$ the formula of box 1 of \texttt{b2\_pull.pdf}.
+
+\textbf{Part B (exact under one condition).} Fix the table $P$, the signal density $\alpha$, two signal tokens $v,y$
+and a key position $j\ge1$. Here $\mathrm{Cov}$ is the covariance over the \textbf{random sequence}. If the sequence
+is drawn from the \textbf{stationary law} (defined in Section 2: the hidden state before position 0 is drawn from
+the long-run shares $\pi$), then
+$$\mathrm{Cov}\big(\one[x_j=y],h_j[v]\big)=\frac1j\sum_{\ell=1}^{j}c_\ell(v,y),$$
+and $c_\ell(v,y)=\mathrm{Cov}(\one[x_t=y],\one[x_{t-\ell}=v])$ is the same number for every $t\ge\ell$.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{2. WORDS USED}
+Same notation as pages 1--2 of \texttt{b2\_pull.pdf}.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{10pt}}X@{}}
+\toprule
+\text{word / symbol} & meaning\\\midrule
+\text{token } x_t & the symbol at position $t=0,1,2,\dots$; one of $0,\dots,7$.\\
+\text{signal, noise} & tokens $0$--$3$ are \textbf{signal} (they form the Markov chain), $4$--$7$ are \textbf{noise}.\\
+\sigma_t,\ \nu_t & $\sigma_t=1$ if $x_t$ is signal, else $0$; \ $\nu_t=1-\sigma_t$ ($=1$ if $x_t$ is noise).\\
+\text{table } P & $P(s,u)=\tfrac12$ if $u$ is one of the two successors of state $s$, else $0$. A new table for every sequence.\\
+\alpha & signal density: each step emits a successor of the current state w.p.\ $\alpha$, a uniform noise token w.p.\ $1-\alpha$.\\
+\text{state} & the last signal token so far. A noise token does not change it.\\
+e_x & one-hot vector of token $x$ (length 8; a $1$ in slot $x$).\\
+\text{query } i & the position that is making a prediction.\\
+\text{key } j & an earlier position $j<i$ that the query may look at (strictly causal).\\
+v=x_i,\ \ y=y_i=x_{i+1} & the query's own token; the correct next token (the target).\\
+s_j=s^{(2)}_{ij} & layer 2's \textbf{score} of key $j$ for query $i$:
+   $s_j=a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$.\\
+A_j=A^{(2)}_{ij} & layer 2's \textbf{attention} on key $j$: the softmax of the scores over $j<i$.\\
+r_j & layer 1's output at $j$ (a mix of one-hots of tokens before $j$). $r_j[v]$ = its entry $v$.\\
+\langle r_i,r_j\rangle_S & $\sum_{s=0}^{3}r_i[s]r_j[s]$, the overlap on signal slots only.\\
+h_j & what $r_j$ equals at $\theta=0$: the \textbf{share vector} of the tokens before $j$, $h_j[v]=\frac1j\sum_{k<j}\one[x_k=v]$ ($j\ge1$).\\
+f=f_i & layer 2's output: $f_i=\sum_{j<i}A_je_{x_j}$, a probability vector over the 8 tokens.\\
+b,\ \ b[y] & fixed readout bias: $b_{\rm sig}=0.01$ on signal slots, $b_{\rm noise}>0$ on noise slots.\\
+q_i & prediction: $q_i=(f_i+b)/(1+\one^\top b)$ (the code divides by $\sum(f_i+b)$; Step A6 shows these are equal).\\
+\ell_i & loss of one query: $\ell_i=-\log q_i[y_i]$. (The source writes $\ell$; we add the index $i$.)\\
+L & the training loss: average of $\ell_i$ over the second half $i=T/2,\dots,T-1$ and over random sequences.\\
+\kappa & one layer-2 weight: $a_2$, $b_2$ or $c_2$.\\
+\phi_j & the \textbf{feature} of key $j$ for weight $\kappa$: $\phi_j=\partial s_j/\partial\kappa$ (what $\kappa$ multiplies in $s_j$).\\
+w=w_i & the \textbf{surprise} $1/(f_i[y]+b[y])$; always $>0$ because $b[y]>0$ and $f_i[y]\ge0$.\\
+\one[\cdot] & indicator: $1$ if the statement in the bracket is true, $0$ if false.\\
+\E_{j\sim A},\ \mathrm{Cov}_{j\sim A} & average / covariance over \textbf{keys of one sequence}, key $j$ having weight $A_j$
+   (Step A8).\\
+\E,\ \mathrm{Cov} & average / covariance over the \textbf{random sequence} (the table $P$ held fixed) --- used only in Part B.\\
+X_i & the covariance over keys at $\theta=0$ in box 1 of \texttt{b2\_pull.pdf}; the \textbf{vote} of query $i$ is $\sigma_iw_iX_i$.\\
+\pi_s & long-run share of state $s$: the probabilities with $\sum_s\pi_sP(s,u)=\pi_u$, $\sum_s\pi_s=1$.\\
+\text{stationary law} & the sequence law in which the state \emph{before} position $0$ is drawn with probabilities $\pi$
+   (rather than ``no state yet'', as in the real data).\\
+\ell\ \text{(lag)},\ c_\ell & a \textbf{lag} $\ell\ge1$ (distance back); $c_\ell(v,y)$ = covariance of ``$y$ at $t$'' with ``$v$ at $t-\ell$''.\\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Note on letters.} The source uses $\ell$ both for the loss and for the lag. We write the loss as $\ell_i$
+(with a subscript) and keep plain $\ell$ for the lag.
+
+%=====================================================================
+\section*{3. IDEA IN ONE SENTENCE}
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black]
+Raising $\kappa$ moves attention onto the keys with large $\phi_j$, taking it from all keys in proportion to what
+they hold; so the chance of the right token rises exactly when the favoured keys are right more often than the
+current attention-weighted average --- and ``more often than average'' is, by definition, a positive covariance.
+\end{tcolorbox}
+
+%=====================================================================
+\section*{4. PROOF OF PART A (THE COVARIANCE LAW)}
+Fix $\theta$, one sequence, one query $i\ge1$. Write $A_j,s_j,f,w,y$ without the index $i$. The keys are
+$j=0,1,\dots,i-1$.
+
+\subsection*{Step A1 --- scores become attention}
+Let $E=\sum_{m<i}e^{s_m}$. The attention is the softmax
+\begin{align*}
+A_j&=\frac{e^{s_j}}{E} \why{definition of softmax}\\
+\sum_{j<i}A_j&=\frac{\sum_{j<i}e^{s_j}}{E} \why{add the fractions (same denominator)}\\
+&=\frac{E}{E}=1 \why{definition of $E$}
+\end{align*}
+Also $A_j>0$ for every $j$ (an exponential is positive). So the $A_j$ can be used as probabilities over keys.
+
+\subsection*{Step A2 --- how one attention weight moves when one score moves}
+We need $\partial A_k/\partial s_j$. First, $\partial E/\partial s_j=e^{s_j}$ (only the $m=j$ term of $E$ contains $s_j$).
+
+\emph{Case $k=j$:}
+\begin{align*}
+\frac{\partial A_j}{\partial s_j}&=\frac{e^{s_j}\cdot E-e^{s_j}\cdot e^{s_j}}{E^2} \why{quotient rule on $e^{s_j}/E$}\\
+&=\frac{e^{s_j}}{E}-\frac{e^{s_j}}{E}\cdot\frac{e^{s_j}}{E} \why{split the fraction}\\
+&=A_j-A_j\,A_j \why{Step A1}
+\end{align*}
+\emph{Case $k\neq j$:} the numerator $e^{s_k}$ does not contain $s_j$; only $E$ does.
+\begin{align*}
+\frac{\partial A_k}{\partial s_j}&=-\frac{e^{s_k}\cdot e^{s_j}}{E^2} \why{derivative of $c/E$ is $-c\,E'/E^2$}\\
+&=-A_k\,A_j \why{Step A1, twice}
+\end{align*}
+\emph{Both cases in one line:}
+\begin{align*}
+\frac{\partial A_k}{\partial s_j}&=A_k\big(\one[k=j]-A_j\big) \why{for $k=j$: $A_j(1-A_j)$; for $k\neq j$: $-A_kA_j$}
+\end{align*}
+
+\subsection*{Step A3 --- layer 2's output is a mix of the key tokens}
+Because $W_{ov}=I$, layer 2 copies tokens:
+\begin{align*}
+f&=\sum_{k<i}A_k\,e_{x_k} \why{definition of layer 2 (box B of \texttt{b2\_pull})}\\
+f[y]&=\sum_{k<i}A_k\,e_{x_k}[y] \why{take entry $y$ of both sides}\\
+&=\sum_{k<i}A_k\,\one[x_k=y] \why{$e_{x_k}[y]=1$ iff $x_k=y$}
+\end{align*}
+So $f[y]$ is the attention-weighted share of keys that hold the right token.
+
+\subsection*{Step A4 --- the entries of $f$ add up to 1}
+\begin{align*}
+\sum_{t=0}^{7}f[t]&=\sum_{t=0}^{7}\sum_{k<i}A_k\,\one[x_k=t] \why{Step A3 for every slot $t$}\\
+&=\sum_{k<i}A_k\sum_{t=0}^{7}\one[x_k=t] \why{swap the two finite sums}\\
+&=\sum_{k<i}A_k\cdot1 \why{exactly one slot $t$ equals $x_k$}\\
+&=1 \why{Step A1}
+\end{align*}
+
+\subsection*{Step A5 --- how $f[y]$ moves when one score moves}
+\begin{align*}
+\frac{\partial f[y]}{\partial s_j}&=\sum_{k<i}\one[x_k=y]\,\frac{\partial A_k}{\partial s_j} \why{Step A3; $\one[x_k=y]$ does not depend on scores}\\
+&=\sum_{k<i}\one[x_k=y]\,A_k\big(\one[k=j]-A_j\big) \why{Step A2}\\
+&=\sum_{k<i}\one[x_k=y]A_k\one[k=j]\;-\;A_j\sum_{k<i}\one[x_k=y]A_k \why{multiply out the bracket}\\
+&=\one[x_j=y]\,A_j\;-\;A_j\sum_{k<i}\one[x_k=y]A_k \why{$\one[k=j]$ keeps only the term $k=j$}\\
+&=\one[x_j=y]\,A_j\;-\;A_j\,f[y] \why{Step A3}\\
+&=A_j\big(\one[x_j=y]-f[y]\big) \why{factor out $A_j$}
+\end{align*}
+
+\subsection*{Step A6 --- the readout normaliser is a constant}
+The prediction is $q=(f+b)/Z$ with $Z=\sum_{t}(f[t]+b[t])$ (this is how the code normalises).
+\begin{align*}
+Z&=\sum_{t=0}^{7}f[t]+\sum_{t=0}^{7}b[t] \why{split the sum}\\
+&=1+\one^\top b \why{Step A4; $\one^\top b=\sum_tb[t]$}
+\end{align*}
+So $Z$ does not depend on any score, and $q=(f+b)/(1+\one^\top b)$ exactly as written in \texttt{b2\_pull}.
+
+\subsection*{Step A7 --- from $f[y]$ to the loss}
+\begin{align*}
+\ell_i&=-\log q[y] \why{definition of the loss}\\
+&=-\log\frac{f[y]+b[y]}{1+\one^\top b} \why{Step A6}\\
+&=-\log\big(f[y]+b[y]\big)+\log\big(1+\one^\top b\big) \why{$\log(a/c)=\log a-\log c$}\\
+\frac{\partial\ell_i}{\partial f[y]}&=-\frac{1}{f[y]+b[y]}+0 \why{$\tfrac{d}{du}(-\log u)=-\tfrac1u$; the second term is a constant}\\
+&=-w \why{definition of $w$}
+\end{align*}
+The loss depends on the scores only through $f[y]$ (the other slots of $f$ do not appear in $\ell_i$, because $Z$
+is a constant). Hence, by the chain rule,
+\begin{align*}
+\frac{\partial\ell_i}{\partial s_j}&=\frac{\partial\ell_i}{\partial f[y]}\cdot\frac{\partial f[y]}{\partial s_j} \why{chain rule}\\
+&=-w\,A_j\big(\one[x_j=y]-f[y]\big) \why{this step and Step A5}
+\end{align*}
+
+\subsection*{Step A8 --- from the scores to the weight $\kappa$}
+Layer 2's score is $s_j=a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$. The vectors $r_i,r_j$ are made by layer
+1, which does not contain $a_2,b_2,c_2$; so they do not move when $\kappa$ moves. Each of $a_2,b_2,c_2$ appears once,
+multiplied by something free of it:
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}\toprule
+$\kappa$ & $\phi_j=\partial s_j/\partial\kappa$ & in words\\\midrule
+$a_2$ & $\nu_j$ & key $j$ holds a noise token\\
+$b_2$ & $\sigma_i\,r_j[x_i]$ & my token is signal and key $j$'s recovered state is my token\\
+$c_2$ & $\langle r_i,r_j\rangle_S$ & key $j$'s recovered state overlaps mine\\\bottomrule
+\end{tabular}\end{center}
+$\kappa$ changes $\ell_i$ only through the scores $s_0,\dots,s_{i-1}$, so the chain rule sums over keys:
+\begin{align*}
+\frac{\partial\ell_i}{\partial\kappa}&=\sum_{j<i}\frac{\partial\ell_i}{\partial s_j}\cdot\frac{\partial s_j}{\partial\kappa} \why{chain rule through all scores}\\
+&=\sum_{j<i}\Big(-w\,A_j\big(\one[x_j=y]-f[y]\big)\Big)\,\phi_j \why{Step A7 and the table}\\
+-\frac{\partial\ell_i}{\partial\kappa}&=w\sum_{j<i}A_j\big(\one[x_j=y]-f[y]\big)\,\phi_j \why{multiply both sides by $-1$; $w$ does not depend on $j$}
+\end{align*}
+
+\subsection*{Step A9 --- the sum is a covariance over keys}
+Treat the attention as probabilities (Step A1): pick a key $J$ with $\Pr(J=j)=A_j$. For any numbers $g_j$ attached to
+the keys write $\E_{j\sim A}[g]=\sum_{j<i}A_jg_j$. The covariance of two such quantities $g,g'$ is
+$\mathrm{Cov}_{j\sim A}(g,g')=\E_{j\sim A}[g\,g']-\E_{j\sim A}[g]\;\E_{j\sim A}[g']$. Now
+\begin{align*}
+&\sum_{j<i}A_j\big(\one[x_j=y]-f[y]\big)\phi_j\\
+&\quad=\sum_{j<i}A_j\one[x_j=y]\phi_j-f[y]\sum_{j<i}A_j\phi_j \why{multiply out ($f[y]$ is free of $j$)}\\
+&\quad=\E_{j\sim A}\big[\one[x_j=y]\,\phi_j\big]-f[y]\,\E_{j\sim A}[\phi_j] \why{definition of $\E_{j\sim A}$}\\
+&\quad=\E_{j\sim A}\big[\one[x_j=y]\,\phi_j\big]-\E_{j\sim A}\big[\one[x_j=y]\big]\,\E_{j\sim A}[\phi_j] \why{Step A3}\\
+&\quad=\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\ \phi_j\big) \why{definition of covariance}
+\end{align*}
+Put this into the last line of Step A8:
+\begin{tcolorbox}[colback=white,colframe=green!40!black]
+\vspace{-6pt}\large
+$$-\frac{\partial\ell_i}{\partial\kappa}=w\cdot\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\ \phi_j\big),\qquad w=\frac{1}{f[y]+b[y]}.$$
+\end{tcolorbox}
+
+\subsection*{Step A10 --- $w>0$, so only the covariance decides the sign}
+\begin{align*}
+f[y]&=\sum_{k<i}A_k\one[x_k=y]\ \ge\ 0 \why{Step A3; every term is $\ge0$}\\
+f[y]+b[y]&\ge b[y]>0 \why{the readout bias is positive in every slot}\\
+w&=\frac{1}{f[y]+b[y]}>0 \why{reciprocal of a positive number}
+\end{align*}
+Hence $-\partial\ell_i/\partial\kappa>0$ (a gradient step \emph{raises} $\kappa$) exactly when
+$\mathrm{Cov}_{j\sim A}(\one[x_j=y],\phi_j)>0$, i.e.\ when the keys that $\kappa$ favours (large $\phi_j$) hold the right
+answer more often than the attention-weighted average $f[y]$. This is the sentence of the lemma. \hfill$\square$
+
+%=====================================================================
+\section*{5. PROOF OF PART A$'$ (THE $b_2$ VOTE AT $\theta=0$)}
+
+\subsection*{Step A$'$1 --- all attention is uniform at $\theta=0$}
+With all five numbers zero, every score is zero: $s^{(1)}_{jk}=-0\cdot(j-k)+0\cdot\nu_k=0$ and $s^{(2)}_{ij}=0$.
+\begin{align*}
+A^{(2)}_{ij}&=\frac{e^{0}}{\sum_{m<i}e^{0}} \why{Step A1 with all scores $0$}\\
+&=\frac{1}{i} \why{$e^0=1$, and there are $i$ keys $j=0,\dots,i-1$}
+\end{align*}
+The same computation in layer 1, at a position $j\ge1$ with keys $k=0,\dots,j-1$, gives $A^{(1)}_{jk}=1/j$.
+
+\subsection*{Step A$'$2 --- layer 1 outputs the share vector}
+For $j\ge1$:
+\begin{align*}
+r_j&=\sum_{k<j}A^{(1)}_{jk}\,e_{x_k} \why{definition of layer 1}\\
+&=\frac1j\sum_{k<j}e_{x_k} \why{Step A$'$1}\\
+r_j[v]&=\frac1j\sum_{k<j}\one[x_k=v]=h_j[v] \why{entry $v$; definition of $h_j$}
+\end{align*}
+(Position $j=0$ has no earlier key; the model lets it attend to itself, so $r_0=e_{x_0}$. We write $h_0:=e_{x_0}$,
+which is what the code uses; see GAP item 3.)
+
+\subsection*{Step A$'$3 --- the $b_2$ feature and the vote}
+\begin{align*}
+\phi_j&=\sigma_i\,r_j[x_i] \why{table of Step A8, $\kappa=b_2$}\\
+&=\sigma_i\,h_j[v] \why{Step A$'$2, and $v=x_i$}\\
+-\frac{\partial\ell_i}{\partial b_2}\Big|_{\theta=0}&=w_i\,\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\ \sigma_ih_j[v]\big) \why{Part A}\\
+&=w_i\,\sigma_i\,\mathrm{Cov}_{j\sim A}\big(\one[x_j=y],\ h_j[v]\big) \why{$\sigma_i$ is the same for all keys}\\
+&=w_i\,\sigma_i\Big(\frac1i\sum_{j<i}\one[x_j{=}y]h_j[v]-\frac1i\sum_{j<i}\one[x_j{=}y]\cdot\frac1i\sum_{j<i}h_j[v]\Big) \why{A9, $A_j=\frac1i$}\\
+&=\sigma_i\,w_i\,X_i \why{definition of $X_i$ (box 1)}
+\end{align*}
+and at $\theta=0$, $f_i[y]=\frac1i\sum_{j<i}\one[x_j=y]$ (Step A3 with $A_j=1/i$), which is the ``avg hit'' of box 1.
+
+\subsection*{Step A$'$4 --- the full gradient $P_b$ (box 1 of \texttt{b2\_pull})}
+The training loss is $L=\E\big[\frac2T\sum_{i=T/2}^{T-1}\ell_i\big]$, where $\E$ averages over the table and the
+sequence. There are finitely many tables and finitely many sequences of length $T+1$, so $\E$ is a finite weighted
+sum and can be exchanged with the derivative:
+\begin{align*}
+P_b=-\frac{\partial L}{\partial b_2}\Big|_{\theta=0}&=\E\Big[\frac2T\sum_{i=T/2}^{T-1}\Big(-\frac{\partial\ell_i}{\partial b_2}\Big|_{\theta=0}\Big)\Big] \why{derivative of a finite sum}\\
+&=\E\Big[\frac2T\sum_{i=T/2}^{T-1}\sigma_i\,w_i\,X_i\Big] \why{Step A$'$3}
+\end{align*}
+This is box 1 of \texttt{b2\_pull.pdf}, now derived. \hfill$\square$
+
+%=====================================================================
+\section*{6. WORKED EXAMPLE FOR PART A (CHECK BY HAND)}
+Table: $0\to\{0,1\}$, $1\to\{2,3\}$, $2\to\{0,1\}$, $3\to\{2,3\}$. Signal density $\alpha=0.6$, so $b[y]=b_{\rm sig}=0.01$ for a
+signal target. Seven tokens (positions $0..6$); the query is $i=5$:
+\begin{center}\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{r|ccccc|c|c}
+position $t$ & 0&1&2&3&4& 5 (query) & 6\\\hline
+token $x_t$ & 0 & 1 & \textcolor{gray}{6} & 3 & 2 & \textbf{0} & \textbf{1}\\
+\end{tabular}
+\end{center}
+Check the chain: $0\to1$ ($1$ is a successor of $0$), noise, $1\to3$, $3\to2$, $2\to0$, $0\to1$. So $v=x_5=0$ (signal,
+$\sigma_5=1$), $y=x_6=1$. At $\theta=0$ the five keys $j=0..4$ each get $A_j=\tfrac15$.
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{c|c|c|c|c}\toprule
+key $j$ & $x_j$ & tokens before $j$ & $h_j[0]$ (share of $0$) & $\one[x_j=1]$\\\midrule
+0 & 0 & (itself, $h_0=e_{x_0}$) & $1$ & 0\\
+1 & 1 & $0$ & $1$ & \textbf{1}\\
+2 & 6 & $0,1$ & $\tfrac12$ & 0\\
+3 & 3 & $0,1,6$ & $\tfrac13$ & 0\\
+4 & 2 & $0,1,6,3$ & $\tfrac14$ & 0\\\bottomrule
+\end{tabular}\end{center}
+\begin{align*}
+f[y]&=\tfrac15(0+1+0+0+0)=\tfrac15 \why{avg hit}\\
+\tfrac15\textstyle\sum_jh_j[0]&=\tfrac15\big(1+1+\tfrac12+\tfrac13+\tfrac14\big)=\tfrac15\cdot\tfrac{37}{12}=\tfrac{37}{60} \why{avg label; $12+12+6+4+3=37$}\\
+\tfrac15\textstyle\sum_j\one[x_j=1]h_j[0]&=\tfrac15\cdot(1\cdot1)=\tfrac15 \why{only key 1 is a hit}\\
+X_5&=\tfrac15-\tfrac15\cdot\tfrac{37}{60}=\tfrac{60-37}{300}=\tfrac{23}{300} \why{avg(hit$\times$label) $-$ avg hit $\times$ avg label}\\
+w_5&=\frac{1}{\tfrac15+0.01}=\frac{1}{0.21} \why{surprise}\\
+\sigma_5w_5X_5&=\frac{23}{300\cdot0.21}=\frac{23}{63}=0.3650794 \why{the vote}
+\end{align*}
+Key 1 is the token that came right after a $0$, and it is the right answer. The $b_2$ feature favours keys whose
+past contains many $0$'s, key 1 among them, so the covariance is positive and gradient descent raises $b_2$:
+\textbf{induction starts}.
+\begin{numcheck}[NUMERICAL CHECK (PyTorch autograd of \texttt{src/five.py})]
+Same 7 tokens, $\theta=0$, loss of query 5 only: $-\partial\ell_5/\partial b_2=0.3650795$ (autograd) vs.\ $23/63=0.3650794$.\\[2pt]
+At a \emph{non-zero} $\theta=(0.3,-1.2,-0.7,0.9,1.4)$, random 40-token sequence, $\alpha=0.6$, the law of Part A vs.\ autograd
+for all three weights at queries $i=5,17,33$ (9 cases): largest difference $2.1\times10^{-8}$ (float32 autograd).
+E.g.\ $i=33$: $a_2$: $-0.30767563$ vs.\ $-0.30767563$; $b_2$: $-0.02422164$ vs.\ $-0.02422165$; $c_2$: $0.01847262$ vs.\ $0.01847260$.
+\end{numcheck}
+
+%=====================================================================
+\section*{7. PROOF OF PART B (OPENING $h_j$)}
+
+\subsection*{Step B0 --- the random setting}
+Fix the table $P$ and $\alpha$. Let $\pi$ be the long-run shares: $\sum_s\pi_sP(s,u)=\pi_u$ for every $u$, $\sum_s\pi_s=1$
+(for a table with several closed groups of states, $\pi$ is that of the group the sequence lives in; see the
+Lemma 2 document). The \textbf{stationary law}: a hidden state $s_{-1}$ is drawn with $\Pr(s_{-1}=u)=\pi_u$; then for
+$t=0,1,2,\dots$ the token $x_t$ is produced by rule 3 of the task from the current state $s_{t-1}$, with fresh
+coins at every step, and $s_t$ is the last signal token so far. All $\E$ and $\mathrm{Cov}$ in this section are over this
+random sequence, with $P$, $v$, $y$ and $j$ held fixed.
+
+\subsection*{Step B1 --- covariance is linear in each argument}
+For random numbers $U,V_0,\dots,V_{j-1}$ and constants $a_0,\dots,a_{j-1}$:
+\begin{align*}
+\mathrm{Cov}\Big(U,\sum_ka_kV_k\Big)&=\E\Big[U\sum_ka_kV_k\Big]-\E[U]\,\E\Big[\sum_ka_kV_k\Big] \why{definition of covariance}\\
+&=\sum_ka_k\E[UV_k]-\E[U]\sum_ka_k\E[V_k] \why{expectation is linear}\\
+&=\sum_ka_k\big(\E[UV_k]-\E[U]\E[V_k]\big) \why{collect the terms of each $k$}\\
+&=\sum_ka_k\,\mathrm{Cov}(U,V_k) \why{definition of covariance}
+\end{align*}
+
+\subsection*{Step B2 --- open $h_j$}
+Take $U=\one[x_j=y]$, $V_k=\one[x_k=v]$ and $a_k=\frac1j$ for $k=0,\dots,j-1$ (so $\sum_ka_kV_k=h_j[v]$):
+\begin{align*}
+\mathrm{Cov}\big(\one[x_j=y],h_j[v]\big)&=\mathrm{Cov}\Big(\one[x_j=y],\frac1j\sum_{k=0}^{j-1}\one[x_k=v]\Big) \why{definition of $h_j$ ($j\ge1$)}\\
+&=\frac1j\sum_{k=0}^{j-1}\mathrm{Cov}\big(\one[x_j=y],\one[x_k=v]\big) \why{Step B1}\\
+&=\frac1j\sum_{\ell=1}^{j}\mathrm{Cov}\big(\one[x_j=y],\one[x_{j-\ell}=v]\big) \why{rename $k=j-\ell$: $k=0..j-1\ \leftrightarrow\ \ell=j..1$}
+\end{align*}
+
+\subsection*{Step B3 --- each term depends only on the lag}
+We show that $\mathrm{Cov}(\one[x_t=y],\one[x_{t-\ell}=v])$ is the same number for every $t\ge\ell$.
+\begin{align*}
+\Pr(s_0=u)&=\textstyle\sum_{s}\Pr(s_{-1}=s)\big[(1-\alpha)\one[u=s]+\alpha P(s,u)\big] \why{noise keeps the state; signal moves it by $P$}\\
+&=(1-\alpha)\pi_u+\alpha\textstyle\sum_s\pi_sP(s,u) \why{$\Pr(s_{-1}=s)=\pi_s$; the indicator keeps $s=u$}\\
+&=(1-\alpha)\pi_u+\alpha\pi_u=\pi_u \why{defining property of $\pi$}
+\end{align*}
+Repeating the same three lines with $s_0$ in place of $s_{-1}$ gives $\Pr(s_1=u)=\pi_u$, and so on: $\Pr(s_m=u)=\pi_u$
+for every $m\ge-1$. Now fix $t\ge\ell$ and look at the window $(x_{t-\ell},\dots,x_t)$. It is produced from the state
+$s_{t-\ell-1}$ by $\ell+1$ applications of rule 3 with fresh coins. The state has the same law $\pi$ for every $t$,
+and the rule is the same for every $t$; hence the window has the same joint law for every $t$. The covariance of
+$\one[x_t=y]$ and $\one[x_{t-\ell}=v]$ is computed from that joint law alone, so it depends only on $\ell$. Call it
+$c_\ell(v,y)$ (the lag-$\ell$ covariance of the source).
+
+\subsection*{Step B4 --- conclusion}
+\begin{align*}
+\mathrm{Cov}\big(\one[x_j=y],h_j[v]\big)&=\frac1j\sum_{\ell=1}^{j}c_\ell(v,y) \why{Steps B2 and B3 (each term has $t=j\ge\ell$)}
+\end{align*}
+\hfill$\square$
+
+\subsection*{Worked example for Part B}
+Same table as Section 6: $0\to\{0,1\}$, $1\to\{2,3\}$, $2\to\{0,1\}$, $3\to\{2,3\}$. Every state is a successor of exactly
+two states, so $\pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$. Take $\alpha=\tfrac12$, $v=0$, $y=1$, $j=3$.
+
+\emph{A special property of this table.} States $0,2$ have successors $\{0,1\}$; states $1,3$ have successors $\{2,3\}$.
+Each state's two successors are one of each kind (one from $\{0,2\}$, one from $\{1,3\}$). Hence, for every state $u$,
+\begin{align*}
+P^2(u,\cdot)&=\tfrac12\,P(\text{successor in }\{0,2\},\cdot)+\tfrac12\,P(\text{successor in }\{1,3\},\cdot) \why{one table move, then another}\\
+&=\tfrac12\big(\tfrac12,\tfrac12,0,0\big)+\tfrac12\big(0,0,\tfrac12,\tfrac12\big)=\big(\tfrac14,\tfrac14,\tfrac14,\tfrac14\big) \why{the two kinds of rows}
+\end{align*}
+and then $P^m(u,\cdot)=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$ for every $m\ge2$ (a uniform state stays uniform, since $\pi$ is uniform).
+After two or more table moves the state is uniform.
+
+\emph{The lag covariances.} $\Pr(x_{t-\ell}=0)=\alpha\pi_0=\tfrac{\alpha}{4}$ (a signal step, landing on $0$).
+Given $x_{t-\ell}=0$ the state is $0$. Two cases for the $\ell-1$ tokens in between:
+\begin{align*}
+&\text{all noise (prob.\ $(1-\alpha)^{\ell-1}$):}&&\Pr(x_t=1)=\alpha P(0,1)=\tfrac{\alpha}{2} \why{state still $0$}\\
+&\text{$m\ge1$ signal steps:}&&\Pr(x_t=1)=\alpha\,P^{m+1}(0,1)=\alpha\,\tfrac14 \why{$m$ moves, then the move at $t$: $m{+}1\ge2$}
+\end{align*}
+\begin{align*}
+\Pr(x_t=1\mid x_{t-\ell}=0)&=(1-\alpha)^{\ell-1}\tfrac\alpha2+\big(1-(1-\alpha)^{\ell-1}\big)\tfrac\alpha4 \why{add the two cases}\\
+&=\tfrac\alpha4+(1-\alpha)^{\ell-1}\tfrac\alpha4 \why{collect terms}\\
+c_\ell(0,1)&=\tfrac\alpha4\Big(\tfrac\alpha4+(1-\alpha)^{\ell-1}\tfrac\alpha4\Big)-\tfrac\alpha4\cdot\tfrac\alpha4 \why{$\Pr(\text{both})-\Pr(\cdot)\Pr(\cdot)$; $\Pr(x_t{=}1)=\tfrac\alpha4$}\\
+&=\tfrac{\alpha^2}{16}(1-\alpha)^{\ell-1} \why{the $\tfrac{\alpha^2}{16}$ terms cancel}\\
+&=\tfrac1{64}\big(\tfrac12\big)^{\ell-1} \why{$\alpha=\tfrac12$}
+\end{align*}
+\begin{align*}
+\mathrm{Cov}\big(\one[x_3=1],h_3[0]\big)&=\tfrac13\big(c_1+c_2+c_3\big) \why{Part B with $j=3$}\\
+&=\tfrac13\cdot\tfrac1{64}\big(1+\tfrac12+\tfrac14\big)=\tfrac13\cdot\tfrac{7}{256}=\tfrac{7}{768}=0.0091146 \why{arithmetic}
+\end{align*}
+\begin{numcheck}[NUMERICAL CHECK (Monte Carlo, stationary start)]
+$16\times10^6$ simulated sequences of this table, $\alpha=\tfrac12$, start state drawn from $\pi$: sample
+$\mathrm{Cov}(\one[x_3=1],h_3[0])=0.009093\pm0.000021$ vs.\ exact $7/768=0.0091146$ (difference $-1.0$ standard errors).
+\end{numcheck}
+
+%=====================================================================
+\section*{8. HOW THE TWO PARTS CONNECT, AND WHAT THAT LINK STILL NEEDS}
+Part A is about $X_i$, a covariance over the keys \emph{inside one sequence}. Part B is about a covariance over
+\emph{random sequences}. The link is an expectation. For \textbf{fixed} signal tokens $v,y$ (not tied to the query),
+define $X_i:=\frac1i\sum_{j<i}\one[x_j=y]h_j[v]-F\cdot\bar h$, with $F=\frac1i\sum_{j<i}\one[x_j=y]$ and
+$\bar h=\frac1i\sum_{j<i}h_j[v]$. Under the stationary law, $\E\,\one[x_j=y]=\alpha\pi_y$ for every $j\ge0$ (the token at $j$
+is a signal step from a state with law $\pi$, Step B3, landing on $y$ with probability $\sum_s\pi_sP(s,y)=\pi_y$).
+\begin{align*}
+\E X_i&=\frac1i\sum_{j<i}\E\big[\one[x_j=y]h_j[v]\big]-\E[F\bar h] \why{linearity of $\E$}\\
+&=\frac1i\sum_{j<i}\Big(\mathrm{Cov}(\one[x_j{=}y],h_j[v])+\E\one[x_j{=}y]\,\E h_j[v]\Big) \why{$\E[UV]=\mathrm{Cov}(U,V)+\E U\,\E V$}\\
+&\qquad-\Big(\mathrm{Cov}(F,\bar h)+\E F\,\E\bar h\Big) \why{the same, for $\E[F\bar h]$}\\
+&=\frac1i\sum_{j<i}\mathrm{Cov}(\one[x_j{=}y],h_j[v])+\alpha\pi_y\,\E\bar h-\mathrm{Cov}(F,\bar h)-\alpha\pi_y\,\E\bar h \why{$\E\one[x_j{=}y]=\alpha\pi_y=\E F$}\\
+&=\frac1i\sum_{j<i}\mathrm{Cov}(\one[x_j{=}y],h_j[v])-\mathrm{Cov}(F,\bar h) \why{the two $\alpha\pi_y\E\bar h$ cancel}\\
+&=\frac1i\sum_{j=1}^{i-1}\frac1j\sum_{\ell=1}^{j}c_\ell(v,y) \why{Part B for the keys $j\ge1$}\\
+&\qquad+\frac1i\mathrm{Cov}\big(\one[x_0{=}y],\one[x_0{=}v]\big)-\mathrm{Cov}(F,\bar h) \why{key $j=0$ has $h_0=e_{x_0}$}
+\end{align*}
+So Part B gives the main term of $\E X_i$ exactly, \emph{for fixed $(v,y)$ under the stationary law}. The real vote also
+has (i) the term $\mathrm{Cov}(F,\bar h)$, (ii) the single key $j=0$, (iii) $v=x_i$ and $y=x_{i+1}$ \emph{random} and correlated
+with the nearby keys, (iv) the random weight $w_i$ multiplying $X_i$, (v) the non-stationary start of the real data.
+Lemma 3 of \texttt{b2\_pull} claims that (i)--(v) together cost only $O(1/i)$; that is \textbf{not} proved in this document.
+
+%=====================================================================
+\section*{9. GAPS AND CORRECTIONS FOUND}
+\begin{gap}
+\textbf{1. One symbol, two covariances.} In the first display $\mathrm{Cov}_{j\sim A}$ is an average over the keys of
+\emph{one} sequence (Part A: an exact identity, nothing random). In ``Opening $h_j$'' $\mathrm{Cov}$ is over the
+\emph{random sequence} (Part B). The box reads as if the second display evaluates the vote $X_i$; it does not.
+It evaluates the main term of $\E X_i$, and only after the bridge of Section 8, for fixed $(v,y)$, up to the
+items (i)--(v) listed there, which are Lemma 3's job (claimed $O(1/i)$, not proved here).
+
+\textbf{2. ``Exact'' needs the stationary law.} The second display is exact when the state before position 0 is drawn
+from $\pi$. The real data (folder-14 generator, \texttt{e34\_formula\_vs\_simulation.py}) start with \emph{no} state: until
+the first signal token, which is uniform on $\{0,1,2,3\}$, there is none. Under the real law the covariance of
+$\one[x_t=y]$ and $\one[x_{t-\ell}=v]$ depends on $t$ as well as on $\ell$, so $c_\ell$ is not even well defined. The
+difference dies out geometrically in $t$ (the chain forgets its start), but that is a Lemma 3 statement.
+The statement should read: ``Opening $h_j$ (stationary law, $j\ge1$): \dots''.
+
+\textbf{3. Position $j=0$.} $h_j[v]=\frac1j\sum_{k<j}\one[x_k=v]$ and $A^{(1)}_{jk}=1/j$ (box D) are undefined at $j=0$. The
+model lets position 0 attend to itself, so $r_0=h_0=e_{x_0}$; this key is in every $X_i$. Part B holds for $j\ge1$
+only; the key $j=0$ is one of $i$ keys and enters $\E X_i$ as the separate term shown in Section 8 (size $O(1/i)$).
+
+\textbf{4. Notation clash.} $\ell$ denotes both the loss of one query and the lag. Harmless, but worth renaming.
+
+\textbf{What is fully correct as stated:} the first display (Part A) holds exactly for every $\theta$, every sequence,
+every query and each of $a_2,b_2,c_2$; the sentence ``pushed up iff \dots'' is correct because $w>0$; and the
+$b_2$ specialisation (vote $=\sigma_iw_iX_i$ at $\theta=0$) is exact.
+\end{gap}
+
+%=====================================================================
+\section*{10. WHAT WE PROVED}
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\textbf{(A) exact, always.} For every parameter value, every sequence, every query $i$ and $\kappa\in\{a_2,b_2,c_2\}$:
+$$-\frac{\partial\ell_i}{\partial\kappa}=w_i\,\mathrm{Cov}_{j\sim A}\big(\one[x_j=y_i],\ \phi_j\big),\qquad w_i=\frac{1}{f_i[y_i]+b[y_i]}>0 .$$
+\textbf{(A$'$) exact.} At $\theta=0$, for $b_2$: $-\partial\ell_i/\partial b_2=\sigma_iw_iX_i$, and $P_b=\E\big[\frac2T\sum_i\sigma_iw_iX_i\big]$ (box 1).\\[3pt]
+\textbf{(B) exact under the stationary law, $j\ge1$, fixed table and fixed signal $v,y$:}
+$$\mathrm{Cov}\big(\one[x_j=y],h_j[v]\big)=\frac1j\sum_{\ell=1}^{j}c_\ell(v,y),\qquad c_\ell \text{ depends on the lag only.}$$
+\textbf{(Bridge) exact, same conditions:} $\E X_i=\frac1i\sum_{j=1}^{i-1}\frac1j\sum_{\ell\le j}c_\ell+\frac1i\mathrm{Cov}(\one[x_0{=}y],\one[x_0{=}v])-\mathrm{Cov}(F,\bar h)$.
+\end{tcolorbox}
+
+\section*{11. WHERE IT IS USED}
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \textbf{Box 1 of \texttt{b2\_pull}} (``THE GRADIENT (EXACT)'') is Part A$'$.
+\item \textbf{Lemma 2} sums the $c_\ell$ of Part B over all lags: $\sum_{\ell\ge1}c_\ell(v,y)=\alpha\pi_vD(v,y)$. With it,
+   $\frac1j\sum_{\ell\le j}c_\ell\approx\alpha\pi_vD(v,y)/j$, and averaging $1/j$ over the keys $j<i$ gives the $H_{i-1}/i$ of Lemma 3.
+\item \textbf{Lemma 3} turns the bridge of Section 8 into $\E[\mathrm{vote}_i]=\alpha^3S\,H_{i-1}/i+O(1/i)$.
+\item Part A is also the starting point of the $a_2$ and $c_2$ pulls (\texttt{a2\_pull}, \texttt{c2\_pull}): same law, other $\phi_j$.
+\end{itemize}
+
+\end{document}

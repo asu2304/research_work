@@ -31,11 +31,10 @@ def grad_T(theta, alpha, T, N, seed, B=32):
         q = q / q.sum(-1, keepdim=True)
         nll = -torch.log(q.gather(-1, y.unsqueeze(-1)).squeeze(-1).clamp_min(1e-30))[:, T // 2:]
         per = nll.mean(1)
-        for s in range(len(per)):
-            g, = torch.autograd.grad(per[s], th, retain_graph=True)
-            gs.append(g.numpy()); ls.append(per[s].item())
+        g, = torch.autograd.grad(per.mean(), th)          # one backward per batch; s.e. from batch spread
+        gs.append(g.numpy()); ls.append(per.mean().item())
     gs = np.array(gs)
-    return gs.mean(0), gs.std(0) / np.sqrt(len(gs)), float(np.mean(ls))
+    return gs.mean(0), gs.std(0, ddof=1) / np.sqrt(len(gs)), float(np.mean(ls))
 
 
 def main():

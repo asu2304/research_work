@@ -1,0 +1,514 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\definecolor{colA2}{HTML}{d62728}\definecolor{colB}{HTML}{2ca02c}\definecolor{colC}{HTML}{9467bd}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\why}[1]{&&\text{\small\itshape #1}}
+\newcommand{\step}[1]{\par\medskip{\bfseries #1}\par\nopagebreak}
+\newcommand{\MF}{\mathcal M}
+\newcommand{\Tr}{\mathcal T}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 4 OF \texttt{c2\_pull.pdf}: THE TWO MECHANISMS}\\[3pt]
+{\small full step-by-step proof \;$\cdot$\; 2026-12-17 \;$\cdot$\; companion of \texttt{c2\_pull.pdf} (page 4)}
+\end{center}
+
+%==================================================================== STATEMENT
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 4 --- THE TWO MECHANISMS (PROVED) \quad (copied from \texttt{c2\_pull.pdf})}]
+\large
+$$\text{M1}=\alpha^2\|\pi\|^2N_{\rm tr}\ \ge0,\qquad \text{M2}=-(1-G_n)(1-\alpha)\,\alpha^2\big(\|\pi\|^2-\tfrac14\big)\ \le0$$
+\normalsize
+\textbf{M1:} a transient token at key $j$ means \emph{every} earlier signal token was transient (the closed class is absorbing),
+so its past has zero overlap with the query's past, and that token never returns as a target.
+\textbf{M2:} a key never sees its own token but later keys do, so noise keys have slightly ``more signal'' pasts ($+\|\pi\|^2$); key 0
+sees itself ($-\tfrac14$). $\|\pi\|^2\ge\tfrac14$ by Cauchy--Schwarz; weight $1-G_n$ because $b_{\rm noise}$ covers the rest.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=blue!3,colframe=blue!50!black,title={WHAT EXACTLY IS PROVED HERE (CONDITIONS MADE EXPLICIT)}]
+The status line of \texttt{c2\_pull.pdf} reads: \emph{``Proved: Lemma 4 \dots\ Asymptotic step (query side frozen, error
+$O(\ln^2T/T^2)$): sketched, checked numerically.''} Accordingly, Lemma 4 is a statement about the
+\textbf{frozen-query (mean-field) functional}
+\[
+\MF_i[\psi]\;:=\;\E\Big[\mathrm{Cov}_{j<i}\big(\psi(x_j),\,\Phi_j\big)\Big],\qquad
+\Phi_j=\sum_{s\in S}\mu_s\,h_j[s],\qquad \psi(x)=\frac{\mu_x}{\mu_x+b_x}
+\]
+(all symbols defined in WORDS USED), \emph{not} directly about $P_c$. Precisely, we prove, for every table with
+\textbf{one} closed class (1293 of the 1296 tables), every $\alpha\in(0,1]$ and every $b_{\rm sig}\ge0$:
+\begin{enumerate}[leftmargin=16pt,itemsep=1pt,topsep=2pt]
+\item[(a)] \textbf{(exact split)} $\psi=G_n\one+(1-G_n)\,\sigma-\tau-\varepsilon^R$, hence
+$\MF_i[\psi]=(1-G_n)\,\MF_i[\sigma]+\MF_i[-\tau]+\MF_i[-\varepsilon^R]$ for every $i$.
+\item[(b)] \textbf{(M1, exact for every $i$, then the limit)} $i\,\MF_i[-\tau]=\E\big[n_\tau(i)\,\bar\Phi_i\big]\ \ge0$ and
+$\displaystyle\lim_{i\to\infty} i\,\MF_i[-\tau]=\alpha^2\|\pi\|^2N_{\rm tr}=\text{M1}.$
+\item[(c)] \textbf{(M2, exact for every $i$, then the limit)}
+$i\,\MF_i[\sigma]=\alpha^2(1-\alpha)\Big[\tfrac14-\tfrac1i\sum_{j=0}^{i-1}\bar\lambda_j\Big]$ and
+$\displaystyle\lim_{i\to\infty}(1-G_n)\,i\,\MF_i[\sigma]=\text{M2}.$
+\item[(d)] \textbf{(signs)} $\text{M1}\ge0$ and $\text{M2}\le0$.
+\end{enumerate}
+\textbf{What is NOT proved here} (and is not claimed proved in \texttt{c2\_pull.pdf} either): the asymptotic step
+$\E[\text{vote}_i]=\MF_i[\psi]+O(\ln^2 i/i^2)$ that connects $\MF_i$ to the true gradient $P_c$. It is sketched in
+\texttt{runs/e35\_theory/c2\_expand/REPORT.md} (Step 1) and checked numerically (page 5 of \texttt{c2\_pull.pdf}).
+The \textbf{3 tables with two closed classes} are excluded: for them $P_c=0$ exactly (Lemma 2), and $\pi$ is not unique.
+\end{tcolorbox}
+
+%==================================================================== WORDS USED
+\newpage
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\text{token} & one of the 8 symbols. \textbf{Signal} tokens $S=\{0,1,2,3\}$, \textbf{noise} tokens $\{4,5,6,7\}$.\\
+x_t & token at position $t$ of the sequence, $t=0,1,2,\dots$\\
+P & the table of the sequence: each signal state $s$ has 2 distinct successors, each with probability $\tfrac12$.\\
+\alpha & probability that a step emits a signal token (a successor of the state); w.p.\ $1-\alpha$ a uniform noise token.\\
+\text{state} & the last signal token so far; before the first signal token the state is $\varnothing$, and the first signal token is uniform on $S$.\\
+\text{closed class } C & a set of states that the chain can never leave (both successors of every $s\in C$ lie in $C$), minimal with this property. ``One closed class'' = exactly one such set.\\
+\text{transient}\ \Tr & the states outside $C$: $\Tr=S\setminus C$. A \textbf{transient token} is a signal token whose value is in $\Tr$.\\
+P_{\tau\tau} & the table restricted to transient states: the $|\Tr|\times|\Tr|$ matrix $\big(P(s,s')\big)_{s,s'\in\Tr}$.\\
+\pi & the stationary law: $\pi P=\pi$, $\sum_s\pi_s=1$, $\pi_s=0$ for $s\in\Tr$. Unique when there is one closed class.\\
+\|\pi\|^2 & $=\sum_{s\in S}\pi_s^2$.\\
+u & the uniform row vector $(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$ = law of the first signal token.\\
+X_1,X_2,\dots & the \textbf{signal chain}: the successive signal tokens of the sequence, ignoring noise. $X_1\sim u$, $X_{m+1}\sim P(X_m,\cdot)$.\\
+\sigma_t,\ \sigma(x) & signal indicator: $\sigma_t=\sigma(x_t)=\one[x_t\in S]$ (the source's $\nu_t=1-\sigma_t$ is the noise indicator).\\
+\tau(x) & transient indicator: $\tau(x)=\one[x\in\Tr]$ (0 for noise and for tokens in $C$).\\
+N_t & number of signal tokens among $x_0,\dots,x_{t-1}$: $N_t=\sigma_0+\dots+\sigma_{t-1}$.\\
+n_\tau(i),\ n_\tau & number of transient tokens among the keys $x_0,\dots,x_{i-1}$; $n_\tau$ = the total number in the whole (infinite) sequence.\\
+N_{\rm tr} & $=\tfrac14\one^\top(I-P_{\tau\tau})^{-1}\one$; we prove $N_{\rm tr}=\E\,n_\tau$ (F3).\\
+\text{query } i,\ \text{key } j & query position $i$; its keys are the strictly earlier positions $j=0,\dots,i-1$ ($i$ keys).\\
+h_j & histogram of the key's past: $h_j=\frac1j\sum_{k<j}e_{x_k}$ for $j\ge1$, and $h_0=e_{x_0}$ (key 0 sees itself).\\
+\mu_x & long-run frequency of token $x$: $\mu_s=\alpha\pi_s$ for signal $s$, $\mu_x=\frac{1-\alpha}4$ for noise $x$.\\
+b_x & readout bias: $b_{\rm sig}$ for signal $x$, $b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha}$ for noise $x$.\\
+G_n & $=\frac{\alpha}{\alpha+1+4b_{\rm sig}}$: attention's share of a noise target (as in \texttt{a2\_pull.pdf}).\\
+\psi(x) & the \textbf{key score} of token $x$ in the frozen-query functional: $\psi(x)=\frac{\mu_x}{\mu_x+b_x}$ (equal to $0$ when $\mu_x=0$).\\
+\varepsilon^R(x) & the bias defect on recurrent tokens: $\varepsilon^R(x)=\frac{b_{\rm sig}}{\alpha\pi_x+b_{\rm sig}}$ if $x\in C$, $0$ otherwise.\\
+g(x) & $=\mu_x\,\sigma(x)$: equal to $\alpha\pi_x$ for signal $x$, $0$ for noise. (So $g=0$ on transient and noise tokens.)\\
+\Phi_j & the frozen \textbf{overlap} of key $j$'s past with the query's past: $\Phi_j=\sum_{s\in S}\mu_sh_j[s]$, i.e.\ $\Phi_j=\frac1j\sum_{k<j}g(x_k)$ for $j\ge1$ and $\Phi_0=g(x_0)$.\\
+\bar\Phi_i & $=\frac1i\sum_{j<i}\Phi_j$, the average overlap over the $i$ keys.\\
+\mathrm{Cov}_{j<i}(a_j,b_j) & covariance over a key drawn uniformly from $\{0,..,i-1\}$: $\frac1i\sum_ja_jb_j-\big(\frac1i\sum_ja_j\big)\big(\frac1i\sum_jb_j\big)$.\\
+\MF_i[\psi] & the frozen-query functional $\E\big[\mathrm{Cov}_{j<i}(\psi(x_j),\Phi_j)\big]$; $\E$ = average over sequences of the fixed table.\\
+Q & the \textbf{lazy table} $Q=(1-\alpha)I+\alpha P$ (a step that moves w.p.\ $\alpha$ and stays w.p.\ $1-\alpha$).\\
+\lambda_m,\ \bar\lambda_j & $\lambda_m=\E[\pi_{X_m}]=uP^{m-1}\pi^\top$; \ $\bar\lambda_j=uQ^{j-1}\pi^\top$ for $j\ge1$, and $\bar\lambda_0:=\tfrac14$.\\
+\beta[\psi],\ \Gamma[\psi] & the coefficients in $\MF_i[\psi]=\big(\Gamma[\psi]H_{i-1}+\beta[\psi]\big)/i+o(1/i)$, $H_n=1+\frac12+\dots+\frac1n$.\\
+\text{M1, M2, M3} & $\text{M1}=\beta[-\tau]$, \ $\text{M2}=\beta[(1-G_n)\sigma]$, \ $\text{M3}=\beta[-\varepsilon^R]$, so $\beta=\text{M1}+\text{M2}+\text{M3}$.\\
+\bottomrule
+\end{tabularx}}
+
+%==================================================================== IDEA
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+Split the key score into ``is transient'' and ``is signal'': a transient key always has an all-zero overlap (its whole past is
+transient or noise), so it sits below the average and raising $c_2$ moves attention off it ($+\text{M1}$); whether a key is signal is
+a fresh coin flip that its own past never sees, but every \emph{later} key's past does, which makes noise keys look slightly
+better than signal keys ($-\text{M2}$), except key 0, which sees itself.
+\end{tcolorbox}
+
+\newpage
+%==================================================================== BORROWED
+{\Large\bfseries WHAT WE BORROW (CITED, NOT RE-PROVED HERE)}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMAS 1--3 OF \texttt{c2\_pull.pdf}}]
+{\small Full proofs: \texttt{c2\_pull\_lemma1\_proof.pdf}, \texttt{c2\_pull\_lemma2\_proof.pdf}, \texttt{c2\_pull\_lemma3\_proof.pdf}. Statements, briefly:}\par
+\textbf{Lemma 1 (the vote, exact).} At $\theta=0$, with $w_i=1/(f_i[y]+b[y])$ and $y=x_{i+1}$:
+\ $-\partial\ell_i/\partial c_2=w_i\,\mathrm{Cov}_{j<i}\big(\one[x_j=y],\ \langle h_i,h_j\rangle_S\big)$.
+
+\textbf{Lemma 2 (exchangeability, exact).} If the keys are exchangeable given their counts, $\E[\text{vote}_i]=0$.
+In particular the 3 tables with two closed classes give $P_c=0$ exactly.
+
+\textbf{Lemma 3 (the $b_2$ term cancels, exact identity).} $\sum_y\mathrm{Cov}_j(\one[x_j=y],\langle h_i,h_j\rangle_S)=0$; the
+$\ln T/T$ coefficient $\Gamma$ survives only through $b_{\rm sig}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=red!3,colframe=red!50!black,title={STEP A --- THE ASYMPTOTIC STEP ``QUERY SIDE FROZEN'' (SKETCHED + NUMERICS, NOT PROVED)}]
+In Lemma 1, for large $i$ the query-side quantities settle to their long-run values: $h_i[s]\to\mu_s$ on signal $s$, $f_i[y]\to\mu_y$,
+and the target law $\to\mu_y$. Replacing them (``freezing the query side''):
+\begin{align*}
+\langle h_i,h_j\rangle_S=\sum_{s\in S}h_i[s]h_j[s]\ &\longrightarrow\ \sum_{s\in S}\mu_sh_j[s]=\Phi_j,\\
+\sum_y\Pr(x_{i+1}=y)\,w_i\,\one[x_j=y]\ &\longrightarrow\ \sum_y\mu_y\frac{\one[x_j=y]}{\mu_y+b_y}=\frac{\mu_{x_j}}{\mu_{x_j}+b_{x_j}}=\psi(x_j).
+\end{align*}
+\texttt{c2\_expand} (Step 1) states $\E[\text{vote}_i]=\MF_i[\psi]+O(\ln^2i/i^2)$, with a sketch and numerical checks.
+\textbf{This document takes $\MF_i$ as its object and does not prove Step A.}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={HOW $\beta$ ENTERS $T\cdot P_c$ (PAGE 2 OF \texttt{c2\_pull.pdf})}]
+If $\MF_i[\psi]=(\Gamma H_{i-1}+\beta)/i+o(1/i)$, then averaging over the loss window $i\in[T/2,T)$ gives
+$T\cdot\frac2T\sum_{i=T/2}^{T-1}\frac{\beta}{i}=2\beta\,(H_{T-1}-H_{T/2-1})\to2\ln2\,\beta$: this is the
+``$2\ln2\,\beta$'' of the closed form. \texttt{c2\_expand} (Step 3) gives the expansion for a general $\psi$ with matrix formulas.
+\textbf{For the two pieces of this lemma we do not need Step 3:} we show directly that $i\,\MF_i[-\tau]$ and $i\,\MF_i[\sigma]$
+converge. A finite limit means there is no $H_{i-1}\approx\ln i$ term, i.e.\ $\Gamma[-\tau]=\Gamma[\sigma]=0$, and $\beta$ is the limit.
+\end{tcolorbox}
+
+%==================================================================== PART 0
+{\Large\bfseries PART 0. FIVE FACTS ABOUT THE SEQUENCE}
+
+Throughout, the table has exactly one closed class $C$, and $0<\alpha\le1$.
+
+\step{F1. Coins and the signal chain are independent (a way to generate the sequence).}
+Draw, all independently of each other:
+\begin{itemize}[leftmargin=16pt,itemsep=0pt,topsep=2pt]
+\item coins $\sigma_0,\sigma_1,\sigma_2,\dots$, each $1$ with probability $\alpha$ and $0$ otherwise;
+\item the signal chain $X_1\sim u$, \ $X_{m+1}\sim P(X_m,\cdot)$;
+\item noise draws, each uniform on $\{4,5,6,7\}$.
+\end{itemize}
+Set $x_t=X_{N_t+1}$ if $\sigma_t=1$ (the next unused signal token), and $x_t=$ the $t$-th noise draw if $\sigma_t=0$.
+
+\emph{Why this is the task's law.} At time $t$ the state is $X_{N_t}$ (the last signal token used; $\varnothing$ if $N_t=0$).
+With probability $\alpha$ ($\sigma_t=1$) we emit $X_{N_t+1}$, whose law given everything so far is $P(X_{N_t},\cdot)$ (Markov
+property of the chain $X$), or $u$ if $N_t=0$ (first signal token uniform). With probability $1-\alpha$ we emit a uniform noise
+token and the state does not change. This is rule 3 of the setup, step by step.
+
+\emph{Consequence used below.} Every signal token among $x_0,\dots,x_{t-1}$ is one of $X_1,\dots,X_{N_t}$, each used exactly once, in order.
+
+\step{F2. The closed class is absorbing, so a transient token has only transient signal tokens before it.}
+If $X_m\in C$, both successors of $X_m$ are in $C$ (definition of closed), so $X_{m+1}\in C$; repeating, $X_{m'}\in C$ for all $m'\ge m$.
+Contrapositive: if $X_m\in\Tr$ then $X_1,\dots,X_{m-1}\in\Tr$.
+
+\step{F3. The expected number of transient tokens is $N_{\rm tr}$.}
+\begin{align*}
+\E\,n_\tau&=\E\sum_{m\ge1}\one[X_m\in\Tr] \why{F1: the transient tokens are the $X_m\in\Tr$}\\
+&=\sum_{m\ge1}\Pr(X_m\in\Tr) \why{expectation of a sum of indicators}\\
+&=\sum_{m\ge1}\Pr(X_1\in\Tr,\dots,X_m\in\Tr) \why{F2: $X_m\in\Tr$ forces $X_1,..,X_{m-1}\in\Tr$}\\
+&=\sum_{m\ge1}u_{\Tr}\,P_{\tau\tau}^{\,m-1}\,\one \why{$X_1\sim u$; each step inside $\Tr$ uses $P_{\tau\tau}$}\\
+&=u_{\Tr}\,(I-P_{\tau\tau})^{-1}\,\one \why{geometric series, converges (below)}\\
+&=\tfrac14\,\one^\top(I-P_{\tau\tau})^{-1}\one=N_{\rm tr} \why{every entry of $u_{\Tr}$ is $\tfrac14$}
+\end{align*}
+\emph{Why the series converges.} Each $s\in S$ has 2 \emph{distinct} successors and a closed class contains both successors of each of its states,
+so $|C|\ge2$ and $|\Tr|\le2$. From any $s\in\Tr$, the set of states reachable from $s$ is closed, so it contains a closed class,
+which must be $C$ (there is only one). A shortest path from $s$ to $C$ passes through distinct transient states, so it has length
+$\le|\Tr|\le2$, and each step has probability $\ge\tfrac12$. Hence from any $s\in\Tr$ the chain is in $C$ after 2 steps with probability
+$\ge\tfrac14$ (and stays there, F2). So every row sum of $P_{\tau\tau}^2$ is $\le\tfrac34$, the terms of the series decay at least like
+$(\tfrac34)^{\lfloor m/2\rfloor}$, and $\sum_m P_{\tau\tau}^{m-1}=(I-P_{\tau\tau})^{-1}$. In particular $\E\,n_\tau<\infty$.
+(If $\Tr=\varnothing$ then $n_\tau=0$ and $N_{\rm tr}=0$.)
+
+\step{F4. Law of large numbers for the overlap: $\Phi_j\to\alpha^2\|\pi\|^2$ almost surely.}
+\begin{align*}
+\Phi_j&=\frac1j\sum_{k<j}g(x_k) \why{definition, $j\ge1$}\\
+&=\frac1j\sum_{k<j}\sigma_k\,\alpha\pi_{x_k} \why{$g=\alpha\pi$ on signal, $0$ on noise}\\
+&=\frac{\alpha}{j}\sum_{m=1}^{N_j}\pi_{X_m} \why{F1: the signal tokens before $j$ are $X_1..X_{N_j}$}\\
+&=\alpha\cdot\frac{N_j}{j}\cdot\frac1{N_j}\sum_{m=1}^{N_j}\pi_{X_m} \why{multiply and divide by $N_j$ (when $N_j\ge1$)}
+\end{align*}
+As $j\to\infty$: $N_j/j\to\alpha$ (strong law of large numbers for the i.i.d.\ coins), $N_j\to\infty$, and
+$\frac1n\sum_{m\le n}\pi_{X_m}\to\sum_s\pi_s\cdot\pi_s=\|\pi\|^2$ (ergodic theorem for a finite Markov chain with one closed class: the
+fraction of times the chain is at $s$ tends to $\pi_s$; the finitely many steps before absorption into $C$ do not matter).
+Hence $\Phi_j\to\alpha\cdot\alpha\cdot\|\pi\|^2=\alpha^2\|\pi\|^2$ almost surely, and therefore also the average
+$\bar\Phi_i=\frac1i\sum_{j<i}\Phi_j\to\alpha^2\|\pi\|^2$ (the average of a convergent sequence converges to the same limit).
+Also $0\le\Phi_j\le\alpha\max_s\pi_s\le\alpha$ for every $j$ (an average of numbers in $[0,\alpha]$).
+
+\step{F5. The lazy table forgets its start: $uQ^n\to\pi$, and $\E[P^{B}]=Q^n$ for $B\sim\mathrm{Bin}(n,\alpha)$.}
+For $0<\alpha<1$: $Q=(1-\alpha)I+\alpha P$ is a transition matrix (rows sum to $(1-\alpha)+\alpha=1$), it has the same closed class $C$ as $P$
+(the same off-diagonal pattern), and $Q(s,s)\ge1-\alpha>0$, so it is aperiodic. Also $\pi Q=(1-\alpha)\pi+\alpha\pi P=\pi$. By the convergence
+theorem for finite aperiodic chains with one closed class, every row of $Q^n$ tends to $\pi$; so $uQ^n\to\pi$ and
+$uQ^n\pi^\top\to\pi\pi^\top=\|\pi\|^2$. The second claim is the binomial theorem ($I$ and $P$ commute):
+\begin{align*}
+\E[P^{B}]=\sum_{b=0}^n\binom nb\alpha^b(1-\alpha)^{n-b}P^b=\big((1-\alpha)I+\alpha P\big)^n=Q^n.
+\end{align*}
+
+\newpage
+%==================================================================== PART 1
+{\Large\bfseries PART 1. THE EXACT SPLIT OF THE KEY SCORE}
+
+\step{Step 1.1 \ The score of a noise token is $G_n$.} For noise $x$: $\mu_x=\frac{1-\alpha}4$, $b_x=b_{\rm noise}=\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha}$ \ ($0<\alpha<1$).
+\begin{align*}
+\psi(x)&=\frac{\frac{1-\alpha}4}{\frac{1-\alpha}4+\frac{(1-\alpha)(1+4b_{\rm sig})}{4\alpha}} \why{definition of $\psi$}\\
+&=\frac{1}{1+\frac{1+4b_{\rm sig}}{\alpha}} \why{divide top and bottom by $\frac{1-\alpha}{4}$}\\
+&=\frac{\alpha}{\alpha+1+4b_{\rm sig}}=G_n \why{multiply top and bottom by $\alpha$}
+\end{align*}
+(At $\alpha=1$ there are no noise tokens; we still write $G_n=\frac1{2+4b_{\rm sig}}$, it never multiplies anything nonzero.)
+
+\step{Step 1.2 \ The score of a transient token is $0$.} For $x\in\Tr$: $\pi_x=0$, so $\mu_x=\alpha\pi_x=0$ and $\psi(x)=\frac{0}{0+b_{\rm sig}}=0$
+(for $b_{\rm sig}=0$ we use the convention $\psi=0$ when $\mu=0$).
+
+\step{Step 1.3 \ The score of a recurrent token is $1-\varepsilon^R(x)$.} For $x\in C$:
+\begin{align*}
+\psi(x)=\frac{\alpha\pi_x}{\alpha\pi_x+b_{\rm sig}}=\frac{(\alpha\pi_x+b_{\rm sig})-b_{\rm sig}}{\alpha\pi_x+b_{\rm sig}}=1-\frac{b_{\rm sig}}{\alpha\pi_x+b_{\rm sig}}=1-\varepsilon^R(x).
+\end{align*}
+
+\step{Step 1.4 \ The split.} Claim: $\psi(x)=G_n+(1-G_n)\sigma(x)-\tau(x)-\varepsilon^R(x)$ for all 8 tokens. Check the three kinds:
+\begin{align*}
+\text{noise:}&\quad G_n+(1-G_n)\cdot0-0-0=G_n \why{Step 1.1 \checkmark}\\
+\text{transient:}&\quad G_n+(1-G_n)\cdot1-1-0=0 \why{Step 1.2 \checkmark}\\
+\text{recurrent:}&\quad G_n+(1-G_n)\cdot1-0-\varepsilon^R(x)=1-\varepsilon^R(x) \why{Step 1.3 \checkmark}
+\end{align*}
+
+\step{Step 1.5 \ $\MF_i$ is linear in $\psi$ and kills constants.} For numbers $a,a'$ and token functions $\psi,\psi'$:
+\begin{align*}
+\mathrm{Cov}_{j<i}(a\psi_j+a'\psi'_j,\Phi_j)
+&=\tfrac1i\textstyle\sum_j(a\psi_j+a'\psi'_j)\Phi_j-\big(\tfrac1i\sum_j(a\psi_j+a'\psi'_j)\big)\bar\Phi_i \why{definition of $\mathrm{Cov}_{j<i}$}\\
+&=a\big[\tfrac1i\textstyle\sum_j\psi_j\Phi_j-\big(\tfrac1i\sum_j\psi_j\big)\bar\Phi_i\big] \why{regroup the $a$ terms \dots}\\
+&\quad+a'\big[\tfrac1i\textstyle\sum_j\psi'_j\Phi_j-\big(\tfrac1i\sum_j\psi'_j\big)\bar\Phi_i\big] \why{\dots and the $a'$ terms}\\
+&=a\,\mathrm{Cov}_{j<i}(\psi_j,\Phi_j)+a'\,\mathrm{Cov}_{j<i}(\psi'_j,\Phi_j). \why{definition again}
+\end{align*}
+For a constant $\psi\equiv c$: $\mathrm{Cov}_{j<i}(c,\Phi_j)=c\,\bar\Phi_i-c\,\bar\Phi_i=0$. Taking $\E$ keeps linearity. Therefore, from Step 1.4,
+\[
+\boxed{\ \MF_i[\psi]=(1-G_n)\,\MF_i[\sigma]+\MF_i[-\tau]+\MF_i[-\varepsilon^R]\qquad\text{for every }i\ \text{(exact)}.\ }
+\]
+The last piece has $|\varepsilon^R|\le\frac{b_{\rm sig}}{\alpha\min_{s\in C}\pi_s}$: it vanishes when $b_{\rm sig}=0$ and is M3 (not part of this lemma).
+
+%==================================================================== PART 2
+{\Large\bfseries PART 2. MECHANISM M1: TRANSIENT KEYS}
+
+\step{Step 2.1 \ A transient key has zero overlap: $\tau(x_j)\,\Phi_j=0$ for every key $j$ and every sequence.}
+\emph{Key $j=0$.} $\Phi_0=g(x_0)$. If $x_0\in\Tr$ then $g(x_0)=\alpha\pi_{x_0}=0$. So $\tau(x_0)\Phi_0=0$. If $x_0\notin\Tr$ then $\tau(x_0)=0$.\\
+\emph{Key $j\ge1$.} If $\tau(x_j)=0$ there is nothing to show. If $x_j\in\Tr$, then $x_j=X_m$ for some $m$ (F1), and by F2 the signal tokens before it,
+$X_1,\dots,X_{m-1}$, are all transient. So every $x_k$ with $k<j$ is either noise ($g=0$) or transient ($g=\alpha\cdot0=0$), and
+$\Phi_j=\frac1j\sum_{k<j}g(x_k)=0$.
+\[
+\Rightarrow\quad \sum_{j<i}\tau(x_j)\,\Phi_j=0\qquad\text{(pathwise, exact).}
+\]
+
+\step{Step 2.2 \ The covariance of a transient key with its overlap, one sequence.}
+\begin{align*}
+\mathrm{Cov}_{j<i}(-\tau(x_j),\Phi_j)
+&=-\frac1i\sum_{j<i}\tau(x_j)\Phi_j+\Big(\frac1i\sum_{j<i}\tau(x_j)\Big)\Big(\frac1i\sum_{j<i}\Phi_j\Big) \why{definition of $\mathrm{Cov}_{j<i}$}\\
+&=0+\Big(\frac1i\sum_{j<i}\tau(x_j)\Big)\bar\Phi_i \why{Step 2.1; definition of $\bar\Phi_i$}\\
+&=\frac{n_\tau(i)}{i}\,\bar\Phi_i \why{$\sum_{j<i}\tau(x_j)$ counts transient keys}
+\end{align*}
+
+\step{Step 2.3 \ Exact formula for every $i$.} Take the expectation and multiply by $i$:
+\[
+\boxed{\ i\,\MF_i[-\tau]=\E\big[\,n_\tau(i)\,\bar\Phi_i\,\big]\ \ge0\ }
+\qquad(\text{both factors are}\ \ge0).
+\]
+In words: raising $c_2$ moves attention from the transient keys (overlap exactly $0$) to the average key (overlap $\bar\Phi_i$), and
+transient tokens are never targets in the long run ($\psi=0$ on them), so every such move is a gain.
+
+\step{Step 2.4 \ The limit.}
+\begin{itemize}[leftmargin=16pt,itemsep=1pt,topsep=1pt]
+\item $n_\tau(i)\to n_\tau$ as $i\to\infty$ ($n_\tau(i)$ only grows, and eventually equals the total count, which is finite a.s.\ since $\E n_\tau<\infty$, F3);
+\item $\bar\Phi_i\to\alpha^2\|\pi\|^2$ almost surely (F4);
+\item so $n_\tau(i)\,\bar\Phi_i\to n_\tau\,\alpha^2\|\pi\|^2$ almost surely (product of two convergent sequences);
+\item domination: $0\le n_\tau(i)\bar\Phi_i\le n_\tau\cdot\alpha$ (F4: $\bar\Phi_i\le\alpha$), and $\E[\alpha n_\tau]=\alpha N_{\rm tr}<\infty$ (F3).
+\end{itemize}
+By the dominated convergence theorem the expectation converges to the expectation of the limit:
+\begin{align*}
+\lim_{i\to\infty}i\,\MF_i[-\tau]&=\E\big[n_\tau\,\alpha^2\|\pi\|^2\big] \why{dominated convergence}\\
+&=\alpha^2\|\pi\|^2\,\E\,n_\tau \why{$\alpha^2\|\pi\|^2$ is a number}\\
+&=\alpha^2\|\pi\|^2\,N_{\rm tr}=\text{M1}. \why{F3}
+\end{align*}
+Because the limit is finite, $\MF_i[-\tau]$ has no $\ln i/i$ term: $\Gamma[-\tau]=0$ and $\beta[-\tau]=\text{M1}$. Note M1 does not depend on $b_{\rm sig}$.
+
+%==================================================================== PART 3
+{\Large\bfseries PART 3. MECHANISM M2: NOISE KEYS AND KEY 0}
+
+Here the key score is $\sigma$ (signal $=1$, noise $=0$). Write $\sigma_j=\sigma(x_j)$.
+
+\step{Step 3.1 \ Rewrite $\MF_i[\sigma]$ with covariances of single keys.}
+For any two keys, $\E[\sigma_k\Phi_j]=\E[\sigma_k]\E[\Phi_j]+\mathrm{Cov}(\sigma_k,\Phi_j)=\alpha\,\E\Phi_j+\mathrm{Cov}(\sigma_k,\Phi_j)$
+(here $\mathrm{Cov}$ without subscript is the ordinary covariance over sequences). Then
+\begin{align*}
+\MF_i[\sigma]&=\E\Big[\frac1i\sum_j\sigma_j\Phi_j\Big]-\E\Big[\Big(\frac1i\sum_k\sigma_k\Big)\Big(\frac1i\sum_j\Phi_j\Big)\Big] \why{definition}\\
+&=\frac1i\sum_j\E[\sigma_j\Phi_j]-\frac1{i^2}\sum_j\sum_k\E[\sigma_k\Phi_j] \why{expand the product; linearity of $\E$}\\
+&=\frac1i\sum_j\big(\alpha\E\Phi_j+\mathrm{Cov}(\sigma_j,\Phi_j)\big) \why{the identity above, first sum}\\
+&\quad-\frac1{i^2}\sum_j\sum_k\big(\alpha\E\Phi_j+\mathrm{Cov}(\sigma_k,\Phi_j)\big) \why{the identity above, second sum}\\
+&=\frac{\alpha}i\sum_j\E\Phi_j+\frac1i\sum_j\mathrm{Cov}(\sigma_j,\Phi_j) \why{split the first sum}\\
+&\quad-\frac{\alpha}{i}\sum_j\E\Phi_j-\frac1{i^2}\sum_j\sum_k\mathrm{Cov}(\sigma_k,\Phi_j) \why{$\sum_k$ of a $k$-free term is $i$ times it}\\
+&=\frac1i\sum_{j<i}\mathrm{Cov}(\sigma_j,\Phi_j)-\frac1{i^2}\sum_{j<i}\sum_{k<i}\mathrm{Cov}(\sigma_k,\Phi_j). \why{the $\alpha$ terms cancel}
+\end{align*}
+We now compute every single covariance $\mathrm{Cov}(\sigma_k,\Phi_j)$.
+
+\step{Step 3.2 \ A key never sees its own coin: $\mathrm{Cov}(\sigma_j,\Phi_j)=0$ for $j\ge1$.}
+For $j\ge1$, $\Phi_j$ is a function of $x_0,\dots,x_{j-1}$, which by F1 are functions of the coins $\sigma_0,..,\sigma_{j-1}$, the signal chain and the noise
+draws. The coin $\sigma_j$ is independent of all of these (F1). Independent variables have covariance $0$.
+
+\step{Step 3.3 \ Key 0 sees itself: $\mathrm{Cov}(\sigma_0,\Phi_0)=\frac{\alpha^2(1-\alpha)}4$.}
+$\Phi_0=g(x_0)=\sigma_0\,\alpha\,\pi_{X_1}$ (if $x_0$ is signal it is $X_1$; if noise, $g=0$).
+\begin{align*}
+\E[\pi_{X_1}]&=\textstyle\sum_s\tfrac14\pi_s=\tfrac14 \why{$X_1\sim u$; $\sum_s\pi_s=1$}\\
+\E[\sigma_0\Phi_0]&=\E[\sigma_0^2\,\alpha\,\pi_{X_1}]=\alpha\,\E[\sigma_0]\,\E[\pi_{X_1}]=\alpha\cdot\alpha\cdot\tfrac14 \why{$\sigma_0^2=\sigma_0$; independence (F1)}\\
+\E[\Phi_0]&=\alpha\,\E[\sigma_0]\,\E[\pi_{X_1}]=\tfrac{\alpha^2}4 \why{same}\\
+\mathrm{Cov}(\sigma_0,\Phi_0)&=\E[\sigma_0\Phi_0]-\E[\sigma_0]\E[\Phi_0]=\tfrac{\alpha^2}4-\alpha\cdot\tfrac{\alpha^2}4=\tfrac{\alpha^2(1-\alpha)}4 \why{definition of covariance}
+\end{align*}
+
+\step{Step 3.4 \ A later coin does not affect an earlier key: $\mathrm{Cov}(\sigma_k,\Phi_j)=0$ when $k>j$, or $k\ge j\ge1$.}
+If $j\ge1$ and $k\ge j$: $\Phi_j$ depends on $x_0..x_{j-1}$ only, $\sigma_k$ is independent of them (F1). If $j=0$ and $k\ge1$: $\Phi_0$ depends on $x_0$ only, and $\sigma_k$ is
+independent of $x_0$. (The case $k=j\ge1$ is Step 3.2; the case $k=j=0$ is Step 3.3.)
+
+\step{Step 3.5 \ An earlier coin raises a later key's overlap: for $k<j$, \ $\mathrm{Cov}(\sigma_k,\Phi_j)=\frac{\alpha^2(1-\alpha)}{j}\,\bar\lambda_j$.}
+\begin{align*}
+\Phi_j&=\frac{\alpha}{j}\sum_{m=1}^{N_j}\pi_{X_m} \why{F4, third line}\\
+\E\big[\Phi_j\,\big|\,\text{coins}\big]&=\frac{\alpha}{j}\sum_{m=1}^{N_j}\E[\pi_{X_m}] \why{chain independent of the coins (F1)}\\
+&=\frac{\alpha}{j}\,F(N_j),\qquad F(n):=\sum_{m=1}^n\lambda_m \why{$\lambda_m=\E\,\pi_{X_m}$}\\
+\mathrm{Cov}(\sigma_k,\Phi_j)&=\mathrm{Cov}\big(\sigma_k,\ \E[\Phi_j\,|\,\text{coins}]\big) \why{law of total covariance ($\sigma_k$ is a coin)}\\
+&=\frac{\alpha}{j}\,\mathrm{Cov}\big(\sigma_k,F(N_j)\big) \why{previous line}
+\end{align*}
+Now split $N_j=\sigma_k+N'$ with $N'=\sum_{l<j,\,l\ne k}\sigma_l\sim\mathrm{Bin}(j-1,\alpha)$, independent of $\sigma_k$ (here $k<j$ is used: $\sigma_k$ is one of the coins counted by $N_j$).
+\begin{align*}
+\E[\sigma_kF(N_j)]&=\alpha\,\E[F(1+N')] \why{only $\sigma_k=1$ contributes}\\
+\E[F(N_j)]&=\alpha\,\E[F(1+N')]+(1-\alpha)\,\E[F(N')] \why{condition on $\sigma_k$}\\
+\mathrm{Cov}(\sigma_k,F(N_j))&=\alpha\E[F(1+N')]-\alpha\big(\alpha\E[F(1+N')]+(1-\alpha)\E[F(N')]\big) \why{definition of covariance}\\
+&=\alpha(1-\alpha)\,\E\big[F(1+N')-F(N')\big] \why{collect terms}\\
+&=\alpha(1-\alpha)\,\E\big[\lambda_{1+N'}\big] \why{$F(n+1)-F(n)=\lambda_{n+1}$}\\
+&=\alpha(1-\alpha)\,u\,\E\big[P^{N'}\big]\pi^\top \why{$\lambda_m=uP^{m-1}\pi^\top$}\\
+&=\alpha(1-\alpha)\,u\,Q^{j-1}\pi^\top=\alpha(1-\alpha)\,\bar\lambda_j \why{F5 with $n=j-1$}
+\end{align*}
+Multiplying by $\frac{\alpha}{j}$ gives the claim. In words: one extra signal coin before $j$ adds one more signal token to key $j$'s past, worth
+on average $\bar\lambda_j\approx\|\pi\|^2$ (the expected $\pi$-value of a signal token), shared over $j$ positions.
+
+\step{Step 3.6 \ Sum over the earlier coins.} For $j\ge1$ there are exactly $j$ coins $k<j$, all with the same covariance:
+\[
+\sum_{k<j}\mathrm{Cov}(\sigma_k,\Phi_j)=j\cdot\frac{\alpha^2(1-\alpha)}{j}\bar\lambda_j=\alpha^2(1-\alpha)\,\bar\lambda_j .
+\]
+
+\step{Step 3.7 \ Assemble (exact for every $i\ge1$).}
+\begin{align*}
+\frac1i\sum_{j<i}\mathrm{Cov}(\sigma_j,\Phi_j)&=\frac1i\cdot\frac{\alpha^2(1-\alpha)}4 \why{Steps 3.2, 3.3: only $j=0$}\\
+\sum_{j<i}\sum_{k<i}\mathrm{Cov}(\sigma_k,\Phi_j)&=\underbrace{\frac{\alpha^2(1-\alpha)}4}_{j=0,\ k=0}+\sum_{j=1}^{i-1}\underbrace{\alpha^2(1-\alpha)\bar\lambda_j}_{k<j} \why{Steps 3.3, 3.4, 3.6}\\
+&=\alpha^2(1-\alpha)\sum_{j=0}^{i-1}\bar\lambda_j \why{$\bar\lambda_0:=\tfrac14$}\\
+\MF_i[\sigma]&=\frac{\alpha^2(1-\alpha)}{4i}-\frac{\alpha^2(1-\alpha)}{i^2}\sum_{j=0}^{i-1}\bar\lambda_j \why{Step 3.1}
+\end{align*}
+\[
+\boxed{\ i\,\MF_i[\sigma]=\alpha^2(1-\alpha)\Big[\ \underbrace{\tfrac14}_{\text{key 0 sees itself}}\ -\ \underbrace{\tfrac1i\textstyle\sum_{j=0}^{i-1}\bar\lambda_j}_{\text{later keys see earlier coins}}\ \Big]\qquad\text{(exact)}\ }
+\]
+(At $\alpha=1$ every key is signal, $\sigma\equiv1$ is a constant, and both sides are $0$; we did not need F5 there.)
+
+\step{Step 3.8 \ The limit.} For $0<\alpha<1$, $\bar\lambda_j=uQ^{j-1}\pi^\top\to\|\pi\|^2$ (F5), so the average $\frac1i\sum_{j=0}^{i-1}\bar\lambda_j\to\|\pi\|^2$
+(average of a convergent sequence; the single term $\bar\lambda_0=\tfrac14$ is diluted by $1/i$). Hence
+\begin{align*}
+\lim_{i\to\infty}i\,\MF_i[\sigma]&=\alpha^2(1-\alpha)\big(\tfrac14-\|\pi\|^2\big)=-(1-\alpha)\,\alpha^2\big(\|\pi\|^2-\tfrac14\big),\\
+\lim_{i\to\infty}i\,\MF_i[(1-G_n)\sigma]&=-(1-G_n)(1-\alpha)\,\alpha^2\big(\|\pi\|^2-\tfrac14\big)=\text{M2}. \why{linearity (Step 1.5)}
+\end{align*}
+Again the limit is finite, so $\Gamma[\sigma]=0$ and $\beta[(1-G_n)\sigma]=\text{M2}$. Since the convergence in F5 is geometric for a finite aperiodic chain,
+in fact $i\,\MF_i[\sigma]=-(1-\alpha)\alpha^2(\|\pi\|^2-\tfrac14)+O(1/i)$.
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={READING THE TWO TERMS OF M2 (MATCHES THE SOURCE'S WORDS)}]
+\textbf{$-\|\pi\|^2$ (``noise keys have more signal pasts'').} A key's own coin never enters its own past (Step 3.2), but it enters the past of every later key
+(Step 3.5). In the within-sequence covariance this makes signal keys sit at slightly \emph{lower} overlap than average, i.e.\ noise keys at slightly higher
+overlap: raising $c_2$ moves attention toward noise keys, which hurts signal targets. \textbf{$+\frac14$ (``key 0 sees itself'').} Key 0's past is its own token
+($h_0=e_{x_0}$): a noise key 0 has overlap exactly $0$, a signal key 0 has overlap $\alpha\pi_{x_0}$ with mean $\alpha/4$ (Step 3.3). \textbf{Weight $1-G_n$.}
+The key score is $G_n$ on noise and $\approx1$ on signal; only the contrast $1-G_n$ matters (constants drop, Step 1.5), because $b_{\rm noise}$ already gives noise
+targets the share $1-G_n$ of their probability.
+\end{tcolorbox}
+
+%==================================================================== PART 4
+{\Large\bfseries PART 4. THE SIGNS}
+
+\step{Step 4.1 \ M1 $\ge0$.} $\alpha^2\ge0$, $\|\pi\|^2\ge0$, and $N_{\rm tr}=\E n_\tau\ge0$ (F3: an expected count). So $\text{M1}\ge0$, with $\text{M1}>0$
+exactly when the table has a transient state (then $N_{\rm tr}\ge\frac14>0$, since the first signal token is transient w.p.\ $\ge\frac14$).
+
+\step{Step 4.2 \ $\|\pi\|^2\ge\frac14$ (Cauchy--Schwarz).}
+\begin{align*}
+1=\Big(\sum_{s\in S}\pi_s\Big)^2&=\Big(\sum_{s\in S}1\cdot\pi_s\Big)^2 \why{$\pi$ is a probability vector}\\
+&\le\Big(\sum_{s\in S}1^2\Big)\Big(\sum_{s\in S}\pi_s^2\Big) \why{Cauchy--Schwarz}\\
+&=4\,\|\pi\|^2 \why{4 signal states}
+\end{align*}
+so $\|\pi\|^2-\frac14\ge0$, with equality iff $\pi$ is uniform on all 4 states.
+
+\step{Step 4.3 \ M2 $\le0$.} $0<1-G_n=\frac{1+4b_{\rm sig}}{\alpha+1+4b_{\rm sig}}\le1$, \ $0\le1-\alpha$, \ $\alpha^2\ge0$, and $\|\pi\|^2-\frac14\ge0$ (Step 4.2).
+A product of nonnegative numbers is nonnegative; with the minus sign, $\text{M2}\le0$. $\text{M2}=0$ exactly when $\alpha=1$ or $\pi$ is uniform
+(the 87 doubly-stochastic tables). \hfill$\square$
+
+%==================================================================== EXAMPLE
+\bigskip
+{\Large\bfseries WORKED EXAMPLE (CHECK BY HAND)}
+
+\textbf{The table.} Successors: $0\to\{0,1\}$, $1\to\{0,1\}$, $2\to\{0,1\}$, $3\to\{1,3\}$. Closed class $C=\{0,1\}$ (both successors of 0 and of 1 are in $\{0,1\}$);
+transient $\Tr=\{2,3\}$. Stationary law: on $C$ the chain jumps to 0 or 1 with probability $\frac12$ each, so $\pi=(\frac12,\frac12,0,0)$ and
+$\|\pi\|^2=\frac14+\frac14=\frac12$.
+
+\textbf{$N_{\rm tr}$.} $P_{\tau\tau}=\begin{pmatrix}P(2,2)&P(2,3)\\P(3,2)&P(3,3)\end{pmatrix}=\begin{pmatrix}0&0\\0&\frac12\end{pmatrix}$,
+\ $(I-P_{\tau\tau})^{-1}=\begin{pmatrix}1&0\\0&2\end{pmatrix}$, \ $N_{\rm tr}=\frac14(1+2)=\frac34$.
+(Directly: the first signal token is 2 w.p.\ $\frac14$ (then 1 transient token), or 3 w.p.\ $\frac14$ (then 3 repeats a geometric number of times, mean 2).)
+
+\textbf{The numbers at $\alpha=0.6$, $b_{\rm sig}=0.01$.} $\text{M1}=0.36\cdot\frac12\cdot\frac34=0.135$; \ $G_n=\frac{0.6}{1.64}=0.36585$;
+\ $\text{M2}=-(0.63415)(0.4)(0.36)(\frac14)=-0.022829$.
+
+\textbf{One sequence, $i=8$ keys.} $x_0..x_7=(2,\,5,\,0,\,1,\,6,\,1,\,0,\,4)$ (valid: 2 is a first signal token; $2\to0$, $0\to1$, $1\to1$, $1\to0$ are allowed; 5, 6, 4 are noise).
+$g=\alpha\pi$ on signal: $g(0)=g(1)=0.3$, $g(2)=g(3)=0$, $g(\text{noise})=0$.
+
+\begin{center}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c|cccccccc}\toprule
+key $j$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule
+$x_j$ & 2 & 5 & 0 & 1 & 6 & 1 & 0 & 4\\
+$g(x_j)$ & 0 & 0 & 0.3 & 0.3 & 0 & 0.3 & 0.3 & 0\\
+$\sum_{k<j}g(x_k)$ & -- & 0 & 0 & 0.3 & 0.6 & 0.6 & 0.9 & 1.2\\
+$\Phi_j$ & $g(x_0)=0$ & $\frac01=0$ & $\frac02=0$ & $\frac{1}{10}$ & $\frac3{20}$ & $\frac3{25}$ & $\frac3{20}$ & $\frac6{35}$\\
+$\tau(x_j)$ & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+$\sigma(x_j)$ & 1 & 0 & 1 & 1 & 0 & 1 & 1 & 0\\\bottomrule
+\end{tabular}\end{center}
+\begin{align*}
+\textstyle\sum_j\tau(x_j)\Phi_j&=\Phi_0=0 \why{Step 2.1 \checkmark\ (key 0 is transient and sees only itself)}\\
+\textstyle\sum_j\Phi_j&=\tfrac1{10}+\tfrac3{20}+\tfrac3{25}+\tfrac3{20}+\tfrac6{35} \why{keys 0,1,2 contribute 0}\\
+&=\tfrac{70+105+84+105+120}{700}=\tfrac{484}{700}=\tfrac{121}{175} \why{common denominator 700}\\
+\bar\Phi_8&=\tfrac18\cdot\tfrac{121}{175}=\tfrac{121}{1400}=0.08643 \why{average over 8 keys}\\
+\mathrm{Cov}_{j<8}(-\tau,\Phi)&=\tfrac{n_\tau(8)}8\bar\Phi_8=\tfrac18\cdot\tfrac{121}{1400}=+0.01080 \why{Step 2.2, $n_\tau(8)=1$}\\
+\textstyle\sum_j\sigma(x_j)\Phi_j&=\Phi_0+\Phi_2+\Phi_3+\Phi_5+\Phi_6 \why{signal keys 0,2,3,5,6}\\
+&=0+0+\tfrac1{10}+\tfrac3{25}+\tfrac3{20}=\tfrac{37}{100} \why{table}\\
+\mathrm{Cov}_{j<8}(\sigma,\Phi)&=\tfrac18\cdot\tfrac{37}{100}-\tfrac58\cdot\tfrac{121}{1400} \why{definition; 5 of 8 keys are signal}\\
+&=\tfrac{518-605}{11200}=-\tfrac{87}{11200}=-0.00777 \why{common denominator 11200}
+\end{align*}
+The noise keys 4 and 7 have overlaps $0.15$ and $0.171$ --- above the average of the signal keys ($0.074$): they ``see'' the signal tokens before them, while
+noise key 1 is early and sees nothing. On this one sequence the signal-score covariance is negative, as M2 predicts on average.
+
+\textbf{The exact finite-$i$ formula of Step 3.7 on this table ($\alpha=0.6$).}
+$Q=0.4I+0.6P$, $u=(\frac14,\frac14,\frac14,\frac14)$. Then
+\[\bar\lambda_1=u\pi^\top=0.25,\ \ \bar\lambda_2=uQ\pi^\top=0.3625,\ \ \bar\lambda_3=0.41875,\ \ \bar\lambda_4=0.449125,\ \ \dots\ \to\ 0.5=\|\pi\|^2.\]
+(Check $\bar\lambda_2$ by hand: $uQ=(0.325,\,0.4,\,0.1,\,0.175)$, and $\frac12\cdot0.325+\frac12\cdot0.4=0.3625$.)
+\begin{center}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcccccc}\toprule
+$i$ & 6 & 10 & 100 & 1000 & 10000 & limit\\\midrule
+$i\,\MF_i[\sigma]$ (exact, Step 3.7) & $-0.01673$ & $-0.02364$ & $-0.03474$ & $-0.03587$ & $-0.03599$ & $-0.036$\\
+$i\,\MF_i[-\tau]$ (Monte Carlo) & & & $0.1133(7)$ & $0.1311(9)$ & $0.1340(10)$ & $0.135$\\\bottomrule
+\end{tabular}\end{center}
+{\small Limits: $-(1-\alpha)\alpha^2(\|\pi\|^2-\frac14)=-(0.4)(0.36)(0.25)=-0.036$ and $\text{M1}=0.135$. Monte Carlo: $4\times10^4$ sequences, standard error in brackets.}
+
+%==================================================================== NUMERICAL CHECKS
+{\Large\bfseries NUMERICAL CHECKS}
+
+{\small CPU only; script \texttt{\textasciitilde/.cache/ashu\_tmp/c2\_l45/check\_lemma45.py} (and \texttt{mc\_m1.py} for the Monte Carlo column).}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black]
+\checkmark\ \textbf{Step 2.1 pathwise:} on \emph{all} $8^i$ sequences ($i=5,6$; $\alpha=0.3,0.6,1$) of the example table, $\max|\sum_j\tau(x_j)\Phi_j|=0$ exactly.\\
+\checkmark\ \textbf{Steps 2.3 and 3.7 exact:} $\MF_i[-\tau]$ and $\MF_i[\sigma]$ by brute-force enumeration of all $8^i$ sequences vs.\ the boxed formulas:
+equal to 12 significant digits in all 6 cases (e.g.\ $\alpha=0.6$, $i=6$: $\MF_6[-\tau]=4.391962500\times10^{-3}$, $\MF_6[\sigma]=-2.788650000\times10^{-3}$, both identical).\\
+\checkmark\ \textbf{Limits vs.\ the independent matrix formulas of \texttt{c2\_expand}} (\texttt{beta\_functional}, all 1293 one-class tables, $\alpha=0.2,0.6,0.9$):
+$\max|\beta[-\tau]-\alpha^2\|\pi\|^2N_{\rm tr}|\le6\times10^{-16}$, \ $\max|\beta[\sigma]+(1-\alpha)\alpha^2(\|\pi\|^2-\frac14)|\le4\times10^{-17}$,
+\ $\max|\Gamma[-\tau]|,\max|\Gamma[\sigma]|\le4\times10^{-19}$ (zero log terms, as proved).\\
+\checkmark\ \textbf{Counts:} 3 two-class tables; 642 tables with a transient state ($\text{M1}>0$); 87 one-class tables with uniform $\pi$ ($\text{M2}=0$).
+\end{tcolorbox}
+
+%==================================================================== GAP
+\begin{tcolorbox}[colback=red!5,colframe=red!60!black,title={GAP / CORRECTION (WHAT THE SOURCE BOX DOES NOT SAY)}]
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=0pt]
+\item \textbf{Object.} ``Proved'' is true for the frozen-query functional $\MF_i$ (this document: fully rigorous, limits by dominated convergence and
+the Markov-chain convergence theorem). The link to the true gradient, $\E[\text{vote}_i]=\MF_i[\psi]+O(\ln^2i/i^2)$, is only sketched and checked
+numerically (as the status line of \texttt{c2\_pull.pdf} says). So M1, M2 are \emph{proved} pieces of the $1/T$ coefficient of $\MF$, and pieces of
+$T\cdot P_c$ only modulo Step A.
+\item \textbf{Two-class tables.} The formula for M2 needs a unique $\pi$; it holds for the 1293 one-class tables. For the 3 two-class tables
+$P_c=0$ exactly (Lemma 2), so one must set $\text{M1}=\text{M2}=\text{M3}=0$ there (M1 is $0$ anyway: no transient states). Plugging any $\pi$ into M2
+for these tables would be wrong (this was the error corrected in \texttt{c2\_mech/REPORT.md}).
+\item \textbf{Asymptotic only.} M1 and M2 are limits ($i\to\infty$). At finite $i$ the exact values are the boxed formulas of Steps 2.3, 3.7, which on the
+example approach the limits from below in size ($i=100$ gives 84\% of M1 and 96\% of $\beta[\sigma]$).
+This is consistent with $T=100$ reaching only 30--70\% of the closed form (page 5 of \texttt{c2\_pull.pdf}); Step A adds its own finite-$T$ error.
+\item \textbf{Not covered:} M3 $=\beta[-\varepsilon^R]$ (and $\Gamma$). Its existence uses the general expansion of \texttt{c2\_expand} Step 3. Note
+$\varepsilon^R\le b_{\rm sig}/(\alpha\min_C\pi)$, so M3 is $O(b_{\rm sig}/\alpha)$ relative to M1, M2 rather than uniformly $O(b_{\rm sig})$ (see Lemma 5's proof).
+\end{enumerate}
+\end{tcolorbox}
+
+%==================================================================== WHAT WE PROVED
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+For every table with one closed class, $\alpha\in(0,1]$, $b_{\rm sig}\ge0$, the frozen-query functional splits exactly as
+$\MF_i[\psi]=(1-G_n)\MF_i[\sigma]+\MF_i[-\tau]+\MF_i[-\varepsilon^R]$, and
+\[
+i\,\MF_i[-\tau]=\E[n_\tau(i)\bar\Phi_i]\ \xrightarrow[i\to\infty]{}\ \underbrace{\alpha^2\|\pi\|^2N_{\rm tr}}_{\text{M1}\ \ge0},
+\]
+\[
+(1-G_n)\,i\,\MF_i[\sigma]=(1-G_n)\alpha^2(1-\alpha)\Big[\tfrac14-\tfrac1i\sum_{j<i}\bar\lambda_j\Big]\ \xrightarrow[i\to\infty]{}\ \underbrace{-(1-G_n)(1-\alpha)\alpha^2\big(\|\pi\|^2-\tfrac14\big)}_{\text{M2}\ \le0}.
+\]
+Both pieces have no $\ln i$ term ($\Gamma=0$). M1 is independent of $b_{\rm sig}$; M2 depends on it only through $G_n$.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+
+\begin{itemize}[leftmargin=16pt,itemsep=1pt,topsep=1pt]
+\item \texttt{c2\_pull.pdf} page 2, box 2: $\beta=\text{M1}+\text{M2}+\beta_3$ inside $T\cdot P_c=2\ln2\,\beta+\Gamma[\dots]+o(1)$ (via Step A and the window average $2\ln 2$).
+\item Lemma 5 (\texttt{c2\_pull\_lemma5\_proof.pdf}): the table average of $\text{M1}+\text{M2}$ is positive.
+\item The ``IN ONE LINE'' box: transient tokens (M1) push $c_2$ up; noise keys (M2) brake.
+\end{itemize}
+
+\end{document}

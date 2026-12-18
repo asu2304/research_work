@@ -1,0 +1,289 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,enumitem,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\definecolor{colA2}{HTML}{d62728}\definecolor{colB}{HTML}{2ca02c}\definecolor{colC}{HTML}{9467bd}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\one}{\mathbf 1}
+\tcbset{boxsep=3pt,top=2pt,bottom=2pt,left=4pt,right=4pt,fonttitle=\bfseries}
+\newcommand{\term}[2]{#1 & #2\\}
+\newcommand{\why}[1]{\tag*{\small\textit{#1}}}
+\newcommand{\step}[1]{\par\medskip{\bfseries STEP #1}\par\nopagebreak}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries LEMMA 1 OF \texttt{c2\_pull}: THE VOTE}\\[3pt]
+{\small full proof, every step written \;$\cdot$\; companion of \texttt{c2\_pull.pdf} (page 4, Lemma 1; used on pages 2 and 3)}
+\end{center}
+
+\begin{tcolorbox}[colback=gray!4,colframe=black!60,title={LEMMA 1 --- THE VOTE (EXACT) \quad(statement as in \texttt{c2\_pull.pdf})}]
+\large
+$$-\frac{\partial\ell_i}{\partial c_2}=w_i\,\mathrm{Cov}_{j<i}\big(\one[x_j=y],\ \langle h_i,h_j\rangle_S\big)=w_i\sum_{s\in S}h_i[s]\,X_i(s,y)$$
+\normalsize
+Covariance law with feature $\phi_j=\langle h_i,h_j\rangle_S$; $h_i$ is fixed for the query, so it comes out of the covariance.
+
+\medskip
+\textbf{Conditions (stated precisely).} Evaluated at $\theta=0$ (all five numbers $p,a_1,a_2,b_2,c_2$ equal to $0$).
+Holds for \emph{every} sequence (no expectation is taken), every query position $i\ge1$, every $\alpha$, every $T$.
+Nothing is approximated. Also proved below (page 3 of \texttt{c2\_pull} calls it ``Lemma 1, rewritten''):
+$$\text{vote}_i:=-\frac{\partial\ell_i}{\partial c_2}=\frac{w_i}{i^2}\Big(A_1-\frac{k}{i}A_2\Big),
+\qquad\text{and}\qquad P_c=\mathbb E\Big[\frac2T\sum_{i=T/2}^{T-1}\text{vote}_i\Big].$$
+\end{tcolorbox}
+
+{\large\bfseries WORDS USED}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{$}l<{$}@{\hspace{8pt}}X@{}}
+\toprule
+\term{\text{token } x_t}{the symbol at position $t$; one of $8$: signal $\{0,1,2,3\}$ or noise $\{4,5,6,7\}$}
+\term{S}{the set of signal tokens $\{0,1,2,3\}$}
+\term{e_x}{one-hot vector of token $x$ (length 8): a $1$ in slot $x$, $0$ elsewhere}
+\term{\text{query } i}{the position whose next token we predict (in the loss: $T/2\le i\le T-1$)}
+\term{\text{key } j}{an earlier position $j<i$ that query $i$ may attend to (strictly causal)}
+\term{y}{$=x_{i+1}$, the target: the correct next token for query $i$}
+\term{\one[\cdot]}{indicator: $1$ if the statement in brackets is true, else $0$. $\one[x_j=y]$ = ``key $j$ is a hit''}
+\term{h_j}{histogram of the tokens before position $j$: $h_j=\frac1j\sum_{k<j}e_{x_k}$ for $j\ge1$, and $h_0=e_{x_0}$ (position 0 has no earlier token, so it attends to itself). $h_j[s]$ = share of token $s$}
+\term{r_j}{layer 1's output at position $j$: $r_j=\sum_{k<j}A^{(1)}_{jk}e_{x_k}$ (position 0: $r_0=e_{x_0}$)}
+\term{\langle u,v\rangle_S}{$=\sum_{s\in S}u[s]\,v[s]$, overlap of two vectors on the signal slots only}
+\term{s_{ij}}{layer-2 score of key $j$ for query $i$: $a_2\nu_j+b_2\sigma_ir_j[x_i]+c_2\langle r_i,r_j\rangle_S$ ($\nu_j=\one[x_j\text{ noise}]$, $\sigma_i=\one[x_i\text{ signal}]$)}
+\term{A_{ij}}{layer-2 attention: $A_{ij}=e^{s_{ij}}\big/\sum_{k<i}e^{s_{ik}}$ (softmax over the keys $k<i$); $A_{ij}\ge0$, $\sum_{j<i}A_{ij}=1$}
+\term{f_i}{layer-2 output: $f_i=\sum_{j<i}A_{ij}\,e_{x_j}$; \ $f_i[y]=\sum_{j<i}A_{ij}\one[x_j=y]$}
+\term{b}{fixed readout bias: $b[y]=b_{\rm sig}=0.01$ for signal $y$, $b_{\rm noise}$ for noise $y$}
+\term{q_i}{prediction: $q_i=(f_i+b)/(1+\one^\top b)$}
+\term{\ell_i}{loss of query $i$: $\ell_i=-\log q_i[y]$; \ total $L=\frac2T\sum_{i=T/2}^{T-1}\ell_i$}
+\term{w_i}{$=1/(f_i[y]+b[y])>0$, the ``surprise'' weight}
+\term{\mathrm{Cov}_{j<i}(u_j,v_j)}{covariance over keys with the uniform weights $1/i$: $\frac1i\sum_ju_jv_j-\big(\frac1i\sum_ju_j\big)\big(\frac1i\sum_jv_j\big)$}
+\term{X_i(s,y)}{$=\frac1i\sum_{j<i}\one[x_j=y]h_j[s]-f_i[y]\cdot\frac1i\sum_{j<i}h_j[s]$ (page 2 of \texttt{c2\_pull})}
+\term{c[s],k}{$c[s]=\#\{j<i:x_j=s\}$ (count of $s$ among the keys); \ $k=c[y]$ = number of hits}
+\term{M[s],B[s]}{$M[s]=\sum_{j<i}\one[x_j=y]h_j[s]$, \ $B[s]=\sum_{j<i}h_j[s]$}
+\term{A_1,A_2}{$A_1=\sum_{s\in S}c[s]M[s]$, \ $A_2=\sum_{s\in S}c[s]B[s]$ (page 3 of \texttt{c2\_pull})}
+\term{\theta=0}{all five numbers zero; $P_c:=-\partial L/\partial c_2$ at $\theta=0$, averaged over sequences}
+\bottomrule
+\end{tabularx}}
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={IDEA IN ONE SENTENCE}]
+Raising $c_2$ moves query $i$'s attention towards keys whose past looks like the query's past; this helps exactly when those keys
+hold the right answer more often than average, which is what the covariance measures --- and because the query's own
+histogram $h_i$ does not change from key to key, it can be pulled out of the covariance.
+\end{tcolorbox}
+
+\newpage
+{\large\bfseries PROOF}
+
+We prove it first at \emph{any} $\theta$ (Steps 1--5), then set $\theta=0$ (Steps 6--8), then rewrite (Step 9) and average (Step 10).
+Fix one sequence $x_0,x_1,\dots,x_T$ and one query $i\ge1$. Write $y=x_{i+1}$.
+
+\step{1 --- WHAT DEPENDS ON $c_2$}
+The number $c_2$ appears in exactly one place: the layer-2 score
+\begin{align*}
+s_{ij}&=a_2\,\nu_j+b_2\,\sigma_i\,r_j[x_i]+c_2\,\langle r_i,r_j\rangle_S .\why{definition of the model, page 1}
+\end{align*}
+Layer 1 ($r_j$) uses only $p$ and $a_1$, so $r_i$ and $r_j$ do not change when $c_2$ changes. The bias $b$ is fixed.
+So $\ell_i$ depends on $c_2$ only through the $i$ scores $s_{i0},\dots,s_{i,i-1}$ of query $i$. Define the \textbf{feature}
+\begin{align*}
+\phi_j&:=\langle r_i,r_j\rangle_S .\why{name for the multiplier of $c_2$}
+\end{align*}
+Then
+\begin{align*}
+\frac{\partial s_{ij}}{\partial c_2}&=\phi_j .\why{$a_2\nu_j$ and $b_2\sigma_ir_j[x_i]$ do not contain $c_2$}
+\end{align*}
+
+\step{2 --- HOW ONE ATTENTION WEIGHT MOVES}
+Write $E:=\sum_{k<i}e^{s_{ik}}$, so that $A_{ij}=e^{s_{ij}}/E$.
+\begin{align*}
+\frac{\partial}{\partial c_2}e^{s_{ij}}&=e^{s_{ij}}\,\frac{\partial s_{ij}}{\partial c_2}\why{chain rule, $(e^u)'=e^u$}\\
+&=e^{s_{ij}}\,\phi_j\why{Step 1}\\[3pt]
+\frac{\partial E}{\partial c_2}&=\sum_{k<i}\frac{\partial}{\partial c_2}e^{s_{ik}}\why{derivative of a sum}\\
+&=\sum_{k<i}e^{s_{ik}}\,\phi_k\why{line above, for each $k$}\\[3pt]
+\frac{\partial A_{ij}}{\partial c_2}&=\frac{e^{s_{ij}}\phi_j\cdot E-e^{s_{ij}}\cdot\sum_ke^{s_{ik}}\phi_k}{E^2}\why{quotient rule on $e^{s_{ij}}/E$}\\
+&=\frac{e^{s_{ij}}}{E}\,\phi_j-\frac{e^{s_{ij}}}{E}\sum_k\frac{e^{s_{ik}}}{E}\,\phi_k\why{split the fraction}\\
+&=A_{ij}\,\phi_j-A_{ij}\sum_{k<i}A_{ik}\,\phi_k\why{definition of $A_{ij}$, $A_{ik}$}\\
+&=A_{ij}\big(\phi_j-\bar\phi\big),\qquad \bar\phi:=\sum_{k<i}A_{ik}\phi_k .\why{factor out $A_{ij}$; name the average}
+\end{align*}
+
+\step{3 --- HOW THE PROBABILITY OF THE TARGET MOVES}
+\begin{align*}
+f_i[y]&=\sum_{j<i}A_{ij}\,\one[x_j=y]\why{definition of $f_i$, slot $y$}\\
+\frac{\partial f_i[y]}{\partial c_2}&=\sum_{j<i}\one[x_j=y]\,\frac{\partial A_{ij}}{\partial c_2}\why{$\one[x_j=y]$ does not depend on $c_2$}\\
+&=\sum_{j<i}\one[x_j=y]\,A_{ij}\big(\phi_j-\bar\phi\big)\why{Step 2}\\
+&=\sum_{j<i}A_{ij}\,\one[x_j=y]\,\phi_j-\bar\phi\sum_{j<i}A_{ij}\,\one[x_j=y]\why{expand the bracket}\\
+&=\sum_{j<i}A_{ij}\,\one[x_j=y]\,\phi_j-\Big(\sum_{j<i}A_{ij}\one[x_j=y]\Big)\Big(\sum_{k<i}A_{ik}\phi_k\Big)\why{write out $\bar\phi$}\\
+&=\mathrm{Cov}_{j\sim A_i}\big(\one[x_j=y],\ \phi_j\big).\why{definition of covariance under weights $A_{ij}$}
+\end{align*}
+(The covariance of two lists $u_j,v_j$ under weights $A_{ij}$ that are $\ge0$ and add to $1$ is
+$\sum_jA_{ij}u_jv_j-(\sum_jA_{ij}u_j)(\sum_jA_{ij}v_j)$: ``mean of the product minus product of the means''.)
+
+\step{4 --- THE READOUT DENOMINATOR IS A CONSTANT}
+\begin{align*}
+\sum_{t=0}^{7}f_i[t]&=\sum_{t=0}^{7}\sum_{j<i}A_{ij}\,\one[x_j=t]\why{definition of $f_i$}\\
+&=\sum_{j<i}A_{ij}\sum_{t=0}^{7}\one[x_j=t]\why{swap two finite sums}\\
+&=\sum_{j<i}A_{ij}\cdot1\why{key $j$ holds exactly one of the 8 tokens}\\
+&=1 .\why{softmax weights add to 1}
+\end{align*}
+So $\sum_t(f_i[t]+b[t])=1+\one^\top b$, which does not depend on $c_2$. Hence
+\begin{align*}
+\ell_i&=-\log q_i[y]=-\log\frac{f_i[y]+b[y]}{1+\one^\top b}\why{definition of $q_i$}\\
+&=-\log\big(f_i[y]+b[y]\big)+\log\big(1+\one^\top b\big).\why{$\log(u/v)=\log u-\log v$}
+\end{align*}
+
+\step{5 --- CHAIN RULE: THE COVARIANCE LAW AT ANY $\theta$}
+\begin{align*}
+\frac{\partial\ell_i}{\partial c_2}&=-\frac{1}{f_i[y]+b[y]}\cdot\frac{\partial f_i[y]}{\partial c_2}+0\why{$(\log u)'=1/u$; the constant has derivative 0}\\
+&=-w_i\,\frac{\partial f_i[y]}{\partial c_2}\why{definition $w_i=1/(f_i[y]+b[y])$}\\
+&=-w_i\,\mathrm{Cov}_{j\sim A_i}\big(\one[x_j=y],\ \phi_j\big).\why{Step 3}
+\end{align*}
+Multiplying by $-1$:
+\begin{equation*}
+\boxed{\ -\frac{\partial\ell_i}{\partial c_2}=w_i\,\mathrm{Cov}_{j\sim A_i}\big(\one[x_j=y],\ \langle r_i,r_j\rangle_S\big)\ }\tag*{\small\textit{valid at every $\theta$}}
+\end{equation*}
+Since $b[y]>0$ and $f_i[y]\ge0$, $w_i>0$: \textbf{the sign of the vote is the sign of the covariance}.
+(At $\alpha=1$, $b_{\rm noise}=0$, but then a noise token is never a target, so $y$ is always signal and $b[y]=0.01>0$.)
+
+\step{6 --- AT $\theta=0$, LAYER 1 OUTPUTS THE HISTOGRAM: $r_j=h_j$}
+At $\theta=0$ every layer-1 score is $-0\cdot(j-k)+0\cdot\nu_k=0$.
+\begin{align*}
+A^{(1)}_{jk}&=\frac{e^{0}}{\sum_{k'<j}e^{0}}=\frac{1}{j}\quad(k<j,\ j\ge1)\why{softmax of $j$ equal scores}\\
+r_j&=\sum_{k<j}\frac1j\,e_{x_k}=h_j\quad(j\ge1)\why{definition of $r_j$ and of $h_j$}\\
+r_0&=e_{x_0}=h_0\why{position 0 may attend only to itself (mask$[0,0]$ reopened)}
+\end{align*}
+
+\step{7 --- AT $\theta=0$, LAYER 2 IS UNIFORM: $A_{ij}=1/i$}
+At $\theta=0$ every layer-2 score is $0\cdot\nu_j+0+0=0$, so, exactly as in Step 6,
+\begin{align*}
+A_{ij}&=\frac1i\quad(j<i),\qquad f_i[y]=\frac1i\sum_{j<i}\one[x_j=y]=\frac{k}{i}.\why{softmax of $i$ equal scores; $k$ = number of hits}
+\end{align*}
+Putting Steps 6 and 7 into the boxed formula of Step 5, the weights $A_{ij}$ become $1/i$ (so $\mathrm{Cov}_{j\sim A_i}=\mathrm{Cov}_{j<i}$)
+and $r=h$:
+\begin{align*}
+-\frac{\partial\ell_i}{\partial c_2}\Big|_{\theta=0}&=w_i\,\mathrm{Cov}_{j<i}\big(\one[x_j=y],\ \langle h_i,h_j\rangle_S\big).\why{\textbf{first equality of Lemma 1}}
+\end{align*}
+
+\step{8 --- PULL $h_i$ OUT OF THE COVARIANCE}
+Write out the covariance with $u_j=\one[x_j=y]$ and $\phi_j=\langle h_i,h_j\rangle_S$:
+\begin{align*}
+\mathrm{Cov}_{j<i}(u_j,\phi_j)&=\frac1i\sum_{j<i}u_j\,\phi_j-\Big(\frac1i\sum_{j<i}u_j\Big)\Big(\frac1i\sum_{j<i}\phi_j\Big)\why{definition of $\mathrm{Cov}_{j<i}$}\\
+&=\frac1i\sum_{j<i}u_j\,\phi_j-f_i[y]\cdot\frac1i\sum_{j<i}\phi_j .\why{Step 7: $\frac1i\sum_ju_j=f_i[y]$}
+\end{align*}
+First term:
+\begin{align*}
+\frac1i\sum_{j<i}u_j\,\phi_j&=\frac1i\sum_{j<i}u_j\sum_{s\in S}h_i[s]\,h_j[s]\why{definition of $\langle\cdot,\cdot\rangle_S$}\\
+&=\sum_{s\in S}h_i[s]\cdot\frac1i\sum_{j<i}u_j\,h_j[s].\why{swap two finite sums; $h_i[s]$ does not depend on $j$}
+\end{align*}
+Second term:
+\begin{align*}
+f_i[y]\cdot\frac1i\sum_{j<i}\phi_j&=f_i[y]\cdot\frac1i\sum_{j<i}\sum_{s\in S}h_i[s]\,h_j[s]\why{definition of $\langle\cdot,\cdot\rangle_S$}\\
+&=\sum_{s\in S}h_i[s]\cdot f_i[y]\cdot\frac1i\sum_{j<i}h_j[s].\why{swap sums; $h_i[s]$, $f_i[y]$ do not depend on $j$}
+\end{align*}
+Subtract the second from the first:
+\begin{align*}
+\mathrm{Cov}_{j<i}(u_j,\phi_j)&=\sum_{s\in S}h_i[s]\Big(\frac1i\sum_{j<i}\one[x_j=y]\,h_j[s]-f_i[y]\cdot\frac1i\sum_{j<i}h_j[s]\Big)\why{common factor $h_i[s]$}\\
+&=\sum_{s\in S}h_i[s]\,X_i(s,y).\why{definition of $X_i(s,y)$}
+\end{align*}
+Multiplying by $w_i$ gives the \textbf{second equality of Lemma 1}:
+$\ -\dfrac{\partial\ell_i}{\partial c_2}\Big|_{\theta=0}=w_i\sum_{s\in S}h_i[s]\,X_i(s,y).$ \hfill$\square$
+
+\step{9 --- THE REWRITTEN FORM USED ON PAGE 3}
+The query's histogram is taken over the same tokens as the keys ($x_0,\dots,x_{i-1}$), so for $i\ge1$:
+\begin{align*}
+h_i[s]&=\frac{c[s]}{i}\why{definition of $h_i$ and of the count $c[s]$}\\
+\frac1i\sum_{j<i}\one[x_j=y]\,h_j[s]&=\frac{M[s]}{i}\why{definition of $M[s]$}\\
+\frac1i\sum_{j<i}h_j[s]&=\frac{B[s]}{i}\why{definition of $B[s]$}\\
+X_i(s,y)&=\frac{M[s]}{i}-\frac{k}{i}\cdot\frac{B[s]}{i}\why{the three lines above and $f_i[y]=k/i$}\\
+\sum_{s\in S}h_i[s]X_i(s,y)&=\sum_{s\in S}\frac{c[s]}{i}\Big(\frac{M[s]}{i}-\frac{k}{i}\cdot\frac{B[s]}{i}\Big)\why{substitute}\\
+&=\frac1{i^2}\Big(\sum_{s\in S}c[s]M[s]-\frac{k}{i}\sum_{s\in S}c[s]B[s]\Big)\why{take $1/i^2$ out}\\
+&=\frac1{i^2}\Big(A_1-\frac{k}{i}A_2\Big).\why{definitions of $A_1,A_2$}
+\end{align*}
+Therefore $\text{vote}_i=\dfrac{w_i}{i^2}\Big(A_1-\dfrac{k}{i}A_2\Big)$, with $w_i=\dfrac1{k/i+b[y]}$: the vote depends on the keys
+only through $k$, $A_1$, $A_2$ (and $y$). This is what makes the exact recursion of page 3 possible.
+
+\step{10 --- FROM ONE QUERY TO $P_c$}
+\begin{align*}
+-\frac{\partial L}{\partial c_2}&=-\frac{\partial}{\partial c_2}\Big(\frac2T\sum_{i=T/2}^{T-1}\ell_i\Big)\why{definition of $L$}\\
+&=\frac2T\sum_{i=T/2}^{T-1}\Big(-\frac{\partial\ell_i}{\partial c_2}\Big)=\frac2T\sum_{i=T/2}^{T-1}\text{vote}_i .\why{derivative of a finite sum}
+\end{align*}
+The expected loss is an average over the finitely many possible sequences ($\le 8^{T+1}$ of them) and tables ($1296$), i.e.\ a finite
+weighted sum, so the derivative may be taken inside the average:
+\begin{align*}
+P_c=-\frac{\partial\,\mathbb E[L]}{\partial c_2}\Big|_{\theta=0}&=\mathbb E\Big[\frac2T\sum_{i=T/2}^{T-1}w_i\sum_{s\in S}h_i[s]X_i(s,y)\Big].\why{Steps 8 and 10; this is box 1 of page 2}
+\end{align*}
+
+\newpage
+{\large\bfseries WORKED EXAMPLE (CHECK BY HAND)}
+
+Table: $0\to\{1,2\}$, $1\to\{0,3\}$, $2\to\{2,3\}$, $3\to\{0,1\}$. A short sequence that this table can produce
+(gray = noise):
+\begin{center}
+\begin{tabular}{r|cccccccc}
+$t$ & 0&1&2&3&4&5&6&7\\ \hline
+$x_t$ & 0 & 1 & \textcolor{gray}{5} & 0 & 1 & \textcolor{gray}{6} & 3 & 1\\
+\end{tabular}
+\end{center}
+(transitions $0\to1$, $1\to0$, $0\to1$, $1\to3$, $3\to1$ are all allowed.)
+Query $i=6$ ($x_6=3$), target $y=x_7=1$, keys $j=0,\dots,5$. The query's histogram (keys $x_0..x_5=0,1,5,0,1,6$):
+$h_6=\big(h_6[0],h_6[1],h_6[2],h_6[3]\big)=\big(\tfrac13,\tfrac13,0,0\big)$ on the signal slots (and $\tfrac16$ on 5, $\tfrac16$ on 6).
+
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{c|c|l|cc|c|c}
+\toprule
+$j$ & $x_j$ & $h_j$ (tokens before $j$) & $h_j[0]$ & $h_j[1]$ & hit $\one[x_j=1]$ & $\phi_j=\tfrac13h_j[0]+\tfrac13h_j[1]$\\ \midrule
+0 & 0 & $e_0$ (key 0 sees itself) & $1$ & $0$ & 0 & $1/3$\\
+1 & 1 & hist$(0)$ & $1$ & $0$ & 1 & $1/3$\\
+2 & 5 & hist$(0,1)$ & $1/2$ & $1/2$ & 0 & $1/3$\\
+3 & 0 & hist$(0,1,5)$ & $1/3$ & $1/3$ & 0 & $2/9$\\
+4 & 1 & hist$(0,1,5,0)$ & $1/2$ & $1/4$ & 1 & $1/4$\\
+5 & 6 & hist$(0,1,5,0,1)$ & $2/5$ & $2/5$ & 0 & $4/15$\\
+\bottomrule
+\end{tabular}\end{center}
+($h_j[2]=h_j[3]=0$ for every key, since no 2 or 3 occurs before position 6.)
+
+\textbf{First equality (covariance).} Hits at $j=1,4$, so $f_6[1]=\tfrac26=\tfrac13$.
+\begin{align*}
+\tfrac16\textstyle\sum_j\one[x_j=1]\phi_j&=\tfrac16\big(\tfrac13+\tfrac14\big)=\tfrac16\cdot\tfrac7{12}=\tfrac{7}{72}=\tfrac{315}{3240}\\
+\tfrac16\textstyle\sum_j\phi_j&=\tfrac16\big(\tfrac13+\tfrac13+\tfrac13+\tfrac29+\tfrac14+\tfrac4{15}\big)=\tfrac16\cdot\tfrac{313}{180}=\tfrac{313}{1080}\\
+\mathrm{Cov}&=\tfrac{315}{3240}-\tfrac13\cdot\tfrac{313}{1080}=\tfrac{315}{3240}-\tfrac{313}{3240}=\tfrac{2}{3240}=\tfrac1{1620}.
+\end{align*}
+\textbf{Second equality ($X$ form).}
+\begin{align*}
+X_6(0,1)&=\tfrac16\big(h_1[0]+h_4[0]\big)-\tfrac13\cdot\tfrac16\textstyle\sum_jh_j[0]=\tfrac16\cdot\tfrac32-\tfrac1{18}\cdot\tfrac{56}{15}=\tfrac14-\tfrac{28}{135}=\tfrac{23}{540}\\
+X_6(1,1)&=\tfrac16\big(h_1[1]+h_4[1]\big)-\tfrac13\cdot\tfrac16\textstyle\sum_jh_j[1]=\tfrac16\cdot\tfrac14-\tfrac1{18}\cdot\tfrac{89}{60}=\tfrac1{24}-\tfrac{89}{1080}=-\tfrac{11}{270}\\
+X_6(2,1)&=X_6(3,1)=0\\
+\textstyle\sum_sh_6[s]X_6(s,1)&=\tfrac13\cdot\tfrac{23}{540}+\tfrac13\cdot\big(-\tfrac{22}{540}\big)=\tfrac13\cdot\tfrac1{540}=\tfrac1{1620}.\qquad\checkmark\ \text{same as the covariance}
+\end{align*}
+\textbf{Rewritten form.} $c[0]=c[1]=2$, $k=2$; $M[0]=\tfrac32$, $M[1]=\tfrac14$; $B[0]=\tfrac{56}{15}$, $B[1]=\tfrac{89}{60}$, so
+$A_1=2\cdot\tfrac32+2\cdot\tfrac14=\tfrac72$, $A_2=2\cdot\tfrac{56}{15}+2\cdot\tfrac{89}{60}=\tfrac{313}{30}$ and
+$\tfrac1{36}\big(\tfrac72-\tfrac26\cdot\tfrac{313}{30}\big)=\tfrac1{36}\cdot\tfrac{2}{90}=\tfrac1{1620}$. \checkmark
+
+\textbf{Vote.} $w_6=1/(\tfrac13+0.01)=\tfrac{300}{103}$, so $\text{vote}_6=\tfrac{300}{103}\cdot\tfrac1{1620}=\tfrac5{2781}=0.00179791441927364$.
+PyTorch autograd of $-\ell_6$ w.r.t.\ $c_2$ on this sequence (float64, the model of \texttt{src/five.py}): $0.00179791441927366$. \checkmark
+
+\textbf{Reading.} The vote is positive but tiny: the two hits (keys 1 and 4) have pasts slightly \emph{more} like the query's past
+(their average is $\phi=\tfrac7{24}\approx0.2917$) than the average key ($\tfrac{313}{1080}\approx0.2898$).
+
+\begin{tcolorbox}[colback=yellow!5,colframe=orange!60!black,title={NUMERICAL CHECK (CPU, \texttt{float64})}]
+15 random sequences ($T=100$, random table, $\alpha\in\{0.2,0.6,1.0\}$, 5 each): autograd of the full loss $-\partial L/\partial c_2$ at $\theta=0$
+vs.\ $\frac2T\sum_iw_i\sum_sh_i[s]X_i(s,y)$ vs.\ $\frac2T\sum_i\frac{w_i}{i^2}(A_1-\frac kiA_2)$: largest relative difference $2.9\times10^{-13}$.
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!3,colframe=green!40!black,title={WHAT WE PROVED}]
+\large
+For every sequence and every query $i\ge1$, at $\theta=0$, with no approximation:
+$$\text{vote}_i=-\frac{\partial\ell_i}{\partial c_2}=w_i\,\mathrm{Cov}_{j<i}\big(\one[x_j=y],\langle h_i,h_j\rangle_S\big)
+=w_i\sum_{s\in S}h_i[s]X_i(s,y)=\frac{w_i}{i^2}\Big(A_1-\frac kiA_2\Big),$$
+and $P_c=\mathbb E\big[\frac2T\sum_{i=T/2}^{T-1}\text{vote}_i\big]$. At any $\theta$ the same law holds with the actual attention
+$A_{ij}$ in place of $1/i$ and $r$ in place of $h$. Since $w_i>0$, the vote has the sign of the covariance.
+\end{tcolorbox}
+
+{\large\bfseries WHERE IT IS USED}
+\begin{itemize}[leftmargin=14pt,itemsep=1pt,topsep=0pt]
+\item \texttt{c2\_pull} page 2, box 1 (``the gradient (exact)''): Step 10.
+\item \texttt{c2\_pull} page 3: the rewritten vote $\frac{w}{i^2}(A_1-\frac kiA_2)$ (Step 9) is what the exact recursion propagates.
+\item Lemma 2 (exchangeability) and Lemma 3 (the $b_2$ term cancels) both start from\\ the form $w_i\sum_sh_i[s]X_i(s,y)$.
+\end{itemize}
+
+\textbf{Note on units.} \texttt{src/five.py} trains raw parameters equal to $\sqrt{108}\times$ the logit-unit $c_2$ used here; the derivative
+w.r.t.\ the raw parameter is the one above divided by $\sqrt{108}$, so the sign (all Adam's first step uses) is the same.
+
+\end{document}
